@@ -87,10 +87,16 @@ onMount(() => {
 			closeDrawer();
 			return;
 		}
-		trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+		trigger =
+			document.activeElement instanceof HTMLElement
+				? document.activeElement
+				: null;
 		open = true;
 		void tick().then(() => {
-			if (open) drawerEl?.querySelector<HTMLElement>("a[href], button:not([disabled])")?.focus();
+			if (open)
+				drawerEl
+					?.querySelector<HTMLElement>("a[href], button:not([disabled])")
+					?.focus();
 		});
 	};
 	const onKey = (e: KeyboardEvent) => {
@@ -100,7 +106,9 @@ onMount(() => {
 			return;
 		}
 		if (e.key !== "Tab") return;
-		const items = drawerEl?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+		const items = drawerEl?.querySelectorAll<HTMLElement>(
+			"a[href], button:not([disabled])",
+		);
 		if (!items?.length) return;
 		const first = items[0];
 		const last = items[items.length - 1];

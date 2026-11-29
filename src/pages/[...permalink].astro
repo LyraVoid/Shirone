@@ -121,7 +121,9 @@ export async function getStaticPaths() {
 		if (permalink) {
 			const owner = permalinkOwners.get(permalink);
 			if (owner !== undefined) {
-				throw new Error(`Duplicate permalink /${permalink}/ for posts ${owner} and ${entry.id}`);
+				throw new Error(
+					`Duplicate permalink /${permalink}/ for posts ${owner} and ${entry.id}`,
+				);
 			}
 			permalinkOwners.set(permalink, entry.id);
 			const discovery = discoveryOptions

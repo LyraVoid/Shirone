@@ -119,7 +119,9 @@ onMount(() => {
 	const dismiss = () => {
 		searchTokens.desktop++;
 		searchTokens.mobile++;
-		document.getElementById("search-panel")?.classList.add("float-panel-closed");
+		document
+			.getElementById("search-panel")
+			?.classList.add("float-panel-closed");
 	};
 	const initializeSearch = () => {
 		initialized = true;
