@@ -35,6 +35,13 @@ Use the supported runtime.
 	assert.doesNotMatch(html, /@tab/);
 });
 
+test("preserves a heading-style hash in a tab title", async () => {
+	const html = await render(
+		":::tabs\n\n@tab Before #heading\n\nContent\n\n@tab After\n\nMore\n\n:::",
+	);
+	assert.match(html, /data-option-value="Before #heading"/);
+});
+
 test("keeps every SSR panel readable before enhancement", async () => {
 	const html = await render(`:::tabs
 
