@@ -3,7 +3,7 @@ import { dirname, isAbsolute, relative, resolve } from "node:path";
 
 const INCLUDE_LINE =
 	/^([\t ]{0,3})<!--[\t ]*@include:[\t ]*([^\s]+?)(?:\{(\d*)-(\d*)\}|#([A-Za-z0-9._-]+))?[\t ]*-->[\t ]*$/u;
-const FENCE_LINE = /^[\t ]{0,3}(`{3,}|~{3,})/u;
+const FENCE_LINE = /^ {0,3}(`{3,}|~{3,})(.*)$/u;
 const REGION_START =
 	/(?:#|\/\/|<!--)\s*region\s+([A-Za-z0-9._-]+)\s*(?:-->)?\s*$/u;
 const REGION_END =
@@ -80,18 +80,22 @@ export function expandMarkdownIncludes(source, options = {}) {
 
 	for (const line of lines) {
 		const fenceMatch = line.match(FENCE_LINE);
-		if (fenceMatch) {
-			if (!fence)
-				fence = { character: fenceMatch[1][0], length: fenceMatch[1].length };
-			else if (
+		if (fence) {
+			if (
+				fenceMatch &&
 				fenceMatch[1][0] === fence.character &&
-				fenceMatch[1].length >= fence.length
+				fenceMatch[1].length >= fence.length &&
+				!fenceMatch[2].trim()
 			)
 				fence = null;
 			output.push(line);
 			continue;
 		}
-		if (fence) {
+		if (
+			fenceMatch &&
+			(fenceMatch[1][0] === "~" || !fenceMatch[2].includes("`"))
+		) {
+			fence = { character: fenceMatch[1][0], length: fenceMatch[1].length };
 			output.push(line);
 			continue;
 		}

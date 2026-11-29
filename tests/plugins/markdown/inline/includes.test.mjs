@@ -57,6 +57,12 @@ test("keeps fenced, invalid, missing, and recursive includes literal", () => {
 	assert.equal((expanded.source.match(/@include:/g) ?? []).length, 3);
 });
 
+test("a fence with an info string cannot close a code example", () => {
+	const source =
+		"```md\n```text\n<!-- @include: src/content/snippets/include-example.md -->\n```";
+	assert.deepEqual(expandMarkdownIncludes(source), { source, included: false });
+});
+
 test("requires an initialized Markdown parser", () => {
 	assert.throws(
 		() => remarkIncludes.call({}),
