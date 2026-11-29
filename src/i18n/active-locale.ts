@@ -15,9 +15,14 @@
  * configuration modules call `i18n()` while they are still being evaluated.
  */
 import { siteConfig } from "../config/siteConfig.ts";
+import { en } from "./languages/en.ts";
 import { getTranslation } from "./locales.ts";
 import type { Translation } from "./translation.ts";
 
 export function getActiveTranslation(): Translation {
 	return getTranslation(siteConfig.lang || "en");
+}
+
+export function getFallbackTranslation(key: keyof Translation): string {
+	return en[key] ?? key;
 }

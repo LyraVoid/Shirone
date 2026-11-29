@@ -2,7 +2,10 @@
 // 禁止走 @/config barrel（见 src/config/README.md）
 import { i18nConfig } from "../config/i18nConfig.ts";
 import { siteConfig } from "../config/siteConfig.ts";
-import { getActiveTranslation } from "./active-locale.ts";
+import {
+	getActiveTranslation,
+	getFallbackTranslation,
+} from "./active-locale.ts";
 import type I18nKey from "./i18nKey.ts";
 
 export type Translation = {
@@ -27,5 +30,5 @@ export function i18n(key: I18nKey): string {
 	}
 
 	// 2. 回退到内置词典（构建时只打包站点语言那一份，见 active-locale.ts）
-	return getActiveTranslation()[key];
+	return getActiveTranslation()[key] ?? getFallbackTranslation(key);
 }
