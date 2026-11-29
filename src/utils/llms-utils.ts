@@ -117,6 +117,13 @@ export function toAbsoluteUrl(url: string, baseUrl: string): string {
 	}
 	const cleanBase = baseUrl.replace(/\/$/, "");
 	const cleanPath = url.startsWith("/") ? url : `/${url}`;
+	const basePath = new URL(baseUrl).pathname.replace(/\/$/, "");
+	if (
+		basePath &&
+		(cleanPath === basePath || cleanPath.startsWith(`${basePath}/`))
+	) {
+		return new URL(cleanPath, baseUrl).href;
+	}
 	return `${cleanBase}${cleanPath}`;
 }
 

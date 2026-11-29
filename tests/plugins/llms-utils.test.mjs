@@ -74,6 +74,14 @@ test("LLM cleanup preserves adjacent fences verbatim, including an unclosed fenc
 
 test("toAbsoluteUrl correctly handles relative paths and full URLs", () => {
 	const base = "https://example.com";
+	assert.equal(
+		toAbsoluteUrl("/blog/posts/guide/", `${base}/blog`),
+		`${base}/blog/posts/guide/`,
+	);
+	assert.equal(
+		toAbsoluteUrl("/posts/guide/", `${base}/blog`),
+		`${base}/blog/posts/guide/`,
+	);
 	assert.equal(toAbsoluteUrl("/", base), "https://example.com/");
 	assert.equal(toAbsoluteUrl("/about/", base), "https://example.com/about/");
 	assert.equal(
