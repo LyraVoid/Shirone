@@ -50,7 +50,9 @@ test("renders a default grid with three tracks and one lightbox group", async ()
 	assert.equal(figureCount, 3);
 
 	// 同一网格共享独立分组 ID
-	const groupIds = new Set(html.match(/data-fancybox="image-grid-\d+"/g) ?? []);
+	const groupIds = new Set(
+		html.match(/data-fancybox="image-grid-[^"]+"/g) ?? [],
+	);
 	assert.equal(groupIds.size, 1);
 
 	// 零额外负担：惰性加载与异步解码
@@ -133,6 +135,8 @@ test("assigns independent lightbox groups per grid", async () => {
 		].join("\n"),
 	);
 
-	const groupIds = new Set(html.match(/data-fancybox="image-grid-\d+"/g) ?? []);
+	const groupIds = new Set(
+		html.match(/data-fancybox="image-grid-[^"]+"/g) ?? [],
+	);
 	assert.equal(groupIds.size, 2);
 });
