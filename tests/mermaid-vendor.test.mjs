@@ -26,7 +26,7 @@ const loaderPath = join(src, "utils", "mermaid-loader.ts");
 /** Relative module specifiers in a minified ES module. */
 function relativeImports(code) {
 	return Array.from(
-		code.matchAll(/(?:from|import)\s*\(?\s*"(\.{1,2}\/[^"]+\.mjs)"/g),
+		code.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"'\s]+)["']/g),
 		(match) => match[1],
 	);
 }
@@ -49,15 +49,15 @@ describe("mermaidVendorUrl", () => {
 	it("puts the copy in the assets directory, under the base", () => {
 		assert.equal(
 			mermaidVendorUrl({ base: "/", assets: "_astro" }, "12.3.0"),
-			"/_astro/mermaid-12.3.0/mermaid.esm.min.mjs",
+			"/_astro/mermaid-12.3.0/mermaid.esm.min.js",
 		);
 		assert.equal(
 			mermaidVendorUrl({ base: "/blog/", assets: "_astro" }, "12.3.0"),
-			"/blog/_astro/mermaid-12.3.0/mermaid.esm.min.mjs",
+			"/blog/_astro/mermaid-12.3.0/mermaid.esm.min.js",
 		);
 		assert.equal(
 			mermaidVendorUrl({ base: "/blog", assets: "/static/" }, "12.3.0"),
-			"/blog/static/mermaid-12.3.0/mermaid.esm.min.mjs",
+			"/blog/static/mermaid-12.3.0/mermaid.esm.min.js",
 		);
 	});
 
@@ -71,7 +71,7 @@ describe("mermaidVendorUrl", () => {
 				},
 				"12.3.0",
 			),
-			"https://cdn.example.com/_astro/mermaid-12.3.0/mermaid.esm.min.mjs",
+			"https://cdn.example.com/_astro/mermaid-12.3.0/mermaid.esm.min.js",
 		);
 		assert.equal(
 			mermaidVendorUrl(
@@ -80,12 +80,13 @@ describe("mermaidVendorUrl", () => {
 					assets: "_astro",
 					assetsPrefix: {
 						css: "https://css.example.com",
+						js: "https://js.example.com",
 						fallback: "https://cdn.example.com",
 					},
 				},
 				"12.3.0",
 			),
-			"https://cdn.example.com/_astro/mermaid-12.3.0/mermaid.esm.min.mjs",
+			"https://js.example.com/_astro/mermaid-12.3.0/mermaid.esm.min.js",
 		);
 	});
 
@@ -106,7 +107,7 @@ describe("shirones:mermaid-vendor", () => {
 		const code = plugin.load(loaderPath);
 		assert.match(
 			code,
-			/import\(\/\* @vite-ignore \*\/ "\/blog\/_astro\/mermaid-12\.3\.0\/mermaid\.esm\.min\.mjs"\)/,
+			/import\(\/\* @vite-ignore \*\/ "\/blog\/_astro\/mermaid-12\.3\.0\/mermaid\.esm\.min\.js"\)/,
 		);
 		assert.match(code, /export async function loadMermaid\(\)/);
 		assert.doesNotMatch(code, /import\("mermaid"\)/);
@@ -176,7 +177,7 @@ describe("copyMermaidVendor", () => {
 		const root = join(directory, mermaidVendorDirName(vendor.version));
 		const chunks = join(root, MERMAID_VENDOR_CHUNKS);
 		const files = [
-			join(root, MERMAID_VENDOR_ENTRY),
+			join(root, "mermaid.esm.min.js"),
 			...readdirSync(chunks).map((name) => join(chunks, name)),
 		];
 		assert.equal(files.length, count);
@@ -186,8 +187,9 @@ describe("copyMermaidVendor", () => {
 		// would get a 404 that no dev-server test can see.
 		let checked = 0;
 		for (const file of files) {
-			assert.ok(file.endsWith(".mjs"), `${file} is not a module`);
+			assert.ok(file.endsWith(".js"), `${file} is not a module`);
 			for (const specifier of relativeImports(readFileSync(file, "utf8"))) {
+				assert.ok(specifier.endsWith(".js"), `${file} imports ${specifier}`);
 				const imported = resolve(dirname(file), specifier);
 				assert.ok(existsSync(imported), `${file} imports missing ${specifier}`);
 				checked++;
@@ -223,7 +225,7 @@ describe("copyMermaidVendor", () => {
 		const root = join(directory, mermaidVendorDirName(vendor.version));
 		const chunks = join(root, MERMAID_VENDOR_CHUNKS);
 		const files = [
-			join(root, MERMAID_VENDOR_ENTRY),
+			join(root, "mermaid.esm.min.js"),
 			...readdirSync(chunks).map((name) => join(chunks, name)),
 		];
 		for (const file of files) {

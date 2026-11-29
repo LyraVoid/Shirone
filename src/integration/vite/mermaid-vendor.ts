@@ -16,7 +16,7 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
-import { copyFile, mkdir, readdir } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
@@ -27,6 +27,7 @@ import type { ResolvedShironesPaths } from "../types.ts";
 export const MERMAID_VENDOR_ENTRY = "mermaid.esm.min.mjs";
 /** Directory the entry imports its chunks from, relative to `dist/`. */
 export const MERMAID_VENDOR_CHUNKS = "chunks/mermaid.esm.min";
+const MERMAID_PUBLISHED_ENTRY = "mermaid.esm.min.js";
 
 export interface MermaidVendor {
 	version: string;
@@ -82,11 +83,11 @@ export function mermaidVendorUrl(
 	const prefix =
 		typeof target.assetsPrefix === "string"
 			? target.assetsPrefix
-			: (target.assetsPrefix?.mjs ?? target.assetsPrefix?.fallback);
+			: (target.assetsPrefix?.js ?? target.assetsPrefix?.fallback);
 	// An assets prefix replaces the base, as it does for Astro's own chunks.
 	const root = (prefix ?? target.base ?? "/").replace(/\/+$/, "");
 	const assets = target.assets.replace(/^\/+|\/+$/g, "");
-	return `${root}/${assets}/${mermaidVendorDirName(version)}/${MERMAID_VENDOR_ENTRY}`;
+	return `${root}/${assets}/${mermaidVendorDirName(version)}/${MERMAID_PUBLISHED_ENTRY}`;
 }
 
 /**
@@ -137,16 +138,28 @@ export async function copyMermaidVendor(
 	const chunksOut = join(outDir, MERMAID_VENDOR_CHUNKS);
 	await mkdir(chunksOut, { recursive: true });
 
-	await copyFile(
+	const publishModule = async (source: string, destination: string) => {
+		const code = await readFile(source, "utf8");
+		// Some static hosts do not serve .mjs with a JavaScript MIME type.
+		const rewritten = code.replace(
+			/(\b(?:from|import)\s*\(?\s*["']\.{1,2}\/[^"'\s]+)\.mjs(["'])/g,
+			"$1.js$2",
+		);
+		await writeFile(destination, rewritten);
+	};
+	await publishModule(
 		join(vendor.distDir, MERMAID_VENDOR_ENTRY),
-		join(outDir, MERMAID_VENDOR_ENTRY),
+		join(outDir, MERMAID_PUBLISHED_ENTRY),
 	);
 	let count = 1;
 
 	const chunksIn = join(vendor.distDir, MERMAID_VENDOR_CHUNKS);
 	for (const entry of await readdir(chunksIn, { withFileTypes: true })) {
 		if (!entry.isFile() || !entry.name.endsWith(".mjs")) continue;
-		await copyFile(join(chunksIn, entry.name), join(chunksOut, entry.name));
+		await publishModule(
+			join(chunksIn, entry.name),
+			join(chunksOut, entry.name.replace(/\.mjs$/, ".js")),
+		);
 		count++;
 	}
 	return count;
