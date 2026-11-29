@@ -2,7 +2,8 @@ import { permalinkConfig } from "../config/permalinkConfig.ts";
 import type I18nKey from "../i18n/i18nKey.ts";
 import { i18n } from "../i18n/translation.ts";
 import {
-	generatePermalinkSlug,
+	getPermalinkPath,
+	hasCustomPermalink,
 	type PostLikeForPermalink,
 } from "./permalink-utils.ts";
 
@@ -63,14 +64,12 @@ export function getPostUrl(
 		return post.url;
 	}
 
-	if (post.data?.permalink && post.data.permalink.trim().length > 0) {
-		const slug = post.data.permalink.replace(/^\/+/, "").replace(/\/+$/, "");
-		return url(`/${slug}/`);
-	}
-
-	if (permalinkConfig.enable) {
-		const slug = generatePermalinkSlug(post as PostLikeForPermalink);
-		return url(`/${slug}/`);
+	if (hasCustomPermalink(post) || permalinkConfig.enable) {
+		return joinUrl(
+			"",
+			import.meta.env?.BASE_URL ?? "/",
+			getPermalinkPath(post as PostLikeForPermalink),
+		);
 	}
 
 	if (post.data?.alias && post.data.alias.trim().length > 0) {

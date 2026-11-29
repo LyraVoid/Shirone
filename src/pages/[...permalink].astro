@@ -113,10 +113,7 @@ export async function getStaticPaths() {
 	for (const entry of all) {
 		let permalink: string | null = null;
 
-		if (hasCustomPermalink(entry)) {
-			permalink =
-				entry.data.permalink?.replace(/^\/+/, "").replace(/\/+$/, "") ?? null;
-		} else if (permalinkConfig.enable) {
+		if (hasCustomPermalink(entry) || permalinkConfig.enable) {
 			permalink = generatePermalinkSlug(entry);
 		}
 
