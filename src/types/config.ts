@@ -201,16 +201,12 @@ export type BlogPostData = {
 	description: string;
 	tags: string[];
 	draft?: boolean;
+	/** 未列出：不进任何列表/聚合入口，直链仍可访问（见 docs/hidden-posts.md） */
+	hidden?: boolean;
 	image?: string;
 	category?: string;
 	alias?: string;
 	permalink?: string;
-	prevTitle?: string;
-	prevUrl?: string;
-	nextUrl?: string;
-	prevSlug?: string;
-	nextTitle?: string;
-	nextSlug?: string;
 };
 
 export type ExpressiveCodeConfig = {

@@ -169,7 +169,7 @@ draft: false
 ---
 ```
 
-Frequently used optional fields include `updated`, `pinned`, `comment`, `lang`, `encrypted`, `password`, `passwordHint`, and `hideHomeContent`. Images may be remote URLs, absolute paths from `public/`, or paths relative to the post file.
+Frequently used optional fields include `updated`, `pinned`, `hidden`, `comment`, `lang`, `encrypted`, `password`, `passwordHint`, and `hideHomeContent`. `hidden: true` keeps a post out of every listing surface (home, archive, series, feeds, search, sitemap) while the page itself is still generated and reachable by its link; see [Unlisted posts](./docs/hidden-posts.md). Images may be remote URLs, absolute paths from `public/`, or paths relative to the post file.
 
 ## Commands
 

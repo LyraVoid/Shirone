@@ -7,7 +7,7 @@
  * 日期口径与文章卡片一致（formatDateToYYYYMMDD，UTC 字段直取）。
  */
 import { sidebarConfig } from "@/config/sidebarConfig";
-import { getSortedPosts } from "./content-utils";
+import { getListedPosts } from "./content-utils";
 import { formatDateToYYYYMMDD } from "./date-utils";
 import { getPostUrl } from "./url-utils.ts";
 
@@ -49,7 +49,8 @@ let cache: CalendarData | null = null;
 export async function getCalendarData(): Promise<CalendarData> {
 	if (cache) return cache;
 
-	const posts = await getSortedPosts();
+	// 列出版：未列出（hidden）文章不出现在侧栏日历上
+	const posts = await getListedPosts();
 	const postsByDate: Record<string, CalendarPost[]> = {};
 	const activeMonthSet = new Set<string>();
 

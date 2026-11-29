@@ -23,8 +23,8 @@ import { discoverArticles } from "@utils/article-discovery";
 import { resolveAsset } from "@utils/asset-utils";
 import { getPublishedInstant, getUpdatedInstant } from "@utils/content-date";
 import {
+	getPostCatalog,
 	getSeriesCatalog,
-	getSortedPosts,
 	type PostForList,
 } from "@utils/content-utils";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
@@ -41,10 +41,15 @@ import {
 	initPostIdMap,
 } from "@utils/permalink-utils";
 import {
+	isHiddenPost,
+	navigationForPost,
+	type PostNavigation,
+} from "@utils/post-visibility";
+import {
 	buildSeriesContexts,
 	type SeriesPostContext,
 } from "@utils/series-utils";
-import { getDir, getPostUrl, getPostUrlBySlug } from "@utils/url-utils";
+import { getDir, getPostUrl } from "@utils/url-utils";
 import katexStylesheet from "katex/dist/katex.css?url";
 import overlayScrollbarsStylesheet from "overlayscrollbars/overlayscrollbars.css?url";
 import {
@@ -64,40 +69,48 @@ import {
 } from "@/config";
 
 export async function getStaticPaths() {
-	const blogEntries = await getSortedPosts();
-	initPostIdMap(blogEntries);
+	const { all, listed, navigation } = await getPostCatalog();
+	initPostIdMap(all);
 
-	const discoveryCandidates = blogEntries.map((entry) => ({
+	// 推荐候选只用列出版（与 posts/[...slug].astro 一致）
+	const discoveryCandidates = listed.map((entry) => ({
 		slug: entry.id,
 		data: entry.data,
 	}));
 	const discoveryOptions = resolveArticleDiscoveryOptions(articleConfig);
 
 	// 与 posts/[...slug].astro 保持一致：permalink 路由同样承载文章内系列卡；
-	// 功能关闭时不查集合、不构建上下文（零额外负担）
-	const seriesContexts = seriesConfig.enable
-		? buildSeriesContexts({
-				catalog: await getSeriesCatalog(),
-				posts: blogEntries.map((entry) => ({
-					slug: entry.id,
-					title: entry.data.title,
-					published: entry.data.published,
-					series: entry.data.series,
-					seriesOrder: entry.data.seriesOrder,
-				})),
-			})
-		: new Map<string, SeriesPostContext>();
+	// 两条链（列出版 / 全量）分别供公开文章与未列出文章使用；功能关闭时不查集合（零额外负担）
+	const seriesCatalog = seriesConfig.enable ? await getSeriesCatalog() : null;
+	const buildContexts = (
+		source: CollectionEntry<"posts">[],
+	): Map<string, SeriesPostContext> =>
+		seriesCatalog
+			? buildSeriesContexts({
+					catalog: seriesCatalog,
+					posts: source.map((entry) => ({
+						slug: entry.id,
+						title: entry.data.title,
+						published: entry.data.published,
+						series: entry.data.series,
+						seriesOrder: entry.data.seriesOrder,
+					})),
+				})
+			: new Map<string, SeriesPostContext>();
+	const seriesContextsFull = buildContexts(all);
+	const seriesContextsListed = buildContexts(listed);
 
 	const paths: {
 		params: { permalink: string };
 		props: {
 			entry: CollectionEntry<"posts">;
+			navigation: PostNavigation;
 			discovery: { related: PostForList[]; random: PostForList[] };
 			series: SeriesPostContext | null;
 		};
 	}[] = [];
 
-	for (const entry of blogEntries) {
+	for (const entry of all) {
 		let permalink: string | null = null;
 
 		if (hasCustomPermalink(entry)) {
@@ -108,25 +121,26 @@ export async function getStaticPaths() {
 		}
 
 		if (permalink) {
-			const current = discoveryCandidates.find(
-				(candidate) => candidate.slug === entry.id,
-			);
-			const discovery =
-				discoveryOptions && current
-					? discoverArticles(
-							current,
-							discoveryCandidates,
-							discoveryOptions.relatedCount,
-							discoveryOptions.randomCount,
-						)
-					: { related: [], random: [] };
+			const discovery = discoveryOptions
+				? discoverArticles(
+						{ slug: entry.id, data: entry.data },
+						discoveryCandidates,
+						discoveryOptions.relatedCount,
+						discoveryOptions.randomCount,
+					)
+				: { related: [], random: [] };
 
 			paths.push({
 				params: { permalink },
 				props: {
 					entry,
+					navigation: navigationForPost(entry, navigation),
 					discovery,
-					series: seriesContexts.get(entry.id) ?? null,
+					series:
+						(isHiddenPost(entry)
+							? seriesContextsFull
+							: seriesContextsListed
+						).get(entry.id) ?? null,
 				},
 			});
 		}
@@ -135,7 +149,8 @@ export async function getStaticPaths() {
 	return paths;
 }
 
-const { entry, discovery, series } = Astro.props;
+const { entry, navigation, discovery, series } = Astro.props;
+const hidden = isHiddenPost(entry);
 const seriesCardAtTop = seriesConfig.cardPosition !== "bottom";
 const isEncrypted = Boolean(
 	entry.data.password && entry.data.password.trim().length > 0,
@@ -222,6 +237,7 @@ const jsonLd = {
     {hasMath && <link slot="head" rel="stylesheet" data-swup-optional="math" href={overlayScrollbarsStylesheet} />}
     {markdownStylesheetAssets.map(({ pack, css }) => <style is:inline slot="head" data-swup-optional={pack} set:html={css}></style>)}
     <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)}></script>
+    {hidden && <meta slot="head" name="robots" content="noindex, nofollow" />}
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4">
 		<Card color="var(--card-bg)" radius="l" class="post-card z-10 px-6 md:px-9 pt-6 pb-4 relative w-full">
 			<!-- word count and reading time -->
@@ -248,7 +264,9 @@ const jsonLd = {
 			<!-- title -->
 			<div class="relative onload-animation">
 				<div
-					data-pagefind-body data-pagefind-weight="10" data-pagefind-meta="title"
+					data-pagefind-body={hidden ? undefined : true}
+					data-pagefind-weight={hidden ? undefined : "10"}
+					data-pagefind-meta={hidden ? undefined : "title"}
 					class="transition w-full block font-bold mb-3
 					text-3xl md:text-[2.25rem]/[2.75rem]
 					text-[var(--on-surface)]
@@ -318,7 +336,7 @@ const jsonLd = {
                     <Content />
                 </EncryptedContent>
             ) : (
-                <Markdown class="mb-6 onload-animation">
+                <Markdown class="mb-6 onload-animation" indexable={!hidden}>
                     <Content />
                 </Markdown>
             )}
@@ -377,31 +395,31 @@ const jsonLd = {
     )}
 
     <div class="flex flex-col md:flex-row justify-between mb-4 gap-4 overflow-hidden w-full">
-        {entry.data.nextSlug ? (
+        {navigation.next ? (
             <Card
-                href={entry.data.nextUrl || getPostUrlBySlug(entry.data.nextSlug)}
+                href={navigation.next.url}
                 color="var(--card-bg)"
                 radius="l"
                 class="post-nav post-nav--prev w-full font-bold h-[3.75rem] max-w-full px-4 !flex items-center !justify-start gap-4"
             >
                 <Icon icon="material-symbols:chevron-left-rounded" class="post-nav__arrow text-[2rem] text-[var(--primary)]" />
                 <div class="post-nav__title overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)]">
-                    {entry.data.nextTitle}
+                    {navigation.next.title}
                 </div>
             </Card>
         ) : (
             <div class="w-full"></div>
         )}
 
-        {entry.data.prevSlug ? (
+        {navigation.prev ? (
             <Card
-                href={entry.data.prevUrl || getPostUrlBySlug(entry.data.prevSlug)}
+                href={navigation.prev.url}
                 color="var(--card-bg)"
                 radius="l"
                 class="post-nav post-nav--next w-full font-bold h-[3.75rem] max-w-full px-4 !flex items-center !justify-end gap-4"
             >
                 <div class="post-nav__title overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)]">
-                    {entry.data.prevTitle}
+                    {navigation.prev.title}
                 </div>
                 <Icon icon="material-symbols:chevron-right-rounded" class="post-nav__arrow text-[2rem] text-[var(--primary)]" />
             </Card>

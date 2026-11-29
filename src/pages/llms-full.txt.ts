@@ -1,4 +1,4 @@
-import { getSortedPosts } from "@utils/content-utils";
+import { getListedPosts } from "@utils/content-utils";
 import { generateLlmsFullTxt } from "@utils/llms-utils";
 import { isEncryptedPost } from "@utils/post-encryption";
 import type { APIContext, APIRoute } from "astro";
@@ -14,7 +14,8 @@ export const GET: APIRoute = async (context: APIContext) => {
 		siteConfig.site ??
 		"https://shirone.mysqil.com"
 	).replace(/\/$/, "");
-	const allPosts = await getSortedPosts();
+	// 列出版：未列出（hidden）文章不进 llms-full.txt
+	const allPosts = await getListedPosts();
 
 	// 严格安全与隐私过滤：排除加密文章、草稿以及黑名单标签/分类
 	const publicPosts = allPosts.filter((post) => {

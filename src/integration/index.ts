@@ -41,6 +41,7 @@ import {
 	type OverrideRegistryRef,
 } from "./resolve/registry.ts";
 import { collectRoutes, filterRoutes } from "./routes.ts";
+import { sitemapNoIndexExclusion } from "./sitemap.ts";
 import type { ResolvedShironesPaths, ShironesOptions } from "./types.ts";
 import {
 	reportPeerViolations,
@@ -402,6 +403,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 								{
 									umamiConfig,
 									umamiEnabled,
+									base: siteConfig?.base ?? "/",
 								},
 								registryRef,
 							);
@@ -684,7 +686,12 @@ type ConfigCommand = Parameters<
 async function createBundledIntegrations(
 	paths: ResolvedShironesPaths,
 	command: ConfigCommand,
-	options: { umamiConfig: { shareUrl: string }; umamiEnabled: boolean },
+	options: {
+		umamiConfig: { shareUrl: string };
+		umamiEnabled: boolean;
+		/** 部署子路径，用于把 sitemap 的绝对 URL 映射回产物路径 */
+		base: string;
+	},
 	registryRef?: { overrides: Map<string, string> },
 ) {
 	const [
@@ -786,6 +793,10 @@ async function createBundledIntegrations(
 			// sitemap.xml, which is what the source config has always filtered.
 			filter: (page: string) => sitemapFilter(page),
 		}),
+		// Must stay *after* `sitemap()`: it reads back the generated XML, and
+		// `astro:build:done` hooks run in integration order. Pages that declare
+		// `noindex` (unlisted posts) are dropped from the sitemap there.
+		sitemapNoIndexExclusion({ base: options.base }),
 		mdx(mdxOptions),
 	];
 }

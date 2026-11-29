@@ -152,7 +152,7 @@ draft: false
 ---
 ```
 
-常用可选字段包括 `updated`、`pinned`、`comment`、`lang`、`encrypted`、`password`、`passwordHint` 和 `hideHomeContent`。图片可以使用远程 URL、从 `public/` 开始的绝对路径，或相对于文章文件的路径。
+常用可选字段包括 `updated`、`pinned`、`hidden`、`comment`、`lang`、`encrypted`、`password`、`passwordHint` 和 `hideHomeContent`。`hidden: true` 会让文章不进入任何列表入口（首页、归档、系列、订阅源、站内搜索、sitemap），但页面照常生成、用链接仍可访问；详见 [未列出文章](./docs/hidden-posts.md)。图片可以使用远程 URL、从 `public/` 开始的绝对路径，或相对于文章文件的路径。
 
 ## 常用命令
 
