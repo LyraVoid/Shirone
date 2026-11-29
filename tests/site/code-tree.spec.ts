@@ -468,4 +468,63 @@ test.describe("Markdown interactive code trees", () => {
 		expect(layout.contentRect?.bottom).toBeCloseTo(layout.bodyBottom, 1);
 		expect(layout.contentMaxHeight).toBe("none");
 	});
+
+	test("dismisses the expanded modal on swup navigation", async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		const codeTrees = await openPost(page);
+		await page.waitForFunction(() => Boolean(window.swup?.hooks));
+		const trigger = codeTrees.first().locator(".m3-code-tree__expand-btn");
+		const dialog = page.locator("dialog.m3-code-tree-dialog");
+		await expect(async () => {
+			if (!(await dialog.isVisible())) await trigger.click();
+			await expect(dialog).toBeVisible({ timeout: 500 });
+		}).toPass({ timeout: 10_000 });
+		await page.evaluate(() => {
+			(
+				window as Window & { codeTreeNavigationDocument?: boolean }
+			).codeTreeNavigationDocument = true;
+			void window.swup?.navigate("/");
+		});
+		await expect(page.locator("#swup-container")).toHaveAttribute(
+			"data-current-page",
+			"home",
+		);
+		expect(
+			await page.evaluate(
+				() =>
+					(window as Window & { codeTreeNavigationDocument?: boolean })
+						.codeTreeNavigationDocument,
+			),
+		).toBe(true);
+		await expect(dialog).toHaveCount(0);
+		await expect
+			.poll(() => page.evaluate(() => getComputedStyle(document.body).overflow))
+			.not.toBe("hidden");
+	});
+
+	test("reopening during the close animation keeps the modal usable", async ({
+		page,
+	}) => {
+		const codeTrees = await openPost(page);
+		const firstTree = codeTrees.first();
+		const expandBtn = firstTree.locator(".m3-code-tree__expand-btn");
+		await expandBtn.click();
+		const dialog = page.locator("dialog.m3-code-tree-dialog");
+		await expect(dialog).toBeVisible();
+
+		await dialog.evaluate((element) => {
+			element.dispatchEvent(new Event("cancel", { cancelable: true }));
+			element
+				.querySelector<HTMLButtonElement>(".m3-code-tree__expand-btn")
+				?.click();
+			element.dispatchEvent(new Event("animationend"));
+		});
+
+		await expect(dialog).toBeVisible();
+		await expect(dialog.locator(".m3-code-tree")).toBeVisible();
+
+		await page.keyboard.press("Escape");
+		await expect(dialog).toHaveCount(0);
+		await expect(firstTree).toBeVisible();
+	});
 });

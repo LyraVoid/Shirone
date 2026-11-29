@@ -106,11 +106,11 @@ function switchCodeTreeFile(
 	}
 }
 
-function closeCodeTreeModal(): void {
+function closeCodeTreeModal(immediate = false): void {
 	if (!activeModalDialog) return;
-
 	const dialog = activeModalDialog;
 	const restoreDom = () => {
+		if (activeModalDialog !== dialog) return;
 		if (mountedCodeTree && originalCodeTreePlaceholder?.parentNode) {
 			originalCodeTreePlaceholder.parentNode.replaceChild(
 				mountedCodeTree,
@@ -136,7 +136,7 @@ function closeCodeTreeModal(): void {
 		lastFocusedExpandBtn = null;
 	};
 
-	if (prefersReducedMotion()) {
+	if (immediate || prefersReducedMotion()) {
 		restoreDom();
 	} else {
 		dialog.classList.add("closing");
@@ -155,7 +155,7 @@ function openCodeTreeModal(
 	triggerBtn: HTMLButtonElement,
 ): void {
 	if (activeModalDialog) {
-		closeCodeTreeModal();
+		closeCodeTreeModal(true);
 	}
 
 	lastFocusedExpandBtn = triggerBtn;
@@ -163,7 +163,9 @@ function openCodeTreeModal(
 	// Create dialog element within .custom-md wrapper to retain markdown styles
 	const dialog = document.createElement("dialog");
 	dialog.className = "m3-code-tree-dialog custom-md";
-	dialog.setAttribute("aria-label", "Expanded Code Tree");
+	const label =
+		triggerBtn.dataset.expandLabel ?? triggerBtn.getAttribute("aria-label");
+	if (label) dialog.setAttribute("aria-label", label);
 
 	// Move DOM node into dialog with placeholder anchor for restoration
 	originalCodeTreePlaceholder = createCodeTreePlaceholder(codeTree);
@@ -208,6 +210,7 @@ export function initCodeTrees(): void {
 	if (typeof document === "undefined") return;
 	if (codeTreesInitialized) return;
 	codeTreesInitialized = true;
+	document.addEventListener("swup:visit:start", () => closeCodeTreeModal(true));
 
 	// Delegated click handler
 	document.addEventListener("click", (event) => {
@@ -222,7 +225,10 @@ export function initCodeTrees(): void {
 			const codeTree = expandBtn.closest<HTMLElement>(".m3-code-tree");
 			if (!codeTree) return;
 
-			if (activeModalDialog?.contains(expandBtn)) {
+			if (
+				activeModalDialog?.contains(expandBtn) &&
+				!activeModalDialog.classList.contains("closing")
+			) {
 				closeCodeTreeModal();
 			} else {
 				openCodeTreeModal(codeTree, expandBtn);
