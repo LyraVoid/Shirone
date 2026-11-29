@@ -169,6 +169,6 @@ const softCategory = !isHome && !isArchive && postCategory ? postCategory : "";
 	} else {
 		document.addEventListener("swup:enable", () => {
 			window.swup?.hooks.on("content:replace", syncCategoryBar);
-		});
+		}, { once: true });
 	}
 </script>
