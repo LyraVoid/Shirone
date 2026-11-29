@@ -322,7 +322,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 				const umamiConfig = umamiModule.umamiConfig as { shareUrl: string };
 				const resolveUmamiOptions = umamiModule.resolveUmamiOptions as (
 					c: unknown,
-				) => unknown;
+				) => { shareUrl?: string } | null;
 
 				const musicWidgetEnabled = Boolean(
 					sidebarConfig?.enable &&
@@ -332,7 +332,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 				);
 				const musicEnabled =
 					musicWidgetEnabled && resolveMusicOptions(musicConfig) !== null;
-				const umamiEnabled = resolveUmamiOptions(umamiConfig) !== null;
+				const umamiShareUrl = resolveUmamiOptions(umamiConfig)?.shareUrl;
 
 				// ── 2. Watch config files so the dev server restarts on edits ───
 				if (command === "dev" && existsSync(paths.configDir)) {
@@ -401,8 +401,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 								paths,
 								command,
 								{
-									umamiConfig,
-									umamiEnabled,
+									umamiShareUrl,
 									base: siteConfig?.base ?? "/",
 								},
 								registryRef,
@@ -689,8 +688,7 @@ async function createBundledIntegrations(
 	paths: ResolvedShironesPaths,
 	command: ConfigCommand,
 	options: {
-		umamiConfig: { shareUrl: string };
-		umamiEnabled: boolean;
+		umamiShareUrl?: string;
 		/** 部署子路径，用于把 sitemap 的绝对 URL 映射回产物路径 */
 		base: string;
 	},
@@ -713,10 +711,10 @@ async function createBundledIntegrations(
 		import("@expressive-code/plugin-collapsible-sections"),
 		import("@expressive-code/plugin-line-numbers"),
 	]);
-	const oddmiscIntegration = options.umamiEnabled
+	const oddmiscIntegration = options.umamiShareUrl
 		? (await import("oddmisc/astro")).oddmisc({
 				umami: {
-					shareUrl: options.umamiConfig.shareUrl,
+					shareUrl: options.umamiShareUrl,
 				},
 			})
 		: null;
