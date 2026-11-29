@@ -10,6 +10,7 @@ import {
 	readdirSync,
 	readFileSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
@@ -198,6 +199,23 @@ test("init rejects invalid manifest fields before scaffolding or updating", (t) 
 		assert.deepEqual(readdirSync(fixture.project, { recursive: true }), before);
 		assert.equal(readFileSync(manifest, "utf8"), source);
 	}
+});
+
+test("init leaves custom assets and starter-looking files outside the project alone", (t) => {
+	const fixture = createFixture();
+	t.after(() => fixture.cleanup());
+	const custom = join(fixture.project, "src/assets/astro.svg");
+	const shared = join(fixture.project, "..", "shared");
+	mkdirSync(dirname(custom), { recursive: true });
+	mkdirSync(shared);
+	writeFileSync(custom, "<svg>custom</svg>");
+	writeFileSync(join(shared, "index.astro"), "Welcome");
+	symlinkSync(shared, join(fixture.project, "src/pages"), "junction");
+	const result = fixture.runInit();
+	assert.equal(result.status, 0, result.stderr);
+	assert.equal(readFileSync(custom, "utf8"), "<svg>custom</svg>");
+	assert.equal(readFileSync(join(shared, "index.astro"), "utf8"), "Welcome");
+	assert.ok(!existsSync(join(fixture.project, ".shirones-backup")));
 });
 
 test("init creates a new ESM package manifest for an empty project", (t) => {

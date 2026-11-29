@@ -15,17 +15,28 @@
  */
 
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import {
 	cp,
+	lstat,
 	mkdir,
 	readdir,
 	readFile,
+	realpath,
 	rename,
 	writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import {
+	basename,
+	dirname,
+	isAbsolute,
+	join,
+	relative,
+	resolve,
+	sep,
+} from "node:path";
 import { fileURLToPath } from "node:url";
 // Shared with `src/integration/verify-peers.ts`. See `version-range.mjs`
 // for why it is a `.mjs` and not a `.ts`.
@@ -1156,21 +1167,42 @@ async function ensureAstroConfig(packageName, { force }) {
  * theme's own layout. None of it is content the user wrote, but we move rather
  * than delete.
  */
+const STARTER_ASSET_DIGESTS = new Map([
+	[
+		"src/assets/astro.svg",
+		"f6acc666531071302a93230b4d36ada513eb3743e5550e136caffb3bb6c50105",
+	],
+	[
+		"src/assets/background.svg",
+		"a2c94dccaf7921a18dcacdbc39137955c827d60befc9490fdbc838fc090ecd84",
+	],
+]);
+
 async function clearStarterFiles() {
 	const suspects = [
 		"src/pages/index.astro",
 		"src/components/Welcome.astro",
 		"src/layouts/Layout.astro",
-		"src/assets/astro.svg",
-		"src/assets/background.svg",
+		...STARTER_ASSET_DIGESTS.keys(),
 	];
 
+	const projectRoot = await realpath(CWD);
 	const moved = [];
 	for (const relativePath of suspects) {
 		const file = join(CWD, relativePath);
 		if (!existsSync(file)) continue;
+		if (!(await lstat(file)).isFile()) continue;
+		const actual = relative(projectRoot, await realpath(file));
+		if (actual === ".." || actual.startsWith(`..${sep}`) || isAbsolute(actual))
+			continue;
 
-		if (relativePath.endsWith(".astro")) {
+		const starterDigest = STARTER_ASSET_DIGESTS.get(relativePath);
+		if (starterDigest) {
+			const digest = createHash("sha256")
+				.update((await readFile(file, "utf8")).replaceAll("\r\n", "\n"))
+				.digest("hex");
+			if (digest !== starterDigest) continue;
+		} else {
 			const contents = await readFile(file, "utf8");
 			const isStarter =
 				contents.includes("Welcome") || contents.includes("astro.build");
