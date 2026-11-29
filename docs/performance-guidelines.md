@@ -76,6 +76,9 @@ Shirone 遵循 **「内容先行、布局稳定、平滑渐显、按需水合、
   本地文本。取到歌曲的请求总会覆盖这份记录，不存在“够新就不请求”的规则。
   完全不需要该行为时（例如只用本地曲目），把它设为 `false` 即可换回零网络构建。
 - **零额外负担落地**：第三方 widget（如评论、播放器）必须通过动态加载或条件构建插件接入。
+- **大型第三方库不重复打包**：Mermaid 使用它自带的浏览器构建，生产构建时原样复制到资源目录，
+  不经 Vite 打包压缩（`src/integration/vite/mermaid-vendor.ts`，说明见
+  `docs/markdown-on-demand-loading.md`）。新增同量级的库时优先考虑同样的做法。
 - **首屏脚本只带当前站点用得到的部分**：
   - 界面文案：生产构建只打包 `siteConfig.lang` 对应的那一份词典（`src/integration/vite/active-locale.ts`
     在构建时替换 `src/i18n/active-locale.ts`）；`astro dev` 与非 Vite 环境仍可使用全部 10 份。

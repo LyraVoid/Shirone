@@ -49,6 +49,12 @@ import {
 import { shironesActiveLocale } from "./vite/active-locale.ts";
 import { shironesFallbackResolver } from "./vite/fallback-resolver.ts";
 import { shironesIconRegeneration } from "./vite/icon/regeneration.ts";
+import {
+	copyMermaidVendor,
+	type MermaidVendorTarget,
+	resolveMermaidVendor,
+	shironesMermaidVendor,
+} from "./vite/mermaid-vendor.ts";
 import { shironesOverlay } from "./vite/overlay.ts";
 import { shironesSsrNodeShims } from "./vite/ssr-node-shims.ts";
 import { shironesThumbnailsRegeneration } from "./vite/thumbnails/regeneration.ts";
@@ -171,6 +177,11 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 	const registryRef: OverrideRegistryRef = { overrides: new Map() };
 	// What the project's plugin scripts registered; read again at build:done.
 	let plugins: PluginContributions = emptyContributions();
+	// Mermaid's browser build, published as static files by production builds
+	// (see vite/mermaid-vendor.ts). `assetTarget` is filled in at config:done,
+	// once every integration has had its say on the Astro config.
+	const mermaidVendor = resolveMermaidVendor();
+	let assetTarget: MermaidVendorTarget = { base: "/", assets: "_astro" };
 
 	return {
 		name: "shirones",
@@ -442,6 +453,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 									]),
 							shironesFallbackResolver(paths),
 							shironesActiveLocale(paths, siteConfig?.lang),
+							shironesMermaidVendor(paths, mermaidVendor, () => assetTarget),
 							shironesIconRegeneration(paths, logger, [
 								...Object.values(options.components ?? {}).map((target) =>
 									resolve(paths.projectRoot, target),
@@ -552,7 +564,27 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 				});
 			},
 
+			"astro:config:done": ({ config }) => {
+				assetTarget = {
+					base: config.base,
+					assets: config.build.assets,
+					assetsPrefix: config.build.assetsPrefix,
+				};
+			},
+
 			"astro:build:done": async ({ dir, logger }) => {
+				// Before the plugin scripts and the search index, so both see
+				// the output as it will be deployed.
+				if (mermaidVendor) {
+					const count = await copyMermaidVendor(
+						mermaidVendor,
+						join(fileURLToPath(dir), assetTarget.assets),
+					);
+					logger.info(
+						`mermaid ${mermaidVendor.version}: published ${count} prebuilt files`,
+					);
+				}
+
 				// Plugin scripts first, so a script that rewrites the output is
 				// indexed as it left it. A failing handler fails the build.
 				for (const { plugin, handler } of plugins.buildDone) {
