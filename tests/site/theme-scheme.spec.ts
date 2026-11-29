@@ -1,5 +1,31 @@
 import { expect, test } from "@playwright/test";
 
+test("display settings still initialize when browser storage is blocked", async ({
+	page,
+}) => {
+	const errors: string[] = [];
+	page.on("pageerror", (error) => errors.push(error.stack ?? error.message));
+	await page.addInitScript(() => {
+		Object.defineProperty(window, "localStorage", {
+			get() {
+				throw new Error("storage blocked by test");
+			},
+		});
+	});
+	await page.goto("/");
+	await page.locator("#display-settings-switch").click();
+	await expect(
+		page.locator("#display-setting .m3-style-cell__dot").first(),
+	).toHaveAttribute("style", /background:\s*(#|rgb)/);
+	expect(
+		errors.filter(
+			(error) =>
+				error.includes("storage blocked by test") &&
+				!error.includes("astro/runtime/client/dev-toolbar/"),
+		),
+	).toEqual([]);
+});
+
 /**
  * The site-default scheme ships as static CSS (Layout.astro), so a visitor on
  * the default hue/style/spec must never get inline `--mc-*` overrides — not even

@@ -6,6 +6,7 @@ import {
 	type McStyle,
 } from "@utils/mc-types";
 import { getDefaultSpec, getDefaultStyle, siteConfig } from "@/config";
+import { readPreference, writePreference } from "./preferences-storage";
 
 export const STYLE_KEY = "mc-style";
 export const SPEC_KEY = "mc-spec";
@@ -81,22 +82,22 @@ export function isMcSpec(v: string): v is McSpec {
 }
 
 export function getStyle(): McStyle {
-	const stored = localStorage.getItem(STYLE_KEY);
+	const stored = readPreference(STYLE_KEY);
 	return stored && isMcStyle(stored) ? stored : (getDefaultStyle() as McStyle);
 }
 
 export function getSpec(): McSpec {
-	const stored = localStorage.getItem(SPEC_KEY);
+	const stored = readPreference(SPEC_KEY);
 	return stored && isMcSpec(stored) ? stored : (getDefaultSpec() as McSpec);
 }
 
 export function setStyle(style: McStyle): void {
-	localStorage.setItem(STYLE_KEY, style);
+	writePreference(STYLE_KEY, style);
 	applyCurrentScheme();
 }
 
 export function setSpec(spec: McSpec): void {
-	localStorage.setItem(SPEC_KEY, spec);
+	writePreference(SPEC_KEY, spec);
 	applyCurrentScheme();
 }
 
@@ -157,7 +158,7 @@ interface SchemeCache {
 function readSchemeCache(key: string): SchemeCache {
 	try {
 		const stored = JSON.parse(
-			localStorage.getItem(SCHEME_CACHE_KEY) ?? "null",
+			readPreference(SCHEME_CACHE_KEY) ?? "null",
 		) as SchemeCache | null;
 		if (stored?.v === SCHEME_CACHE_VERSION && stored.key === key) return stored;
 	} catch {
@@ -167,11 +168,7 @@ function readSchemeCache(key: string): SchemeCache {
 }
 
 function writeSchemeCache(cache: SchemeCache): void {
-	try {
-		localStorage.setItem(SCHEME_CACHE_KEY, JSON.stringify(cache));
-	} catch {
-		// Storage full or blocked: the scheme is recomputed on the next load.
-	}
+	writePreference(SCHEME_CACHE_KEY, JSON.stringify(cache));
 }
 
 function toSchemeVars(scheme: McScheme): SchemeVars {

@@ -98,7 +98,8 @@ activate-post-grid()
 (function () {
 	var el = document.getElementById("post-list");
 	if (!el) return;
-	var m = localStorage.getItem("post-list-mode");
+	let m;
+	try { m = localStorage.getItem("post-list-mode"); } catch { return; }
 	if (m !== "list" && m !== "grid") return;
 	if (m !== el.getAttribute("data-layout-mode")) {
 		el.classList.remove("m3e-post-list--list", "m3e-post-list--grid");

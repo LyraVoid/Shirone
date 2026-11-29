@@ -9,10 +9,12 @@
  *   从旧位置平移到新位置（transform-only 的 FLIP，M3E Expressive 的
  *   「切换即动效」表达），prefers-reduced-motion 时直接跳变。
  */
+
 import { postListConfig } from "@/config/postListConfig";
 import type { PostListMode } from "@/types/postListConfig";
 import { packMasonry, setupMasonry } from "./masonry";
 import { flipFromRect, prefersReducedMotion } from "./motion";
+import { readPreference, writePreference } from "./preferences-storage";
 
 const MODE_KEY = "post-list-mode";
 
@@ -31,13 +33,12 @@ export function defaultMode(): PostListMode {
 
 /** 访客偏好：localStorage 无有效值时回退站点默认 */
 export function getStoredMode(): PostListMode {
-	const value =
-		typeof localStorage === "undefined" ? null : localStorage.getItem(MODE_KEY);
+	const value = readPreference(MODE_KEY);
 	return value === "list" || value === "grid" ? value : defaultMode();
 }
 
 export function storeMode(mode: PostListMode): void {
-	localStorage.setItem(MODE_KEY, mode);
+	writePreference(MODE_KEY, mode);
 }
 
 function setModeClasses(container: HTMLElement, mode: PostListMode): void {
