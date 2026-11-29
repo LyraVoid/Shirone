@@ -301,6 +301,31 @@ async function ensurePnpmWorkspace() {
 	log.ok("pnpm-workspace.yaml");
 }
 
+async function readProjectManifest() {
+	let source;
+	try {
+		source = await readFile(join(CWD, "package.json"), "utf8");
+	} catch (error) {
+		if (error.code === "ENOENT") return null;
+		throw error;
+	}
+	let pkg;
+	try {
+		pkg = JSON.parse(source);
+	} catch (error) {
+		throw new Error(`Invalid package.json: ${error.message}`);
+	}
+	const isObject = (value) =>
+		value !== null && typeof value === "object" && !Array.isArray(value);
+	if (!isObject(pkg)) throw new Error("package.json must contain an object");
+	for (const key of ["scripts", "dependencies", "devDependencies"]) {
+		if (pkg[key] != null && !isObject(pkg[key])) {
+			throw new Error(`package.json ${key} must be an object`);
+		}
+	}
+	return pkg;
+}
+
 async function ensurePackageJson(
 	packageName,
 	{ syncPackageManager = false } = {},
@@ -312,7 +337,8 @@ async function ensurePackageJson(
 	// A completely empty directory has no package.json at all. Write a minimal
 	// one so a single `pnpm install` pulls in astro, the theme and its peer
 	// dependencies — no `pnpm create astro` starter needed beforehand.
-	if (!existsSync(pkgPath)) {
+	const pkg = await readProjectManifest();
+	if (!pkg) {
 		const version = await readPackageVersion();
 		const dependencies = {
 			astro: peers.astro ?? "^7.0.0",
@@ -343,7 +369,6 @@ async function ensurePackageJson(
 		return [packageName, ...Object.keys(dependencies)];
 	}
 
-	const pkg = JSON.parse(await readFile(pkgPath, "utf8"));
 	pkg.scripts ??= {};
 	pkg.dependencies ??= {};
 	pkg.devDependencies ??= {};
@@ -1635,12 +1660,14 @@ async function init(args) {
 	// Validate user JSONC before any scaffold or backup changes, so a malformed
 	// config cannot leave the project half-initialised.
 	await validateExistingTsConfig();
+	const initialized = existsSync(join(CWD, CONTENT_ROOT)) && !force;
+	if (!initialized || apply) await readProjectManifest();
 
 	// Already initialised? Report drift from the template instead of
 	// re-scaffolding; `--update` repairs the safe bits (never overwrites the
 	// user's files). `--public` on its own only re-adds static assets;
 	// combined with `--update` it does both.
-	if (existsSync(join(CWD, CONTENT_ROOT)) && !force) {
+	if (initialized) {
 		if (restorePublic && !apply) {
 			await restorePublicAssets();
 			return;

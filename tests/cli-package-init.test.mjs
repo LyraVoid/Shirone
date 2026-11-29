@@ -7,6 +7,7 @@ import {
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	rmSync,
 	writeFileSync,
@@ -167,6 +168,31 @@ function createFixture({
 		},
 	};
 }
+
+test("init rejects invalid manifest fields before scaffolding or updating", (t) => {
+	for (const [args, field] of [
+		[[], "scripts"],
+		[["--update"], "dependencies"],
+		[["--force"], "devDependencies"],
+	]) {
+		const fixture = createFixture();
+		t.after(() => fixture.cleanup());
+		const manifest = join(fixture.project, "package.json");
+		const pkg = JSON.parse(readFileSync(manifest, "utf8"));
+		pkg[field] = "invalid";
+		const source = JSON.stringify(pkg);
+		writeFileSync(manifest, source);
+		if (args.length) mkdirSync(join(fixture.project, "shirones"));
+		const before = readdirSync(fixture.project, { recursive: true });
+		const result = fixture.runCli(["init", ...args]);
+		assert.equal(result.status, 1, result.stderr);
+		assert.ok(
+			result.stderr.includes(`package.json ${field} must be an object`),
+		);
+		assert.deepEqual(readdirSync(fixture.project, { recursive: true }), before);
+		assert.equal(readFileSync(manifest, "utf8"), source);
+	}
+});
 
 test("init creates a new ESM package manifest for an empty project", (t) => {
 	const fixture = createFixture({
