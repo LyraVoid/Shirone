@@ -130,7 +130,7 @@ test.describe("Site TOC", () => {
 		await expect(items.last()).toHaveClass(/m3-blog-toc__item--active/);
 	});
 
-	test("re-initialization does not stack anchor listeners (F-27)", async ({
+	test("re-initialization does not stack anchor listeners", async ({
 		page,
 	}) => {
 		await page.goto("/posts/guide/", { waitUntil: "networkidle" });

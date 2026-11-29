@@ -1,14 +1,19 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-
-import { CodeTreeComponent } from "../../../../src/plugins/markdown/containers/rehype-code-tree.mjs";
-import { scanLocalDirectory } from "../../../../src/plugins/markdown/code/remark-code-tree.mjs";
-import { siteMarkdownProcessor } from "../../../../src/utils/markdown-processor.mjs";
 import { h } from "hastscript";
+import { scanLocalDirectory } from "../../../../src/plugins/markdown/code/remark-code-tree.mjs";
+import { CodeTreeComponent } from "../../../../src/plugins/markdown/containers/rehype-code-tree.mjs";
+import { siteMarkdownProcessor } from "../../../../src/utils/markdown-processor.mjs";
 
 const renderer = await siteMarkdownProcessor.createRenderer({});
 
@@ -184,22 +189,20 @@ const LABELS = {
 	"label-default-title": "PROJ",
 };
 
-test("F-5: pairs panels with code children by data-file-index, not position", () => {
+test("pairs panels with code children by data-file-index, not position", () => {
 	const child = (index, filePath, text) =>
-		h(
-			"pre",
-			{ "data-file-index": String(index), "data-file-path": filePath },
-			[h("code", {}, text)],
-		);
+		h("pre", { "data-file-index": String(index), "data-file-path": filePath }, [
+			h("code", {}, text),
+		]);
 	const files = JSON.stringify([
 		{ path: "src/a.ts", index: 0 },
 		{ path: "src/b.ts", index: 1 },
 	]);
 	// children deliberately reversed relative to the declared files order
-	const tree = CodeTreeComponent(
-		{ files, ...LABELS },
-		[child(1, "src/b.ts", "BBB"), child(0, "src/a.ts", "AAA")],
-	);
+	const tree = CodeTreeComponent({ files, ...LABELS }, [
+		child(1, "src/b.ts", "BBB"),
+		child(0, "src/a.ts", "AAA"),
+	]);
 	const panels = collectNodes(tree).filter((node) =>
 		node.properties?.className?.includes("m3-code-tree__panel"),
 	);
@@ -210,19 +213,22 @@ test("F-5: pairs panels with code children by data-file-index, not position", ()
 	assert.equal(textFor("src/b.ts"), "BBB");
 });
 
-test("F-5: falls back to data-file-path pairing when a code child has no index", () => {
-	const files = JSON.stringify([{ path: "src/only.ts", index: 0 }]);
-	const tree = CodeTreeComponent(
-		{ files, ...LABELS },
-		[h("pre", { "data-file-path": "src/only.ts" }, [h("code", {}, "ONLY")])],
-	);
-	const panel = collectNodes(tree).find((node) =>
+test("pairs path-only code blocks even when reordered", () => {
+	const files = JSON.stringify([
+		{ path: "src/a.ts", index: 0 },
+		{ path: "src/b.ts", index: 1 },
+	]);
+	const tree = CodeTreeComponent({ files, ...LABELS }, [
+		h("pre", { "data-file-path": "src/b.ts" }, [h("code", {}, "BBB")]),
+		h("pre", { "data-file-path": "src/a.ts" }, [h("code", {}, "AAA")]),
+	]);
+	const panels = collectNodes(tree).filter((node) =>
 		node.properties?.className?.includes("m3-code-tree__panel"),
 	);
-	assert.equal(textOf(panel), "ONLY");
+	assert.deepEqual(panels.map(textOf), ["AAA", "BBB"]);
 });
 
-test("F-112: code tree aria labels come from i18n, no hardcoded Chinese", async () => {
+test("code tree aria labels come from i18n, no hardcoded Chinese", async () => {
 	const html = await render(
 		`:::code-tree\n\`\`\`ts title="src/a.ts"\nconst a = 1;\n\`\`\`\n:::`,
 	);
@@ -235,20 +241,17 @@ test("F-112: code tree aria labels come from i18n, no hardcoded Chinese", async 
 	assert.match(html, /aria-label="File navigation"/);
 	assert.match(html, /<span class="m3-code-tree__title">Project<\/span>/);
 });
-test("F-5: without attributes (real Astro pipeline), pre children pair positionally and prose is skipped", () => {
+test("without attributes (real Astro pipeline), pre children pair positionally and prose is skipped", () => {
 	const files = JSON.stringify([
 		{ path: "src/a.ts", index: 0 },
 		{ path: "src/b.ts", index: 1 },
 	]);
 	// Astro 的处理器把代码块渲染成无属性的 pre，容器里可能夹带散文段落
-	const tree = CodeTreeComponent(
-		{ files, ...LABELS },
-		[
-			h("p", {}, [h("text", {}, "intro prose")]),
-			h("pre", {}, [h("code", {}, "AAA")]),
-			h("pre", {}, [h("code", {}, "BBB")]),
-		],
-	);
+	const tree = CodeTreeComponent({ files, ...LABELS }, [
+		h("p", {}, [h("text", {}, "intro prose")]),
+		h("pre", {}, [h("code", {}, "AAA")]),
+		h("pre", {}, [h("code", {}, "BBB")]),
+	]);
 	const panels = collectNodes(tree).filter((node) =>
 		node.properties?.className?.includes("m3-code-tree__panel"),
 	);
@@ -258,7 +261,7 @@ test("F-5: without attributes (real Astro pipeline), pre children pair positiona
 	assert.equal(textFor("src/a.ts"), "AAA");
 	assert.equal(textFor("src/b.ts"), "BBB");
 });
-test("F-112: every locale defines the code tree label keys", () => {
+test("every locale defines the code tree label keys", () => {
 	const dir = fileURLToPath(
 		new URL("../../../../src/i18n/languages/", import.meta.url),
 	);

@@ -169,21 +169,14 @@ function renderNav(tree, iconMode, title, labels) {
 }
 
 function renderPanels(files, codeChildren, activePath, title, labels) {
-	// 配对策略（重要）：remark 会在每个代码块的 mdast data 上写入
-	// data-file-index / data-file-path（见 src/plugins/markdown/code/remark-code-tree.mjs），
-	// 但这些属性并不会随 Astro 的 Markdown 处理器传到这里——实测到达组件的
-	// 直接子元素是不带任何属性的裸 pre。因此：
-	//   1. 若子元素确实带索引/路径属性（单元测试、其他处理器管线），按
-	//      索引优先、路径回退配对，可容忍子元素与 files 声明顺序不一致；
-	//   2. 否则退回按 pre 元素位置配对。这在真实管线上是正确的：remark
-	//      构建 files[] 与遍历代码子节点用的是同一次循环，files[i].index ===
-	//      第 i 个代码块的位置；只需过滤掉容器里夹带的散文段落，避免整体错位。
-	// hast 属性键为驼峰（dataFileIndex），兼容连字符原始拼写。
+	// Astro can strip the file attributes, so unmarked pre elements keep their source order.
 	const childAttr = (child, name) =>
 		child.properties?.[name] ??
 		child.properties?.[name.replace(/-([a-z])/g, (_, c) => c.toUpperCase())];
-	const hasIndexedChildren = codeChildren.some(
-		(child) => childAttr(child, "data-file-index") !== undefined,
+	const hasFileAttributes = codeChildren.some(
+		(child) =>
+			childAttr(child, "data-file-index") !== undefined ||
+			childAttr(child, "data-file-path") !== undefined,
 	);
 	const codeBlocks = codeChildren.filter(
 		(child) =>
@@ -192,7 +185,7 @@ function renderPanels(files, codeChildren, activePath, title, labels) {
 	);
 	const remaining = [...codeBlocks];
 	const pickChild = (file, cleanPath) => {
-		if (hasIndexedChildren) {
+		if (hasFileAttributes) {
 			let at = remaining.findIndex(
 				(child) =>
 					String(childAttr(child, "data-file-index")) === String(file.index),
@@ -274,7 +267,6 @@ export function CodeTreeComponent(properties, children) {
 	const title = resolveTitle(properties?.title);
 	const height = resolveHeight(properties?.height);
 	const iconMode = resolveIconMode(properties?.icon);
-	// 无障碍标签由 markdown-processor 注入（i18n），此处仅为独立调用兜底
 	const labels = {
 		nav: properties?.["label-nav"] ?? "File navigation",
 		content: properties?.["label-content"] ?? "Code content",

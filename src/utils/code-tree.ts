@@ -7,8 +7,6 @@ let lastFocusedExpandBtn: HTMLElement | null = null;
 let originalCodeTreePlaceholder: HTMLDivElement | null = null;
 let mountedCodeTree: HTMLElement | null = null;
 let unlockPageScroll: (() => void) | null = null;
-let modalNavigateDismiss: (() => void) | null = null;
-let modalDismissStop: (() => void) | null = null;
 
 function setExpandButtonState(
 	button: HTMLButtonElement,
@@ -112,19 +110,7 @@ function closeCodeTreeModal(immediate = false): void {
 	if (!activeModalDialog) return;
 	const dialog = activeModalDialog;
 	const restoreDom = () => {
-		// 关闭动画期间又打开了新弹窗时，共享状态已归新弹窗所有；
-		// 这里只丢弃这段延迟回调所属的旧 dialog，绝不清全局状态。
-		if (activeModalDialog !== dialog) {
-			if (dialog.open) dialog.close();
-			dialog.remove();
-			return;
-		}
-		if (modalNavigateDismiss) {
-			window.swup?.hooks.off?.("visit:start", modalNavigateDismiss);
-			modalNavigateDismiss = null;
-		}
-		modalDismissStop?.();
-		modalDismissStop = null;
+		if (activeModalDialog !== dialog) return;
 		if (mountedCodeTree && originalCodeTreePlaceholder?.parentNode) {
 			originalCodeTreePlaceholder.parentNode.replaceChild(
 				mountedCodeTree,
@@ -150,7 +136,6 @@ function closeCodeTreeModal(immediate = false): void {
 		lastFocusedExpandBtn = null;
 	};
 
-	// 重开时必须同步收掉旧弹窗：延迟回调会把树恢复进即将被丢弃的旧 dialog
 	if (immediate || prefersReducedMotion()) {
 		restoreDom();
 	} else {
@@ -163,41 +148,6 @@ function closeCodeTreeModal(immediate = false): void {
 			{ once: true },
 		);
 	}
-}
-
-/** 弹窗挂在 document.body（Swup 容器之外），导航开始时必须收掉，否则滚动锁泄漏 */
-function armNavigateDismiss(): void {
-	const arm = () => {
-		if (!window.swup?.hooks.once) return;
-		if (modalNavigateDismiss) {
-			window.swup?.hooks.off?.("visit:start", modalNavigateDismiss);
-		}
-		modalNavigateDismiss = () => {
-			modalNavigateDismiss = null;
-			// 页面马上要被 swup 替换，动画路径可能等不到 animationend（如
-			// reduced-motion 下无动画），必须同步收掉
-			closeCodeTreeModal(true);
-		};
-		window.swup.hooks.once("visit:start", modalNavigateDismiss);
-		// 测试可观察的信号：导航 dismiss 钩子已挂上（弹窗打开时 swup 可能尚未初始化）
-		document.documentElement.dataset.codeTreeDismissArmed = "true";
-	};
-	// swup 在 idle 后才初始化，且仓库内没有任何组件派发 swup:enable，
-	// 弹窗先于 swup 打开时改为轮询等待（10s 上限，随弹窗关闭停止）
-	if (window.swup?.hooks.once) {
-		arm();
-		return;
-	}
-	const startedAt = Date.now();
-	const poll = setInterval(() => {
-		if (window.swup?.hooks.once) {
-			clearInterval(poll);
-			arm();
-		} else if (Date.now() - startedAt > 10000) {
-			clearInterval(poll);
-		}
-	}, 100);
-	modalDismissStop = () => clearInterval(poll);
 }
 
 function openCodeTreeModal(
@@ -213,7 +163,10 @@ function openCodeTreeModal(
 	// Create dialog element within .custom-md wrapper to retain markdown styles
 	const dialog = document.createElement("dialog");
 	dialog.className = "m3-code-tree-dialog custom-md";
-	dialog.setAttribute("aria-label", "Expanded Code Tree");
+	dialog.setAttribute(
+		"aria-label",
+		triggerBtn.dataset.expandLabel ?? "Expand code tree",
+	);
 
 	// Move DOM node into dialog with placeholder anchor for restoration
 	originalCodeTreePlaceholder = createCodeTreePlaceholder(codeTree);
@@ -223,7 +176,6 @@ function openCodeTreeModal(
 
 	document.body.appendChild(dialog);
 	activeModalDialog = dialog;
-	armNavigateDismiss();
 
 	// Backdrop click handler
 	dialog.addEventListener("click", (event) => {
@@ -259,6 +211,7 @@ export function initCodeTrees(): void {
 	if (typeof document === "undefined") return;
 	if (codeTreesInitialized) return;
 	codeTreesInitialized = true;
+	document.addEventListener("swup:visit:start", () => closeCodeTreeModal(true));
 
 	// Delegated click handler
 	document.addEventListener("click", (event) => {
@@ -273,7 +226,10 @@ export function initCodeTrees(): void {
 			const codeTree = expandBtn.closest<HTMLElement>(".m3-code-tree");
 			if (!codeTree) return;
 
-			if (activeModalDialog?.contains(expandBtn)) {
+			if (
+				activeModalDialog?.contains(expandBtn) &&
+				!activeModalDialog.classList.contains("closing")
+			) {
 				closeCodeTreeModal();
 			} else {
 				openCodeTreeModal(codeTree, expandBtn);
@@ -343,7 +299,4 @@ export function initCodeTrees(): void {
 			}
 		}
 	});
-
-	// 测试与延迟脚本的就绪信号：委托处理器已绑定
-	document.documentElement.dataset.codeTreesReady = "true";
 }

@@ -89,7 +89,6 @@ class TableOfContents extends HTMLElement {
 	anchorNavIdx: number | null = null;
 	anchorNavScrollTop = 0;
 	updateScheduled = false;
-	initialized = false;
 
 	constructor() {
 		super();
@@ -278,7 +277,7 @@ class TableOfContents extends HTMLElement {
 		const element = document.querySelector(".prose");
 		let initialized = false;
 		const runInit = () => {
-			if (initialized) return;
+			if (initialized || !this.isConnected) return;
 			initialized = true;
 			this.init();
 		};
@@ -292,9 +291,7 @@ class TableOfContents extends HTMLElement {
 	}
 
 	init() {
-		// 再初始化（如文章解密后刷新条目）：先拆掉上一轮绑定，避免监听器叠加
-		if (this.initialized) this.teardown();
-		this.initialized = true;
+		this.teardown();
 		this.tocEl =
 			document.getElementById("toc") ??
 			document.getElementById("toc-inner-wrapper");
@@ -353,12 +350,9 @@ class TableOfContents extends HTMLElement {
 	}
 
 	teardown() {
-		this.sections.forEach((section) => {
-			if (section) this.observer.unobserve(section);
-		});
 		this.observer.disconnect();
 		window.removeEventListener("scroll", this.update);
-		this.tocEl?.removeEventListener("click", this.handleAnchorClick);
+		this.tocEl?.removeEventListener("click", this.handleAnchorClick, true);
 		window.removeEventListener("wheel", this.releaseAnchorNavigation);
 		window.removeEventListener("touchstart", this.releaseAnchorNavigation);
 		window.removeEventListener("pointerdown", this.releaseAnchorNavigation);

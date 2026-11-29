@@ -152,7 +152,7 @@ draft: false
 ---
 ```
 
-よく使う任意フィールドには `updated`、`pinned`、`comment`、`lang`、`encrypted`、`password`、`passwordHint`、`hideHomeContent` があります。画像にはリモート URL、`public/` を基準とした絶対パス、記事ファイルからの相対パスを指定できます。
+よく使う任意フィールドには `updated`、`pinned`、`hidden`、`comment`、`lang`、`encrypted`、`password`、`passwordHint`、`hideHomeContent` があります。`hidden: true` を指定すると、記事はあらゆる一覧（ホーム、アーカイブ、シリーズ、フィード、サイト内検索、sitemap）に出なくなり、ページ自体は生成されてリンクからは引き続き閲覧できます。詳細は [未掲載記事](./docs/hidden-posts.md) を参照してください。画像にはリモート URL、`public/` を基準とした絶対パス、記事ファイルからの相対パスを指定できます。
 
 ## コマンド
 

@@ -152,7 +152,7 @@ draft: false
 ---
 ```
 
-常用的選填欄位包括 `updated`、`pinned`、`comment`、`lang`、`encrypted`、`password`、`passwordHint` 與 `hideHomeContent`。圖片可使用遠端 URL、從 `public/` 開始的絕對路徑，或相對於文章檔案的路徑。
+常用的選填欄位包括 `updated`、`pinned`、`hidden`、`comment`、`lang`、`encrypted`、`password`、`passwordHint` 與 `hideHomeContent`。`hidden: true` 會讓文章不進入任何列表入口（首頁、封存、系列、訂閱源、站內搜尋、sitemap），但頁面照常產生、用連結仍可存取；詳見 [未列出文章](./docs/hidden-posts.md)。圖片可使用遠端 URL、從 `public/` 開始的絕對路徑，或相對於文章檔案的路徑。
 
 ## 常用命令
 

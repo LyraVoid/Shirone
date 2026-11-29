@@ -14,6 +14,10 @@ export const postSchema: z.ZodType = z.object({
 	updatedAt: z.date().optional(),
 	pinned: z.boolean().optional().default(false),
 	draft: z.boolean().optional().default(false),
+	/** Unlisted: kept out of every listing/aggregation surface (home, archive, series,
+	 *  tags, feeds, search, sitemap) while the page itself is still generated and
+	 *  reachable by direct link. See docs/hidden-posts.md. */
+	hidden: z.boolean().optional().default(false),
 	comment: z.boolean().optional().default(true),
 	description: z.string().optional().default(""),
 	image: z.string().optional().default(""),
@@ -65,14 +69,6 @@ export const postSchema: z.ZodType = z.object({
 	/* Post alias & custom permalink */
 	alias: z.string().optional(),
 	permalink: z.string().optional(),
-
-	/* For internal use */
-	prevUrl: z.string().optional(),
-	nextUrl: z.string().optional(),
-	prevTitle: z.string().default(""),
-	prevSlug: z.string().default(""),
-	nextTitle: z.string().default(""),
-	nextSlug: z.string().default(""),
 });
 
 /** Schema for the short-form "moments" timeline. */
