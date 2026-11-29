@@ -1,4 +1,6 @@
 import { h } from "hastscript";
+import Key from "../../../i18n/i18nKey-runtime.mjs";
+import { i18n } from "../../../i18n/translation.ts";
 import { createDisclosure } from "../core/disclosure.mjs";
 import {
 	createCodeTreeCompressIcon,
@@ -154,7 +156,9 @@ function renderNavNode(node, level, iconMode) {
 }
 
 function renderNav(tree, iconMode, title) {
-	const ariaLabel = title ? `${title} 文件导航` : "文件导航";
+	const ariaLabel = [title, i18n(Key.codeTreeFileNav)]
+		.filter(Boolean)
+		.join(" ");
 	return h("nav", { class: "m3-code-tree__nav", "aria-label": ariaLabel }, [
 		h(
 			"ul",
@@ -203,7 +207,9 @@ function renderPanels(files, codeChildren, activePath, title) {
 		return h("div", props, [child]);
 	});
 
-	const contentLabel = title ? `${title} 代码` : "代码内容";
+	const contentLabel = [title, i18n(Key.codeTreeContent)]
+		.filter(Boolean)
+		.join(" ");
 	return h(
 		"div",
 		{
@@ -216,12 +222,18 @@ function renderPanels(files, codeChildren, activePath, title) {
 }
 
 function renderHeader(title) {
+	const expandLabel = i18n(Key.codeTreeExpand);
+	const collapseLabel = i18n(Key.codeTreeCollapse);
 	return h("div", { class: "m3-code-tree__header" }, [
 		h("div", { class: "m3-code-tree__header-start" }, [
 			h("span", { class: "m3-code-tree__header-icon", "aria-hidden": "true" }, [
 				createCodeTreeHeaderIcon(),
 			]),
-			h("span", { class: "m3-code-tree__title" }, title || "Project"),
+			h(
+				"span",
+				{ class: "m3-code-tree__title" },
+				title || i18n(Key.codeTreeDefaultTitle),
+			),
 		]),
 		h("div", { class: "m3-code-tree__header-actions" }, [
 			h(
@@ -229,10 +241,10 @@ function renderHeader(title) {
 				{
 					type: "button",
 					class: "m3-code-tree__action-btn m3-code-tree__expand-btn",
-					"aria-label": "放大代码树",
-					"data-expand-label": "放大代码树",
-					"data-collapse-label": "退出放大",
-					title: "放大代码树",
+					"aria-label": expandLabel,
+					"data-expand-label": expandLabel,
+					"data-collapse-label": collapseLabel,
+					title: expandLabel,
 				},
 				[
 					h("span", { class: "m3-code-tree__icon-expand" }, [
