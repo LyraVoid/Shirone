@@ -36,7 +36,7 @@ export function getDisabledPages(): string[] {
  */
 export function isSitemapPageAllowed(
 	pageUrl: string,
-	basePath = siteConfig.base ?? "/",
+	basePath: string = siteConfig.base ?? "/",
 ): boolean {
 	const pathname = new URL(pageUrl, "https://sitemap.invalid").pathname;
 	const base = new URL(

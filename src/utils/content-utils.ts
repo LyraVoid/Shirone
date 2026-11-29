@@ -6,7 +6,7 @@ import {
 	validatePublicationMetadata,
 } from "@utils/content-date";
 import { assertMarkdownExtensionsVisible } from "@utils/markdown-extensions.mjs";
-import { siteMarkdownProcessor } from "@utils/markdown-processor";
+import { siteMarkdownProcessor } from "@utils/markdown-processor.mjs";
 import { isEncryptedMoment } from "@utils/moment-encryption";
 import { encryptProtectedContent } from "@utils/password-protection";
 import { initPostIdMap } from "@utils/permalink-utils";
