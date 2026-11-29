@@ -26,6 +26,7 @@ let {
 	checked = $bindable(false),
 	disabled = false,
 	label = "",
+	title = undefined,
 	id = undefined,
 	ariaExpanded = undefined as boolean | undefined,
 	ariaControls = undefined as string | undefined,
@@ -83,6 +84,7 @@ let {
 	onchange?: (checked: boolean) => void;
 	class?: string;
 	style?: string;
+	title?: string;
 } = $props();
 
 function handleClick() {
@@ -105,6 +107,7 @@ function handleClick() {
 		class:m3-icon-button--disabled={disabled}
 		{style}
 		aria-label={label}
+		{title}
 		aria-pressed={toggle ? checked : undefined}
 		aria-expanded={ariaExpanded}
 		aria-controls={ariaControls}
@@ -126,6 +129,7 @@ function handleClick() {
 		class:m3-icon-button--disabled={disabled}
 		{style}
 		aria-label={label}
+		{title}
 		aria-pressed={toggle ? checked : undefined}
 		aria-expanded={ariaExpanded}
 		aria-controls={ariaControls}
