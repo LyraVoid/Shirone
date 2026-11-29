@@ -741,9 +741,10 @@ async function createBundledIntegrations(
 		"sitemapFilter",
 		registryRef,
 	);
-	const sitemapFilter = sitemapModule.isSitemapPageAllowed as (
-		page: string,
-	) => boolean;
+	const sitemapFilter = sitemapModule.isSitemapPageAllowed;
+	if (typeof sitemapFilter !== "function") {
+		throw new Error("config/sitemapFilter.ts must export isSitemapPageAllowed");
+	}
 
 	const badge = await loadPackageModule(
 		paths,
@@ -793,7 +794,7 @@ async function createBundledIntegrations(
 			// Loaded through the registry rather than imported, so a user's own
 			// sitemapFilter wins. Without it disabled pages leak into
 			// sitemap.xml, which is what the source config has always filtered.
-			filter: (page: string) => sitemapFilter(page),
+			filter: (page: string) => sitemapFilter(page, options.base),
 		}),
 		// Must stay *after* `sitemap()`: it reads back the generated XML, and
 		// `astro:build:done` hooks run in integration order. Pages that declare

@@ -45,6 +45,7 @@ if (resolvedAlbum.password) {
 	bannerDate={resolvedAlbum.date}
 	page="albums"
 >
+	{resolvedAlbum.hidden && <meta slot="head" name="robots" content="noindex" />}
 		<section class="album-detail">
 		<div class="album-detail__hero">
 			<img
