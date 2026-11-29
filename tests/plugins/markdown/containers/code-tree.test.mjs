@@ -3,11 +3,33 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { h } from "hastscript";
 
 import { scanLocalDirectory } from "../../../../src/plugins/markdown/code/remark-code-tree.mjs";
+import { CodeTreeComponent } from "../../../../src/plugins/markdown/containers/rehype-code-tree.mjs";
 import { siteMarkdownProcessor } from "../../../../src/utils/markdown-processor.mjs";
 
 const renderer = await siteMarkdownProcessor.createRenderer({});
+
+test("matches reordered code blocks by their file paths", () => {
+	const tree = CodeTreeComponent(
+		{
+			files: [
+				{ path: "one.ts", index: 0 },
+				{ path: "two.ts", index: 1 },
+			],
+		},
+		[
+			h("pre", { "data-file-path": "two.ts" }, "second"),
+			h("pre", { "data-file-path": "one.ts" }, "first"),
+		],
+	);
+	const output = JSON.stringify(tree);
+	assert.ok(output.indexOf('"value":"first"') > 0);
+	assert.ok(
+		output.indexOf('"value":"first"') < output.indexOf('"value":"second"'),
+	);
+});
 
 async function render(markdown) {
 	const { code } = await renderer.render(markdown);

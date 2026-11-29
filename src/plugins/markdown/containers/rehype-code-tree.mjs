@@ -169,11 +169,26 @@ function renderNav(tree, iconMode, title) {
 }
 
 function renderPanels(files, codeChildren, activePath, title) {
-	const panels = files.map((file, index) => {
-		const child = codeChildren[index] ?? h("pre", {}, "");
+	const attr = (child, camel, kebab) =>
+		child.properties?.[camel] ?? child.properties?.[kebab];
+	const fileIndex = (child) => attr(child, "dataFileIndex", "data-file-index");
+	const filePath = (child) => attr(child, "dataFilePath", "data-file-path");
+	const unmarked = codeChildren.filter(
+		(child) => fileIndex(child) == null && filePath(child) == null,
+	);
+	const panels = files.map((file) => {
 		const cleanPath = String(file.path)
 			.replace(/\\/g, "/")
 			.replace(/^\.?\//, "");
+		const child =
+			codeChildren.find(
+				(node) =>
+					fileIndex(node) != null &&
+					String(fileIndex(node)) === String(file.index),
+			) ??
+			codeChildren.find((node) => filePath(node) === cleanPath) ??
+			unmarked.shift() ??
+			h("pre", {}, "");
 		const isSelected = cleanPath === activePath;
 		const props = {
 			class: ["m3-code-tree__panel", isSelected ? "" : "hidden"]
