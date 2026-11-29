@@ -470,7 +470,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 							// resolve. Under pnpm's strict layout these are nested
 							// inside the package, and listing an unresolvable id makes
 							// Vite log a warning for every one of them on every build.
-							include: prebundleCandidates(paths, prebundleSpecifiers),
+							include: prebundleCandidates(paths, prebundleSpecifiers, command),
 							// Package mode only — see `prebundleExclude`.
 							exclude: prebundleExclude(paths),
 						},
@@ -641,7 +641,14 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 export function prebundleCandidates(
 	paths: ResolvedShironesPaths,
 	specifiers: string[],
+	command: ConfigCommand = "dev",
 ): string[] {
+	// Only the dev server serves pre-bundled dependencies to a browser. A build
+	// still starts a short-lived Vite server to load the content config, and
+	// that server pre-bundles everything listed here too — Mermaid included —
+	// into `node_modules/.astro/vite-sync`. On a machine without that cache,
+	// which is every CI run, it cost about two seconds for nothing.
+	if (command !== "dev") return [];
 	// Pre-bundling is a dev-server nicety. Once the theme is a dependency its
 	// libraries live in *its* `node_modules` — under `.pnpm/` when installed, or
 	// in a linked checkout's own tree — where Vite, which resolves
