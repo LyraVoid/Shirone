@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import {
 	mkdir,
@@ -284,6 +285,7 @@ export async function runFontSubsetting(
 
 	const { default: subsetFont } = await import("subset-font");
 	const maxFamilyBytes = fontConfig.budget?.maxFamilyBytes ?? 4 * 1024 * 1024;
+	const charsetDigest = createHash("sha256").update(charset).digest("hex");
 
 	for (const variant of localVariants) {
 		const source = resolveFontSource(paths, variant.file);
@@ -296,23 +298,28 @@ export async function runFontSubsetting(
 
 		const ext = extname(variant.file);
 		const name = basename(variant.file, ext);
-		const outputPath = join(outDir, `${name}.subset.woff2`);
-		const tempPath = join(outDir, `${name}.subset.${Date.now()}.tmp`);
-
-		// Reuse an existing subset when the charset has not changed.
-		const stamp = join(outDir, `${name}.stamp`);
-		if (existsSync(outputPath) && existsSync(stamp)) {
-			const previous = await readFile(stamp, "utf8");
-			if (previous === charset) {
+		const sourceBytes = await readFile(source);
+		const digest = createHash("sha256")
+			.update(charsetDigest)
+			.update(sourceBytes)
+			.digest("hex");
+		const outputPath = join(
+			outDir,
+			`${name}-${digest.slice(0, 24)}.subset.woff2`,
+		);
+		if (existsSync(outputPath)) {
+			const { size } = await stat(outputPath);
+			if (size > 0 && size <= maxFamilyBytes) {
 				outputs.set(variant.file, outputPath);
 				logger.info(`${name}: reused cached subset`);
 				continue;
 			}
 		}
 
+		const tempPath = join(outDir, `${randomUUID()}.tmp`);
 		const started = Date.now();
 		try {
-			const buffer = await subsetFont(await readFile(source), charset, {
+			const buffer = await subsetFont(sourceBytes, charset, {
 				targetFormat: "woff2",
 			});
 			await writeFile(tempPath, buffer);
@@ -327,9 +334,7 @@ export async function runFontSubsetting(
 			}
 
 			await rename(tempPath, outputPath);
-			await writeFile(stamp, charset, "utf8");
-
-			const originalSize = (await stat(source)).size;
+			const originalSize = sourceBytes.length;
 			const saved = (((originalSize - size) / originalSize) * 100).toFixed(1);
 			logger.info(
 				`${name}: ${(originalSize / 1024 / 1024).toFixed(2)} MB -> ` +
