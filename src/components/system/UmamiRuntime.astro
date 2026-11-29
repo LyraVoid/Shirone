@@ -97,6 +97,8 @@
 
 <script is:inline>
 	(() => {
+		if (window.__shironeUmamiRuntimeBound) return;
+		window.__shironeUmamiRuntimeBound = true;
 		const rootSelector = "[data-shirone-umami]";
 		let scheduled = false;
 
@@ -139,11 +141,10 @@
 					root.dataset.umamiLoaded = "loading";
 					const path = root.dataset.umamiPath;
 					const key = path ? `page:${path}` : "site";
-					const request =
-						promises[key] ??=
-							path ? client.getPageStats(path) : client.getSiteStats();
-
 					try {
+						const request = promises[key] ??= path
+							? client.getPageStats(path)
+							: client.getSiteStats();
 						let stats = await request;
 						if (
 							(stats.pageviews || 0) === 0 &&
@@ -172,7 +173,10 @@
 						const display = root.querySelector(
 							"[data-shirone-umami-display]",
 						);
-						if (!pageViewsDisplay || !visitsDisplay || !display) return;
+						if (!pageViewsDisplay || !visitsDisplay || !display) {
+							delete root.dataset.umamiLoaded;
+							return;
+						}
 
 						pageViewsDisplay.textContent = formatCount(pageViews);
 						pageViewsDisplay.setAttribute("title", String(pageViews));
@@ -186,7 +190,7 @@
 						root
 							.querySelector("[data-shirone-umami-display]")
 							?.setAttribute("aria-busy", "false");
-						root.dataset.umamiLoaded = "true";
+						delete root.dataset.umamiLoaded;
 					}
 				}),
 			);
