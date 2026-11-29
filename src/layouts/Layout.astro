@@ -51,9 +51,10 @@ interface Props {
 	lang?: string;
 	setOGTypeArticle?: boolean;
 	page?: SidebarPage;
+	canonical?: string;
 }
 
-let { title, banner, ogImage, description, lang, setOGTypeArticle, page } =
+let { title, banner, ogImage, description, lang, setOGTypeArticle, page, canonical } =
 	Astro.props;
 
 const initialPage =
@@ -63,9 +64,7 @@ const initialPage =
 // integration's `updateConfig()` — Astro snapshots the build origin in the
 // build constructor before the `astro:config:setup` hook runs. Derive the
 // absolute URL from `Astro.site` ourselves so og/twitter URLs stay correct.
-const canonicalUrl = Astro.site
-	? new URL(Astro.url.pathname + Astro.url.search, Astro.site)
-	: Astro.url;
+const canonicalUrl = new URL(canonical ?? Astro.url.pathname, Astro.site ?? Astro.url);
 function getFirstBannerImage(source: BannerSourceValue | undefined): string {
 	if (!source) return "";
 	if (Array.isArray(source)) return source[0] || "";
@@ -137,6 +136,7 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 		<style is:inline>@layer properties, theme, base, components, utilities;</style>
 
 		<title>{pageTitle}</title>
+		<link rel="canonical" href={canonicalUrl} />
 
 		<meta charset="UTF-8" />
 		<meta name="description" content={description || pageTitle}>
