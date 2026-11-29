@@ -6,7 +6,7 @@ import { llmsConfig, siteConfig } from "@/config";
 
 export const GET: APIRoute = async (context: APIContext) => {
 	if (!llmsConfig.enable || !llmsConfig.generateFull) {
-		return new Response("Not Found", { status: 404 });
+		return new Response(null, { status: 404 });
 	}
 
 	const siteUrl = (

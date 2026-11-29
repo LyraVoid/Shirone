@@ -7,7 +7,7 @@ import { isSitemapPageAllowed } from "@/config/sitemapFilter";
 
 export const GET: APIRoute = async (context: APIContext) => {
 	if (!llmsConfig.enable) {
-		return new Response("Not Found", { status: 404 });
+		return new Response(null, { status: 404 });
 	}
 
 	const siteUrl = (
