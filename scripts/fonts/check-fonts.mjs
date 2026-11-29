@@ -7,13 +7,14 @@ import { resolveFontAssetPath } from "./asset-path.mjs";
 
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
 const dist = join(projectRoot, "dist");
-const maxTotalBytes = Number(
-	process.env.FONT_MAX_TOTAL_BYTES ?? resolvedFontOptions.budget.maxTotalBytes,
-);
-const maxFamilyBytes = Number(
-	process.env.FONT_MAX_FAMILY_BYTES ??
-		resolvedFontOptions.budget.maxFamilyBytes,
-);
+function byteBudget(name, fallback) {
+	const raw = process.env[name];
+	const value = raw === undefined ? fallback : Number(raw);
+	if (!Number.isSafeInteger(value) || value <= 0) {
+		throw new Error(`${name} must be a positive byte count`);
+	}
+	return value;
+}
 
 async function walk(directory) {
 	const entries = await readdir(directory, { withFileTypes: true });
@@ -35,6 +36,14 @@ function resolveAssetPath(reference) {
 }
 
 try {
+	const maxTotalBytes = byteBudget(
+		"FONT_MAX_TOTAL_BYTES",
+		resolvedFontOptions.budget.maxTotalBytes,
+	);
+	const maxFamilyBytes = byteBudget(
+		"FONT_MAX_FAMILY_BYTES",
+		resolvedFontOptions.budget.maxFamilyBytes,
+	);
 	const allFiles = await walk(dist);
 	const textFiles = allFiles.filter((file) =>
 		[".html", ".css"].includes(extname(file).toLowerCase()),
