@@ -1,7 +1,7 @@
 {
 	"name": "shirone",
 	"type": "module",
-	"version": "2.0.0",
+	"version": "2.0.5",
 	"description": "An expressive, anime-inspired blog theme built on Material 3 Expressive, Astro 7, and Svelte 5",
 	"license": "MIT",
 	"author": "matsuzaka-yuki",
