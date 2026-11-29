@@ -9,12 +9,7 @@
  * 反引号包裹的行内代码与围栏代码块（``` / ~~~）不参与替换，原样保护。
  */
 
-/** 匹配围栏代码块（``` / ~~~）与行内代码段；捕获组之外的片段才是普通文本 */
-const CODE_SEGMENT_PATTERN =
-	/(`{3,}[\s\S]*?`{3,}|~{3,}[\s\S]*?~{3,}|`+[^`\n]*`+)/g;
-
-/** 仅匹配两侧均为数字的冒号（比例写法） */
-const NUMERIC_COLON_PATTERN = /(?<=\d):(?=\d)/g;
+import { rewriteOutsideCode } from "./markdown/code/rewrite-prose.mjs";
 
 /**
  * 对 Markdown 源码执行比例冒号转义。
@@ -23,13 +18,12 @@ const NUMERIC_COLON_PATTERN = /(?<=\d):(?=\d)/g;
  * @returns {string} 转义后的源码。
  */
 export function escapeNumericColons(source) {
-	return source
-		.split(CODE_SEGMENT_PATTERN)
-		.map((segment, index) =>
-			// split 带捕获组时奇数下标为代码段，保持原样
-			index % 2 === 0 ? segment.replace(NUMERIC_COLON_PATTERN, "\\:") : segment,
-		)
-		.join("");
+	if (!/\d:\d/.test(source)) return source;
+	return rewriteOutsideCode(source, (text) =>
+		text.replace(/<[a-z][a-z0-9+.-]*:[^\s<>]*>|(?<=\d):(?=\d)/gi, (match) =>
+			match === ":" ? "\\:" : match,
+		),
+	);
 }
 
 /**

@@ -46,6 +46,12 @@ test("protects fenced code blocks", () => {
 	);
 });
 
+test("preserves ratios inside nested fences, multiline code, and autolinks", () => {
+	const source =
+		"> ````\n> 3:4\n> ```\n> 4:5\n> ````\n\n`6:7\n8:9` <https://example.test:1234/3:4> 16:9";
+	assert.equal(escapeNumericColons(source), source.replace(/16:9$/, "16\\:9"));
+});
+
 test("ratio text survives the full Markdown pipeline", async () => {
 	const { code } = await renderer.render(
 		"Aspect ratios like 3:4 and 16:9 stay readable.",
