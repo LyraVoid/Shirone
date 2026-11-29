@@ -527,13 +527,14 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 			},
 
 			"astro:server:setup": ({ server }) => {
+				const configDir = normalisePath(paths.configDir);
 				// Editing a config file must invalidate the Node-side bundle
 				// cache in every mode.
 				server.watcher.on("all", (_event, file) => {
 					if (typeof file !== "string") return;
 					// Trailing separator so a sibling such as `src/configFoo`
 					// does not also match.
-					if (file.startsWith(`${paths.configDir}/`)) {
+					if (normalisePath(file).startsWith(`${configDir}/`)) {
 						invalidateConfigCache();
 					}
 				});
@@ -560,7 +561,8 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 				);
 				server.watcher.on("all", (_event, file) => {
 					if (typeof file !== "string") return;
-					if (overrideDirs.some((dir) => file.startsWith(`${dir}/`))) {
+					const changed = normalisePath(file);
+					if (overrideDirs.some((dir) => changed.startsWith(`${dir}/`))) {
 						registryRef.overrides = buildOverrideRegistry(paths).overrides;
 					}
 				});
