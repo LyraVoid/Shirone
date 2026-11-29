@@ -9,6 +9,7 @@
  * 每个网格分配独立的 `data-fancybox="image-grid-N"` 分组 ID，
  * 灯箱轮播范围仅限当前网格，不与文章整体图片组合并。
  */
+import { createHash } from "node:crypto";
 import { h } from "hastscript";
 
 let gallerySequence = 0;
@@ -110,7 +111,7 @@ function findImages(nodes = []) {
  * @param {import('hast').RootContent[]} children 指令子节点。
  * @returns {import('hast').Element}
  */
-export function ImageGridComponent(properties, children) {
+export function ImageGridComponent(properties, children, context) {
 	const images = findImages(children);
 	if (images.length === 0) {
 		return h(
@@ -120,7 +121,16 @@ export function ImageGridComponent(properties, children) {
 		);
 	}
 
-	const galleryId = `image-grid-${gallerySequence++}`;
+	const path = context?.vfile?.path;
+	const offset = images[0].position?.start.offset;
+	const id =
+		path && offset != null
+			? createHash("sha256")
+					.update(`${path}:${offset}`)
+					.digest("hex")
+					.slice(0, 20)
+			: gallerySequence++;
+	const galleryId = `image-grid-${id}`;
 	const columns = parseColumns(properties?.columns);
 	const aspectRatio = parseAspectRatio(properties?.aspect);
 	const fit = parseFit(properties?.fit);

@@ -23,6 +23,20 @@ const THREE_IMAGES = [
 	"![gamma](/images/albums/AcgExample/03.webp)",
 ].join("\n");
 
+test("keeps grid groups stable per source file and distinct between files", async () => {
+	const markdown = `:::grid\n${THREE_IMAGES}\n:::`;
+	const group = async (name) => {
+		const { code } = await renderer.render(markdown, {
+			fileURL: new URL(`./${name}.md`, import.meta.url),
+		});
+		return code.match(/data-fancybox="(image-grid-[^"]+)"/)?.[1];
+	};
+	const first = await group("first");
+	assert.ok(first);
+	assert.equal(await group("first"), first);
+	assert.notEqual(await group("second"), first);
+});
+
 test("renders a default grid with three tracks and one lightbox group", async () => {
 	const html = await render(`:::grid\n${THREE_IMAGES}\n:::`);
 
