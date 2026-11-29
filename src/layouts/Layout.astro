@@ -425,14 +425,22 @@ scrollFunction();
 <script>
 import { bindFancyboxRuntime } from "../utils/fancybox-runtime";
 import { applyStoredLayoutMode } from "../utils/layout-mode";
+import { packMasonry, setupMasonry } from "../utils/masonry";
 
 bindFancyboxRuntime();
 
-const setup = () => {
-	window.swup.hooks.on("content:replace", () => {
-		applyStoredLayoutMode(document.getElementById("post-list"));
+let disconnectPostList: (() => void) | undefined;
+const syncPostList = () => {
+	disconnectPostList?.();
+	disconnectPostList = undefined;
+	const container = document.getElementById("post-list");
+	if (!container) return;
+	applyStoredLayoutMode(container);
+	disconnectPostList = setupMasonry(container);
+	void document.fonts?.ready.then(() => {
+		if (container.isConnected) packMasonry(container);
 	});
 };
-if (window.swup) setup();
-else document.addEventListener("swup:enable", setup);
+document.addEventListener("swup:content:replace", syncPostList);
+syncPostList();
 </script>

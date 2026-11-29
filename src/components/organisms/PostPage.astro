@@ -122,14 +122,3 @@ activate-post-grid()
 	}
 })();
 </script>
-
-<script>
-	// 首载挂接瀑布流（打包 + ResizeObserver）；字体加载后卡片高度可能微调，重排一次。
-	// swup 导航由 Layout 的 content:replace 钩子调用 applyStoredLayoutMode 兜底。
-	import { packMasonry, setupMasonry } from "@utils/masonry";
-	const container = document.getElementById("post-list");
-	if (container) {
-		setupMasonry(container);
-		document.fonts?.ready.then(() => packMasonry(container));
-	}
-</script>

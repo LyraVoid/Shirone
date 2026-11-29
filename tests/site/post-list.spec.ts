@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+declare global {
+	interface Window {
+		__postListObservers?: () => number;
+	}
+}
+
 /**
  * 文章列表布局模式（list/grid）锁定：
  * - SSR 输出站点默认模式（postListConfig.layout.mode = list）；
@@ -156,5 +162,34 @@ test.describe("文章列表布局模式", () => {
 		// FLIP 被 reduced-motion 折叠：卡片上无正在播放/待播的动画
 		// （已结束但 fill:forwards 的 onload 动画不计入；页面级常驻动画排除）
 		await expect.poll(() => page.evaluate(runningCardAnimations)).toBe(0);
+	});
+
+	test("disconnects the post list observer when leaving through Swup", async ({
+		page,
+	}) => {
+		await page.addInitScript(() => {
+			const Native = window.ResizeObserver;
+			const live = new Set<ResizeObserver>();
+			window.ResizeObserver = class extends Native {
+				override observe(target: Element, options?: ResizeObserverOptions) {
+					if (target.id === "post-list") live.add(this);
+					super.observe(target, options);
+				}
+				override disconnect() {
+					live.delete(this);
+					super.disconnect();
+				}
+			};
+			window.__postListObservers = () => live.size;
+		});
+		await page.goto("/");
+		await page.waitForFunction(() => Boolean(window.swup?.hooks));
+		const observers = () => page.evaluate(() => window.__postListObservers?.());
+		await expect.poll(observers).toBe(1);
+		await page.evaluate(() => window.swup?.navigate("/archive/"));
+		await expect(page.locator("#post-list")).toHaveCount(0);
+		await expect.poll(observers).toBe(0);
+		await page.evaluate(() => window.swup?.navigate("/"));
+		await expect.poll(observers).toBe(1);
 	});
 });
