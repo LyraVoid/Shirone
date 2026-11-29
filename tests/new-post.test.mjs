@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { parseFrontmatter } from "astro/markdown";
 
 /**
  * `scripts/new-post.js` 的时区契约。
@@ -74,7 +75,11 @@ function scaffold(root, { name = "post", env = {} } = {}) {
 	const body = markdown.split("---")[1] ?? "";
 	const read = (key) =>
 		body.match(new RegExp(`^${key}:\\s*(.+)$`, "m"))?.[1]?.trim();
-	return { published: read("published"), publishedAt: read("publishedAt") };
+	return {
+		published: read("published"),
+		publishedAt: read("publishedAt"),
+		title: parseFrontmatter(markdown).frontmatter.title,
+	};
 }
 
 function withProject(options, run) {
@@ -87,6 +92,11 @@ function withProject(options, run) {
 }
 
 describe("scripts/new-post.js 的时区契约", () => {
+	it("keeps a date-like title as a string in Astro frontmatter", () => {
+		withProject({}, (root) => {
+			assert.equal(scaffold(root, { name: "2026-11-29" }).title, "2026-11-29");
+		});
+	});
 	it("默认站点时区下，publishedAt 落在 published 当天（与机器时区无关）", () => {
 		for (const machineTimeZone of [
 			"UTC",
