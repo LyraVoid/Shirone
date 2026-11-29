@@ -309,7 +309,9 @@ variables.styl  --mc-* → 语义令牌（--primary、--surface-container-low…
 | 文件 | 职责 |
 |---|---|
 | `src/utils/mc-utils.ts` | HCT 引擎：9 风格 × 2 规范 × 56 角色 → hex |
-| `src/utils/theme-utils.ts` | 角色 → `--mc-*` 映射、localStorage（`mc-style`/`mc-spec`）、`applyCurrentScheme` |
+| `src/utils/theme-utils.ts` | 角色 → `--mc-*` 映射、localStorage（`mc-style`/`mc-spec`/`mc-scheme-cache`）、`applyCurrentScheme`、`loadSchemeEngine` |
+| `src/utils/mc-types.ts` | 风格/规范的名称与类型（不含引擎，客户端代码从这里取，避免把引擎带进首屏） |
+| `src/utils/default-scheme-style.ts` | 站点默认配色的静态 CSS（仅服务端，静态导入引擎） |
 | `src/utils/setting-utils.ts` | 色相 / 明暗 / Expressive Code 主题联动 |
 | `src/utils/snackbar.ts` | Snackbar 事件总线 |
 | `src/utils/menu-bus.ts` | 菜单互斥事件总线（Menu/FABMenu 单开联动，`exclusive` 参数） |
@@ -344,7 +346,7 @@ variables.styl  --mc-* → 语义令牌（--primary、--surface-container-low…
 | `src/utils/masonry.ts` | 瀑布流打包（grid row-span + 最短列分配，无绝对定位） |
 | `src/utils/responsive-utils.ts` | 侧栏响应式布局（single/dual 编排三列 grid 类、主/副栏定位类）+ 页框宽度自动解析（`resolvePageWidth`） |
 | `src/utils/site-stats.ts` | 站点统计汇总（文章/动态/分类/标签/总字数/运行天数，模块级备忘化） |
-| `src/utils/calendar-data.ts` | 日历日期聚合（dateKey → 当日文章，模块级备忘化，SSR 直出） |
+| `src/utils/calendar-data.ts` | 日历日期聚合（dateKey → 当日文章，模块级备忘化；经 `/widget-data/calendar.json` 输出一份，不进页面 HTML） |
 
 ---
 

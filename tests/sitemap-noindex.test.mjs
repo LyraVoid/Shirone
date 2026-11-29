@@ -114,6 +114,27 @@ describe("excludeNoIndexPagesFromSitemap", () => {
 		assert.doesNotMatch(await readFile(sitemapPath, "utf8"), /posts\/hidden/);
 	});
 
+	it("matches encoded sitemap URLs to decoded output paths under a base", async () => {
+		const dir = await tempDir();
+		await writePage(dir, "/posts/隐藏别名/", NOINDEX_HTML);
+		await writePage(dir, "/posts/公开别名/", INDEXABLE_HTML);
+		const sitemapPath = join(dir, "sitemap-0.xml");
+		const hidden = `https://example.com/blog/posts/${encodeURIComponent("隐藏别名")}/`;
+		const listed = `https://example.com/blog/posts/${encodeURIComponent("公开别名")}/`;
+		await writeFile(sitemapPath, sitemap(hidden, listed), "utf8");
+		assert.deepEqual(
+			await excludeNoIndexPagesFromSitemap(
+				dir,
+				[{ pathname: "posts/隐藏别名/" }, { pathname: "posts/公开别名/" }],
+				"/blog/",
+			),
+			{ removed: 1, sitemaps: 1 },
+		);
+		const xml = await readFile(sitemapPath, "utf8");
+		assert.ok(!xml.includes(hidden));
+		assert.ok(xml.includes(listed));
+	});
+
 	it("sitemap-index.xml 里的 sitemap 条目不受影响", async () => {
 		const dir = await tempDir();
 		await writePage(dir, "/posts/hidden/", NOINDEX_HTML);

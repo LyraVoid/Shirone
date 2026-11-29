@@ -36,6 +36,22 @@ function normalisePathname(value: string): string {
 	return trimmed ? `/${trimmed}` : "/";
 }
 
+function pathnameKey(pathname: string, encoded = false): string {
+	return normalisePathname(pathname)
+		.split("/")
+		.map((segment) => {
+			if (encoded) {
+				try {
+					return encodeURIComponent(decodeURIComponent(segment));
+				} catch {
+					return segment;
+				}
+			}
+			return encodeURIComponent(segment);
+		})
+		.join("/");
+}
+
 /** 页面 pathname 在产物目录里的候选文件（directory / file 两种构建格式）。 */
 function pageFileCandidates(outDir: string, pathname: string): string[] {
 	const trimmed = pathname.replace(/^\/+/, "").replace(/\/+$/, "");
@@ -51,7 +67,8 @@ function sitemapPathname(loc: string, base: string): string {
 	} catch {
 		pathname = loc;
 	}
-	const normalisedBase = normalisePathname(base);
+	pathname = pathnameKey(pathname, true);
+	const normalisedBase = pathnameKey(base, true);
 	if (
 		normalisedBase !== "/" &&
 		(pathname === normalisedBase || pathname.startsWith(`${normalisedBase}/`))
@@ -102,9 +119,9 @@ export async function excludeNoIndexPagesFromSitemap(
 	// 只读取 sitemap 收录的页面：产物里其它 HTML（404 存根、示例页等）与 sitemap 无关
 	const pageFiles = new Map<string, string[]>();
 	for (const page of pages) {
-		const pathname = normalisePathname(page.pathname);
+		const pathname = pathnameKey(page.pathname);
 		if (!submitted.has(pathname) || pageFiles.has(pathname)) continue;
-		pageFiles.set(pathname, pageFileCandidates(outDir, pathname));
+		pageFiles.set(pathname, pageFileCandidates(outDir, page.pathname));
 	}
 
 	const noIndexPages = new Set<string>();
