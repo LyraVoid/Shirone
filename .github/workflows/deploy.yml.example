@@ -134,15 +134,10 @@ jobs:
       # 先恢复最近的一份，构建后存一份新的。两次依赖升级之间这个目录只增不减，
       # 依赖升级（锁文件变化）后从空缓存开始，被替换掉的旧图到那时才清掉。
       # 下面的 `.content-src` 要和上面的 CONTENT_WORKING_COPY 保持一致。
-      # 另带上一次成功取到的 Meting 歌单文字：接口不通时字体子集用它兜底。它跟着这份
-      # 缓存一起存，所以只在图片变化时更新；没启用 Meting 的站点没有这个文件，不影响缓存。
-      # （用 shirones 包而不是主题仓库的站点，这个文件在 .shirones/fonts/meting-text.cache。）
       - name: Restore optimised images
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
-          path: |
-            node_modules/.astro/assets
-            src/assets/fonts/.subset/meting-text.cache
+          path: node_modules/.astro/assets
           key: ${{ runner.os }}-shirone-astro-assets-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**/*.png', 'src/**/*.jpg', 'src/**/*.jpeg', 'src/**/*.webp', 'src/**/*.avif', 'src/**/*.gif', 'public/**/*.png', 'public/**/*.jpg', 'public/**/*.jpeg', 'public/**/*.webp', '.content-src/**/*.png', '.content-src/**/*.jpg', '.content-src/**/*.jpeg', '.content-src/**/*.webp', '.content-src/**/*.avif', '.content-src/**/*.gif') }}
           restore-keys: |
             ${{ runner.os }}-shirone-astro-assets-${{ hashFiles('pnpm-lock.yaml') }}-
@@ -170,11 +165,27 @@ jobs:
         env:
           BILI_SESSDATA: ${{ secrets.BILI_SESSDATA }}
 
+      - name: Restore Meting playlist text
+        id: meting-text-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: src/assets/fonts/.subset/meting-text.cache
+          key: ${{ runner.os }}-shirone-meting-text-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ runner.os }}-shirone-meting-text-
+
       - name: Build site
         run: pnpm build
         env:
           # 按需补齐可选功能的凭据。
           BILI_SESSDATA: ${{ secrets.BILI_SESSDATA }}
+
+      - name: Save Meting playlist text
+        if: ${{ hashFiles('src/assets/fonts/.subset/meting-text.cache') != '' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: src/assets/fonts/.subset/meting-text.cache
+          key: ${{ steps.meting-text-cache.outputs.cache-primary-key }}
 
       # ───────────────────────────────────────────────────────────────────────
       # 部署：按你的平台替换这一步，下面给了四种常见写法。
