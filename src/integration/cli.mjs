@@ -257,46 +257,41 @@ async function ensurePnpmWorkspace() {
 	}
 
 	const original = await readFile(file, "utf8");
-	let lines = original.split("\n");
-
-	const allowIndex = lines.findIndex((line) =>
-		/^allowBuilds:\s*(?:#.*)?$/.test(line),
-	);
-	if (allowIndex === -1) {
-		lines = [
-			...lines.join("\n").trimEnd().split("\n"),
-			"",
-			...allowBlock.split("\n"),
-		];
-	} else {
-		// Rewrite the whole indented block so placeholders become `true`.
-		let end = allowIndex + 1;
-		while (end < lines.length && /^\s+\S/.test(lines[end])) end += 1;
-		const existing = lines.slice(allowIndex + 1, end);
-		const kept = existing.filter((line) => {
-			const name = line.trim().split(":")[0];
-			return !BUILT_DEPENDENCIES.includes(name);
-		});
-		lines = [
-			...lines.slice(0, allowIndex + 1),
-			...BUILT_DEPENDENCIES.map((dep) => `  ${dep}: true`),
-			...kept,
-			...lines.slice(end),
-		];
+	const { isAlias, isMap, isSeq, parseDocument } = await import("yaml");
+	const document = parseDocument(original);
+	if (document.errors.length) throw document.errors[0];
+	if (document.contents === null) document.contents = document.createNode({});
+	if (!isMap(document.contents))
+		throw new Error("pnpm-workspace.yaml must contain a mapping");
+	if (document.get("allowBuilds") == null) document.set("allowBuilds", {});
+	const map = document.get("allowBuilds");
+	if (!isMap(map))
+		throw new Error("pnpm-workspace.yaml allowBuilds must be a mapping");
+	let changed = false;
+	for (const dependency of BUILT_DEPENDENCIES) {
+		if (map.get(dependency) === true) continue;
+		map.set(dependency, true);
+		changed = true;
 	}
-
-	if (!lines.some((line) => /^onlyBuiltDependencies:\s*(?:#.*)?$/.test(line))) {
-		lines = [
-			...lines.join("\n").trimEnd().split("\n"),
-			...onlyBlock.split("\n"),
-		];
+	const legacyList = document.get("onlyBuiltDependencies");
+	if (legacyList == null) {
+		document.set("onlyBuiltDependencies", BUILT_DEPENDENCIES);
+		changed = true;
+	} else if (
+		!isSeq(isAlias(legacyList) ? legacyList.resolve(document) : legacyList)
+	) {
+		throw new Error(
+			"pnpm-workspace.yaml onlyBuiltDependencies must be a sequence",
+		);
 	}
-
-	const next = `${lines.join("\n").trimEnd()}\n`;
-	if (next === original) {
+	if (!changed) {
 		log.skip("pnpm-workspace.yaml already configured");
 		return;
 	}
+	const next = document.toString({ lineWidth: 0 });
+	const verified = parseDocument(next);
+	if (verified.errors.length) throw verified.errors[0];
+	verified.toJS();
 	await writeFile(file, next, "utf8");
 	log.ok("pnpm-workspace.yaml");
 }

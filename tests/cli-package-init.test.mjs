@@ -17,6 +17,7 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
@@ -67,6 +68,11 @@ function createFixture({
 
 	copyFileSync(cliSource, join(packageRoot, "bin/cli.mjs"));
 	copyFileSync(rangeSource, join(packageRoot, "bin/version-range.mjs"));
+	cpSync(
+		findPackageRoot(require.resolve("yaml"), "yaml"),
+		join(packageRoot, "node_modules/yaml"),
+		{ recursive: true },
+	);
 	if (includeJsoncParser) {
 		const jsoncParserRoot = findPackageRoot(
 			require.resolve("jsonc-parser"),
@@ -269,11 +275,9 @@ test("init --update recognizes pnpm YAML keys with inline comments", (t) => {
 	writeFileSync(
 		workspaceFile,
 		[
-			"allowBuilds: # retain the pnpm 11 comment",
-			"  esbuild: set this to true or false",
-			"  custom-native: true",
-			"onlyBuiltDependencies: # retain the pnpm 10 comment",
-			"  - custom-native",
+			"'allowBuilds': { 'esbuild': set this to true or false, custom-native: true } # retain approvals",
+			"'onlyBuiltDependencies': &legacy [custom-native] # retain legacy list",
+			"other: *legacy",
 			"",
 		].join("\n"),
 	);
@@ -281,17 +285,15 @@ test("init --update recognizes pnpm YAML keys with inline comments", (t) => {
 	const updated = fixture.runCli(["init", "--update"]);
 	assert.equal(updated.status, 0, updated.stderr);
 	const workspace = readFileSync(workspaceFile, "utf8");
-	assert.equal((workspace.match(/^allowBuilds:/gm) ?? []).length, 1);
-	assert.equal((workspace.match(/^onlyBuiltDependencies:/gm) ?? []).length, 1);
-	assert.match(workspace, /^allowBuilds: # retain the pnpm 11 comment$/m);
-	assert.match(workspace, /^ {2}esbuild: true$/m);
-	assert.match(workspace, /^ {2}sharp: true$/m);
-	assert.match(workspace, /^ {2}custom-native: true$/m);
-	assert.match(
-		workspace,
-		/^onlyBuiltDependencies: # retain the pnpm 10 comment$/m,
-	);
-	assert.match(workspace, /^ {2}- custom-native$/m);
+	assert.deepEqual(parse(workspace), {
+		allowBuilds: { esbuild: true, sharp: true, "custom-native": true },
+		onlyBuiltDependencies: ["custom-native"],
+		other: ["custom-native"],
+	});
+	assert.match(workspace, /# retain approvals/);
+	assert.match(workspace, /# retain legacy list/);
+	assert.match(workspace, /&legacy/);
+	assert.match(workspace, /\*legacy/);
 
 	const repeated = fixture.runCli(["init", "--update"]);
 	assert.equal(repeated.status, 0, repeated.stderr);
