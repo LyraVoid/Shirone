@@ -1,5 +1,6 @@
 import { createMermaidConfig } from "./mermaid-config";
 import type { MermaidInteractionController } from "./mermaid-interaction";
+import { loadMermaid } from "./mermaid-loader";
 
 const DIAGRAM_SELECTOR = ".markdown-mermaid[data-mermaid]";
 const THEME_PROPERTIES = [
@@ -452,7 +453,7 @@ async function renderDiagrams() {
 
 	rendering = true;
 	try {
-		const { default: mermaid } = await import("mermaid");
+		const mermaid = await loadMermaid();
 		const themeVariables = createThemeVariables(theme.values, theme.isDark);
 		mermaid.initialize(createMermaidConfig(themeVariables));
 

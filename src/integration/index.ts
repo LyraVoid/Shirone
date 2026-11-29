@@ -41,13 +41,21 @@ import {
 	type OverrideRegistryRef,
 } from "./resolve/registry.ts";
 import { collectRoutes, filterRoutes } from "./routes.ts";
+import { sitemapNoIndexExclusion } from "./sitemap.ts";
 import type { ResolvedShironesPaths, ShironesOptions } from "./types.ts";
 import {
 	reportPeerViolations,
 	verifyPeerRequirements,
 } from "./verify-peers.ts";
+import { shironesActiveLocale } from "./vite/active-locale.ts";
 import { shironesFallbackResolver } from "./vite/fallback-resolver.ts";
 import { shironesIconRegeneration } from "./vite/icon/regeneration.ts";
+import {
+	copyMermaidVendor,
+	type MermaidVendorTarget,
+	resolveMermaidVendor,
+	shironesMermaidVendor,
+} from "./vite/mermaid-vendor.ts";
 import { shironesOverlay } from "./vite/overlay.ts";
 import { shironesSsrNodeShims } from "./vite/ssr-node-shims.ts";
 import { shironesThumbnailsRegeneration } from "./vite/thumbnails/regeneration.ts";
@@ -170,6 +178,11 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 	const registryRef: OverrideRegistryRef = { overrides: new Map() };
 	// What the project's plugin scripts registered; read again at build:done.
 	let plugins: PluginContributions = emptyContributions();
+	// Mermaid's browser build, published as static files by production builds
+	// (see vite/mermaid-vendor.ts). `assetTarget` is filled in at config:done,
+	// once every integration has had its say on the Astro config.
+	const mermaidVendor = resolveMermaidVendor();
+	let assetTarget: MermaidVendorTarget = { base: "/", assets: "_astro" };
 
 	return {
 		name: "shirones",
@@ -278,6 +291,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 				const siteConfig = siteModule.siteConfig as {
 					site?: string;
 					base?: string;
+					lang?: string;
 				};
 
 				const sidebarModule = await loadConfigModule(
@@ -389,6 +403,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 								{
 									umamiConfig,
 									umamiEnabled,
+									base: siteConfig?.base ?? "/",
 								},
 								registryRef,
 							);
@@ -439,6 +454,8 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 										}),
 									]),
 							shironesFallbackResolver(paths),
+							shironesActiveLocale(paths, siteConfig?.lang),
+							shironesMermaidVendor(paths, mermaidVendor, () => assetTarget),
 							shironesIconRegeneration(paths, logger, [
 								...Object.values(options.components ?? {}).map((target) =>
 									resolve(paths.projectRoot, target),
@@ -455,7 +472,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 							// resolve. Under pnpm's strict layout these are nested
 							// inside the package, and listing an unresolvable id makes
 							// Vite log a warning for every one of them on every build.
-							include: prebundleCandidates(paths, prebundleSpecifiers),
+							include: prebundleCandidates(paths, prebundleSpecifiers, command),
 							// Package mode only — see `prebundleExclude`.
 							exclude: prebundleExclude(paths),
 						},
@@ -549,7 +566,27 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 				});
 			},
 
+			"astro:config:done": ({ config }) => {
+				assetTarget = {
+					base: config.base,
+					assets: config.build.assets,
+					assetsPrefix: config.build.assetsPrefix,
+				};
+			},
+
 			"astro:build:done": async ({ dir, logger }) => {
+				// Before the plugin scripts and the search index, so both see
+				// the output as it will be deployed.
+				if (mermaidVendor) {
+					const count = await copyMermaidVendor(
+						mermaidVendor,
+						join(fileURLToPath(dir), assetTarget.assets),
+					);
+					logger.info(
+						`mermaid ${mermaidVendor.version}: published ${count} prebuilt files`,
+					);
+				}
+
 				// Plugin scripts first, so a script that rewrites the output is
 				// indexed as it left it. A failing handler fails the build.
 				for (const { plugin, handler } of plugins.buildDone) {
@@ -606,7 +643,14 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 export function prebundleCandidates(
 	paths: ResolvedShironesPaths,
 	specifiers: string[],
+	command: ConfigCommand = "dev",
 ): string[] {
+	// Only the dev server serves pre-bundled dependencies to a browser. A build
+	// still starts a short-lived Vite server to load the content config, and
+	// that server pre-bundles everything listed here too — Mermaid included —
+	// into `node_modules/.astro/vite-sync`. On a machine without that cache,
+	// which is every CI run, it cost about two seconds for nothing.
+	if (command !== "dev") return [];
 	// Pre-bundling is a dev-server nicety. Once the theme is a dependency its
 	// libraries live in *its* `node_modules` — under `.pnpm/` when installed, or
 	// in a linked checkout's own tree — where Vite, which resolves
@@ -642,7 +686,12 @@ type ConfigCommand = Parameters<
 async function createBundledIntegrations(
 	paths: ResolvedShironesPaths,
 	command: ConfigCommand,
-	options: { umamiConfig: { shareUrl: string }; umamiEnabled: boolean },
+	options: {
+		umamiConfig: { shareUrl: string };
+		umamiEnabled: boolean;
+		/** 部署子路径，用于把 sitemap 的绝对 URL 映射回产物路径 */
+		base: string;
+	},
 	registryRef?: { overrides: Map<string, string> },
 ) {
 	const [
@@ -744,6 +793,10 @@ async function createBundledIntegrations(
 			// sitemap.xml, which is what the source config has always filtered.
 			filter: (page: string) => sitemapFilter(page),
 		}),
+		// Must stay *after* `sitemap()`: it reads back the generated XML, and
+		// `astro:build:done` hooks run in integration order. Pages that declare
+		// `noindex` (unlisted posts) are dropped from the sitemap there.
+		sitemapNoIndexExclusion({ base: options.base }),
 		mdx(mdxOptions),
 	];
 }

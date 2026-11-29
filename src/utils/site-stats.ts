@@ -7,9 +7,9 @@ import { render } from "astro:content";
 import { seriesConfig } from "../config/seriesConfig.ts";
 import {
 	getCategoryList,
+	getListedPosts,
 	getSeriesCatalog,
 	getSortedMoments,
-	getSortedPosts,
 	getTagList,
 } from "./content-utils";
 
@@ -36,7 +36,8 @@ export async function getSiteStats(): Promise<SiteStats> {
 	if (cache) return cache;
 
 	const [posts, moments, categories, tags, seriesCatalog] = await Promise.all([
-		getSortedPosts(),
+		// 列出版：未列出（hidden）文章不计入篇数、总字数、运行天数与最近更新
+		getListedPosts(),
 		getSortedMoments(),
 		getCategoryList(),
 		getTagList(),

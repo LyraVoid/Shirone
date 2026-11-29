@@ -88,8 +88,15 @@ interface SidebarWidgetBase {
 
 ## 7. Calendar — 月度文章历
 
-- **数据源**：`src/utils/calendar-data.ts`（文章日期聚合）；
-- **渲染**：`CalendarView.svelte`（`client:visible` 水合岛）；
+- **数据源**：`src/utils/calendar-data.ts`（文章日期聚合）。全站只输出一份
+  `/widget-data/calendar.json`（端点 `src/pages/widget-data/[name].json.ts`），
+  页面 HTML 里不带文章列表；日历 widget 关闭时不输出该文件。文件名不带内容哈希
+  （哈希要写进每个页面，一篇文章变动就会让所有页面跟着变），因此请求用
+  `cache: "no-cache"`：浏览器每次带条件请求，内容没变时服务器只回 304。不要给它加哈希；
+- **渲染**：`CalendarView.svelte`（`client:visible` 水合岛）。SSR 直出当月网格，
+  水合后拉取一次数据文件，再补上有文日标记与跳月导航。数据到达前切月按钮
+  禁用；拉取失败或 8 秒内没有回应时网格照常可用（逐月切换，无标记）。根节点 `data-calendar-state`
+  （`loading` / `ready` / `error`）标出数据状态；
 - **页面范围**：全页面通用。
 
 ---
@@ -99,6 +106,8 @@ interface SidebarWidgetBase {
 - **数据源**：本地 `src/data/music.ts` / 自定义 `tracks` / Meting API 云端歌单；
 - **渲染**：M3 卡片风格播放器（专辑封面、歌曲信息、进度条、播放/上一首/下一首/音量控制）；
 - **零额外负担**：仅在全局 `musicConfig.enable` 且本 widget `enable: true` 时动态加载；
+  样式是一份带内容哈希的独立文件 `/shell-styles/music-sidebar.<hash>.css`，
+  同样只在开启时输出和引用（见 `docs/on-demand-loading.md` §3 L3 的全站变体）；
 - **页面范围**：全页面通用，挂载于持久侧栏中，Swup 导航不中断播放。
 
 ---
@@ -122,7 +131,7 @@ interface SidebarWidgetBase {
 
 ## 11. Series — 系列列表
 
-- **数据源**：`src/utils/content-utils.ts` 的 `getSeriesCatalog()`（系列实体）+ `getSortedPostsList()`（统计每系列篇数与最近更新时间）；
+- **数据源**：`src/utils/content-utils.ts` 的 `getSeriesCatalog()`（系列实体）+ `getListedPostsList()`（统计每系列篇数与最近更新时间）；
 - **渲染**：`WidgetLayout` 外壳 + 复用数据驱动的 `CategoryList` 原子（名称 + 数量徽标），按最近更新降序；超出 `collapseAfter`（默认 5）时在卡片底部给出「查看全部系列」入口指向 `/series/`；
 - **开关**：受 `src/config/seriesConfig.ts` 的 `enable` 门控——关闭时连取数都跳过，且不产出任何 DOM；站点没有任何系列实体时同样不渲染（零额外负担）；
 - **页面范围**：默认条目 `pages` 覆盖常规内容页，不含 `"series"` 自身页面（避免系列页上重复列出系列）。

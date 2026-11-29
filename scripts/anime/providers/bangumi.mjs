@@ -99,7 +99,7 @@ async function fetchCollectionType(userId, type, status, options) {
 
 		const res = await fetchJson(url);
 		if (!res.ok) {
-			if (res.status === 404) {
+			if (res.status === 404 && offset === 0) {
 				console.log(
 					`   [Bangumi] User ${userId} has no data or 404 for type ${type}`,
 				);

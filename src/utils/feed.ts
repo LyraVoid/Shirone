@@ -1,7 +1,7 @@
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getPublishedInstant, getUpdatedInstant } from "@utils/content-date";
-import { getSortedPosts } from "@utils/content-utils";
+import { getListedPosts } from "@utils/content-utils";
 import { isEncryptedPost } from "@utils/post-encryption";
 import { getPostUrl } from "@utils/url-utils";
 import MarkdownIt from "markdown-it";
@@ -60,7 +60,8 @@ export function stripInvalidXmlChars(str: string): string {
 }
 
 export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
-	const blog = await getSortedPosts();
+	// 列出版：未列出（hidden）文章不进 RSS/Atom 订阅源
+	const blog = await getListedPosts();
 
 	return blog.map((post) => {
 		const isEncrypted = isEncryptedPost(post.data);

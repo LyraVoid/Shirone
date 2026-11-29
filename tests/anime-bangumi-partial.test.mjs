@@ -2,12 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fetchBangumiData } from "../scripts/anime/providers/bangumi.mjs";
 
-/**
- * F-2: a non-404 failure for one collection type used to be swallowed with a
- * `console.warn` + `break`, so the sync committed a partial snapshot and
- * exited 0 — indistinguishable from a genuinely empty category.
- */
-
 function jsonResponse(body, status = 200) {
 	return new Response(JSON.stringify(body), {
 		status,
@@ -46,4 +40,26 @@ test("a 404 collection type still counts as an empty category", async (t) => {
 
 	const result = await fetchBangumiData({ userId: "test-user" });
 	assert.deepEqual(result.rawItems, []);
+});
+
+test("a 404 after the first collection page rejects instead of discarding it", async (t) => {
+	const originalFetch = globalThis.fetch;
+	t.after(() => {
+		globalThis.fetch = originalFetch;
+	});
+	globalThis.fetch = async (url) =>
+		new URL(url).searchParams.get("offset") === "0"
+			? jsonResponse({
+					data: Array.from({ length: 10 }, (_, subject_id) => ({ subject_id })),
+					total: 11,
+				})
+			: jsonResponse({}, 404);
+	await assert.rejects(
+		() =>
+			fetchBangumiData({
+				userId: "test-user",
+				request: { pageSize: 10, minDelayMs: 1 },
+			}),
+		/HTTP 404/,
+	);
 });

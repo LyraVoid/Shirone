@@ -10,13 +10,14 @@ import { withUserConfig } from "../utils/config-overlay.ts";
  * - 为大语言模型 (ChatGPT, Claude, Perplexity, Cursor 等) 提供结构化 Markdown 索引；
  * - 纯服务端静态生成 `/llms.txt`（精简索引）与 `/llms-full.txt`（全量正文汇编）；
  * - 客户端 JS 主包增加 0 KB，前台读者浏览速度 0 影响；
- * - 安全隔离：自动过滤密码保护文章 (encrypted: true) 与草稿 (draft: true)，绝不泄漏私密内容。
+ * - 安全隔离：自动过滤密码保护文章 (encrypted: true)、草稿 (draft: true) 与
+ *   未列出文章 (hidden: true)，绝不泄漏私密内容。
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * 【自动化机制说明（平时写作无需维护本文件）】
  * ─────────────────────────────────────────────────────────────────────────────
  * 1. 公开博客文章（Articles）：
- *    - 构建期系统自动调用 `getSortedPosts()` 扫描全站 Markdown 文件；
+ *    - 构建期系统自动调用 `getListedPosts()`（列出版，已剔除 hidden）扫描全站 Markdown 文件；
  *    - 自动提取每篇文章的标题、链接、简介与标签，无需手动登记！
  * 2. 站点基本信息：
  *    - 站点标题、副标题与简介默认自动继承 `siteConfig` 与 `profileConfig`；
