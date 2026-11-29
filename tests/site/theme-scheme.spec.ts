@@ -108,6 +108,42 @@ test.describe("color engine loading", () => {
 		expect(pageErrors).toEqual([]);
 	});
 
+	test("retries applying the same custom scheme after the engine request fails", async ({
+		page,
+	}) => {
+		let blocked = true;
+		let requests = 0;
+		await page.route(
+			(url) => isEngineRequest(url.href),
+			(route) => {
+				requests++;
+				return blocked ? route.abort() : route.continue();
+			},
+		);
+		await page.addInitScript(() => localStorage.setItem("hue", "120"));
+		const failure = page.waitForEvent("console", {
+			predicate: (message) =>
+				message.text().includes("failed to load the color engine"),
+		});
+		await page.goto("/", { waitUntil: "networkidle" });
+		await failure;
+		expect(requests).toBe(1);
+
+		blocked = false;
+		await page.evaluate(async (moduleUrl) => {
+			const { applyCurrentScheme } = await import(moduleUrl);
+			applyCurrentScheme();
+		}, "/src/utils/theme-utils.ts");
+		await expect
+			.poll(() =>
+				page.evaluate(() =>
+					document.documentElement.style.getPropertyValue("--mc-primary"),
+				),
+			)
+			.toMatch(/^#/);
+		expect(requests).toBe(2);
+	});
+
 	test("a visitor's own scheme is stored, then restored before load without the engine", async ({
 		page,
 	}) => {
