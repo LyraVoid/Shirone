@@ -51,9 +51,7 @@ const BUMP_TABLE = [
 	["", "^7.3.5", false],
 	["workspace:^", "^7.3.5", false],
 	[undefined, "^7.3.5", false],
-	// An OR range is a union of candidates: the theme only rewrites when NO
-	// candidate reaches its requirement (F-59: the whole string used to be
-	// treated as unreadable and never checked).
+	// Rewrite an OR range only when none of its alternatives is compatible.
 	["^5 || ^6 || ^7", "^7.3.5", false],
 	["^5 || ^6", "^7.3.5", true],
 ];
