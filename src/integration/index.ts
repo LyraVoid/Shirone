@@ -419,6 +419,8 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 					trailingSlash: TRAILING_SLASH,
 					image: { endpoint: { route: IMAGE_ENDPOINT_ROUTE } },
 					...(fonts.length ? { fonts: fonts as never } : {}),
+					prerenderConflictBehavior:
+						config.prerenderConflictBehavior === "ignore" ? "ignore" : "error",
 					integrations,
 					markdown: { processor: processor as never },
 					vite: {
