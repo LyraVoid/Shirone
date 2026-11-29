@@ -56,6 +56,9 @@ async function getRawSortedPosts(): Promise<CollectionEntry<"posts">[]> {
 	// 二次解析不变），因此 permalink 的 %category%、PostMeta 与聚合计数保持一致。
 	const seriesCatalog = await getSeriesCatalog();
 	for (const post of sorted) {
+		post.data.tags = [
+			...new Set(post.data.tags.map((tag) => tag.trim()).filter(Boolean)),
+		];
 		const seriesSlug = normaliseSeriesSlug(post.data.series);
 		const seriesData = seriesSlug
 			? seriesCatalog.get(seriesSlug)?.data
@@ -157,24 +160,33 @@ export type Tag = {
 	count: number;
 };
 
-export async function getTagList(): Promise<Tag[]> {
+export async function getTagSummary(): Promise<{
+	tags: Tag[];
+	totalPosts: number;
+}> {
 	// 列出版：未列出（hidden）文章不应出现在标签云与归档筛选的计数里
 	const listedPosts = await getListedPosts();
 
-	const countMap: { [key: string]: number } = {};
+	const countMap = new Map<string, number>();
+	let totalPosts = 0;
 	listedPosts.forEach((post: { data: { tags: string[] } }) => {
+		if (post.data.tags.length) totalPosts += 1;
 		post.data.tags.forEach((tag: string) => {
-			if (!countMap[tag]) countMap[tag] = 0;
-			countMap[tag]++;
+			countMap.set(tag, (countMap.get(tag) ?? 0) + 1);
 		});
 	});
 
 	// sort tags
-	const keys: string[] = Object.keys(countMap).sort((a, b) => {
-		return a.toLowerCase().localeCompare(b.toLowerCase());
-	});
+	const tags = Array.from(countMap, ([name, count]) => ({ name, count })).sort(
+		(a, b) => {
+			return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+		},
+	);
+	return { tags, totalPosts };
+}
 
-	return keys.map((key) => ({ name: key, count: countMap[key] }));
+export async function getTagList(): Promise<Tag[]> {
+	return (await getTagSummary()).tags;
 }
 
 export type Category = {
