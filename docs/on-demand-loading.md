@@ -183,6 +183,26 @@ const twikooStyles = await new Promise<string>((resolve, reject) => {
   iframe 强制铺一层不透明深色画布，评论区出现黑底（见 `rules/pitfalls.md` §2.3）。
   外壳只负责声明自身支持的配色方案，iframe 内部配色仍由第三方 `data-theme` 自绘。
 
+### 首屏只带本站用得到的部分
+
+上面四层管的是"特性关闭时零开销"。下面三处管的是另一件事：**特性开着，但每个站点
+只用得到其中一部分**。它们各有一条约束，破坏后构建不会报错，只是首屏变重，所以写在这里。
+
+| 内容 | 做法 | 不能破坏的约束 |
+| --- | --- | --- |
+| 界面文案（10 份词典，约 155 KB） | 构建期替换模块：`src/integration/vite/active-locale.ts` 在生产构建里把 `src/i18n/active-locale.ts` 换成只导入 `siteConfig.lang` 那一份的版本 | 客户端代码只能经 `i18n()` / `active-locale.ts` 取词典，不得直接导入 `locales.ts` 或多份 `languages/*.ts`（见 `src/i18n/AGENTS.md`） |
+| Mermaid（约 5 MB） | 构建期替换模块：`src/integration/vite/mermaid-vendor.ts` 把 `src/utils/mermaid-loader.ts` 换成按地址加载 Mermaid 自带浏览器构建的版本，不经 Vite 打包 | 运行时只有 `mermaid-loader.ts` 可以 `import("mermaid")`（类型导入除外）；`tests/mermaid-vendor.test.mjs` 会拦住（见 `docs/markdown-on-demand-loading.md`） |
+| 配色引擎（`src/utils/mc-utils.ts`，约 88 KB） | 运行时按需加载：默认配色由服务端写进 HTML，访客自选的配色从 `localStorage` 的 `mc-scheme-cache` 恢复，引擎只在需要重新计算或打开显示设置面板时由 `theme-utils.ts` 的 `loadSchemeEngine()` 下载 | 会进首屏的模块只能从 `src/utils/mc-types.ts` 取名称与类型，不得静态导入 `mc-utils.ts` |
+
+两条"构建期替换模块"的共同点：
+
+- 被替换的文件在仓库里是**通用版本**，`astro dev` 与非 Vite 环境（Node 测试、配置加载）
+  直接使用它；只有 `astro build` 才替换。所以开发服务器上的 Playwright 用例走不到
+  替换后的代码，生产路径由对应的 Node 测试覆盖（`tests/active-locale.test.mjs`、
+  `tests/mermaid-vendor.test.mjs`）。
+- 被替换的模块必须是这项内容的**唯一入口**。在别处再写一条导入，那条导入不会被替换，
+  内容就原样回到首屏。
+
 ---
 
 ## 4. 验证清单
