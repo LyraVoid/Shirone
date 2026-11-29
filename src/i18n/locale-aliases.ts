@@ -48,5 +48,8 @@ export const DEFAULT_LOCALE_NAME: LocaleName = "en";
 
 /** An unknown or missing language falls back to English. */
 export function resolveLocaleName(lang: string | undefined): LocaleName {
-	return LOCALE_ALIASES[(lang || "en").toLowerCase()] ?? DEFAULT_LOCALE_NAME;
+	const key = (lang || DEFAULT_LOCALE_NAME).toLowerCase();
+	return Object.hasOwn(LOCALE_ALIASES, key)
+		? LOCALE_ALIASES[key]
+		: DEFAULT_LOCALE_NAME;
 }

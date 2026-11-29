@@ -61,7 +61,10 @@ describe("shironesActiveLocale", () => {
 	});
 
 	it("falls back to English for an unknown language", () => {
-		const code = shironesActiveLocale({ packageSrc: src }, "fr").load(target);
-		assert.match(code, /import \{ en \} from "\.\/languages\/en\.ts";/);
+		for (const lang of ["fr", "constructor", "__proto__"]) {
+			assert.equal(resolveLocaleName(lang), "en");
+			const code = shironesActiveLocale({ packageSrc: src }, lang).load(target);
+			assert.match(code, /import \{ en \} from "\.\/languages\/en\.ts";/);
+		}
 	});
 });
