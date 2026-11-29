@@ -19,6 +19,7 @@ export interface PermalinkDateParts {
 
 // 缓存按发布时间升序排列的文章 ID -> 序号映射
 let postIdMap: Map<string, number> | null = null;
+let postIdSource: Array<PostLikeForIdMap> | null = null;
 
 export interface PostLikeForIdMap {
 	id: string;
@@ -50,7 +51,7 @@ export function comparePublishedDatesAscending(
 export function initPostIdMap(
 	posts: Array<PostLikeForIdMap>,
 ): Map<string, number> {
-	if (postIdMap) {
+	if (postIdMap && postIdSource === posts) {
 		return postIdMap;
 	}
 
@@ -58,6 +59,7 @@ export function initPostIdMap(
 	const sorted = [...nonDraftPosts].sort(comparePublishedDatesAscending);
 
 	postIdMap = new Map();
+	postIdSource = posts;
 	sorted.forEach((post, index) => {
 		postIdMap?.set(post.id, index + 1);
 	});
@@ -80,6 +82,7 @@ export function getPostNumericId(postId: string): number {
  */
 export function clearPostIdMap(): void {
 	postIdMap = null;
+	postIdSource = null;
 }
 
 /**

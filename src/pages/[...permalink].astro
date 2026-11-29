@@ -110,6 +110,7 @@ export async function getStaticPaths() {
 		};
 	}[] = [];
 
+	const permalinkOwners = new Map<string, string>();
 	for (const entry of all) {
 		let permalink: string | null = null;
 
@@ -118,6 +119,11 @@ export async function getStaticPaths() {
 		}
 
 		if (permalink) {
+			const owner = permalinkOwners.get(permalink);
+			if (owner !== undefined) {
+				throw new Error(`Duplicate permalink /${permalink}/ for posts ${owner} and ${entry.id}`);
+			}
+			permalinkOwners.set(permalink, entry.id);
 			const discovery = discoveryOptions
 				? discoverArticles(
 						{ slug: entry.id, data: entry.data },

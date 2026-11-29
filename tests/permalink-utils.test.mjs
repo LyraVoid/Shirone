@@ -79,6 +79,16 @@ test("initPostIdMap assigns 1-based sequential IDs ascending by date, excluding 
 	assert.equal(getPostNumericId("post-1"), 0);
 });
 
+test("post IDs update when the collection is loaded again", () => {
+	const first = { id: "first", data: { published: new Date("2026-01-02") } };
+	const earlier = { id: "earlier", data: { published: new Date("2026-01-01") } };
+	initPostIdMap([first]);
+	assert.equal(getPostNumericId(first.id), 1);
+	initPostIdMap([first, earlier]);
+	assert.equal(getPostNumericId(first.id), 2);
+	clearPostIdMap();
+});
+
 test("getPostDateParts extracts date components in UTC date-only and timezone aware modes", () => {
 	// Date-only UTC midnight
 	const dateOnly = new Date("2024-05-18T00:00:00.000Z");
