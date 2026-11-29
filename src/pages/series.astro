@@ -16,7 +16,7 @@ if (!seriesConfig.enable) {
 	return Astro.redirect("/404/");
 }
 
-import { getSeriesCatalog, getSortedPostsList } from "@utils/content-utils";
+import { getListedPostsList, getSeriesCatalog } from "@utils/content-utils";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import { resolveI18nText } from "@utils/i18n-utils";
 import { excerptFromMarkdown, normaliseSeriesSlug } from "@utils/series-utils";
@@ -35,7 +35,7 @@ interface SeriesIndexItem {
 }
 
 const catalog = await getSeriesCatalog();
-const posts = await getSortedPostsList();
+const posts = await getListedPostsList();
 
 const items: SeriesIndexItem[] = [];
 for (const [slug, entity] of catalog) {

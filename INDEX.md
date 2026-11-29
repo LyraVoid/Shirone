@@ -62,6 +62,7 @@ GitHub Actions 的 [`ci.yml`](.github/workflows/ci.yml) 运行 Biome、`astro ch
 - [`docs/m3e-standard.md`](docs/m3e-standard.md)：M3E 令牌与组件标准
 - [`docs/markdown-extensions.md`](docs/markdown-extensions.md)：Markdown 插件、样式所有权、缓存刷新与验证
 - [`docs/markdown-syntax-manifest.md`](docs/markdown-syntax-manifest.md)：自定义 Markdown 作者语法清单、状态与维护流程
+- [`docs/hidden-posts.md`](docs/hidden-posts.md)：未列出文章（`hidden`）的语义、覆盖的入口与验证方式
 - [`docs/asset-pipeline.md`](docs/asset-pipeline.md)：本地图片、离线图标与生成资产流水线
 - [`rules/project-rules.md`](rules/project-rules.md)：质量门禁与提交流程
 - [`rules/pitfalls.md`](rules/pitfalls.md)：Astro/Svelte、缓存与测试注意事项

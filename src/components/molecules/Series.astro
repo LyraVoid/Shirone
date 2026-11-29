@@ -3,7 +3,7 @@ import CategoryList from "@components/atoms/blog/CategoryList.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
-import { getSeriesCatalog, getSortedPostsList } from "@utils/content-utils";
+import { getListedPostsList, getSeriesCatalog } from "@utils/content-utils";
 import { normaliseSeriesSlug } from "@utils/series-utils";
 import { getSeriesUrl, url } from "@utils/url-utils";
 import { seriesConfig } from "@/config";
@@ -38,7 +38,7 @@ interface SeriesItem {
 
 // 功能关闭时短路：不查集合、不产出 DOM
 const catalog = seriesConfig.enable ? await getSeriesCatalog() : null;
-const posts = catalog ? await getSortedPostsList() : [];
+const posts = catalog ? await getListedPostsList() : [];
 
 const seriesItems: SeriesItem[] = !catalog
 	? []
