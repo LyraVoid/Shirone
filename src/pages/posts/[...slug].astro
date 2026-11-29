@@ -82,6 +82,7 @@ export async function getStaticPaths() {
 						published: entry.data.published,
 						series: entry.data.series,
 						seriesOrder: entry.data.seriesOrder,
+						url: getPostUrl(entry),
 					})),
 				})
 			: new Map<string, SeriesPostContext>();
