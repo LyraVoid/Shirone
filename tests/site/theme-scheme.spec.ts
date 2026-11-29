@@ -1,5 +1,33 @@
 import { expect, test } from "@playwright/test";
 
+test("the checked switch has equal end and vertical insets", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await page.locator("#display-settings-switch").click();
+	const control = page.locator("#display-setting .m3-switch");
+	const input = control.getByRole("checkbox");
+	if (!(await input.isChecked())) await control.click();
+	await expect(input).toBeChecked();
+	await expect
+		.poll(() =>
+			control.evaluate((element) => {
+				const track = element
+					.querySelector(".m3-switch__track")
+					?.getBoundingClientRect();
+				const thumb = element
+					.querySelector(".m3-switch__thumb")
+					?.getBoundingClientRect();
+				if (!track || !thumb) return false;
+				const inset = track.right - thumb.right;
+				return (
+					inset > 0 && Math.abs(inset - (track.height - thumb.height) / 2) < 0.1
+				);
+			}),
+		)
+		.toBe(true);
+});
+
 test("display settings still initialize when browser storage is blocked", async ({
 	page,
 }) => {
