@@ -9,7 +9,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import { getSiteStats } from "@utils/site-stats";
-import { seriesConfig } from "@/config";
+import { momentsConfig, seriesConfig } from "@/config";
 import type { StatsWidget } from "@/types/sidebarConfig";
 import WidgetLayout from "./WidgetLayout.astro";
 
@@ -41,11 +41,16 @@ const rows = [
 		label: i18n(I18nKey.statsPosts),
 		value: fmt(stats.posts),
 	},
-	{
-		icon: "material-symbols:forum-outline-rounded",
-		label: i18n(I18nKey.moments),
-		value: fmt(stats.moments),
-	},
+	// 动态功能关闭时同样不产出统计行（与系列一致）
+	...(momentsConfig.enable
+		? [
+				{
+					icon: "material-symbols:forum-outline-rounded",
+					label: i18n(I18nKey.moments),
+					value: fmt(stats.moments),
+				},
+			]
+		: []),
 	{
 		icon: "material-symbols:folder-outline-rounded",
 		label: i18n(I18nKey.categories),
