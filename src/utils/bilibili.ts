@@ -1,7 +1,14 @@
 import { getBilibiliPlayerUrl } from "../plugins/markdown/core/bilibili.mjs";
 import { bindVideoFacadePreload } from "./video-facade";
 
-export function activateBilibiliFacade(facade: HTMLElement): void {
+/**
+ * `autoplay` is true only for a click on the play button; the viewport
+ * preload calls this without options and leaves the player paused.
+ */
+export function activateBilibiliFacade(
+	facade: HTMLElement,
+	options: { autoplay?: boolean } = {},
+): void {
 	if (facade.dataset.bilibiliState === "active") return;
 
 	const stage = facade.querySelector<HTMLElement>(".m3-bilibili__stage");
@@ -11,6 +18,7 @@ export function activateBilibiliFacade(facade: HTMLElement): void {
 	const playerUrl = getBilibiliPlayerUrl(
 		facade.dataset.bilibiliBvid ?? "",
 		facade.dataset.bilibiliPart ?? "",
+		{ autoplay: options.autoplay === true },
 	);
 	if (!stage || !button || !playerUrl) return;
 
@@ -20,7 +28,11 @@ export function activateBilibiliFacade(facade: HTMLElement): void {
 	player.title = facade.dataset.bilibiliTitle ?? "Bilibili";
 	player.loading = "lazy";
 	player.referrerPolicy = "strict-origin-when-cross-origin";
-	player.allow = "fullscreen; picture-in-picture";
+	// Delegate autoplay only to a player the reader started; a preloaded
+	// player keeps the same permissions as before.
+	player.allow = options.autoplay
+		? "autoplay; fullscreen; picture-in-picture"
+		: "fullscreen; picture-in-picture";
 	player.allowFullscreen = true;
 	player.addEventListener(
 		"error",
@@ -54,7 +66,9 @@ export function initBilibiliEmbeds(root: ParentNode = document): void {
 		if (!button) continue;
 
 		facade.dataset.bilibiliBound = "true";
-		button.addEventListener("click", () => activateBilibiliFacade(facade));
+		button.addEventListener("click", () =>
+			activateBilibiliFacade(facade, { autoplay: true }),
+		);
 	}
 	bindVideoFacadePreload(root, "[data-bilibili]", activateBilibiliFacade);
 }
