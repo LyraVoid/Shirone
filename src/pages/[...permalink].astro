@@ -275,14 +275,13 @@ const jsonLd = {
 				<div
 					data-pagefind-body={hidden ? undefined : true}
 					data-pagefind-weight={hidden ? undefined : "10"}
-					data-pagefind-meta={hidden ? undefined : "title"}
 					class="transition w-full block font-bold mb-3
 					text-3xl md:text-[2.25rem]/[2.75rem]
 					text-[var(--on-surface)]
 					flex items-center gap-3"
 				>
 					<AccentBar size="large" />
-					<div class="inline-block">
+					<div class="inline-block" data-pagefind-meta={hidden ? undefined : "title"}>
 						{entry.data.title}
 					</div>
 					<IconButton
