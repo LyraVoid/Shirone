@@ -49,6 +49,23 @@
     }
   }
 
+  /* A `w-N%` image is a centered block (see rehype-markdown-images.mjs).
+     Wrapped in a link (`[![alt w-50%](src)](href)`), the inline link's
+     padding and cloned decoration leave an empty line and a small pill
+     above and below the image. Such a link becomes a plain block. */
+  a:not(.no-styling):has(> img[style*="display: block"]) {
+    display: block;
+    padding: 0;
+    margin: 0;
+    text-decoration: none;
+
+    &:hover,
+    &:active {
+      background: none;
+      border-bottom: 0;
+    }
+  }
+
   code {
     @apply bg-[var(--inline-code-bg)] text-[var(--inline-code-color)] px-1 py-0.5 rounded-md overflow-hidden;
 
