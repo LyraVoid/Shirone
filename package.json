@@ -85,7 +85,7 @@
 		"@swup/astro": "^1.8.0",
 		"@tailwindcss/typography": "^0.5.20",
 		"@tailwindcss/vite": "^4.3.5",
-		"astro": "7.4.13",
+		"astro": "7.4.14",
 		"astro-expressive-code": "^0.44.4",
 		"hast-util-from-html": "2.1.0",
 		"hastscript": "^9.0.3",
@@ -123,7 +123,7 @@
 	"devDependencies": {
 		"@astrojs/ts-plugin": "^1.11.1",
 		"@axe-core/playwright": "^4.14.1",
-		"@biomejs/biome": "2.6.8",
+		"@biomejs/biome": "2.6.10",
 		"@lhci/cli": "0.16.1",
 		"@playwright/test": "^1.66.0",
 		"@rollup/plugin-yaml": "^5.1.0",
@@ -135,7 +135,7 @@
 		"@types/sanitize-html": "^2.16.2",
 		"esbuild": "^0.28.2",
 		"jsonc-parser": "^3.3.1",
-		"svelte-check": "4.7.8",
+		"svelte-check": "4.7.9",
 		"vite": "^8.4.2"
 	},
 	"engines": {
