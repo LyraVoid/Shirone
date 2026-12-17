@@ -67,7 +67,7 @@
 		"@astrojs/mdx": "8.1.6",
 		"@astrojs/rss": "^4.0.20",
 		"@astrojs/sitemap": "^3.7.8",
-		"@astrojs/svelte": "9.1.6",
+		"@astrojs/svelte": "9.1.7",
 		"@expressive-code/core": "^0.44.4",
 		"@expressive-code/plugin-collapsible-sections": "^0.44.4",
 		"@expressive-code/plugin-line-numbers": "^0.44.4",
@@ -123,7 +123,7 @@
 	"devDependencies": {
 		"@astrojs/ts-plugin": "^1.11.1",
 		"@axe-core/playwright": "^4.14.1",
-		"@biomejs/biome": "2.6.8",
+		"@biomejs/biome": "2.6.10",
 		"@lhci/cli": "0.16.1",
 		"@playwright/test": "^1.66.0",
 		"@rollup/plugin-yaml": "^5.1.0",
@@ -135,7 +135,7 @@
 		"@types/sanitize-html": "^2.16.2",
 		"esbuild": "^0.28.2",
 		"jsonc-parser": "^3.3.1",
-		"svelte-check": "4.7.8",
+		"svelte-check": "4.7.9",
 		"vite": "^8.4.2"
 	},
 	"engines": {
