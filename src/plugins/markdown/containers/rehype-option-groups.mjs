@@ -90,6 +90,7 @@ function parseMarker(node) {
 	return {
 		active: rawText.startsWith("@tab:active"),
 		title,
+		titleText,
 		value: value || titleText,
 	};
 }
@@ -138,6 +139,7 @@ function renderTab(item, index, activeIndex, groupId) {
 			],
 			type: "button",
 			role: "tab",
+			title: item.titleText,
 			ariaControls: `${groupId}-panel-${index + 1}`,
 			ariaSelected: selected ? "true" : "false",
 			tabIndex: selected ? 0 : -1,
