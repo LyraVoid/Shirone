@@ -97,6 +97,16 @@
 	padding-inline-start: var(--m3e-space-6);
 }
 
+/* `not-prose` also removes the list markers. Lists without a class come from
+   Markdown; component lists such as file trees keep their own style. */
+.custom-md .m3-steps__content ul:not([class]) {
+	list-style: disc;
+}
+
+.custom-md .m3-steps__content ol:not([class]) {
+	list-style: decimal;
+}
+
 .custom-md .m3-steps__content li {
 	margin-block: var(--m3e-space-1);
 }
