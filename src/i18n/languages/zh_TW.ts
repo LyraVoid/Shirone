@@ -147,6 +147,7 @@ export const zh_TW: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"本文已加密保護，請訪問部落格網站輸入密碼閱讀全文。",
 
+	[Key.imageFailed]: "圖片載入失敗",
 	[Key.imageViewer]: "圖片檢視器",
 	[Key.openImage]: "開啟圖片",
 	[Key.previousImage]: "上一張",

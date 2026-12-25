@@ -157,6 +157,7 @@ export const vi: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"Bài viết đã được mã hóa. Vui lòng truy cập trang web để mở khóa.",
 
+	[Key.imageFailed]: "Không tải được ảnh",
 	[Key.imageViewer]: "Trình xem ảnh",
 	[Key.openImage]: "Mở ảnh",
 	[Key.previousImage]: "Ảnh trước",

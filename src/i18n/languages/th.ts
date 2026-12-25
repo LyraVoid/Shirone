@@ -145,6 +145,7 @@ export const th: Translation = {
 	[Key.postEncryptedBadge]: "เข้ารหัสแล้ว",
 	[Key.postRssEncryptedNotice]: "บทความนี้ถูกเข้ารหัส กรุณาเข้าสู่เว็บไซต์เพื่อกรอกรหัสผ่าน",
 
+	[Key.imageFailed]: "โหลดรูปภาพไม่สำเร็จ",
 	[Key.imageViewer]: "ตัวดูรูปภาพ",
 	[Key.openImage]: "เปิดรูปภาพ",
 	[Key.previousImage]: "รูปก่อนหน้า",

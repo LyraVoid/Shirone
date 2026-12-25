@@ -153,6 +153,7 @@ export const ja: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"この記事は暗号化されています。Webサイトでパスワードを入力してご覧ください。",
 
+	[Key.imageFailed]: "画像を読み込めません",
 	[Key.imageViewer]: "画像ビューアー",
 	[Key.openImage]: "画像を開く",
 	[Key.previousImage]: "前の画像",

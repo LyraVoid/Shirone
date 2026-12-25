@@ -155,6 +155,7 @@ export const en: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"This post is encrypted. Please visit the website and enter the password to read the full article.",
 
+	[Key.imageFailed]: "Image unavailable",
 	[Key.imageViewer]: "Image viewer",
 	[Key.openImage]: "Open image",
 	[Key.previousImage]: "Previous image",

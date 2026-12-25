@@ -156,6 +156,7 @@ export const tr: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"Bu yazı şifrelidir. Tamamını okumak için lütfen siteyi ziyaret edin.",
 
+	[Key.imageFailed]: "Görsel yüklenemedi",
 	[Key.imageViewer]: "Görsel görüntüleyici",
 	[Key.openImage]: "Görseli aç",
 	[Key.previousImage]: "Önceki görsel",

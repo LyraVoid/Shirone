@@ -156,6 +156,7 @@ export const es: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"Este artículo está cifrado. Visite el sitio web para ingresar la contraseña.",
 
+	[Key.imageFailed]: "Imagen no disponible",
 	[Key.imageViewer]: "Visor de imágenes",
 	[Key.openImage]: "Abrir imagen",
 	[Key.previousImage]: "Imagen anterior",

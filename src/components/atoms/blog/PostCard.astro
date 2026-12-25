@@ -130,7 +130,6 @@ const titleLabel =
 	</div>
 	{hasCover ? (
 		<a class="m3-blog-postcard__cover" href={href} aria-label={title}>
-			<span class="m3-blog-postcard__cover-loading" aria-hidden="true"></span>
 			<picture>
 				{imageAvifSrcset && <source type="image/avif" srcset={imageAvifSrcset} sizes={imageSizes} />}
 				<img
@@ -142,8 +141,6 @@ const titleLabel =
 					alt={imageAlt}
 					loading="lazy"
 					decoding="async"
-					onload="this.parentElement?.previousElementSibling?.classList.add('m3-blog-postcard__cover-loading--done')"
-					onerror="this.parentElement?.previousElementSibling?.classList.add('m3-blog-postcard__cover-loading--done')"
 				/>
 			</picture>
 		</a>
@@ -274,23 +271,6 @@ const titleLabel =
 		display: block
 		overflow: hidden
 		text-decoration: none
-		> :global(.m3-blog-postcard__cover-loading)
-			position: absolute
-			inset: 0
-			display: flex
-			align-items: center
-			justify-content: center
-			background: var(--surface-container-low)
-			transition: opacity var(--m3e-duration-short) var(--m3e-easing-standard)
-		> :global(.m3-blog-postcard__cover-loading)::after
-			content: ""
-			width: 2rem
-			aspect-ratio: 1
-			border-radius: var(--shape-corner-full)
-			background: var(--primary-container)
-		> :global(.m3-blog-postcard__cover-loading--done)
-			opacity: 0
-			pointer-events: none
 		> picture,
 		> picture > img
 			display: block
@@ -303,6 +283,7 @@ const titleLabel =
 
 		aspect-ratio: 2 / 1
 		> picture
+			background: var(--surface-container-low)
 			mask-image: unquote("linear-gradient(var(--cover-fade, to bottom), currentColor 78%, color-mix(in srgb, currentColor 85%, transparent) 84%, transparent)")
 		&:focus-visible
 			outline: 2px solid var(--primary)

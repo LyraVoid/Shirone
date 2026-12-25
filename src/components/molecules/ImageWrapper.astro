@@ -72,7 +72,8 @@ const bloomEnabled = imageBloomConfig.enable;
 const bloomVars = bloomEnabled ? getBloomInlineVars() : "";
 const imageClass = `w-full h-full object-cover ${bloomEnabled ? "image-bloom-img" : ""}`;
 const imageStyle = `object-position: ${position}`;
-const resolvedAspectRatio = aspectRatio ?? (!isLocal ? "16 / 9" : undefined);
+const resolvedAspectRatio =
+	aspectRatio ?? (img ? `${img.width} / ${img.height}` : "16 / 9");
 ---
 <div
 	id={id}
@@ -81,8 +82,9 @@ const resolvedAspectRatio = aspectRatio ?? (!isLocal ? "16 / 9" : undefined);
 		'overflow-hidden relative',
 		bloomEnabled && 'image-bloom-container'
 	]}
-	style={[resolvedAspectRatio ? `aspect-ratio: ${resolvedAspectRatio}` : "", bloomVars].filter(Boolean).join("; ")}
+	style={[`aspect-ratio: ${resolvedAspectRatio}`, bloomVars].filter(Boolean).join("; ")}
 >
+    {isLocal && !img && <span data-missing-image></span>}
     {bloomEnabled && <div class="image-bloom-layer" aria-hidden="true"></div>}
     <div class="transition absolute inset-0 dark:bg-black/10 bg-opacity-50 pointer-events-none z-2"></div>
     {isLocal && img && formats && formats.length > 0 && (
@@ -112,6 +114,7 @@ const resolvedAspectRatio = aspectRatio ?? (!isLocal ? "16 / 9" : undefined);
 			style={imageStyle}
 			loading={loading}
 			fetchpriority={fetchPriority}
+			decoding="async"
 			onload={bloomEnabled ? "this.classList.add('image-bloom-img--loaded'); this.parentElement?.querySelector('.image-bloom-layer')?.classList.add('image-bloom-layer--loaded');" : undefined}
 		/>
 	)}
@@ -123,6 +126,7 @@ const resolvedAspectRatio = aspectRatio ?? (!isLocal ? "16 / 9" : undefined);
 			style={imageStyle}
 			loading={loading}
 			fetchpriority={fetchPriority}
+			decoding="async"
 			onload={bloomEnabled ? "this.classList.add('image-bloom-img--loaded'); this.parentElement?.querySelector('.image-bloom-layer')?.classList.add('image-bloom-layer--loaded');" : undefined}
 		/>
 	)}

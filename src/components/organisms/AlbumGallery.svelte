@@ -143,7 +143,7 @@ function ratio(photo: AlbumPhoto): string {
 			object-fit: cover
 			transition: transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate), filter var(--m3e-duration-medium) var(--m3e-easing-standard)
 		.album-gallery--masonry & > img
-			aspect-ratio: auto
+			aspect-ratio: auto var(--album-photo-ratio)
 			object-fit: cover
 
 	&__item:hover > img

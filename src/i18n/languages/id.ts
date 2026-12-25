@@ -158,6 +158,7 @@ export const id: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"Artikel ini dienkripsi. Silakan kunjungi situs web untuk membaca.",
 
+	[Key.imageFailed]: "Gambar tidak tersedia",
 	[Key.imageViewer]: "Penampil gambar",
 	[Key.openImage]: "Buka gambar",
 	[Key.previousImage]: "Gambar sebelumnya",

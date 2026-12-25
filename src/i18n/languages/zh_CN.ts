@@ -147,6 +147,7 @@ export const zh_CN: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"本文已加密保护，请访问博客网站输入密码阅读全文。",
 
+	[Key.imageFailed]: "图片加载失败",
 	[Key.imageViewer]: "图片查看器",
 	[Key.openImage]: "打开图片",
 	[Key.previousImage]: "上一张",

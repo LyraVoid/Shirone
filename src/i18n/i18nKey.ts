@@ -145,6 +145,7 @@ enum I18nKey {
 	postEncryptedBadge = "postEncryptedBadge",
 	postRssEncryptedNotice = "postRssEncryptedNotice",
 
+	imageFailed = "imageFailed",
 	imageViewer = "imageViewer",
 	openImage = "openImage",
 	previousImage = "previousImage",
