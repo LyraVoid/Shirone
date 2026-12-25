@@ -260,15 +260,21 @@ test.describe("动态页", () => {
 		expectStableLayout(after);
 	});
 
-	test("两段式看图：查看器「查看原图」进 Fancybox 灯箱", async ({ page }) => {
-		await page.locator(".moment-card__tile").first().click();
+	test("两段式看图：灯箱从选中的第二张原图打开", async ({ page }) => {
+		await page.locator(".moment-card__tile").nth(1).click();
 		const viewer = page.locator(".moment-viewer");
-		await expect(viewer).toBeVisible();
-		await page.keyboard.press("ArrowRight");
+		await expect(viewer.locator(".moment-viewer__counter")).toHaveText("2 / 3");
+		const src = await viewer
+			.locator(".moment-viewer__stage-btn img")
+			.evaluate((img: HTMLImageElement) => img.src);
 		// 大图舞台按钮（View original: alt）打开灯箱
 		await viewer.locator(".moment-viewer__stage-btn").click();
 		const lightbox = page.locator(".fancybox__container");
 		await expect(lightbox).toBeVisible();
+		await expect(lightbox.locator(".f-counter")).toHaveText("2/3");
+		await expect(
+			lightbox.locator(".fancybox__slide.is-selected img:not(.is-clone)"),
+		).toHaveJSProperty("src", src);
 		await page.keyboard.press("Escape");
 		await expect(lightbox).toHaveCount(0);
 	});
