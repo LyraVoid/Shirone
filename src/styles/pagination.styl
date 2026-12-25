@@ -1,4 +1,3 @@
-
 .m3-blog-pagination
 	container-type: inline-size
 	width: 100%
@@ -10,44 +9,58 @@
 	&__mobile
 		display: flex
 		align-items: center
-		gap: var(--m3e-space-3)
+		gap: 2px
 
 	&__desktop
 		display: none
 
-	/* Largest window: eleven 48px targets + gaps; reserve 640px before expanding. */
+	/* Largest window: nine 48px targets + arrows + 2px gaps fit inside 640px. */
 	@container (min-width: 640px)
 		&__mobile
 			display: none
 		&__desktop
 			display: flex
 			align-items: center
-			gap: var(--m3e-space-3)
+			gap: 2px
 
 	&__arrow
 		display: inline-flex
 		align-items: center
 		justify-content: center
+		flex-shrink: 0
 		width: 3rem
 		height: 3rem
 		/* M3 accessible touch target: keep 48px even when mobile rem scales down. */
 		min-width: 48px
 		min-height: 48px
-		border-radius: var(--shape-corner-m)
-		background: var(--surface-container-low)
-		color: var(--primary)
+		padding: 0
+		border-radius: var(--shape-corner-s)
+		background: var(--surface-container-highest)
+		color: var(--on-surface-variant)
 		text-decoration: none
-		--m3e-state-color: var(--primary)
+		--m3e-state-color: var(--on-surface)
 		transition:
+			border-radius var(--m3e-duration-medium) var(--m3e-easing-emphasized),
 			background-color var(--m3e-duration-short) var(--m3e-easing-standard),
-			transform var(--m3e-duration-short) var(--m3e-easing-standard)
+			color var(--m3e-duration-short) var(--m3e-easing-standard)
 		> :global(svg)
 			width: 1.5rem
 			height: 1.5rem
 
 		&--disabled
-			opacity: 0.38
+			color: var(--on-surface-variant)
 			pointer-events: none
+			> :global(svg)
+				opacity: 0.38
+
+	&__mobile > :first-child
+		border-radius: var(--shape-corner-full) var(--shape-corner-s) var(--shape-corner-s) var(--shape-corner-full)
+	&__mobile > :last-child
+		border-radius: var(--shape-corner-s) var(--shape-corner-full) var(--shape-corner-full) var(--shape-corner-s)
+	&__desktop > :first-child
+		border-radius: var(--shape-corner-full) var(--shape-corner-s) var(--shape-corner-s) var(--shape-corner-full)
+	&__desktop > :last-child
+		border-radius: var(--shape-corner-s) var(--shape-corner-full) var(--shape-corner-full) var(--shape-corner-s)
 
 	/* 移动端跳转徽标：点击原地变输入框（脚本见下） */
 	&__jump
@@ -60,15 +73,20 @@
 		min-height: 48px
 		padding: 0 var(--m3e-space-3)
 		border: none
-		border-radius: var(--shape-corner-m)
-		background: var(--surface-container-low)
+		border-radius: var(--shape-corner-s)
+		background: var(--surface-container-highest)
 		color: var(--on-surface)
 		font: var(--m3e-type-label-large)
+		font-weight: 700
 		--m3e-state-color: var(--on-surface)
 		cursor: pointer
 		transition:
+			border-radius var(--m3e-duration-medium) var(--m3e-easing-emphasized),
 			background-color var(--m3e-duration-short) var(--m3e-easing-standard),
-			transform var(--m3e-duration-short) var(--m3e-easing-standard)
+			color var(--m3e-duration-short) var(--m3e-easing-standard)
+
+		&:active
+			border-radius: var(--shape-corner-xs)
 
 		&-current
 			font-weight: 700
@@ -88,8 +106,8 @@
 		min-height: 48px
 		padding: 0 var(--m3e-space-2)
 		border: none
-		border-radius: var(--shape-corner-m)
-		background: var(--surface-container-low)
+		border-radius: var(--shape-corner-s)
+		background: var(--surface-container-highest)
 		color: var(--on-surface)
 		font: var(--m3e-type-label-large)
 		font-weight: 700
@@ -101,28 +119,36 @@
 	&__nums
 		display: flex
 		align-items: center
-		gap: var(--m3e-space-2)
+		gap: 2px
 
 	&__num
 		display: inline-flex
 		align-items: center
 		justify-content: center
+		flex-shrink: 0
 		width: 3rem
 		height: 3rem
 		min-width: 48px
 		min-height: 48px
-		border-radius: var(--shape-corner-m)
-		background: var(--surface-container-low)
+		padding: 0
+		border-radius: var(--shape-corner-s)
+		background: var(--surface-container-highest)
 		font: var(--m3e-type-label-large)
 		font-weight: 700
+		font-variant-numeric: tabular-nums
 		text-decoration: none
-		color: var(--on-surface-variant)
+		color: var(--on-surface)
 		--m3e-state-color: var(--on-surface)
 		transition:
+			border-radius var(--m3e-duration-medium) var(--m3e-easing-emphasized),
 			background-color var(--m3e-duration-short) var(--m3e-easing-standard),
 			color var(--m3e-duration-short) var(--m3e-easing-standard)
 
+		&:active
+			border-radius: var(--shape-corner-xs)
+
 		&--active
+			border-radius: var(--shape-corner-full)
 			background: var(--primary)
 			color: var(--on-primary)
 			--m3e-state-color: var(--on-primary)
@@ -145,11 +171,15 @@
 	cursor: pointer
 	font: var(--m3e-type-label-large)
 	font-weight: 700
-	padding: 0
 
 .m3-blog-pagination__arrow:disabled
-	opacity: 0.38
+	opacity: 1
+	background: var(--surface-container-highest)
+	color: var(--on-surface-variant)
 	pointer-events: none
+	cursor: default
+	> svg
+		opacity: 0.38
 
 .m3-blog-pagination :focus-visible
 	outline: 2px solid var(--primary)

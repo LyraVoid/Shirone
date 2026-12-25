@@ -564,5 +564,58 @@ for (const theme of ["light", "dark"]) {
 		const dimensions = await next(page).boundingBox();
 		expect(dimensions?.width).toBeGreaterThanOrEqual(48);
 		expect(dimensions?.height).toBeGreaterThanOrEqual(48);
+		const surfaces = await pager(page).evaluate((el) => {
+			const visibleRow = [...el.children].find(
+				(child) => getComputedStyle(child).display === "flex",
+			) as HTMLElement;
+			const isDesktop = visibleRow.classList.contains(
+				"m3-blog-pagination__desktop",
+			);
+			const active = (
+				isDesktop
+					? visibleRow.querySelector('[aria-current="page"]')
+					: visibleRow.querySelector(".m3-blog-pagination__jump")
+			) as HTMLElement;
+			const idle = [
+				...visibleRow.querySelectorAll<HTMLElement>("button, a"),
+			].find(
+				(item) => item !== active && !item.matches(":disabled"),
+			) as HTMLElement;
+			let hostBg = "";
+			for (
+				let node = visibleRow.parentElement;
+				node && !hostBg;
+				node = node.parentElement
+			) {
+				const bg = getComputedStyle(node).backgroundColor;
+				if (bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") hostBg = bg;
+			}
+			const activeStyle = getComputedStyle(active);
+			return {
+				isDesktop,
+				idleBg: getComputedStyle(idle).backgroundColor,
+				activeBg: activeStyle.backgroundColor,
+				activeRadius: activeStyle.borderTopLeftRadius,
+				full: getComputedStyle(document.documentElement)
+					.getPropertyValue("--shape-corner-full")
+					.trim(),
+				s: getComputedStyle(document.documentElement)
+					.getPropertyValue("--shape-corner-s")
+					.trim(),
+				pageBg: getComputedStyle(document.documentElement).backgroundColor,
+				hostBg,
+			};
+		});
+		const isOpaque = (color: string) =>
+			color !== "transparent" &&
+			!color.startsWith("rgba(") &&
+			!color.includes("/");
+		expect(isOpaque(surfaces.idleBg)).toBe(true);
+		expect(isOpaque(surfaces.activeBg)).toBe(true);
+		expect(surfaces.idleBg).not.toBe(surfaces.pageBg);
+		expect(surfaces.idleBg).not.toBe(surfaces.hostBg);
+		expect(surfaces.activeRadius).toBe(
+			surfaces.isDesktop ? surfaces.full : surfaces.s,
+		);
 	});
 }
