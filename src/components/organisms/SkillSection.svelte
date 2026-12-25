@@ -41,22 +41,23 @@ const filteredItems = $derived(
 );
 </script>
 
-<Card color="var(--card-bg)" radius="l" class="skills-section px-8 py-6">
+<Card color="var(--card-bg)" radius="l" class="skills-section px-3 py-4 sm:px-8 sm:py-6">
 	<PageHeader
 		icon="material-symbols:workspaces-outline-rounded"
 		{title}
 		{subtitle}
 	/>
 
-	{#if categoryItems.length > 1}
-		<div class="skills-section__filters" aria-label={i18n(I18nKey.skillCategories)}>
-			<Chips items={categoryItems} variant="filter" bind:value={selectedCategory} />
-		</div>
-	{/if}
+	<div class="skills-section__tools">
+		{#if categoryItems.length > 1}
+			<div class="skills-section__filters" role="group" aria-label={i18n(I18nKey.skillCategories)}>
+				<Chips items={categoryItems} variant="filter" bind:value={selectedCategory} />
+			</div>
+		{/if}
+		<span class="skills-section__count" aria-live="polite">{filteredItems.length} {i18n(I18nKey.skillsCounts)}</span>
+	</div>
 
-	<p class="skills-section__count">{filteredItems.length} {i18n(I18nKey.skillsCounts)}</p>
-
-	<div class="skills-section__grid" aria-live="polite">
+	<div class="skills-section__grid">
 		{#each filteredItems as skill, index (skill.name)}
 			<SkillCard {skill} delay={Math.min(index, 7) * 45} />
 		{/each}
@@ -64,25 +65,25 @@ const filteredItems = $derived(
 </Card>
 
 <style lang="stylus">
-@import "../../styles/breakpoints.styl"
-
 .skills-section
-	display: block
-
-	@media (max-width: bp-sm - 1px)
-		padding: 1rem 0.75rem
+	&__tools
+		display: flex
+		align-items: center
+		justify-content: space-between
+		gap: var(--m3e-space-3)
+		margin-bottom: var(--m3e-space-4)
 
 	&__filters
-		padding-bottom: 1rem
-		border-bottom: 1px solid var(--outline-variant)
+		min-width: 0
 
 	&__count
-		margin: 1rem 0
+		flex: none
+		font-variant-numeric: tabular-nums
 		color: var(--on-surface-variant)
 		font: var(--m3e-type-body-small)
 
 	&__grid
 		display: grid
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr))
-		gap: 0.75rem
+		gap: var(--m3e-space-4)
 </style>

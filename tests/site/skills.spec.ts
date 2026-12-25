@@ -39,6 +39,7 @@ test.describe("技能页", () => {
 		await frontend.click();
 		await expect(frontend).toHaveAttribute("aria-pressed", "true");
 		await expect(page.locator(".skill-card")).toHaveCount(FRONTEND_COUNT);
+		await expect(page.locator(".skills-section__count")).toHaveText("8 skills");
 
 		await frontend.click();
 		await expect(frontend).toHaveAttribute("aria-pressed", "false");
