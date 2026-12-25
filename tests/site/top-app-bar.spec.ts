@@ -168,6 +168,75 @@ test.describe("top app bar content alignment", () => {
 			)
 			.toBe(true);
 	});
+
+	test("styles the theme switch menu with standard M3E menu geometry", async ({
+		page,
+	}) => {
+		await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.waitForFunction(() =>
+			getComputedStyle(document.documentElement)
+				.getPropertyValue("--mc-primary")
+				.trim()
+				.startsWith("#"),
+		);
+		const trigger = page.locator("#scheme-switch");
+		await trigger.click();
+		const menu = page.locator('#navbar .m3-menu[role="menu"]').first();
+		await expect(menu).toBeVisible();
+		await expect
+			.poll(async () => {
+				const [t, m] = await Promise.all([
+					trigger.boundingBox(),
+					menu.boundingBox(),
+				]);
+				if (!t || !m) return Number.POSITIVE_INFINITY;
+				return Math.abs(m.x + m.width - (t.x + t.width));
+			})
+			.toBeLessThanOrEqual(1);
+		const geometry = await Promise.all([
+			trigger.boundingBox(),
+			menu.boundingBox(),
+		]);
+		const [triggerBox, menuBox] = geometry;
+		if (!triggerBox || !menuBox) {
+			throw new Error("Expected theme menu geometry");
+		}
+		expect(menuBox.y).toBeGreaterThanOrEqual(triggerBox.y + triggerBox.height);
+
+		const styles = await menu.evaluate((el) => {
+			const items = [...el.querySelectorAll<HTMLElement>(".m3-menu-item")];
+			const selected = items.find((item) =>
+				item.classList.contains("selected"),
+			);
+			const idle = items.find((item) => !item.classList.contains("selected"));
+			if (!selected || !idle) return null;
+			const menuCs = getComputedStyle(el);
+			const selCs = getComputedStyle(selected);
+			const idleCs = getComputedStyle(idle);
+			return {
+				menuRadius: menuCs.borderTopLeftRadius,
+				selectedRadius: selCs.borderTopLeftRadius,
+				selectedBottomRadius: selCs.borderBottomRightRadius,
+				selectedBg: selCs.backgroundColor,
+				idlePaddingLeft: idleCs.paddingLeft,
+				checked: selected.getAttribute("aria-checked"),
+				role: selected.getAttribute("role"),
+			};
+		});
+		expect(styles).not.toBeNull();
+		expect(styles?.menuRadius).toBe("24px");
+		expect(styles?.selectedRadius).toBe("999px");
+		expect(styles?.selectedBottomRadius).toBe("999px");
+		expect(styles?.selectedBg).not.toBe("rgba(0, 0, 0, 0)");
+		expect(styles?.idlePaddingLeft).toBe("16px");
+		expect(styles?.role).toBe("menuitemradio");
+		expect(styles?.checked).toBe("true");
+
+		await menu.getByRole("menuitemradio", { name: "Light" }).click();
+		await expect(page.locator("html")).not.toHaveClass(/dark/);
+		await expect(menu).toBeHidden();
+	});
 });
 
 test.describe("navigation feature gating", () => {

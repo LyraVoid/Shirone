@@ -95,7 +95,8 @@ $effect(() => {
     max-width: 17.5rem
     width: max-content
     padding: var(--m3e-space-2) var(--m3e-space-1)
-    border-radius: var(--shape-corner-l)
+    /* M3E menu container geometry: 24px corner */
+    border-radius: 24px
     /* StandardMenuTokens.ContainerColor = SurfaceContainerLow. */
     background: var(--surface-container-low)
     box-shadow: var(--m3e-elevation-2)
@@ -128,7 +129,7 @@ $effect(() => {
         gap: 0.75rem
         width: 100%
         min-height: 3rem
-        padding: 0 0.75rem
+        padding: 0 var(--m3e-space-4)
         border: none
         border-radius: var(--shape-corner-m)
         background: transparent
@@ -147,11 +148,18 @@ $effect(() => {
             outline: 2px solid var(--primary)
             outline-offset: -2px
 
-    /* 选中/勾选态（M3 菜单规范）：.selected 单选高亮、.checked 勾选 */
+    /* 未选中首尾项贴合容器 24px 圆角（水平 padding 4px → 同心 20px） */
+    :global(.m3-menu-item:first-child:not(.selected):not(.checked))
+        border-top-left-radius: var(--menu-first-corner, 20px)
+    :global(.m3-menu-item:last-child:not(.selected):not(.checked))
+        border-bottom-right-radius: var(--menu-last-corner, 20px)
+
+    /* 选中/勾选态（M3 菜单规范）：.selected 单选高亮、.checked 勾选，始终完整药丸 */
     :global(.m3-menu-item.selected),
     :global(.m3-menu-item.checked)
         background: var(--tertiary-container)
         color: var(--on-tertiary-container)
+        border-radius: var(--shape-corner-full)
 
     /* 勾选图标动画（官方 expandHorizontally + fadeIn）：调用方给 check 图标加该类 */
     :global(.m3-menu-item__check)
