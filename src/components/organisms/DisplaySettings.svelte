@@ -117,8 +117,6 @@ const textureOptions: { value: TexturePreset; labelKey: I18nKey }[] = [
 	{ value: "sakura", labelKey: I18nKey.texturePresetSakura },
 ];
 
-const texturePreviewAlpha = $derived(Math.min(1, textureOpacity * 5.5));
-
 const panelTabs = $derived(
 	[
 		{
@@ -334,42 +332,39 @@ const stylePreviews = $derived(
 
 {#snippet textureArt(preset: TexturePreset)}
     {#if preset === "starlight"}
-        <svg class="ds-tex-svg" viewBox="0 0 140 140" fill="none" aria-hidden="true">
-            <path d="M35 20 Q35 32 23 32 Q35 32 35 44 Q35 32 47 32 Q35 32 35 20 Z" fill="currentColor" opacity="0.9" />
-            <path d="M105 85 Q105 93 97 93 Q105 93 105 101 Q105 93 113 93 Q105 93 105 85 Z" fill="currentColor" opacity="0.75" />
-            <path d="M95 30 L95 42 M89 36 L101 36 M30 100 L30 110 M25 105 L35 105" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.8" />
-            <circle cx="70" cy="65" r="3.5" fill="currentColor" opacity="0.6" />
-            <circle cx="120" cy="25" r="2" fill="currentColor" opacity="0.5" />
+        <svg class="ds-tex-svg" viewBox="0 0 130 56" fill="none" aria-hidden="true">
+            <path d="M22 6 Q22 17 11 17 Q22 17 22 28 Q22 17 33 17 Q22 17 22 6 Z" fill="currentColor" opacity="0.95" />
+            <path d="M88 30 Q88 38 80 38 Q88 38 88 46 Q88 38 96 38 Q88 38 88 30 Z" fill="currentColor" opacity="0.8" />
+            <path d="M60 8v12M54 14h12M112 8v9M107.5 12.5h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.85" />
+            <circle cx="44" cy="42" r="1.8" fill="currentColor" opacity="0.75" />
+            <circle cx="104" cy="20" r="1.5" fill="currentColor" opacity="0.65" />
+            <circle cx="124" cy="44" r="1.8" fill="currentColor" opacity="0.6" />
+            <circle cx="10" cy="46" r="1.4" fill="currentColor" opacity="0.55" />
         </svg>
     {:else if preset === "cyber-dots"}
-        <svg class="ds-tex-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="1.4" fill="currentColor" />
-            <circle cx="36" cy="12" r="1.4" fill="currentColor" />
-            <circle cx="12" cy="36" r="1.4" fill="currentColor" />
-            <circle cx="36" cy="36" r="1.4" fill="currentColor" />
-            <path d="M24 20v8M20 24h8" stroke="currentColor" stroke-width="1" />
-            <path d="M44 4h-4v4M4 44h4v-4" stroke="currentColor" stroke-width="1" opacity="0.6" />
+        <svg class="ds-tex-svg" viewBox="0 0 130 56" fill="none" aria-hidden="true">
+            <circle cx="14" cy="14" r="1.9" fill="currentColor" />
+            <circle cx="52" cy="10" r="1.5" fill="currentColor" opacity="0.85" />
+            <circle cx="96" cy="16" r="1.9" fill="currentColor" />
+            <circle cx="118" cy="42" r="1.5" fill="currentColor" opacity="0.85" />
+            <circle cx="26" cy="44" r="1.5" fill="currentColor" opacity="0.85" />
+            <circle cx="74" cy="38" r="1.9" fill="currentColor" />
+            <circle cx="42" cy="30" r="1.1" fill="currentColor" opacity="0.7" />
+            <path d="M70 21v10M65 26h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M12 48H6v-6M122 8h-6v6" stroke="currentColor" stroke-width="1.4" opacity="0.7" />
         </svg>
-    {:else if preset === "topography"}
-        <svg class="ds-tex-svg" viewBox="0 0 240 240" fill="none" aria-hidden="true">
-            <path d="M0 40 Q60 10 120 40 T240 40 M0 80 Q60 50 120 80 T240 80 M0 120 Q60 90 120 120 T240 120 M0 160 Q60 130 120 160 T240 160 M0 200 Q60 170 120 200 T240 200" stroke="currentColor" stroke-width="2.5" opacity="0.7" stroke-dasharray="6 6" />
-            <path d="M0 60 Q60 90 120 60 T240 60 M0 100 Q60 130 120 100 T240 100 M0 140 Q60 170 120 140 T240 140 M0 180 Q60 210 120 180 T240 180" stroke="currentColor" stroke-width="2.5" opacity="0.85" />
-        </svg>
-    {:else if preset === "geometric"}
-        <svg class="ds-tex-svg" viewBox="0 0 160 160" fill="none" aria-hidden="true">
-            <polygon points="80,10 150,80 80,150 10,80" stroke="currentColor" stroke-width="3" opacity="0.9" />
-            <circle cx="80" cy="80" r="26" fill="currentColor" opacity="0.4" />
-            <polygon points="0,0 80,0 0,80" fill="currentColor" opacity="0.25" />
-            <polygon points="160,160 80,160 160,80" fill="currentColor" opacity="0.25" />
-        </svg>
+    {:else if preset === "topography" || preset === "geometric"}
+        <span class={`ds-tex-art ds-tex-art--${preset}`}></span>
     {:else if preset === "sakura"}
-        <svg class="ds-tex-svg" viewBox="0 0 180 180" fill="none" aria-hidden="true">
-            <g transform="translate(35, 30) rotate(25) scale(0.85)"><path d="M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z" fill="currentColor" opacity="0.85" /></g>
-            <g transform="translate(130, 45) rotate(-40) scale(0.7)"><path d="M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z" fill="currentColor" opacity="0.7" /></g>
-            <g transform="translate(85, 115) rotate(70) scale(0.95)"><path d="M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z" fill="currentColor" opacity="0.9" /></g>
-            <g transform="translate(155, 140) rotate(-15) scale(0.6)"><path d="M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z" fill="currentColor" opacity="0.65" /></g>
-            <circle cx="95" cy="35" r="1.8" fill="currentColor" opacity="0.5" />
-            <circle cx="40" cy="110" r="1.5" fill="currentColor" opacity="0.5" />
+        <svg class="ds-tex-svg" viewBox="0 0 130 56" fill="none" aria-hidden="true">
+            <g transform="translate(24, 24) rotate(25) scale(1.05)"><path d="M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z" fill="currentColor" opacity="0.95" /></g>
+            <g transform="translate(72, 16) rotate(-35) scale(0.85)"><path d="M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z" fill="currentColor" opacity="0.8" /></g>
+            <g transform="translate(106, 30) rotate(65) scale(1)"><path d="M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z" fill="currentColor" opacity="0.9" /></g>
+            <g transform="translate(48, 48) rotate(-15) scale(0.9)"><path d="M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z" fill="currentColor" opacity="0.85" /></g>
+            <g transform="translate(88, 50) rotate(40) scale(0.8)"><path d="M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z" fill="currentColor" opacity="0.75" /></g>
+            <g transform="translate(124, 14) rotate(-55) scale(0.75)"><path d="M 0 0 C -5 -8 -8 -16 -3 -22 C -1 -24 0 -22.5 0 -21 C 0 -22.5 1 -24 3 -22 C 8 -16 5 -8 0 0 Z" fill="currentColor" opacity="0.7" /></g>
+            <circle cx="60" cy="38" r="1.6" fill="currentColor" opacity="0.55" />
+            <circle cx="14" cy="46" r="1.4" fill="currentColor" opacity="0.5" />
         </svg>
     {/if}
 {/snippet}
@@ -497,7 +492,7 @@ const stylePreviews = $derived(
                         <span class="ds-field-icon" aria-hidden="true"><Icon icon="material-symbols:texture" /></span>
                         <span>{i18n(I18nKey.texturePreset)}</span>
                     </div>
-                    <div class="ds-grid" role="radiogroup" aria-label={i18n(I18nKey.texturePreset)} style={`--ds-tex-alpha: ${texturePreviewAlpha}`} onkeydown={handleGridKeydown}>
+                    <div class="ds-grid" role="radiogroup" aria-label={i18n(I18nKey.texturePreset)} onkeydown={handleGridKeydown}>
                         {#each textureOptions as opt (opt.value)}
                             <button
                                 type="button"
@@ -511,7 +506,7 @@ const stylePreviews = $derived(
                             >
                                 <span class="ds-tex-preview" aria-hidden="true">
                                     {#if opt.value === "none"}
-                                        <span class="ds-tex-none-icon"><Icon icon="material-symbols:block-rounded" /></span>
+                                        <span class="ds-tex-none-icon"><Icon icon="material-symbols:block" /></span>
                                     {:else}
                                         {@render textureArt(opt.value)}
                                     {/if}
@@ -761,17 +756,18 @@ const stylePreviews = $derived(
 
 .ds-tex-cell
     padding: var(--m3e-space-2) var(--m3e-space-1)
+    font: var(--m3e-type-label-medium)
 
 .ds-tex-preview
     display: flex
     align-items: center
     justify-content: center
     width: 100%
-    height: 2.5rem
+    height: 2.75rem
     padding: var(--m3e-space-1)
     box-sizing: border-box
-    border-radius: var(--shape-corner-s)
-    background: var(--surface-container)
+    border-radius: var(--shape-corner-m)
+    background: var(--surface-container-lowest)
     overflow: hidden
     transition: border-radius var(--m3e-duration-medium) var(--m3e-easing-emphasized)
 
@@ -779,17 +775,41 @@ const stylePreviews = $derived(
     border-radius: var(--shape-corner-full)
 
 .ds-tex-svg
+    display: block
     width: 100%
     height: 100%
     color: var(--primary)
-    opacity: var(--ds-tex-alpha, 0.7)
+    opacity: 0.85
+
+.ds-tex-art
+    display: block
+    width: 100%
+    height: 100%
+    background: var(--primary)
+    opacity: 0.85
+    -webkit-mask-repeat: repeat
+    mask-repeat: repeat
+    -webkit-mask-position: center
+    mask-position: center
+    -webkit-mask-size: var(--ds-tex-mask-size)
+    mask-size: var(--ds-tex-mask-size)
+
+.ds-tex-art--topography
+    -webkit-mask-image: var(--m3e-tex-mask-topography)
+    mask-image: var(--m3e-tex-mask-topography)
+    --ds-tex-mask-size: 64px 64px
+
+.ds-tex-art--geometric
+    -webkit-mask-image: var(--m3e-tex-mask-geometric)
+    mask-image: var(--m3e-tex-mask-geometric)
+    --ds-tex-mask-size: 64px 13px
 
 .ds-tex-none-icon
     display: inline-flex
 
     :global(svg)
-        width: 1.125rem
-        height: 1.125rem
+        width: 1.5rem
+        height: 1.5rem
         color: var(--on-surface-variant)
 
 .ds-footer

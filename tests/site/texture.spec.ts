@@ -139,6 +139,24 @@ test.describe("M3E Ambient Texture & Pattern System", () => {
 			"data-texture-preset",
 			"topography",
 		);
+		await expect(
+			page.locator("#display-setting .ds-tex-art--topography"),
+		).toBeVisible();
+		const masks = await page.evaluate(() => {
+			const read = (el: Element | null) => {
+				if (!el) return "";
+				const style = getComputedStyle(el);
+				return `${style.getPropertyValue("mask-image") || style.getPropertyValue("-webkit-mask-image")}`;
+			};
+			return {
+				preview: read(
+					document.querySelector("#display-setting .ds-tex-art--topography"),
+				),
+				canvas: read(document.getElementById("m3e-texture-canvas")),
+			};
+		});
+		expect(masks.preview).toContain("data:image/svg+xml");
+		expect(masks.canvas).toContain("data:image/svg+xml");
 
 		// 点击重置按钮
 		const resetBtn = page.locator(
