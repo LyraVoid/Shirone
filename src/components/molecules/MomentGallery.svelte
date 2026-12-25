@@ -456,7 +456,7 @@ $effect(() => {
 		display: flex
 		gap: 0.5rem
 		overflow-x: auto
-		padding-bottom: 0.25rem
+		padding: var(--m3e-space-1)
 		scroll-snap-type: x proximity
 
 	&__thumb

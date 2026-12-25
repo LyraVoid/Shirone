@@ -120,6 +120,44 @@ test.describe("动态页", () => {
 		expect(focused).toBe("Open image 1: Lovely girl wallpaper one");
 	});
 
+	test("缩略图条首尾 active 高亮框不被滚动容器裁切", async ({ page }) => {
+		const card = page.locator(".moment-card").filter({
+			hasText: "Went through my whole wallpaper library",
+		});
+		await card.locator(".moment-card__tile").first().click();
+		const thumbs = card.locator(".moment-viewer__thumbs");
+		const active = card.locator(".moment-viewer__thumb--active");
+		await expect(active).toHaveCount(1);
+
+		const ringClearance = () =>
+			thumbs.evaluate((el) => {
+				const current = el.querySelector<HTMLElement>(
+					".moment-viewer__thumb--active",
+				);
+				if (!current) return null;
+				const box = el.getBoundingClientRect();
+				const ring = current.getBoundingClientRect();
+				return {
+					top: ring.top - box.top,
+					left: ring.left - box.left,
+					right: box.right - ring.right,
+					shadow: getComputedStyle(current).boxShadow,
+				};
+			});
+
+		for (const index of [0, 6]) {
+			await thumbs.locator(".moment-viewer__thumb").nth(index).click();
+			await expect
+				.poll(async () => {
+					const m = await ringClearance();
+					return m !== null && Math.min(m.top, m.left, m.right) >= 2;
+				})
+				.toBe(true);
+			const m = await ringClearance();
+			expect(m?.shadow).not.toBe("none");
+		}
+	});
+
 	test("多图切换期间保持主舞台和卡片布局稳定", async ({ page }) => {
 		let releaseSecondImage!: () => void;
 		const secondImageGate = new Promise<void>((resolve) => {
