@@ -127,7 +127,7 @@ onMount(() => {
 });
 </script>
 
-<Card color="var(--card-bg)" radius="l" class="moment-section px-8 py-6">
+<Card color="var(--card-bg)" radius="l" class="moment-section px-3 py-4 sm:px-8 sm:py-6">
 	<PageHeader
 		icon="material-symbols:auto-awesome-outline-rounded"
 		{title}
@@ -147,18 +147,23 @@ onMount(() => {
 					class="!rounded-(--shape-corner-l)"
 				>
 					<Icon slot="leading" icon="material-symbols:search-rounded" aria-hidden="true" />
+					<span slot="trailing">
+						{#if query}
+							<button
+								type="button"
+								class="moment-section__search-clear m3-state-layer"
+								aria-label={i18n(I18nKey.clear)}
+								onclick={() => (query = "")}
+							>
+								<Icon icon="material-symbols:close-rounded" aria-hidden="true" />
+							</button>
+						{/if}
+					</span>
 				</TextField>
-				{#if query}
-					<button
-						type="button"
-						class="moment-section__search-clear"
-						aria-label={i18n(I18nKey.clear)}
-						onclick={() => (query = "")}
-					>
-						<Icon icon="material-symbols:close-rounded" aria-hidden="true" />
-					</button>
-				{/if}
 			</div>
+			{#if filtered.length > 1}
+				<p class="moment-section__count" aria-live="polite">{countLabel(filtered.length)}</p>
+			{/if}
 
 			{#if tagItems.length > 0}
 				<div class="moment-section__chips">
@@ -169,9 +174,6 @@ onMount(() => {
 						onchange={onTagChange}
 					/>
 				</div>
-			{/if}
-			{#if filtered.length > 1}
-				<p class="moment-section__count">{countLabel(filtered.length)}</p>
 			{/if}
 		</div>
 	{/if}
@@ -199,7 +201,7 @@ onMount(() => {
 		{#if hasMore}
 			<div class="moment-section__more">
 				<Button
-					variant="outlined"
+					variant="tonal"
 					icon="material-symbols:expand-more-rounded"
 					label={i18n(I18nKey.loadMore)}
 					onclick={() => (shownCount += MOMENTS_PAGE_SIZE)}
@@ -215,37 +217,31 @@ onMount(() => {
 </Card>
 
 <style lang="stylus">
-@import "../../styles/breakpoints.styl"
-
 .moment-section
 	display: block
 
 	&__tools
 		display: flex
-		flex-direction: column
-		gap: 0.875rem
-		padding-bottom: 1.5rem
+		flex-wrap: wrap
+		align-items: center
+		justify-content: space-between
+		gap: var(--m3e-space-3)
+		padding-bottom: var(--m3e-space-5)
 		border-bottom: 1px solid var(--outline-variant)
 
 	&__search
-		position: relative
-		width: 100%
+		flex: 1 1 14rem
+		min-width: 0
 		max-width: 32rem
 
-		:global(.m3-text-field)
-			width: 100%
+		:global(input[type="search"]::-webkit-search-cancel-button)
+			appearance: none
 
 	&__search-clear
-		position: absolute
-		right: 0.5rem
-		top: 50%
-		transform: translateY(-50%)
-		display: inline-flex
-		flex-shrink: 0
-		align-items: center
-		justify-content: center
-		width: 1.75rem
-		height: 1.75rem
+		display: grid
+		place-items: center
+		width: 2rem
+		height: 2rem
 		padding: 0.25rem
 		border: none
 		background: none
@@ -255,8 +251,6 @@ onMount(() => {
 		> :global(svg)
 			width: 1.25rem
 			height: 1.25rem
-		&:hover
-			background: unquote("color-mix(in oklab, var(--on-surface-variant) 8%, transparent)")
 
 	&__chips
 		width: 100%
@@ -270,8 +264,8 @@ onMount(() => {
 		display: grid
 		/* 显式下限 0：长链接等不可断 token 的 min-content 不得撑宽网格轨道 */
 		grid-template-columns: minmax(0, 1fr)
-		gap: 1rem
-		padding-top: 1.5rem
+		gap: var(--m3e-space-4)
+		padding-top: var(--m3e-space-5)
 
 	/* 分类筛选过渡：区块位置的大号 contained LoadingIndicator（out = 淡出退场） */
 	&__loading
@@ -302,12 +296,6 @@ onMount(() => {
 		> :global(svg)
 			width: 2.5rem
 			height: 2.5rem
-
-	@media (max-width: bp-sm - 1px)
-		padding: 1rem 0.75rem
-
-		&__list
-			padding-top: 1.25rem
 
 /* 指示器退场：淡出 + 轻微收拢（reduced-motion 由全局规则压至终态） */
 @keyframes moment-loading-out

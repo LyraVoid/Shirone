@@ -292,8 +292,12 @@ $effect(() => {
 /* ===== 网格态（类名保持 moment-card__*，与卡片视觉一体） ===== */
 .moment-card__gallery
 	display: grid
-	gap: 0.5rem
-	margin-top: 0.875rem
+	gap: var(--m3e-space-1)
+	margin-top: var(--m3e-space-4)
+	border-radius: var(--shape-corner-l)
+	overflow: clip
+	&:has(:focus-visible)
+		overflow: visible
 
 	/* 桌面端限宽：多图网格的格子保持精致尺度，窄屏自然全宽 */
 	&--pair
@@ -314,7 +318,7 @@ $effect(() => {
 	padding: 0
 	border: none
 	overflow: hidden
-	border-radius: var(--shape-corner-m)
+	border-radius: var(--shape-corner-s)
 	aspect-ratio: 1
 	background: var(--surface-container-high)
 	cursor: zoom-in
@@ -375,12 +379,11 @@ $effect(() => {
 .moment-viewer
 	display: flex
 	flex-direction: column
-	gap: 0.75rem
-	margin-top: 0.875rem
-	padding: 0.75rem
+	gap: var(--m3e-space-3)
+	margin-top: var(--m3e-space-4)
+	padding: var(--m3e-space-3)
 	border-radius: var(--shape-corner-l)
 	background: var(--surface-container-low)
-	border: 1px solid var(--outline-variant)
 	outline: none
 	animation: moment-viewer-in var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
 
@@ -391,10 +394,10 @@ $effect(() => {
 		gap: 0.5rem
 
 	&__counter
-		padding: 0.1875rem 0.625rem
+		padding: var(--m3e-space-1) var(--m3e-space-3)
 		border-radius: var(--shape-corner-full)
-		background: var(--surface-container-high)
-		color: var(--on-surface-variant)
+		background: var(--secondary-container)
+		color: var(--on-secondary-container)
 		font: var(--m3e-type-label-medium)
 		font-variant-numeric: tabular-nums
 

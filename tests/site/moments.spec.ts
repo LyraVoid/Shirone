@@ -50,6 +50,24 @@ test.describe("动态页", () => {
 		);
 	});
 
+	test("窄屏下作者、时间与置顶徽标完整显示", async ({ page }) => {
+		await page.setViewportSize({ width: 360, height: 800 });
+		const header = page.locator(".moment-card__header").first();
+		await expect(header.locator(".moment-card__badge--pinned")).toBeVisible();
+		const fits = await header.evaluate((el) => {
+			const name = el.querySelector(".moment-card__name");
+			const time = el.querySelector("time");
+			if (!name || !time) return false;
+			return (
+				name.scrollWidth <= name.clientWidth &&
+				time.getBoundingClientRect().top >=
+					name.getBoundingClientRect().bottom &&
+				el.scrollWidth <= el.clientWidth
+			);
+		});
+		expect(fits).toBe(true);
+	});
+
 	test("自适应图片网格（单图 / 2×2 / 三图拼图 / 三列 +N 折叠）", async ({
 		page,
 	}) => {
