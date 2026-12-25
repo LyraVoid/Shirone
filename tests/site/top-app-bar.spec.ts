@@ -28,7 +28,7 @@ const featureRoutes: Array<[string, boolean, string]> = [
 ];
 
 test.describe("top app bar content alignment", () => {
-	test("centers navigation while keeping the blog title on the left", async ({
+	test("centers navigation within the available space without overlap", async ({
 		page,
 	}) => {
 		await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -36,22 +36,137 @@ test.describe("top app bar content alignment", () => {
 		const content = page.locator("#navbar > div").first();
 		const title = content.locator(":scope > a");
 		const nav = content.locator(":scope > nav");
+		const actions = content.locator(":scope > .top-app-bar__actions");
 
 		await expect(title).toHaveText("Shirone");
-		await expect(title).not.toHaveClass(/lg:absolute/);
 		await expect(nav).toBeVisible();
-		await expect(nav).toHaveClass(/lg:absolute/);
+		await expect(nav).not.toHaveClass(/lg:absolute/);
 
 		const geometry = await Promise.all([
-			content.boundingBox(),
+			title.boundingBox(),
 			nav.boundingBox(),
+			actions.boundingBox(),
 		]);
-		expect(geometry[0]).not.toBeNull();
-		expect(geometry[1]).not.toBeNull();
-		expect(geometry[1]!.x + geometry[1]!.width / 2).toBeCloseTo(
-			geometry[0]!.x + geometry[0]!.width / 2,
+		const [brandBox, navBox, actionsBox] = geometry;
+		if (!brandBox || !navBox || !actionsBox) {
+			throw new Error("Expected visible top bar geometry boxes");
+		}
+		expect(navBox.x).toBeGreaterThanOrEqual(brandBox.x + brandBox.width - 1);
+		expect(navBox.x + navBox.width).toBeLessThanOrEqual(actionsBox.x + 1);
+		const availableCenter = (brandBox.x + brandBox.width + actionsBox.x) / 2;
+		expect(navBox.x + navBox.width / 2).toBeCloseTo(availableCenter, 0);
+	});
+
+	test("styles active links as tonal pills, collapsible search and menus with 24px corners", async ({
+		page,
+	}) => {
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		const activeLink = page
+			.locator('#navbar nav a[aria-current="page"]')
+			.first();
+		const style = await activeLink.evaluate((el) => {
+			const cs = getComputedStyle(el);
+			return {
+				radius: cs.borderTopLeftRadius,
+				bg: cs.backgroundColor,
+				after: getComputedStyle(el, "::after").content,
+			};
+		});
+		expect(style.radius).toBe("999px");
+		expect(style.bg).not.toBe("rgba(0, 0, 0, 0)");
+		expect(style.after).toBe("none");
+
+		const searchShell = page.locator(".top-app-bar__search-shell");
+		const input = page.locator("#search-input-desktop");
+		await expect(searchShell).not.toHaveClass(
+			/top-app-bar__search-shell--expanded/,
+		);
+		await searchShell.click();
+		await expect(searchShell).toHaveClass(
+			/top-app-bar__search-shell--expanded/,
+		);
+		await input.fill("guide");
+		await input.blur();
+		await page.waitForTimeout(400);
+		await expect(searchShell).not.toHaveClass(
+			/top-app-bar__search-shell--expanded/,
+		);
+
+		await page.setViewportSize({ width: 1024, height: 800 });
+		await expect(searchShell).toBeVisible();
+		const compactActions = page.locator(".top-app-bar__actions");
+		const compactGeometry = await Promise.all([
+			page.locator("#navbar > div > a").first().boundingBox(),
+			compactActions.boundingBox(),
+			page.locator("#navbar > div").first().boundingBox(),
+		]);
+		const [compactBrand, compactActionsBox, compactInner] = compactGeometry;
+		if (!compactBrand || !compactActionsBox || !compactInner) {
+			throw new Error("Expected compact top bar geometry");
+		}
+		expect(compactActionsBox.x + compactActionsBox.width).toBeCloseTo(
+			compactInner.x + compactInner.width - 16,
 			0,
 		);
+		expect(compactActionsBox.x).toBeGreaterThan(
+			compactBrand.x + compactBrand.width + 60,
+		);
+		await page.setViewportSize({ width: 1280, height: 900 });
+
+		const categoryBar = page.locator("#category-bar");
+		await expect(categoryBar.locator('a[href="/"]')).toHaveCount(0);
+		await expect(categoryBar.locator('a[href="/archive/"]')).toHaveCount(0);
+		expect(
+			await categoryBar.locator('a[href*="category="]').count(),
+		).toBeGreaterThan(0);
+
+		const moreTrigger = page.locator(
+			'#navbar nav button[aria-haspopup="menu"]',
+		);
+		await moreTrigger.click();
+		await expect(moreTrigger).toHaveAttribute("aria-expanded", "true");
+		const submenu = page.locator("#navbar .top-app-bar__submenu").first();
+		await expect(submenu).toBeVisible();
+		const menuRadius = await submenu.evaluate(
+			(el) => getComputedStyle(el).borderTopLeftRadius,
+		);
+		expect(menuRadius).toBe("24px");
+		await page.keyboard.press("Escape");
+		await expect(moreTrigger).toHaveAttribute("aria-expanded", "false");
+	});
+
+	test("adapts the collapsible search over the banner wallpaper", async ({
+		page,
+	}) => {
+		await page.addInitScript(() => {
+			localStorage.setItem("wallpaper-mode", "banner");
+			localStorage.setItem("theme", "dark");
+		});
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.waitForFunction(
+			() => document.body.dataset.bannerVisible === "true",
+		);
+		await page.waitForFunction(() =>
+			document
+				.getElementById("navbar")
+				?.classList.contains("top-app-bar--transparent"),
+		);
+		const shell = page.locator(".top-app-bar__search-shell");
+		await expect(shell).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+		await shell.click();
+		await expect(shell).toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect
+			.poll(() =>
+				shell.evaluate((el) => {
+					const cs = getComputedStyle(el);
+					return (
+						cs.backgroundColor.startsWith("rgba(255, 255, 255") &&
+						cs.color === "rgb(255, 255, 255)" &&
+						cs.backdropFilter === "none"
+					);
+				}),
+			)
+			.toBe(true);
 	});
 });
 

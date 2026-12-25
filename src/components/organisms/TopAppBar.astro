@@ -36,49 +36,60 @@ function isActive(link: (typeof links)[number]): boolean {
 <div
 	id="navbar"
 	class:list={[
-		"top-app-bar fixed top-0 left-0 right-0 z-50 onload-animation backdrop-blur-md transition",
+		"top-app-bar fixed top-0 left-0 right-0 z-50 onload-animation transition",
 		className,
 	]}
 >
-	<div class="relative max-w-[var(--page-width)] mx-auto h-16 px-3 md:px-5 flex items-center gap-1">
-		<IconButton id="nav-drawer-switch" label={i18n(I18nKey.menu)} class="shrink-0 lg:!hidden">
+	<div class="top-app-bar__inner relative mx-auto flex h-16 max-w-[var(--page-width)] items-center gap-2 px-4">
+		<IconButton id="nav-drawer-switch" label={i18n(I18nKey.menu)} class="shrink-0 xl:!hidden">
 			<Icon icon="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
 		</IconButton>
 		<a
 			href={url("/")}
-			class="group flex h-10 items-center gap-2 px-2 text-[var(--on-surface)] transition whitespace-nowrap"
+			class="group flex h-10 shrink-0 items-center gap-2.5 whitespace-nowrap text-[var(--on-surface)] no-underline transition-colors"
 		>
-			<span class="h-5 w-1 rounded-full bg-[var(--primary)] transition-all group-hover:h-7"></span>
-			<span class="text-lg font-bold group-hover:text-[var(--primary)]">{siteConfig.title}</span>
+			<span class="h-5 w-1 rounded-full bg-[var(--primary)]"></span>
+			<span class="text-lg font-semibold group-hover:text-[var(--primary)]">{siteConfig.title}</span>
 		</a>
-		<nav class:list={["top-app-bar__nav hidden h-full items-center gap-1 lg:flex", siteConfig.topAppBar.contentAlign === "center" ? "lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:w-max" : "ml-4"]} aria-label={i18n(I18nKey.mainNavigation)}>
+		<nav
+			class:list={[
+				"top-app-bar__nav h-full min-w-0 flex-1 items-center gap-1 hidden xl:flex",
+				siteConfig.topAppBar.contentAlign === "center" ? "justify-center" : "justify-start",
+			]}
+			aria-label={i18n(I18nKey.mainNavigation)}
+		>
 			{links.map((link) => {
 				const href = link.external ? link.url : hrefFor(link.url);
 				const active = isActive(link);
 				return (
 					<div class="top-app-bar__nav-group" data-nav-group>
 						{link.children ? (
-							<button class:list={[
-								"top-app-bar__nav-link m3-state-layer relative flex h-10 items-center gap-1 px-3 text-sm font-bold text-[var(--on-surface-variant)] transition-colors hover:text-[var(--on-surface)]",
-								active && "top-app-bar__nav-link--active",
-							]} aria-expanded="false">
-								{link.icon && <Icon icon={link.icon} class="text-[1.1rem]"></Icon>}
-								{link.name}
-								<Icon icon="material-symbols:keyboard-arrow-down-rounded" class="text-[1rem]"></Icon>
+							<button
+								type="button"
+								class:list={[
+									"top-app-bar__nav-link m3-state-layer",
+									active && "top-app-bar__nav-link--active",
+								]}
+								aria-expanded="false"
+								aria-haspopup="menu"
+							>
+								{link.icon && <Icon icon={link.icon} class="size-5 shrink-0"></Icon>}
+								<span>{link.name}</span>
+								<Icon icon="material-symbols:keyboard-arrow-down-rounded" class="top-app-bar__nav-chevron size-4 shrink-0"></Icon>
 							</button>
 						) : (
 							<a href={href} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined}
 								aria-current={active ? "page" : undefined} data-nav-key={link.pageKey ?? ""}
-								class:list={["top-app-bar__nav-link m3-state-layer relative flex h-10 items-center gap-1 px-3 text-sm font-bold text-[var(--on-surface-variant)] transition-colors hover:text-[var(--on-surface)]", active && "top-app-bar__nav-link--active"]}>
-								{link.icon && <Icon icon={link.icon} class="text-[1.1rem]"></Icon>}{link.name}
-								{link.external && <Icon icon="material-symbols:arrow-outward-rounded" class="ml-1 text-[0.875rem]"></Icon>}
+								class:list={["top-app-bar__nav-link m3-state-layer", active && "top-app-bar__nav-link--active"]}>
+								{link.icon && <Icon icon={link.icon} class="size-5 shrink-0"></Icon>}<span>{link.name}</span>
+								{link.external && <Icon icon="material-symbols:arrow-outward-rounded" class="size-4 shrink-0"></Icon>}
 							</a>
 						)}
 						{link.children && <div class="top-app-bar__submenu" role="menu">
 							{link.children.map((child) => {
 								const childHref = child.external ? child.url : hrefFor(child.url);
-							return <a href={childHref} target={child.external ? "_blank" : undefined} rel={child.external ? "noopener noreferrer" : undefined} role="menuitem" data-nav-key={child.pageKey ?? ""} class="top-app-bar__submenu-item">
-									{child.icon && <Icon icon={child.icon} class="text-[1.2rem]"></Icon>}{child.name}{child.external && <Icon icon="material-symbols:arrow-outward-rounded" class="ml-auto text-[0.875rem]"></Icon>}
+							return <a href={childHref} target={child.external ? "_blank" : undefined} rel={child.external ? "noopener noreferrer" : undefined} role="menuitem" data-nav-key={child.pageKey ?? ""} class="top-app-bar__submenu-item m3-state-layer">
+									{child.icon && <Icon icon={child.icon} class="size-5 shrink-0"></Icon>}<span>{child.name}</span>{child.external && <Icon icon="material-symbols:arrow-outward-rounded" class="size-4 shrink-0 ml-auto"></Icon>}
 								</a>;
 							})}
 						</div>}
@@ -86,15 +97,16 @@ function isActive(link: (typeof links)[number]): boolean {
 				);
 			})}
 		</nav>
-		<div class="flex-1"></div>
-		<Search client:only="svelte"></Search>
-		{!siteConfig.themeColor.fixed && (
-			<IconButton id="display-settings-switch" label={i18n(I18nKey.displaySettings)} class="shrink-0">
-				<Icon icon="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
-			</IconButton>
-		)}
-		<LightDarkSwitch client:only="svelte"></LightDarkSwitch>
-		<DisplaySettings client:only="svelte" class="top-full right-4 max-w-[calc(100vw-2rem)] md:right-0"></DisplaySettings>
+		<div class="top-app-bar__actions ml-auto flex shrink-0 items-center gap-1">
+			<Search client:only="svelte"></Search>
+			{!siteConfig.themeColor.fixed && (
+				<IconButton id="display-settings-switch" label={i18n(I18nKey.displaySettings)} class="shrink-0">
+					<Icon icon="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
+				</IconButton>
+			)}
+			<LightDarkSwitch client:only="svelte"></LightDarkSwitch>
+		</div>
+		<DisplaySettings client:only="svelte" class="top-full right-4 max-w-[calc(100vw-2rem)] md:right-4"></DisplaySettings>
 	</div>
 </div>
 
@@ -233,8 +245,8 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 
 <style>
 	.top-app-bar {
-		background: color-mix(in oklab, var(--surface) 92%, transparent);
-		box-shadow: var(--m3e-elevation-1);
+		background: var(--surface);
+		box-shadow: 0 1px 0 var(--outline-variant);
 		transition:
 			background-color var(--m3e-duration-medium) var(--m3e-easing-standard),
 			box-shadow var(--m3e-duration-medium) var(--m3e-easing-standard),
@@ -242,83 +254,119 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 	}
 
 	.top-app-bar--scrolled:not(.top-app-bar--transparent) {
-		background: color-mix(in oklab, var(--surface-container) 95%, transparent);
-		box-shadow: var(--m3e-elevation-2);
+		background: var(--surface-container);
+		box-shadow: 0 1px 0 var(--outline-variant);
 	}
 
-		.top-app-bar--transparent {
-			background: transparent;
-			box-shadow: none;
-			backdrop-filter: none;
-			color: white;
-			--on-surface: white;
-			--on-surface-variant: rgba(255, 255, 255, 0.9);
-			--primary: white;
-		}
+	.top-app-bar--transparent {
+		background: transparent;
+		box-shadow: none;
+		color: white;
+		--on-surface: white;
+		--on-surface-variant: rgba(255, 255, 255, 0.9);
+		--primary: white;
+	}
 
-			:global(.top-app-bar--transparent .top-app-bar__search-shell--expanded) {
-				--on-surface: var(--mc-on-surface);
-				--on-surface-variant: var(--mc-on-surface-variant);
-				--primary: var(--mc-primary);
-				color: var(--mc-on-surface);
-			}
+	:global(.top-app-bar--transparent .top-app-bar__search-shell--expanded) {
+		--on-surface: white;
+		--on-surface-variant: rgba(255, 255, 255, 0.86);
+		--primary: white;
+		background: rgb(255 255 255 / 16%);
+		color: white;
+	}
 
-			:global(.top-app-bar--transparent .top-app-bar__search-shell--expanded input) {
-				color: var(--mc-on-surface) !important;
-				caret-color: var(--mc-primary) !important;
-			}
+	:global(.top-app-bar--transparent .top-app-bar__search-shell--expanded input) {
+		color: white !important;
+		caret-color: white !important;
+	}
 
-			:global(.top-app-bar--transparent .top-app-bar__search-shell--expanded svg) {
-				color: var(--mc-on-surface-variant) !important;
-			}
+	:global(.top-app-bar--transparent .top-app-bar__search-shell--expanded input::placeholder) {
+		color: rgba(255, 255, 255, 0.86) !important;
+	}
 
-			/* Floating surfaces keep their theme foreground instead of inheriting
-		 * the white chrome used by the transparent app bar. */
-		:global(.top-app-bar--transparent .float-panel),
-		:global(.top-app-bar--transparent .m3-menu),
-		:global(.top-app-bar--transparent .top-app-bar__submenu) {
-			--on-surface: var(--mc-on-surface);
-			--on-surface-variant: var(--mc-on-surface-variant);
-			--primary: var(--mc-primary);
-			color: var(--mc-on-surface);
-		}
+	:global(.top-app-bar--transparent .top-app-bar__search-shell--expanded svg) {
+		color: rgba(255, 255, 255, 0.86) !important;
+	}
 
-		.top-app-bar--transparent .top-app-bar__nav-link--active::after {
-		background: white;
+	/* Floating surfaces keep their theme foreground instead of inheriting
+	 * the white chrome used by the transparent app bar. */
+	:global(.top-app-bar--transparent .float-panel),
+	:global(.top-app-bar--transparent .m3-menu),
+	.top-app-bar--transparent .top-app-bar__submenu {
+		--on-surface: var(--mc-on-surface);
+		--on-surface-variant: var(--mc-on-surface-variant);
+		--primary: var(--mc-primary);
+		color: var(--mc-on-surface);
+	}
+
+	.top-app-bar--transparent .top-app-bar__nav-link--active {
+		background: rgb(255 255 255 / 22%);
+		color: white;
+		--m3e-state-color: white;
+	}
+
+	.top-app-bar__nav-link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--m3e-space-2);
+		height: 2.5rem;
+		padding: 0 var(--m3e-space-3);
+		border: none;
+		border-radius: var(--shape-corner-full);
+		background: transparent;
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-label-large);
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+		cursor: pointer;
+		--m3e-state-color: var(--on-surface);
+		transition:
+			background-color var(--m3e-duration-short) var(--m3e-easing-standard),
+			color var(--m3e-duration-short) var(--m3e-easing-standard);
 	}
 
 	.top-app-bar__nav-link--active {
-		color: var(--primary);
+		background: var(--secondary-container);
+		color: var(--on-secondary-container);
+		--m3e-state-color: var(--on-secondary-container);
 	}
 
-	.top-app-bar__nav-link--active::after {
-		content: "";
-		position: absolute;
-		inset-inline: 0.75rem;
-		bottom: 0;
-		height: 3px;
-		border-radius: var(--shape-corner-full);
-		background: var(--primary);
+	.top-app-bar__nav-link :global(.top-app-bar__nav-chevron) {
+		transition: transform var(--m3e-duration-short) var(--m3e-easing-standard);
+	}
+
+	.top-app-bar__nav-group--open > .top-app-bar__nav-link :global(.top-app-bar__nav-chevron) {
+		transform: rotate(180deg);
 	}
 
 	.top-app-bar__nav-group {
 		position: relative;
+		flex-shrink: 0;
 	}
 
 	.top-app-bar__submenu {
 		position: absolute;
-		top: calc(100% - 0.25rem);
+		top: calc(100% + 0.25rem);
 		left: 0;
+		z-index: 60;
 		min-width: 12rem;
-		padding: 0.375rem;
-		border-radius: var(--shape-corner-l);
+		width: max-content;
+		max-width: calc(100vw - 2rem);
+		padding: var(--m3e-space-2);
+		/* M3E menu container geometry: 24px corner */
+		border-radius: 24px;
 		background: var(--surface-container);
 		box-shadow: var(--m3e-elevation-2);
 		opacity: 0;
 		visibility: hidden;
-		transform: translateY(-0.25rem) scale(0.98);
+		transform: translateY(-0.25rem);
 		transform-origin: top left;
-		transition: opacity var(--m3e-duration-short), transform var(--m3e-duration-short), visibility var(--m3e-duration-short);
+		transition:
+			opacity var(--m3e-duration-short) var(--m3e-easing-standard),
+			transform var(--m3e-duration-short) var(--m3e-easing-emphasized-decelerate),
+			visibility var(--m3e-duration-short);
 	}
 
 	.top-app-bar__nav-group:hover > .top-app-bar__submenu,
@@ -326,33 +374,33 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 	.top-app-bar__nav-group--open > .top-app-bar__submenu {
 		opacity: 1;
 		visibility: visible;
-		transform: translateY(0) scale(1);
+		transform: translateY(0);
 	}
 
 	.top-app-bar__submenu-item {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--m3e-space-3);
 		min-height: 2.75rem;
-		padding: 0 0.875rem;
+		padding: 0 var(--m3e-space-4);
 		border-radius: var(--shape-corner-m);
+		background: transparent;
 		color: var(--on-surface);
 		font: var(--m3e-type-label-large);
 		text-decoration: none;
+		white-space: nowrap;
+		--m3e-state-color: var(--on-surface);
 	}
 
-	.top-app-bar__submenu-item:hover,
 	.top-app-bar__submenu-item:focus-visible {
-		background: color-mix(in oklab, var(--on-surface) 8%, transparent);
-		outline: none;
+		outline: 2px solid var(--primary);
+		outline-offset: -2px;
 	}
 
 	.top-app-bar__submenu-item.top-app-bar__nav-link--active {
 		background: var(--secondary-container);
 		color: var(--on-secondary-container);
-	}
-
-	.top-app-bar__submenu-item.top-app-bar__nav-link--active::after {
-		display: none;
+		border-radius: var(--shape-corner-full);
+		--m3e-state-color: var(--on-secondary-container);
 	}
 </style>
