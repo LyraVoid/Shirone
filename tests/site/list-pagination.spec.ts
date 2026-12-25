@@ -428,6 +428,11 @@ test("pager fits wide and narrow columns without horizontal overflow", async ({
 		const target = await next(page).boundingBox();
 		expect(target?.width).toBeGreaterThanOrEqual(48);
 		expect(target?.height).toBeGreaterThanOrEqual(48);
+		const arrows = pager(page).locator(".m3-blog-pagination__arrow:visible");
+		await expect(arrows.first()).toHaveCSS("border-top-left-radius", "50%");
+		await expect(arrows.first()).toHaveCSS("border-top-right-radius", "8px");
+		await expect(arrows.last()).toHaveCSS("border-top-left-radius", "8px");
+		await expect(arrows.last()).toHaveCSS("border-top-right-radius", "50%");
 		if (width === 1800 || width === 390) {
 			await page.screenshot({
 				path: testInfo.outputPath(`pager-${width}.png`),

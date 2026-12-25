@@ -53,14 +53,12 @@
 			> :global(svg)
 				opacity: 0.38
 
-	&__mobile > :first-child
-		border-radius: var(--shape-corner-full) var(--shape-corner-s) var(--shape-corner-s) var(--shape-corner-full)
-	&__mobile > :last-child
-		border-radius: var(--shape-corner-s) var(--shape-corner-full) var(--shape-corner-full) var(--shape-corner-s)
-	&__desktop > :first-child
-		border-radius: var(--shape-corner-full) var(--shape-corner-s) var(--shape-corner-s) var(--shape-corner-full)
-	&__desktop > :last-child
-		border-radius: var(--shape-corner-s) var(--shape-corner-full) var(--shape-corner-full) var(--shape-corner-s)
+	&__arrow:first-child
+		border-top-left-radius: 50%
+		border-bottom-left-radius: 50%
+	&__arrow:last-child
+		border-top-right-radius: 50%
+		border-bottom-right-radius: 50%
 
 	/* 移动端跳转徽标：点击原地变输入框（脚本见下） */
 	&__jump
