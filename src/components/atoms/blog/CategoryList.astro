@@ -1,44 +1,59 @@
 ---
-/**
- * M3E 博客原子 — CategoryList 分类列表（text 按钮 + 数量徽标）。
- * 数据驱动：categories 为 { name, href, count? }[]。
- */
-import Button from "@components/atoms/action/Button.svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
 
 interface Props {
 	categories: { name: string; href: string; count?: number }[];
+	icon?: string;
 	class?: string;
 }
 
-const { categories = [], class: className } = Astro.props;
+const {
+	categories = [],
+	icon = "material-symbols:folder-outline-rounded",
+	class: className,
+} = Astro.props;
 ---
 
 <div class:list={["m3-blog-categorylist flex flex-col gap-0.5", className]}>
 	{categories.map((c) => (
-		<Button
-			href={c.href}
-			variant="text"
-			size="small"
-			full
-			align="between"
-			class="!px-2 !text-[var(--on-surface)]"
-			
-		>
+		<a class="m3-blog-categorylist__row m3-state-layer" href={c.href}>
+			<Icon icon={icon} aria-hidden="true" />
 			<span class="m3-blog-categorylist__name">{c.name}</span>
 			{c.count !== undefined && (
 				<span class="m3-blog-categorylist__badge">{c.count}</span>
 			)}
-		</Button>
+		</a>
 	))}
 </div>
 
 <style lang="stylus">
 .m3-blog-categorylist
+	&__row
+		display: flex
+		align-items: center
+		gap: var(--m3e-space-2)
+		min-height: 2.5rem
+		padding: var(--m3e-space-1) var(--m3e-space-2)
+		color: var(--on-surface)
+		font: var(--m3e-type-body-medium)
+		border-radius: var(--shape-corner-m)
+		text-decoration: none
+		&:focus-visible
+			outline-offset: -2px
+		> :global(svg)
+			flex-shrink: 0
+			width: 1.25rem
+			height: 1.25rem
+			color: var(--on-surface-variant)
+
 	&__name
-		overflow: hidden
-		text-overflow: ellipsis
-		white-space: nowrap
+		flex: 1
 		min-width: 0
+		overflow-wrap: anywhere
+		display: -webkit-box
+		-webkit-line-clamp: 2
+		-webkit-box-orient: vertical
+		overflow: hidden
 
 	&__badge
 		display: inline-flex
@@ -47,14 +62,11 @@ const { categories = [], class: className } = Astro.props;
 		flex-shrink: 0
 		min-width: 2rem
 		height: 1.75rem
-		margin-left: var(--m3e-space-4)
 		padding: 0 var(--m3e-space-2)
 		border-radius: var(--shape-corner-s)
 		background: var(--secondary-container)
 		color: var(--on-secondary-container)
 		font: var(--m3e-type-label-medium)
 		font-weight: 700
-		transition:
-			background-color var(--m3e-duration-short) var(--m3e-easing-standard),
-			color var(--m3e-duration-short) var(--m3e-easing-standard)
+		font-variant-numeric: tabular-nums
 </style>

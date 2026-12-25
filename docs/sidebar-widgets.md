@@ -54,8 +54,8 @@ interface SidebarWidgetBase {
 ## 3. Categories — 分类列表
 
 - **数据源**：`src/utils/content-utils.ts` 的 `getCategoryList()`；
-- **渲染**：`WidgetLayout` 外壳 + 分类项列表；
-- **折叠行为**：支持 `collapseAfter` 字段，超出数量后以平滑动画展开/收起；
+- **渲染**：`WidgetLayout` 外壳 + 文件夹图标、分类名称和数量徽章，整行可点击；
+- **折叠行为**：超过 `collapseAfter` 时显示分类索引页入口；
 - **页面范围**：全页面通用。
 
 ---
@@ -64,7 +64,7 @@ interface SidebarWidgetBase {
 
 - **数据源**：`src/utils/content-utils.ts` 的 `getTagList()`；
 - **渲染**：`WidgetLayout` 外壳 + 标签 Chip 列表；
-- **折叠行为**：支持 `collapseAfter` 字段；
+- **折叠行为**：超过 `collapseAfter` 时显示标签索引页入口；
 - **页面范围**：全页面通用。
 
 ---
@@ -72,8 +72,8 @@ interface SidebarWidgetBase {
 ## 5. Announcement — 站点公告
 
 - **数据源**：`src/config/announcementConfig.ts` 中的 `announcementConfig`；
-- **渲染**：纯卡片（无 `WidgetLayout` 标题外壳），支持关闭与 localStorage 记忆；
-- **零额外负担**：内容为空或已关闭时不渲染 DOM；
+- **渲染**：`WidgetLayout` 标题栏可选关闭按钮，正文下方可选文字链接；
+- **关闭行为**：内容为空时不渲染卡片；关闭后按 `closeDuration` 记忆隐藏状态；
 - **页面范围**：默认 `pages: ["home"]`。
 
 ---
@@ -132,7 +132,7 @@ interface SidebarWidgetBase {
 ## 11. Series — 系列列表
 
 - **数据源**：`src/utils/content-utils.ts` 的 `getSeriesCatalog()`（系列实体）+ `getListedPostsList()`（统计每系列篇数与最近更新时间）；
-- **渲染**：`WidgetLayout` 外壳 + 复用数据驱动的 `CategoryList` 原子（名称 + 数量徽标），按最近更新降序；超出 `collapseAfter`（默认 5）时在卡片底部给出「查看全部系列」入口指向 `/series/`；
+- **渲染**：`WidgetLayout` 外壳 + 复用数据驱动的 `CategoryList` 原子（书册图标、系列名称和数量徽标），按最近更新降序；超出 `collapseAfter`（默认 5）时在卡片底部给出「查看全部系列」入口指向 `/series/`；
 - **开关**：受 `src/config/seriesConfig.ts` 的 `enable` 门控——关闭时连取数都跳过，且不产出任何 DOM；站点没有任何系列实体时同样不渲染（零额外负担）；
 - **页面范围**：默认条目 `pages` 覆盖常规内容页，不含 `"series"` 自身页面（避免系列页上重复列出系列）。
 
@@ -141,7 +141,7 @@ interface SidebarWidgetBase {
 ## 12. 新增 widget 的设计约束
 
 1. **外观语言**：优先复用既有原子——`MetaIcon`（单图标徽标）、`Chip` / `Button` / `Card`、`WidgetLayout`（标题外壳）、`AccentBar`；不要自创新的徽标/容器风格；
-2. **外壳取舍**：短消息类（如公告）不用 `WidgetLayout`；有明确"分组 + 列表"语义的（分类/标签/统计），以及音乐等需要统一侧栏标题的有机体使用；
+2. **外壳取舍**：无标题的短消息类不用 `WidgetLayout`；有明确"分组 + 列表"语义的（分类/标签/统计），以及音乐等需要统一侧栏标题的有机体使用；
 3. **取数**：一律走 `utils/content-utils` 或独立 utils（如 `site-stats`），组件内不直接 `getCollection`；多页面共享的重计算（如总字数）要备忘化；
 4. **文案**：标题与标签用 `i18n(I18nKey.*)`，新增 key 必须补全 `src/i18n/languages/` 全部 10 种语言；
 5. **默认关闭**：新 widget 的默认条目 `enable: false`，保证存量站点 DOM 零变化；

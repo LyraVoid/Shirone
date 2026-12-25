@@ -238,7 +238,7 @@ variables.styl  --mc-* → 语义令牌（--primary、--surface-container-low…
 | PostMeta | `blog/PostMeta.astro` | 文章元信息行：`published`/`updated`/`category`/`tags`（`{name,href}[]`，展示文本由调用方格式化）、`hideTags`/`hideUpdate`、无分类/无标签占位文案；图标 + 文字 on-surface-variant，链接 hover 变 primary | on-surface-variant / primary | 原创 |
 | TagBadge | `blog/TagBadge.astro` | 文字型小标签（卡片底部标签行）：`#` 前缀 + 名称的轻量标签链接，label-medium 文字、corner-s 热区、hover 变 primary 且前缀右移 | on-surface-variant / primary | 原创 |
 | TagList | `blog/TagList.astro` | 标签列表：`tags`（`{name,href}[]`）渲染为 tonal Chip 链接组（复用 action/Chip），flex-wrap 自动换行 | btn-regular 系 / primary | 原创 |
-| CategoryList | `blog/CategoryList.astro` | 分类列表：`categories`（`{name,href,count?}[]`）渲染为 text Button 行（align between）+ 数量徽标（surface-container-high 圆角，label-medium 加粗） | on-surface / surface-container-high | 原创 |
+| CategoryList | `blog/CategoryList.astro` | 分类列表：`categories`（`{name,href,count?}[]`）渲染为透明链接行，含可配置图标、最多两行名称和数量徽标 | on-surface / secondary-container | 原创 |
 | TocList | `blog/TocList.astro` | 目录列表（静态 SSR 版）：`headings`（`{depth,text,slug}[]`）、`maxDepth`（默认 3）；顶级编号徽标（secondary-container）+ 子级小圆点按层级缩进，hover 状态层，锚点链接；激活态由调用方叠加 | secondary-container / on-secondary-container / on-surface-variant | 原创 |
 | PagePagination | `blog/PagePagination.astro` | 分页器（数据驱动）：`currentPage`/`totalPages`/`buildUrl(page)`/`adjacent`（默认 2）；页码窗口 + 首尾省略号折叠，M3E connected 分段（2px 段缝、箭头外端 `50%` 半圆、相邻侧 `--shape-corner-s`、按压收紧 `--shape-corner-xs`、未选中 surface-container-highest 实底、激活页变形为完整胶囊 primary 实底 + `aria-current`），前后箭头（首/尾页渲染为 `aria-hidden` span 禁用，避免无 href 的 a）。与 `molecules/ListPagination.svelte` 共用样式和窗口算法，触摸目标 48px，以容器宽度切换页码/跳转形态 | primary / on-primary / surface-container-highest / on-surface / on-surface-variant | 原创 |
 | ArchiveList | `blog/ArchiveList.svelte` | 归档列表：按年、分类或标签分组折叠；组卡片使用标准圆角和描边，日期与标题分栏，分类和标签位于标题下方，跨年分组显示完整日期。 | card-bg / outline-variant / primary / on-surface / on-surface-variant | 原创 |
@@ -325,7 +325,7 @@ variables.styl  --mc-* → 语义令牌（--primary、--surface-container-low…
 | `src/components/molecules/Pagination.astro` / `ListPagination.svelte` | 静态文章链接 / 交互列表分页，共用 `styles/pagination.styl` 与 `utils/pagination.ts`，URL 与历史由页面编排层管理 |
 | `src/components/molecules/MomentCard.svelte` | 动态卡片（正文 + 画廊挂载点），见 `docs/common-components.md` |
 | `src/components/molecules/MomentGallery.svelte` | 动态图片画廊（网格 + 内联查看器两段式，编程式 Fancybox 灯箱） |
-| `src/components/molecules/Announcement.astro` | 公告侧栏 widget（Banner round，内容源 `announcementConfig`），见 `docs/common-components.md` §3.1 |
+| `src/components/molecules/Announcement.astro` | 公告侧栏 widget（WidgetLayout 标题栏操作与文字链接，内容源 `announcementConfig`），见 `docs/common-components.md` §3.1 |
 | `src/components/molecules/LastUpdatedNotice.astro` | 文章最后更新提示（SSR 语义化日期 + UTC 日历天数），由 `src/utils/last-updated-notice.ts` 在首屏及 Swup 换页后校正 |
 | `src/components/molecules/ArticleDiscoveryItem.astro` | 文章内部延伸阅读链接行：使用 AccentBar、SSR 图标与整行状态层，按主题关联/稳定随机轨道映射 primary/tertiary 语义角色，无嵌套 Card、无客户端水合 |
 | `src/components/molecules/Series.astro` | 系列列表侧栏 widget（WidgetLayout + 复用 `CategoryList`，按最近更新排序，受 `seriesConfig.enable` 门控），见 `docs/sidebar-widgets.md` 第 11 节 |

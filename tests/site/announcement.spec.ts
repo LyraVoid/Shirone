@@ -15,7 +15,13 @@ test.describe("Announcement Widget", () => {
 		await expect(announcement).toBeVisible();
 
 		// 测试关闭功能
-		const closeBtn = announcement.locator(".announcement-close-btn");
+		const link = announcement.locator(".widget-index-link a.m3-button--text");
+		await expect(link).toHaveAttribute("target", "_blank");
+		await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+		await expect(link).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+		const closeBtn = announcement.locator(
+			".widget-layout__header .announcement-close-btn",
+		);
 		await expect(closeBtn).toBeVisible();
 		await closeBtn.click();
 		await expect(announcement).toBeHidden();
