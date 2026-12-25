@@ -68,7 +68,7 @@ function ratio(photo: AlbumPhoto): string {
 			<div
 				class="album-gallery album-gallery--{layout}"
 				style={`--album-columns: ${columns}`}
-				role="list"
+				role="group"
 				aria-label={i18n(I18nKey.imageViewer)}
 			>
 		{#each visiblePhotos as photo, index (photo.id)}
@@ -114,12 +114,14 @@ function ratio(photo: AlbumPhoto): string {
 		column-width: 240px
 		column-gap: var(--album-gap)
 		column-fill: balance
+		.album-gallery__item
+			margin-bottom: var(--album-gap)
 
 	&__item
 		position: relative
 		display: block
 		width: 100%
-		margin: 0 0 var(--album-gap)
+		margin: 0
 		padding: 0
 		overflow: hidden
 		border: 0

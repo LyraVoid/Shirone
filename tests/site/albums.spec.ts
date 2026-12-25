@@ -7,7 +7,9 @@ import { expect, type Page, test } from "@playwright/test";
  */
 async function mockRemoteAlbumImages(page: Page) {
 	await page.route("https://picsum.photos/**", (route) => {
-		const match = /\/(\d+)\/(\d+)$/.exec(new URL(route.request().url()).pathname);
+		const match = /\/(\d+)\/(\d+)$/.exec(
+			new URL(route.request().url()).pathname,
+		);
 		const width = Number(match?.[1] ?? 800);
 		const height = Number(match?.[2] ?? 600);
 		return route.fulfill({
@@ -22,6 +24,31 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("相册页响应式滚动", () => {
+	test("窄屏详情页的封面与标题分开，返回入口可回到列表", async ({ page }) => {
+		await page.setViewportSize({ width: 360, height: 800 });
+		await page.goto("/albums/AcgExample/");
+		const header = page.locator(".album-detail__header");
+		await expect(header.locator("h1")).toBeVisible();
+		await expect(header.locator("img")).toBeVisible();
+		await expect
+			.poll(() =>
+				header.evaluate((el) => {
+					const title = el.querySelector("h1")?.getBoundingClientRect();
+					const cover = el.querySelector("img")?.getBoundingClientRect();
+					return (
+						!!title &&
+						!!cover &&
+						cover.bottom <= title.top &&
+						el.scrollWidth <= el.clientWidth
+					);
+				}),
+			)
+			.toBe(true);
+		await header.getByRole("link").click();
+		await expect(page).toHaveURL(/\/albums\/$/);
+		await expect(page.locator(".album-section__grid")).toBeVisible();
+	});
+
 	test("从手机视口切换到桌面视口后仍可滚动", async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto("/albums/AcgExample/", { waitUntil: "networkidle" });
