@@ -15,7 +15,7 @@ test.describe("项目页", () => {
 			"projects",
 		);
 		await expect(page.locator(".page-header__title")).toHaveText("Projects");
-		await expect(page.locator(".projects-section__count")).toHaveText(
+		await expect(page.locator(".collection-filters__count")).toHaveText(
 			"3 projects",
 		);
 
@@ -77,7 +77,7 @@ test.describe("项目页", () => {
 			page.locator(".projects-section__loading .m3-loading--contained"),
 		).toBeVisible();
 		await expect(page.locator(".project-card")).toHaveCount(2);
-		await expect(page.locator(".projects-section__count")).toHaveText(
+		await expect(page.locator(".collection-filters__count")).toHaveText(
 			"2 projects",
 		);
 		await expect(page.locator('[data-project="shirone"]')).toHaveCount(0);
@@ -90,7 +90,7 @@ test.describe("项目页", () => {
 	});
 
 	test("实时搜索过滤与清除（URL ?q= 同步）", async ({ page }) => {
-		const searchInput = page.locator(".projects-section__search input");
+		const searchInput = page.locator(".collection-filters__search input");
 		await expect(searchInput).toBeVisible();
 		await searchInput.fill("Shirone");
 		await expect(page.locator(".project-card")).toHaveCount(1);
@@ -98,7 +98,7 @@ test.describe("项目页", () => {
 		await expect(page).toHaveURL(/[?&]q=Shirone/);
 
 		// 清除搜索恢复全部
-		const clearBtn = page.locator(".projects-section__search-clear");
+		const clearBtn = page.locator(".collection-filters__search button");
 		await clearBtn.click();
 		await expect(page.locator(".project-card")).toHaveCount(PROJECT_COUNT);
 		await expect(page).not.toHaveURL(/q=/);
