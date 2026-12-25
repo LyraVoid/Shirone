@@ -119,6 +119,7 @@ export const tr: Translation = {
 	[Key.timeline]: "Zaman Çizelgesi",
 	[Key.timelineBanner]:
 		"Büyüme yolculuğu, kilometre taşları ve unutulmaz anlar.",
+	[Key.timelineFeatured]: "Öne çıkan",
 	[Key.timelineCounts]: "dönüm noktası",
 	[Key.timelineCategories]: "Zaman çizelgesi kategorileri",
 	[Key.timelineNoResults]:

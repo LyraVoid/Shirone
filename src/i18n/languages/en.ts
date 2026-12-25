@@ -119,6 +119,7 @@ export const en: Translation = {
 
 	[Key.timeline]: "Timeline",
 	[Key.timelineBanner]: "Growth trajectory, milestones, and memorable moments.",
+	[Key.timelineFeatured]: "Featured",
 	[Key.timelineCounts]: "milestones",
 	[Key.timelineCategories]: "Timeline categories",
 	[Key.timelineNoResults]: "No timeline events matched this category",

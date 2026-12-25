@@ -120,6 +120,7 @@ export const es: Translation = {
 	[Key.timeline]: "Línea de tiempo",
 	[Key.timelineBanner]:
 		"Trayectoria de crecimiento, hitos y momentos memorables.",
+	[Key.timelineFeatured]: "Destacado",
 	[Key.timelineCounts]: "hitos",
 	[Key.timelineCategories]: "Categorías de la línea de tiempo",
 	[Key.timelineNoResults]: "Ningún evento coincide con esta categoría",

@@ -1,15 +1,7 @@
 <script lang="ts">
-/**
- * 时间线节点卡片（分子）：
- * - 纯 M3E 设计令牌驱动（--card-bg、--outline-variant、--primary 等）；
- * - 时间轴轨道（Rail & Marker）与事件内容卡片（Body）紧密联动；
- * - 重点里程碑（featured）高亮展示：主题色光环、Featured 徽标与视觉聚焦；
- * - 响应式断点自适应（桌面/平板宽幅、手机紧凑）。
- */
-
+import Icon from "@components/atoms/display/Icon.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
 import { reveal } from "@utils/motion";
 import type { TimelineItem } from "@/types/timelineConfig";
 
@@ -18,13 +10,11 @@ let {
 	categoryLabel = "",
 	categoryIcon = "",
 	delay = 0,
-	isLast = false,
 }: {
 	item: TimelineItem;
 	categoryLabel?: string;
 	categoryIcon?: string;
 	delay?: number;
-	isLast?: boolean;
 } = $props();
 
 const markerIcon = $derived(
@@ -33,44 +23,27 @@ const markerIcon = $derived(
 </script>
 
 <article
-	class={`timeline-card ${item.featured ? "timeline-card--featured" : ""} ${isLast ? "timeline-card--last" : ""}`}
+	class={`timeline-card ${item.featured ? "timeline-card--featured" : ""}`}
 	use:reveal={{ delay }}
 >
-	<!-- 左侧时间线轨道与节点图标 -->
-	<div class="timeline-card__rail" aria-hidden="true">
-		<div class="timeline-card__track"></div>
-		<div class="timeline-card__marker">
-			<Icon icon={markerIcon} />
-		</div>
+	<div class="timeline-card__meta">
+		<span class="timeline-card__date">{item.date}</span>
+		{#if categoryLabel}
+			<span class="timeline-card__category">{categoryLabel}</span>
+		{/if}
 	</div>
-
-	<!-- 右侧内容卡片主体 -->
+	<div class="timeline-card__rail" aria-hidden="true">
+		<span class="timeline-card__marker"><Icon icon={markerIcon} /></span>
+	</div>
 	<div class="timeline-card__body">
-		<!-- 头部元数据栏：日期、分类标签、重点里程碑徽标 -->
-		<div class="timeline-card__meta-bar">
-			<time class="timeline-card__date">{item.date}</time>
-
-			{#if categoryLabel}
-				<span class="timeline-card__category">
-					{#if categoryIcon}
-						<Icon icon={categoryIcon} aria-hidden="true" />
-					{/if}
-					<span>{categoryLabel}</span>
-				</span>
-			{/if}
-
-			{#if item.featured}
-				<span class="timeline-card__featured-pill">
-					<Icon icon="material-symbols:star-rounded" aria-hidden="true" />
-					<span>Featured</span>
-				</span>
-			{/if}
-		</div>
-
-		<!-- 标题与机构/地点 -->
 		<div class="timeline-card__heading">
 			<h2 class="timeline-card__title">{item.title}</h2>
-
+			{#if item.featured}
+				<span class="timeline-card__featured" title={i18n(I18nKey.timelineFeatured)}>
+					<Icon icon="material-symbols:star-rounded" aria-hidden="true" />
+					<span class="sr-only">{i18n(I18nKey.timelineFeatured)}</span>
+				</span>
+			{/if}
 			{#if item.subtitle || item.location}
 				<div class="timeline-card__sub-row">
 					{#if item.subtitle}
@@ -89,38 +62,34 @@ const markerIcon = $derived(
 			{/if}
 		</div>
 
-		<!-- 详细说明正文 -->
 		{#if item.description}
 			<p class="timeline-card__description">{item.description}</p>
 		{/if}
 
-		<!-- 亮点 / 成就列表 -->
 		{#if item.highlights && item.highlights.length > 0}
 			<ul class="timeline-card__highlights">
-				{#each item.highlights as highlight (highlight)}
+				{#each item.highlights as highlight}
 					<li>{highlight}</li>
 				{/each}
 			</ul>
 		{/if}
 
-		<!-- 技术栈 / 关联标签 -->
 		{#if item.tags && item.tags.length > 0}
 			<ul class="timeline-card__tags" aria-label={i18n(I18nKey.tags)}>
-				{#each item.tags as tag (tag)}
+				{#each item.tags as tag}
 					<li>{tag}</li>
 				{/each}
 			</ul>
 		{/if}
 
-		<!-- 外部链接列表 -->
 		{#if item.links && item.links.length > 0}
 			<div class="timeline-card__actions">
-				{#each item.links as link (link.url)}
+				{#each item.links as link}
 					<a
 						href={link.url}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="timeline-card__link"
+						class="timeline-card__link m3-state-layer"
 					>
 						<Icon
 							icon={link.icon ?? "material-symbols:open-in-new-rounded"}
@@ -135,284 +104,160 @@ const markerIcon = $derived(
 </article>
 
 <style lang="stylus">
-@import "../../styles/breakpoints.styl"
-
 .timeline-card
-	position: relative
-	display: flex
-	align-items: stretch
-	gap: 1.25rem
-	min-width: 0
+	--marker: 2.75rem
+	--inset: var(--m3e-space-5)
+	display: grid
+	grid-template-columns: 8rem var(--marker) minmax(0, 1fr)
+	column-gap: var(--m3e-space-4)
+	overflow-wrap: anywhere
+	color: var(--on-surface-variant)
+	font: var(--m3e-type-body-medium)
 
-	@media (max-width: bp-sm - 1px)
-		gap: 0.75rem
+	&__meta
+		display: flex
+		flex-direction: column
+		align-items: flex-end
+		text-align: end
+		padding-top: var(--inset)
+		gap: var(--m3e-space-1)
+		font: var(--m3e-type-label-medium)
 
-	/* === 左侧轨道与节点 === */
+	&__date
+		font: var(--m3e-type-title-medium)
+		font-weight: 600
+		font-variant-numeric: tabular-nums
+		color: var(--primary)
+		text-wrap: balance
+
 	&__rail
 		position: relative
 		display: flex
-		flex-direction: column
-		align-items: center
-		flex-shrink: 0
-		width: 2.75rem
+		justify-content: center
+		padding-top: var(--m3e-space-3)
 
-		@media (max-width: bp-sm - 1px)
-			width: 2rem
-
-	&__track
+	&:not(:last-child) &__rail::after
+		content: ""
 		position: absolute
-		top: 0
-		bottom: -1.5rem
-		left: 50%
+		top: calc(var(--marker) + var(--m3e-space-5))
+		bottom: calc(-1 * var(--m3e-space-1))
 		width: 2px
-		transform: translateX(-50%)
+		border-radius: var(--shape-corner-full)
 		background: var(--outline-variant)
-		transition: background-color var(--m3e-duration-medium) var(--m3e-easing-standard)
-
-	&--last &__track
-		bottom: auto
-		height: 1.5rem
 
 	&__marker
-		position: relative
-		z-index: 1
-		display: flex
-		align-items: center
-		justify-content: center
-		width: 2.75rem
-		height: 2.75rem
-		box-sizing: border-box
-		margin-top: 0.25rem
+		display: grid
+		place-items: center
+		width: var(--marker)
+		height: var(--marker)
 		border-radius: var(--shape-corner-full)
-		border: 2px solid var(--outline-variant)
-		background: var(--surface-container-high)
-		color: var(--on-surface-variant)
-		box-shadow: 0 0 0 4px var(--card-bg)
-		transition:
-			transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
-			border-color var(--m3e-duration-medium) var(--m3e-easing-standard),
-			background-color var(--m3e-duration-medium) var(--m3e-easing-standard),
-			color var(--m3e-duration-medium) var(--m3e-easing-standard),
-			box-shadow var(--m3e-duration-medium) var(--m3e-easing-standard)
-
+		background: var(--surface-container-highest)
 		> :global(svg)
-			width: 1.25rem
-			height: 1.25rem
-
-		@media (max-width: bp-sm - 1px)
-			width: 2rem
-			height: 2rem
-
-			> :global(svg)
-				width: 1rem
-				height: 1rem
+			width: 50%
+			height: 50%
 
 	&--featured &__marker
-		border-color: var(--primary)
-		background: var(--primary-container)
-		color: var(--on-primary-container)
-		box-shadow: 0 0 0 4px var(--card-bg), 0 0 0 6px unquote("color-mix(in oklab, var(--primary) 18%, transparent)")
+		border-radius: var(--shape-corner-l) var(--shape-corner-l) var(--shape-corner-s) var(--shape-corner-l)
+		background: var(--primary)
+		color: var(--on-primary)
 
-	&:hover &__marker
-		transform: scale(1.12)
-		border-color: var(--primary)
-		color: var(--primary)
-
-	&--featured:hover &__marker
-		color: var(--on-primary-container)
-		box-shadow: 0 0 0 4px var(--card-bg), 0 0 0 7px unquote("color-mix(in oklab, var(--primary) 28%, transparent)")
-
-	/* === 右侧卡片主体 === */
 	&__body
 		display: flex
 		flex-direction: column
-		flex: 1
-		gap: 0.75rem
+		gap: var(--m3e-space-3)
+		padding: var(--inset)
 		min-width: 0
-		margin-bottom: 1.5rem
-		padding: 1.25rem 1.5rem
-		box-sizing: border-box
-		border: 1px solid var(--outline-variant)
-		border-radius: var(--shape-corner-l)
-		background: var(--card-bg)
-		transition:
-			border-color var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
-			box-shadow var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
-			background-color var(--m3e-duration-medium) var(--m3e-easing-standard)
 
-		@media (max-width: bp-sm - 1px)
-			padding: 1rem
-			margin-bottom: 1rem
-
-	&:hover &__body
-		border-color: var(--outline)
-		box-shadow: var(--m3e-elevation-1)
-		background: unquote("color-mix(in oklab, var(--on-surface) 2%, var(--card-bg))")
+	&:not(:last-child) &__body
+		margin-bottom: var(--m3e-space-4)
 
 	&--featured &__body
-		border-color: unquote("color-mix(in oklab, var(--primary) 40%, var(--outline-variant))")
+		border-radius: var(--shape-corner-s) var(--shape-corner-xl) var(--shape-corner-xl) var(--shape-corner-xl)
+		background: unquote("color-mix(in oklab, var(--primary) 7%, var(--card-bg))")
 
-	&--featured:hover &__body
-		border-color: var(--primary)
-
-	/* 元数据栏 */
-	&__meta-bar
-		display: flex
-		flex-wrap: wrap
-		align-items: center
-		gap: 0.5rem
-
-	&__date
-		display: inline-flex
-		align-items: center
-		padding: 0.125rem 0.625rem
-		border-radius: var(--shape-corner-full)
-		background: var(--surface-container-high)
-		color: var(--on-surface)
-		font: var(--m3e-type-label-medium)
-		font-weight: 600
-		font-variant-numeric: tabular-nums
-
-	&__category
-		display: inline-flex
-		align-items: center
-		gap: 0.25rem
-		padding: 0.125rem 0.5rem
-		border-radius: var(--shape-corner-full)
-		background: var(--secondary-container)
-		color: var(--on-secondary-container)
-		font: var(--m3e-type-label-small)
-		font-weight: 500
-
-		> :global(svg)
-			width: 0.875rem
-			height: 0.875rem
-
-	&__featured-pill
-		display: inline-flex
-		align-items: center
-		gap: 0.25rem
-		padding: 0.125rem 0.5rem
-		border-radius: var(--shape-corner-full)
-		background: unquote("color-mix(in oklab, var(--primary) 14%, transparent)")
-		color: var(--primary)
-		font: var(--m3e-type-label-small)
-		font-weight: 600
-
-		> :global(svg)
-			width: 0.875rem
-			height: 0.875rem
-
-	/* 标题与副标 */
 	&__heading
-		display: flex
-		flex-direction: column
-		gap: 0.25rem
-		min-width: 0
+		display: grid
+		grid-template-columns: minmax(0, 1fr) auto
+		gap: var(--m3e-space-1) var(--m3e-space-2)
 
 	&__title
 		margin: 0
-		min-width: 0
 		color: var(--on-surface)
-		font: var(--m3e-type-title-medium)
+		font: var(--m3e-type-title-large)
 		font-weight: 600
-		line-height: 1.3
-		overflow-wrap: anywhere
-		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
+		text-wrap: balance
 
-		.timeline-card:hover &
-			color: var(--primary)
+	&__featured
+		color: var(--tertiary)
+		> :global(svg)
+			width: 1.125rem
+			height: 1.125rem
+			margin-top: var(--m3e-space-1)
 
-	&__sub-row
+	&__sub-row, &__tags, &__actions
 		display: flex
 		flex-wrap: wrap
-		align-items: center
-		gap: 0.875rem
-		color: var(--on-surface-variant)
+		gap: var(--m3e-space-1) var(--m3e-space-3)
 		font: var(--m3e-type-body-small)
 
-	&__subtitle, &__location
+	&__sub-row
+		grid-column: 1 / -1
+
+	&__subtitle, &__location, &__link
 		display: inline-flex
 		align-items: center
-		gap: 0.25rem
-
+		gap: var(--m3e-space-1)
 		> :global(svg)
-			width: 0.875rem
-			height: 0.875rem
-			flex-shrink: 0
-
-	/* 说明正文 */
-	&__description
-		margin: 0
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-medium)
-		line-height: 1.6
-
-	/* 亮点列表 */
-	&__highlights
-		display: flex
-		flex-direction: column
-		gap: 0.375rem
-		margin: 0
-		padding: 0
-		list-style: none
-
-		li
-			position: relative
-			padding-left: 1.125rem
-			color: var(--on-surface-variant)
-			font: var(--m3e-type-body-small)
-			line-height: 1.5
-
-			&::before
-				content: ""
-				position: absolute
-				left: 0.25rem
-				top: 0.5rem
-				width: 5px
-				height: 5px
-				border-radius: var(--shape-corner-full)
-				background: var(--primary)
-
-	/* 标签 */
-	&__tags
-		display: flex
-		flex-wrap: wrap
-		gap: 0.375rem
-		margin: 0
-		padding: 0
-		list-style: none
-
-		li
-			padding: 0.125rem 0.5rem
-			border-radius: var(--shape-corner-xs)
-			background: var(--surface-container-high)
-			color: var(--on-surface-variant)
-			font: var(--m3e-type-label-small)
-
-	/* 外部操作链接 */
-	&__actions
-		display: flex
-		flex-wrap: wrap
-		gap: 0.875rem
-		margin-top: 0.25rem
-		padding-top: 0.5rem
-		border-top: 1px solid var(--outline-variant)
-
-	&__link
-		display: inline-flex
-		align-items: center
-		gap: 0.25rem
-		color: var(--primary)
-		font: var(--m3e-type-label-medium)
-		font-weight: 500
-		text-decoration: none
-		transition: opacity var(--m3e-duration-short) var(--m3e-easing-standard)
-
-		&:hover
-			text-decoration: underline
-
-		> :global(svg)
+			flex: none
 			width: 1rem
 			height: 1rem
+
+	&__description, &__highlights, &__tags
+		margin: 0
+
+	&__highlights
+		display: grid
+		gap: var(--m3e-space-1)
+		padding-inline-start: var(--m3e-space-5)
+		list-style: disc
+		li::marker
+			color: var(--primary)
+
+	&__tags
+		padding: 0
+		list-style: none
+		gap: var(--m3e-space-2)
+		li:not(:last-child)::after
+			content: "·"
+			margin-inline-start: var(--m3e-space-2)
+
+	&__link
+		position: relative
+		min-height: var(--m3e-space-10)
+		padding-inline: var(--m3e-space-3)
+		margin-inline-start: calc(-1 * var(--m3e-space-3))
+		border-radius: var(--shape-corner-full)
+		font: var(--m3e-type-label-large)
+		color: var(--primary)
+		--m3e-state-color: var(--primary)
+
+	@media (max-width: 39.99rem)
+		--marker: 2rem
+		--inset: var(--m3e-space-4)
+		grid-template-columns: var(--marker) minmax(0, 1fr)
+		column-gap: var(--m3e-space-2)
+		&__rail
+			grid-area: 1 / 1 / 3 / 2
+		&__meta
+			flex-direction: row
+			flex-wrap: wrap
+			align-items: baseline
+			text-align: start
+			gap: var(--m3e-space-1) var(--m3e-space-3)
+			padding: var(--inset) 0 var(--m3e-space-2) var(--inset)
+		&__title
+			font: var(--m3e-type-title-medium)
+			font-weight: 600
+		&:not(:last-child) &__body
+			margin-bottom: var(--m3e-space-2)
 </style>

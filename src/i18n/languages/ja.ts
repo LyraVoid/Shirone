@@ -116,6 +116,7 @@ export const ja: Translation = {
 
 	[Key.timeline]: "タイムライン",
 	[Key.timelineBanner]: "成長の軌跡、重要な経験、そしてマイルストーンの記録。",
+	[Key.timelineFeatured]: "注目の出来事",
 	[Key.timelineCounts]: "件のマイルストーン",
 	[Key.timelineCategories]: "タイムラインカテゴリ",
 	[Key.timelineNoResults]: "このカテゴリに一致するマイルストーンはありません",

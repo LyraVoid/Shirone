@@ -111,6 +111,7 @@ export const zh_TW: Translation = {
 
 	[Key.timeline]: "時間線",
 	[Key.timelineBanner]: "成長軌跡、重要經歷與里程碑記錄。",
+	[Key.timelineFeatured]: "重要節點",
 	[Key.timelineCounts]: "個節點",
 	[Key.timelineCategories]: "時間線分類",
 	[Key.timelineNoResults]: "沒有符合該分類的節點",

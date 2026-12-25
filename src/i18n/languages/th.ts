@@ -111,6 +111,7 @@ export const th: Translation = {
 
 	[Key.timeline]: "ไทม์ไลน์",
 	[Key.timelineBanner]: "เส้นทางการเติบโต เหตุการณ์สำคัญ และบันทึกหมุดหมายชีวิต",
+	[Key.timelineFeatured]: "เหตุการณ์สำคัญ",
 	[Key.timelineCounts]: "หมุดหมาย",
 	[Key.timelineCategories]: "หมวดหมู่ไทม์ไลน์",
 	[Key.timelineNoResults]: "ไม่พบรายการที่ตรงกับหมวดหมู่นี้",

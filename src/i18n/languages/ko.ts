@@ -117,6 +117,7 @@ export const ko: Translation = {
 
 	[Key.timeline]: "타임라인",
 	[Key.timelineBanner]: "성장 궤적, 중요한 경험 및 이정표 기록.",
+	[Key.timelineFeatured]: "주요 기록",
 	[Key.timelineCounts]: "개의 기록",
 	[Key.timelineCategories]: "타임라인 분류",
 	[Key.timelineNoResults]: "이 분류에 해당하는 타임라인 기록이 없습니다",

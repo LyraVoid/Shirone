@@ -111,6 +111,7 @@ enum I18nKey {
 
 	timeline = "timeline",
 	timelineBanner = "timelineBanner",
+	timelineFeatured = "timelineFeatured",
 	timelineCounts = "timelineCounts",
 	timelineCategories = "timelineCategories",
 	timelineNoResults = "timelineNoResults",

@@ -120,6 +120,7 @@ export const vi: Translation = {
 	[Key.timeline]: "Dòng thời gian",
 	[Key.timelineBanner]:
 		"Hành trình phát triển, các cột mốc và khoảnh khắc đáng nhớ.",
+	[Key.timelineFeatured]: "Nổi bật",
 	[Key.timelineCounts]: "cột mốc",
 	[Key.timelineCategories]: "Danh mục dòng thời gian",
 	[Key.timelineNoResults]: "Không có sự kiện nào phù hợp với danh mục này",
