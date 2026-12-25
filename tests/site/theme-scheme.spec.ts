@@ -5,6 +5,7 @@ test("the checked switch has equal end and vertical insets", async ({
 }) => {
 	await page.goto("/");
 	await page.locator("#display-settings-switch").click();
+	await page.getByRole("tab", { name: "Layout", exact: true }).click();
 	const control = page.locator("#display-setting .m3-switch");
 	const input = control.getByRole("checkbox");
 	if (!(await input.isChecked())) await control.click();
@@ -284,4 +285,158 @@ test.describe("color engine loading", () => {
 		);
 		expect(cache.key).toBe("200|tonalSpot|2025");
 	});
+});
+
+test("display settings panel inert/aria wiring, Escape close and keyboard radio grid", async ({
+	page,
+}) => {
+	await page.goto("/", { waitUntil: "domcontentloaded" });
+	const trigger = page.locator("#display-settings-switch");
+	const panel = page.locator("#display-setting");
+
+	await expect(trigger).toHaveAttribute("aria-expanded", "false");
+	await expect(trigger).toHaveAttribute("aria-controls", "display-setting");
+	await expect(panel).toHaveAttribute("inert", "");
+
+	await trigger.click();
+	await expect(panel).not.toHaveAttribute("inert");
+	await expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+	const styleGroup = page.getByRole("radiogroup", { name: "Color Style" });
+	const checkedStyle = styleGroup.locator('button[aria-checked="true"]');
+	const initialLabel = await checkedStyle.getAttribute("aria-label");
+	await checkedStyle.focus();
+	await page.keyboard.press("ArrowRight");
+	await expect(
+		styleGroup.locator('button[aria-checked="true"]'),
+	).not.toHaveAttribute("aria-label", initialLabel ?? "");
+	const focusedLabel = await page.evaluate(() =>
+		document.activeElement?.getAttribute("aria-label"),
+	);
+	expect(focusedLabel).not.toBe(initialLabel);
+
+	await page.keyboard.press("Escape");
+	await expect(panel).toHaveClass(/float-panel-closed/);
+	await expect(trigger).toHaveAttribute("aria-expanded", "false");
+	await expect(trigger).toBeFocused();
+	await expect(panel).toHaveAttribute("inert", "");
+
+	// 引擎加载后再次打开：inert 必须解除且控件可点击（观察器不能提前断开）
+	await expect(panel.locator(".m3-style-cell__dot").first()).toHaveAttribute(
+		"style",
+		/background:/,
+	);
+	await trigger.click();
+	await expect(panel).not.toHaveAttribute("inert");
+	await expect(trigger).toHaveAttribute("aria-expanded", "true");
+	const targetStyle = styleGroup
+		.locator('button[role="radio"]:not([aria-checked="true"])')
+		.first();
+	const targetStyleName = await targetStyle.getAttribute("aria-label");
+	await targetStyle.click();
+	await expect(
+		styleGroup.getByRole("radio", { name: targetStyleName ?? "" }),
+	).toHaveAttribute("aria-checked", "true");
+	await page.keyboard.press("Escape");
+	await expect(panel).toHaveClass(/float-panel-closed/);
+
+	// Swup 软导航后持久外壳面板仍只有一份且状态同步不漂移
+	await expect
+		.poll(() =>
+			page.evaluate(() =>
+				Boolean(
+					(
+						window as unknown as {
+							swup?: { navigate?: unknown };
+						}
+					).swup?.navigate,
+				),
+			),
+		)
+		.toBe(true);
+	await page.evaluate(() => {
+		(window as unknown as { __panelProbe?: string }).__panelProbe = "alive";
+		(
+			window as unknown as { swup: { navigate: (url: string) => void } }
+		).swup.navigate("/archive/");
+	});
+	await page.waitForFunction(
+		() =>
+			document.getElementById("swup-container")?.dataset.currentPage ===
+			"archive",
+	);
+	expect(
+		await page.evaluate(
+			() => (window as unknown as { __panelProbe?: string }).__panelProbe,
+		),
+	).toBe("alive");
+	await expect(page.locator("#display-setting")).toHaveCount(1);
+	await trigger.click();
+	await expect(trigger).toHaveAttribute("aria-expanded", "true");
+	await trigger.click();
+	await expect(trigger).toHaveAttribute("aria-expanded", "false");
+});
+
+test("display settings reset is disabled at defaults and restores every setting", async ({
+	page,
+}) => {
+	await page.goto("/", { waitUntil: "domcontentloaded" });
+	await page.locator("#display-settings-switch").click();
+
+	const resetBtn = page
+		.locator("#display-setting")
+		.getByRole("button", { name: "Reset to Default" });
+	await expect(resetBtn).toBeVisible();
+	await expect(resetBtn).toBeDisabled();
+
+	const hueSlider = page
+		.locator("#display-setting")
+		.getByRole("slider", { name: "Theme Color" });
+	const initialHueText = await page
+		.locator("#display-setting .ds-field-value")
+		.first()
+		.textContent();
+	await hueSlider.focus();
+	await page.keyboard.press("ArrowRight");
+	await expect(
+		page.locator("#display-setting .ds-field-value").first(),
+	).not.toHaveText(initialHueText ?? "");
+
+	await page.getByRole("tab", { name: "Layout", exact: true }).click();
+	const motionSwitch = page.locator("#display-setting .m3-switch");
+	await motionSwitch.click();
+	await expect(motionSwitch.getByRole("checkbox")).toBeChecked();
+	await expect(resetBtn).toBeEnabled();
+
+	await resetBtn.click();
+	await expect(motionSwitch.getByRole("checkbox")).not.toBeChecked();
+	await page.getByRole("tab", { name: "Colors", exact: true }).click();
+	await expect(
+		page.locator("#display-setting .ds-field-value").first(),
+	).toHaveText(initialHueText ?? "");
+	await expect(resetBtn).toBeDisabled();
+});
+
+test("display settings tab labels render and fit in a non-default locale", async ({
+	page,
+}) => {
+	await page.route("**/src/config/siteConfig.ts*", async (route) => {
+		const response = await route.fetch();
+		const body = (await response.text()).replace(/lang:\s*"en"/, 'lang: "id"');
+		await route.fulfill({ response, body });
+	});
+	await page.goto("/", { waitUntil: "domcontentloaded" });
+	await page.locator("#display-settings-switch").click();
+	await expect(page.getByRole("tab", { name: "Warna" })).toBeVisible();
+
+	for (const name of ["Warna", "Latar", "Tata letak"]) {
+		const tab = page.getByRole("tab", { name, exact: true });
+		await tab.click();
+		const label = tab.locator(".m3-tabs__tab-label");
+		await expect(label).toBeVisible();
+		const fits = await label.evaluate(
+			(el) => el.scrollWidth <= el.clientWidth + 1,
+		);
+		expect(fits, `tab label "${name}" should not be truncated`).toBe(true);
+	}
 });

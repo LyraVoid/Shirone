@@ -283,8 +283,8 @@
 			"category": "display",
 			"tier": "A",
 			"source": "原创",
-			"landed": true,
-			"note": "安卓设置风格分段堆叠面板（段间透明间隙），Theme Color 弹窗已落地"
+			"landed": false,
+			"note": "安卓设置风格独立分段卡片堆叠（段间透明间隙）；显示设置改用连体分段列表后暂无页面落地"
 		},
 		{
 			"name": "Skeleton",
@@ -562,7 +562,8 @@
 			"category": "selection",
 			"tier": "A",
 			"source": "原创",
-			"landed": true
+			"landed": true,
+			"note": "M3 Slider（双段断口轨道 + 竖条胶囊手柄 + 末端 stop 圆点），指针捕获拖动、可选 track 全宽底图（跨缝对齐）、Shift 粗调与双击 onReset 复位"
 		},
 		{
 			"name": "Switch",

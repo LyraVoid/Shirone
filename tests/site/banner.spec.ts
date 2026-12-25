@@ -515,6 +515,7 @@ test.describe("banner wallpaper", () => {
 		await page.goto("/", { waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, true);
 		await page.locator("#display-settings-switch").click();
+		await page.getByRole("tab", { name: "Background", exact: true }).click();
 		await page.getByText("Solid", { exact: true }).click();
 		await waitForBannerState(page, false);
 		expect(
@@ -525,6 +526,7 @@ test.describe("banner wallpaper", () => {
 		await page.reload({ waitUntil: "domcontentloaded" });
 		await waitForBannerState(page, false);
 		await page.locator("#display-settings-switch").click();
+		await page.getByRole("tab", { name: "Background", exact: true }).click();
 		await page.getByText("Banner", { exact: true }).click();
 		await waitForBannerState(page, true);
 	});

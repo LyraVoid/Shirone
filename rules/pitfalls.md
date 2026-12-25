@@ -179,6 +179,16 @@ svelte({
 
 ---
 
+### 2.5 Stylus 内置 `min()`/`max()` 会把 CSS `calc()` 当数值比较
+
+**现象**：在 Svelte `<style lang="stylus">` 里写 `width: max(0px, calc(var(--x) - 0.5rem))`，Vite 预处理阶段报 `cannot coerce calc(...) to unit`，组件编译失败，Playwright 等到 webServer 超时。
+
+**根因**：Stylus 自带 `min`/`max` 数学函数（`stylus/lib/functions/index.styl`），解析参数时尝试做单位比较；CSS `calc()` 不是 Stylus 可强制的单位。
+
+**解法**：用 `unquote("max(0px, calc(var(--x) - 0.5rem))")` 原样透传给 CSS；`calc()` 与 `var()` 混用时统一走 `unquote()`，不要直接写进 Stylus 函数调用。改完可用 `stylus.render()` 单独编译 `<style>` 快速验证，避免白等 dev server。
+
+---
+
 ## 3. 组件结构
 
 ### 3.1 不要用整个 `<a>` 包卡片

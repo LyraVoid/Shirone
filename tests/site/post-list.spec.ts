@@ -71,6 +71,7 @@ test.describe("文章列表布局模式", () => {
 		await page.setViewportSize({ width: 1600, height: 900 });
 		await page.goto("/");
 		await page.locator("#display-settings-switch").click();
+		await page.getByRole("tab", { name: "Layout", exact: true }).click();
 		// DisplaySettings 为 client:only 岛，等水合产物出现；radio 被
 		// 标签遮挡，点击可见段标签（真实用户路径）
 		const gridLabel = page.locator("#display-setting").getByText("Grid");
@@ -155,6 +156,7 @@ test.describe("文章列表布局模式", () => {
 			{ timeout: 15_000 },
 		);
 		await page.locator("#display-settings-switch").click();
+		await page.getByRole("tab", { name: "Layout", exact: true }).click();
 		const gridLabel = page.locator("#display-setting").getByText("Grid");
 		await gridLabel.waitFor({ state: "visible", timeout: 10_000 });
 		await gridLabel.click();
