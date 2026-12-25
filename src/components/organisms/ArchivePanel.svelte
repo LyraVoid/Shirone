@@ -10,10 +10,11 @@ import ArchiveList, {
 	type ArchiveItem,
 } from "@components/atoms/blog/ArchiveList.svelte";
 import Card from "@components/atoms/display/Card.svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
 import SegmentedButton from "@components/atoms/selection/SegmentedButton.svelte";
+import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
 import { formatCalendarDate } from "@utils/content-date";
 import { getPostUrlBySlug, url } from "@utils/url-utils";
 import { onMount } from "svelte";
@@ -113,16 +114,20 @@ const filtered = $derived(
 );
 
 function formatDate(date: Date) {
-	return formatCalendarDate(date).slice(5);
+	const fullDate = formatCalendarDate(date);
+	return groupBy === "year" ? fullDate.slice(5) : fullDate;
 }
 
-function toItem(post: Post): ArchiveItem {
+function toItem(post: Post, groupTag?: string): ArchiveItem {
 	return {
 		title: post.data.title,
 		href: post.url ?? getPostUrlBySlug(post.slug),
 		date: formatDate(post.data.published),
-		category: post.data.category ?? undefined,
-		tags: post.data.tags,
+		category:
+			groupBy === "category" ? undefined : (post.data.category ?? undefined),
+		tags: groupTag
+			? post.data.tags.filter((t) => t !== groupTag)
+			: post.data.tags,
 	};
 }
 
@@ -145,7 +150,7 @@ const groups = $derived.by((): ArchiveGroup[] => {
 		}
 	} else if (groupBy === "tag") {
 		for (const p of filtered) {
-			for (const t of p.data.tags) add(`#${t}`, toItem(p));
+			for (const t of p.data.tags) add(`#${t}`, toItem(p, t));
 		}
 	} else {
 		for (const p of filtered) {
@@ -183,6 +188,12 @@ $effect(() => {
 </script>
 
 <Card color="var(--card-bg)" radius="l" class="archive-panel px-8 py-6">
+	<PageHeader
+		class={filterCrumb ? "archive-panel__filtered-header" : ""}
+		icon="material-symbols:archive-outline-rounded"
+		title={i18n(I18nKey.archive)}
+		subtitle={filterCrumb ? "" : countLabel(filtered.length)}
+	/>
 	<!-- 带筛选参数（?category= / ?tag= / ?uncategorized）是定向浏览视图：
 	    隐藏分组切换，只留面包屑 + 筛选后时间轴；无筛选才显示分组切换。 -->
 	{#if !filterCrumb}
@@ -195,25 +206,28 @@ $effect(() => {
 		</div>
 	{/if}
 	{#if filterCrumb}
-		<nav class="archive-panel__crumb" aria-label={i18n(I18nKey.breadcrumb)}>
-			<ol class="archive-panel__crumb-list">
-				<li class="archive-panel__crumb-item">
-					<a class="archive-panel__crumb-link m3-state-layer" href={filterCrumb.href}>
-						{filterCrumb.label}
-					</a>
-				</li>
-				<li class="archive-panel__crumb-separator" aria-hidden="true">
-					<Icon icon="material-symbols:chevron-right-rounded" />
-				</li>
-				<li class="archive-panel__crumb-current">
-					<span
-						class="archive-panel__crumb-value"
-						aria-current="page"
-						title={filterCrumb.value}
-					>{filterCrumb.value}</span>
-				</li>
-			</ol>
-		</nav>
+		<div class="archive-panel__filter-row">
+			<nav class="archive-panel__crumb" aria-label={i18n(I18nKey.breadcrumb)}>
+				<ol class="archive-panel__crumb-list">
+					<li class="archive-panel__crumb-item">
+						<a class="archive-panel__crumb-link m3-state-layer" href={filterCrumb.href}>
+							{filterCrumb.label}
+						</a>
+					</li>
+					<li class="archive-panel__crumb-separator" aria-hidden="true">
+						<Icon icon="material-symbols:chevron-right-rounded" />
+					</li>
+					<li class="archive-panel__crumb-current">
+						<span
+							class="archive-panel__crumb-value"
+							aria-current="page"
+							title={filterCrumb.value}
+						>{filterCrumb.value}</span>
+					</li>
+				</ol>
+			</nav>
+		<span class="archive-panel__count">{countLabel(filtered.length)}</span>
+		</div>
 	{/if}
 	{#if groups.length > 0}
 		<ArchiveList
@@ -236,10 +250,27 @@ $effect(() => {
 	@media (max-width: bp-sm - 1px)
 		padding: 1rem
 
+:global(.page-header.archive-panel__filtered-header)
+	margin-bottom: var(--m3e-space-1)
+
 .archive-panel
-	/* 分组切换（SegmentedButton，站内 pill 语言）与下方时间轴之间的节奏 */
 	:global(&__group-switch)
 		margin-bottom: var(--m3e-space-4)
+
+	&__filter-row
+		display: flex
+		align-items: center
+		justify-content: space-between
+		gap: var(--m3e-space-2)
+		margin-bottom: var(--m3e-space-2)
+
+	&__count
+		flex: none
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-body-medium)
+
+	&__crumb
+		min-width: 0
 
 	:global(&__empty)
 		display: flex
@@ -249,69 +280,63 @@ $effect(() => {
 		color: var(--on-surface-variant)
 		font: var(--m3e-type-body-large)
 
-	:global(&__crumb)
-		min-width: 0
-		padding: 0 var(--m3e-space-1) var(--m3e-space-3)
-		margin-bottom: var(--m3e-space-5)
-		border-bottom: 1px solid var(--outline-variant)
-
-	:global(&__crumb-list)
+	&__crumb-list
 		display: flex
 		align-items: center
+		gap: var(--m3e-space-2)
 		min-width: 0
 		margin: 0
 		padding: 0
 		list-style: none
 
-	:global(&__crumb-item)
+	&__crumb-item
+		display: flex
 		flex-shrink: 0
 
-	:global(&__crumb-link)
+	&__crumb-link
 		display: inline-flex
 		align-items: center
-		min-height: 2rem
-		padding: 0 0.5rem
-		margin-left: -0.5rem
-		border-radius: var(--shape-corner-m)
+		min-height: 2.75rem
+		padding-inline: var(--m3e-space-2)
+		margin-inline: calc(-1 * var(--m3e-space-2))
+		border-radius: var(--shape-corner-s)
 		color: var(--on-surface-variant)
-		font: var(--m3e-type-label-medium)
-		font-weight: 600
+		font: var(--m3e-type-body-large)
 		text-decoration: none
 		--m3e-state-color: var(--primary)
-		> :global(svg)
-			width: 1.125rem
-			height: 1.125rem
 		&:hover
 			color: var(--primary)
+			text-decoration: underline
+		&:focus-visible
+			outline: 2px solid var(--primary)
+			outline-offset: 2px
 
-	:global(&__crumb-separator)
+	&__crumb-separator
 		display: inline-flex
 		align-items: center
 		justify-content: center
 		flex-shrink: 0
-		width: 1.5rem
-		color: var(--outline)
+		color: var(--on-surface-variant)
 		> :global(svg)
 			width: 1rem
 			height: 1rem
 
-	:global(&__crumb-current)
+	&__crumb-current
 		display: block
 		min-width: 0
 
-	:global(&__crumb-value)
+	&__crumb-value
 		display: block
 		min-width: 0
 		overflow: hidden
 		text-overflow: ellipsis
 		white-space: nowrap
 		color: var(--primary)
-		font: var(--m3e-type-body-medium)
-		font-weight: 600
+		font: var(--m3e-type-title-medium)
 
 	@media (max-width: bp-sm - 1px)
-		:global(&__crumb)
-			padding-inline: 0
-			padding-bottom: 0.75rem
-			margin-bottom: 1rem
+		:global(&__group-switch .m3-segmented__item)
+			flex-basis: auto
+		:global(&__group-switch .m3-segmented__surface)
+			padding-inline: var(--m3e-space-2)
 </style>

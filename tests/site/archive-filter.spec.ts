@@ -1,6 +1,18 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("archive filter breadcrumb", () => {
+	test("returns to the tag index from a filtered archive", async ({ page }) => {
+		await page.goto("/archive/?tag=Accessibility");
+		const crumb = page.getByRole("navigation", { name: "Breadcrumb" });
+		const link = crumb.getByRole("link", { name: "Tags" });
+		await expect(link).toHaveAttribute("href", "/tags/");
+		await expect(crumb.locator('[aria-current="page"]')).toHaveText(
+			"#Accessibility",
+		);
+		await link.click();
+		await expect(page).toHaveURL(/\/tags\/$/);
+	});
+
 	test("uses concise breadcrumb semantics", async ({ page }) => {
 		await page.goto("/archive/?category=Examples");
 		const crumb = page.getByRole("navigation", { name: "Breadcrumb" });
@@ -29,9 +41,7 @@ test.describe("archive filter breadcrumb", () => {
 		// Asserted by title rather than by a literal count. The Examples category
 		// gains posts as the theme documents features — `image-grid-demo` arrived
 		// at a nested path, which is where a hard-coded number drifts from.
-		await expect(
-			page.locator(".m3-blog-archive__title-text"),
-		).toHaveText([
+		await expect(page.locator(".m3-blog-archive__title-text")).toHaveText([
 			"Password Protection and Post Encryption Demo",
 			"Audio Reader: Japanese Anime Mystery Voices",
 			"Image Gallery Grid: Syntax and Complete Examples",
@@ -72,12 +82,12 @@ test.describe("archive filter breadcrumb", () => {
 			crumb.boundingBox(),
 			current.boundingBox(),
 		]);
-		expect(panelBox).not.toBeNull();
-		expect(crumbBox).not.toBeNull();
-		expect(currentBox).not.toBeNull();
-		expect(crumbBox!.x).toBeGreaterThanOrEqual(panelBox!.x + panelPadding.left);
-		expect(currentBox!.x + currentBox!.width).toBeLessThanOrEqual(
-			panelBox!.x + panelBox!.width - panelPadding.right,
+		if (!panelBox || !crumbBox || !currentBox) {
+			throw new Error("Archive panel and breadcrumb must be visible");
+		}
+		expect(crumbBox.x).toBeGreaterThanOrEqual(panelBox.x + panelPadding.left);
+		expect(currentBox.x + currentBox.width).toBeLessThanOrEqual(
+			panelBox.x + panelBox.width - panelPadding.right,
 		);
 		expect(
 			await page

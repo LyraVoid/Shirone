@@ -29,6 +29,29 @@ test.describe("archive grouping switch", () => {
 			.click();
 	}
 
+	test("keeps archive groups and full dates within the mobile panel", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 320, height: 800 });
+		await openArchive(page);
+		await expect(
+			page.locator(".archive-panel .page-header__title"),
+		).toBeVisible();
+		await selectGroup(page, "By Category");
+		await expect(page.locator(".m3-blog-archive__cat")).toHaveCount(0);
+		const label = page.getByText("By Category", { exact: true });
+		expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+			true,
+		);
+		await expect(page.locator(".m3-blog-archive__date").first()).toHaveText(
+			/^\d{4}-\d{2}-\d{2}$/,
+		);
+		const panel = page.locator(".archive-panel");
+		expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+			true,
+		);
+	});
+
 	test("renders a labeled radio group with three options, year checked by default", async ({
 		page,
 	}) => {
