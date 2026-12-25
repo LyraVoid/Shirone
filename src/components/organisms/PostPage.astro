@@ -21,7 +21,7 @@ const { mode, cover, cardWidth } = postListConfig.layout;
         class:list={[
             "transition m3e-post-list mb-4",
             `m3e-post-list--${mode}`,
-            { "m3e-post-list--cover-left": mode === "list" && cover === "left" },
+            { "m3e-post-list--cover-left": cover === "left" },
         ]}
         data-layout-mode={mode}
         style={`--post-card-min: ${POST_CARD_MIN_WIDTH[cardWidth]};`}

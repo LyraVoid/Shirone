@@ -540,7 +540,7 @@ Components follow atomic design layering (`atoms/ → molecules/ → organisms/ 
 
 ### Containment & Display
 - **Card**: Filled (`surface-container-highest`), elevated (`surface-container-low` + Level 1), and outlined (`surface` + `outline-variant`) variants. Rounded to 16px (`--shape-corner-l`).
-- **PostCard**: Editorial card primitive combining metadata, responsive cover imagery (28% desktop width), title link, and reading metrics without nested interactive anchor tags.
+- **PostCard**: Editorial card primitive combining metadata, responsive cover imagery (38% column in desktop lists, above the text in grids and on phones, with edge-to-edge artwork fading only toward the text), title link, and reading metrics without nested interactive anchor tags.
 - **Divider**: 1px `outline-variant` rule.
 
 ### Navigation & Search
