@@ -152,6 +152,8 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 
 `fabConfig.ts` 控制右下角悬浮操作栏的呈现与交互：
 
+`{ type: "reading", enable: true }` 在文章页提供沉浸式阅读入口，可用 `devices` 限定设备。自定义 `items` 时需显式加入该项；关闭或省略时不输出阅读控件、内联脚本和样式。
+
 ```typescript
 export const fabConfig: FabConfig = {
     enable: true,

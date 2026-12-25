@@ -28,6 +28,7 @@ export const fabConfig: FabConfig = withUserConfig("fab", {
 		right: "var(--m3e-space-6)",
 	},
 	items: [
+		{ type: "reading", enable: true },
 		{
 			type: "top",
 			enable: true,

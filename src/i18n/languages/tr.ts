@@ -322,6 +322,9 @@ export const tr: Translation = {
 	[Key.sharePosterFailed]:
 		"Paylaşım görseli oluşturulamadı. Lütfen tekrar deneyin.",
 	[Key.retry]: "Tekrar Dene",
+	[Key.readingMode]: "Odaklı okuma",
+	[Key.exitReading]: "Odaklı okumadan çık",
+	[Key.wideReading]: "Geniş metin sütunu",
 	[Key.backToTop]: "Yukarı dön",
 	[Key.backToComment]: "Yorumlara git",
 	[Key.notFound]: "404",

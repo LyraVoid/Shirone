@@ -8,6 +8,75 @@ import { expect, test } from "@playwright/test";
  * - 零额外负担：评论系统未启用时，页面中不输出评论 FAB 按钮 (#fab-comment-btn)
  */
 test.describe("FAB Navigation System", () => {
+	test("阅读模式保持段落位置，目录优先处理 Escape", async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto("/posts/guide/", { waitUntil: "networkidle" });
+		const heading = page.locator(".markdown-content h2").first();
+		await heading.evaluate((el) =>
+			window.scrollBy(0, el.getBoundingClientRect().top - 295),
+		);
+		const entry = page.getByRole("button", {
+			name: "Immersive reading",
+			exact: true,
+		});
+		await entry.click();
+		await expect(page.locator("#sidebar")).toBeHidden();
+		await expect(page.locator("#top-row")).toBeHidden();
+		await expect(page.locator("#main-grid")).toHaveCSS("max-width", "768px");
+		await page.locator("#reading-width").click();
+		await expect(page.locator("#main-grid")).toHaveCSS("max-width", "1024px");
+		await page.locator("#fab-toc-btn button").click();
+		await expect(page.locator("#floating-toc-tree a").first()).toBeVisible();
+		await page.keyboard.press("Escape");
+		await expect(page.locator("#floating-toc-panel")).toBeHidden();
+		await expect(page.locator("#reading-exit")).toBeVisible();
+		await page.keyboard.press("Escape");
+		await expect(entry).toBeFocused();
+		await expect(page.locator("#sidebar")).toBeVisible();
+		await expect
+			.poll(() => heading.evaluate((el) => el.getBoundingClientRect().top))
+			.toBeCloseTo(295, -1);
+	});
+
+	test("手机连续阅读时保留模式并更新目录，离开文章后恢复布局", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 375, height: 812 });
+		await page.goto("/", { waitUntil: "networkidle" });
+		const entry = page.locator("#fab-reading-btn button");
+		await expect(entry).toBeHidden();
+		await page.evaluate(() => window.swup?.navigate("/posts/guide/"));
+		await entry.click();
+		await expect(page.locator("#reading-width")).toBeHidden();
+		await page.mouse.wheel(0, 700);
+		await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+		await expect(page.locator("#reading-exit")).toBeVisible();
+		await page.evaluate(() => window.swup?.navigate("/posts/expressive-code/"));
+		await page.waitForURL("**/posts/expressive-code/");
+		await expect(page.locator("#floating-toc-tree a").first()).toHaveAttribute(
+			"href",
+			"#expressive-code",
+		);
+		await expect(page.locator("#reading-exit")).toBeVisible();
+		await page.evaluate(() => window.swup?.navigate("/archive/"));
+		await expect(page.locator("body")).not.toHaveAttribute("data-reading");
+		await expect(page.locator("#navbar")).toBeVisible();
+		await expect(entry).toBeHidden();
+	});
+
+	test("桌面切换文章保留宽版阅读", async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto("/posts/guide/", { waitUntil: "networkidle" });
+		await page.locator("#fab-reading-btn button").click();
+		await page.locator("#reading-width").click();
+		await page.locator(".post-nav").first().click();
+		await page.waitForURL((url) => url.pathname !== "/posts/guide/");
+		await expect(page.locator("#reading-width")).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
+		await expect(page.locator("#main-grid")).toHaveCSS("max-width", "1024px");
+	});
 	test("Desktop: Floating TOC is hidden on desktop, BackToTop behaves correctly on scroll", async ({
 		page,
 	}) => {
