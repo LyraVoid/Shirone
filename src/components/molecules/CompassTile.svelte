@@ -1,18 +1,5 @@
 <script lang="ts">
-/**
- * 站点瓷砖（分子，纯展示）：44×44 图标 + 站点名 + 一行说明，整卡外链。
- * 形态为竖向瓷砖（区别于参考实现的横排描边小卡）：底色与站内卡片一致
- * （card-bg + outline-variant 边框，同 anime/friends 语言），hover 时
- * 边框加深 + 阴影抬起 + 图标上浮；原创辨识度由竖向形态与图标 hover 上浮承担。
- * 图标四态（本地判定，不依赖第三方 favicon 服务），优先级：
- * 1. image（用户自定义图片 URL，http(s)/绝对路径）→ lazy img，onerror 降级首字母块；
- * 2. icon 为 Iconify 名（`material-symbols:xxx` 等）→ 24px primary 线性图标；
- * 3. icon 为图片 URL → lazy img（onerror 降级首字母块）；
- * 4. 缺省 → label 首字符大写 tonal 块。
- * 图片在图标容器内恒有内边距（不贴边），object-fit: contain。
- * 无 note 时副行回退为域名（hostname，解析失败原样显示）。
- */
-import Icon from "@iconify/svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
 import { reveal } from "@utils/motion";
 import type { CompassEntry } from "../../data/compass";
 
@@ -50,9 +37,9 @@ const host = $derived.by(() => {
 });
 </script>
 
-<article class="compass-tile m3-state-layer" use:reveal={{ delay }}>
+<article class="compass-tile" use:reveal={{ delay }}>
 	<a
-		class="compass-tile__link"
+		class="compass-tile__link m3-state-layer"
 		href={entry.href}
 		target="_blank"
 		rel="noopener noreferrer"
@@ -72,89 +59,69 @@ const host = $derived.by(() => {
 				<span class="compass-tile__letter">{letter}</span>
 			{/if}
 		</span>
+		<Icon icon="material-symbols:arrow-outward-rounded" class="size-4 text-(--on-surface-variant)" aria-hidden="true" />
 		<span class="compass-tile__label">{entry.label}</span>
 		<span class="compass-tile__note">{entry.note || host}</span>
 	</a>
 </article>
 
 <style lang="stylus">
-/* 竖向瓷砖：底色与站内卡片一致（card-bg + outline-variant 边框），hover 加深 */
 .compass-tile
-	box-sizing: border-box
-	background: var(--card-bg)
-	border: 1px solid var(--outline-variant)
-	border-radius: var(--shape-corner-l)
-	padding: var(--m3e-space-3) var(--m3e-space-4)
-	--m3e-state-color: var(--on-surface)
-	transition:
-		border-color var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
-		box-shadow var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
-		background-color var(--m3e-duration-medium) var(--m3e-easing-standard)
-
-	&:hover
-		border-color: var(--outline)
-		box-shadow: var(--m3e-elevation-1)
-		background: unquote("color-mix(in oklab, var(--on-surface) 3%, var(--card-bg))")
+	min-width: 0
 
 	&__link
-		display: flex
-		flex-direction: column
-		gap: var(--m3e-space-2)
-		min-width: 0
+		display: grid
+		grid-template-columns: minmax(0, 1fr) auto
+		align-content: start
+		gap: var(--m3e-space-1)
+		height: 100%
+		padding: var(--m3e-space-3)
+		background: var(--card-bg)
+		border: 1px solid var(--outline-variant)
+		border-radius: var(--shape-corner-l)
 		text-decoration: none
+		--m3e-state-color: var(--primary)
+		transition: border-color var(--m3e-duration-short) var(--m3e-easing-standard), box-shadow var(--m3e-duration-short) var(--m3e-easing-standard)
+		&:hover
+			border-color: var(--primary)
+			box-shadow: var(--m3e-elevation-1)
+		&:focus-visible
+			outline: 2px solid var(--primary)
+			outline-offset: 2px
 
-	/* 图标位：44×44 灰块（highest 混 6% on-surface，两种模式下均自成一级），悬停轻微上浮。
-	   内边距保证图片形态不贴边（image 撑满内容区，object-fit: contain） */
 	&__icon
-		display: flex
-		align-items: center
-		justify-content: center
+		display: grid
+		place-items: center
 		width: 2.75rem
 		height: 2.75rem
-		flex-shrink: 0
-		padding: 0.375rem
-		box-sizing: border-box
+		margin-bottom: var(--m3e-space-2)
+		padding: var(--m3e-space-2)
 		border-radius: var(--shape-corner-m)
-		background: unquote("color-mix(in oklab, var(--on-surface) 6%, var(--surface-container-highest))")
-		color: var(--primary)
-		transition: transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
+		background: var(--secondary-container)
+		color: var(--on-secondary-container)
+		font: var(--m3e-type-title-medium)
+		transition: border-radius var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
+		.compass-tile__link:is(:hover, :focus-visible) &
+			border-radius: var(--shape-corner-full)
 		> :global(svg)
 			width: 1.5rem
 			height: 1.5rem
-		> :global(img)
+		> img
 			width: 100%
 			height: 100%
 			object-fit: contain
 			border-radius: var(--shape-corner-s)
-		.compass-tile:hover &
-			transform: translateY(-0.125rem)
 
-	/* 首字母兜底：tonal 块内的大号字（on-surface-variant） */
-	&__letter
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-title-medium)
-		font-weight: 600
-		line-height: 1
+	&__label, &__note
+		grid-column: 1 / -1
+		overflow-wrap: anywhere
 
 	&__label
-		margin: 0
 		color: var(--on-surface)
-		font: var(--m3e-type-title-small)
+		font: var(--m3e-type-title-medium)
 		font-weight: 600
-		line-height: 1.25
-		white-space: nowrap
-		overflow: hidden
-		text-overflow: ellipsis
-		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
-		.compass-tile:hover &
-			color: var(--primary)
 
 	&__note
-		margin: 0
 		color: var(--on-surface-variant)
 		font: var(--m3e-type-body-small)
-		line-height: 1.4
-		white-space: nowrap
-		overflow: hidden
-		text-overflow: ellipsis
 </style>
