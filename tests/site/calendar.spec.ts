@@ -207,6 +207,9 @@ test.describe("sidebar calendar widget", () => {
 		await expect(
 			calendar(page).locator(".m3-calendar__day--today"),
 		).toHaveAttribute("aria-current", "date");
+		const current = calendar(page).locator('[aria-current="date"]');
+		await expect(current).toHaveCSS("opacity", "1");
+		await expect(current).not.toHaveCSS("box-shadow", "none");
 	});
 
 	test("navigates months and returns to today via title", async ({ page }) => {
@@ -272,6 +275,7 @@ test.describe("sidebar calendar widget", () => {
 
 		// 展开：panel 高度 > 0，文章链接出现
 		await postDay.click();
+		await expect(postDay).toHaveAttribute("aria-expanded", "true");
 		await expect(
 			calendar(page).locator(".m3-calendar__post a"),
 		).toHaveAttribute("href", "/posts/markdown-extended/");
@@ -283,6 +287,7 @@ test.describe("sidebar calendar widget", () => {
 
 		// 收起：panel 归零
 		await postDay.click();
+		await expect(postDay).toHaveAttribute("aria-expanded", "false");
 		await page.waitForTimeout(400);
 		const closedHeight = await calendar(page)
 			.locator(".m3-calendar__panel")
