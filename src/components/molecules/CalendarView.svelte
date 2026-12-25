@@ -1,7 +1,7 @@
 <script lang="ts">
 /**
  * 月度文章历交互视图（Calendar.astro 的水合岛）。
- * 单月视图 + 切月 + 点击有文日展开当日文章；月/周名称由 Intl
+ * 月视图与年度发文概览 + 点击有文日展开当日文章；月/周名称由 Intl
  * 按站点 locale 生成，文章计数短语在组件内取 i18n（与侧栏同一来源）。
  * 动效：切月网格 reveal 淡入、文章列表 collapse 展开（motion.ts
  * 原语，reduced-motion 自动瞬切）。
@@ -176,6 +176,59 @@ function isTodayCell(cell: DayCell): boolean {
 	);
 }
 
+let overview = $state(false);
+let overviewYear = $state(today.getFullYear());
+const monthlyCounts = $derived.by(() => {
+	const counts = new Map<string, number>();
+	for (const [date, posts] of Object.entries(postsByDate)) {
+		const key = date.slice(0, 7);
+		counts.set(key, (counts.get(key) ?? 0) + posts.length);
+	}
+	return counts;
+});
+const years = $derived(
+	[...new Set(activeMonths.map((key) => Number(key.slice(0, 4))))].reverse(),
+);
+const monthNames = $derived.by(() => {
+	const formatter = createGregorianDateFormatter(locale, { month: "short" });
+	return Array.from({ length: 12 }, (_, i) =>
+		formatter.format(new Date(2024, i, 1)),
+	);
+});
+const counts = $derived(
+	monthNames.map(
+		(_, i) => monthlyCounts.get(`${overviewYear}-${pad(i + 1)}`) ?? 0,
+	),
+);
+const total = $derived(counts.reduce((sum, n) => sum + n, 0));
+const peak = $derived(Math.max(1, ...counts));
+let calendar = $state<HTMLDivElement>();
+const overviewButton = $derived(
+	calendar
+		?.closest("widget-layout")
+		?.querySelector<HTMLButtonElement>(".calendar-overview"),
+);
+
+function toggleOverview() {
+	if (!overview) overviewYear = years.includes(year) ? year : years[0];
+	overview = !overview;
+}
+
+$effect(() => {
+	const button = overviewButton;
+	if (!button || !years.length) return;
+	button.hidden = false;
+	button.addEventListener("click", toggleOverview);
+	return () => {
+		button.hidden = true;
+		button.removeEventListener("click", toggleOverview);
+	};
+});
+
+$effect(() => {
+	overviewButton?.setAttribute("aria-expanded", String(overview));
+});
+
 const currentMonthKey = $derived(`${year}-${pad(month + 1)}`);
 
 // 相邻有文月：prev/next 跳过空月——博客日历的信息单元是「有文章的
@@ -208,28 +261,27 @@ const canNext = $derived(
 	!dataPending && (activeMonths.length === 0 || nextMonthKey !== null),
 );
 
+function showMonth(y: number, m: number) {
+	direction = y * 12 + m < year * 12 + month ? -1 : 1;
+	year = y;
+	month = m;
+	selectedDate = null;
+	if (overview) {
+		overview = false;
+		overviewButton?.focus({ preventScroll: true });
+	}
+}
+
 function shiftMonth(delta: number) {
-	direction = delta;
 	if (activeMonths.length > 0) {
 		const target = delta < 0 ? prevMonthKey : nextMonthKey;
 		if (!target) return;
 		const [y, m] = target.split("-").map(Number);
-		year = y;
-		month = m - 1;
-		selectedDate = null;
+		showMonth(y, m - 1);
 		return;
 	}
 	const next = new Date(year, month + delta, 1);
-	year = next.getFullYear();
-	month = next.getMonth();
-	selectedDate = null;
-}
-
-function backToToday() {
-	direction = new Date(year, month, 1) < today ? 1 : -1;
-	year = today.getFullYear();
-	month = today.getMonth();
-	selectedDate = null;
+	showMonth(next.getFullYear(), next.getMonth());
 }
 
 function toggleDay(cell: DayCell) {
@@ -238,79 +290,107 @@ function toggleDay(cell: DayCell) {
 }
 </script>
 
-<div class="m3-calendar" data-calendar-state={dataState}>
+<div bind:this={calendar} class="m3-calendar" data-calendar-state={dataState}>
 	<header class="m3-calendar__bar">
-		<IconButton
-			variant="standard"
-			size="xsmall"
-			icon="material-symbols:chevron-left-rounded"
-			label={prevMonthLabel}
-			disabled={!canPrev}
-			onclick={() => shiftMonth(-1)}
-		/>
-		<button
-			type="button"
-			class="m3-calendar__title"
-			class:m3-state-layer={!isCurrentMonth}
-			disabled={isCurrentMonth}
-			title={isCurrentMonth ? undefined : backTodayLabel}
-			aria-label={isCurrentMonth ? monthTitle : `${monthTitle}（${backTodayLabel}）`}
-			onclick={() => {
-				if (!isCurrentMonth) backToToday();
-			}}
-		>
-			{monthTitle}
-		</button>
-		<IconButton
-			variant="standard"
-			size="xsmall"
-			icon="material-symbols:chevron-right-rounded"
-			label={nextMonthLabel}
-			disabled={!canNext}
-			onclick={() => shiftMonth(1)}
-		/>
+		{#if overview}
+			<span class="m3-calendar__summary" aria-live="polite">
+				{overviewYear}
+				<small>{total} {i18n(total === 1 ? I18nKey.postCount : I18nKey.postsCount)}</small>
+			</span>
+		{:else}
+			<IconButton
+				variant="standard"
+				size="xsmall"
+				icon="material-symbols:chevron-left-rounded"
+				label={prevMonthLabel}
+				disabled={!canPrev}
+				onclick={() => shiftMonth(-1)}
+			/>
+			<button
+				type="button"
+				class="m3-calendar__title"
+				class:m3-state-layer={!isCurrentMonth}
+				disabled={isCurrentMonth}
+				title={isCurrentMonth ? undefined : backTodayLabel}
+				aria-label={isCurrentMonth ? monthTitle : `${monthTitle}（${backTodayLabel}）`}
+				onclick={() => {
+					showMonth(today.getFullYear(), today.getMonth());
+				}}
+			>
+				{monthTitle}
+			</button>
+			<IconButton
+				variant="standard"
+				size="xsmall"
+				icon="material-symbols:chevron-right-rounded"
+				label={nextMonthLabel}
+				disabled={!canNext}
+				onclick={() => shiftMonth(1)}
+			/>
+		{/if}
 	</header>
 
-	<div class="m3-calendar__weekdays" aria-hidden="true">
-		{#each weekdays as weekday}
-			<span class="m3-calendar__weekday">{weekday}</span>
-		{/each}
-	</div>
-
-	{#key `${year}-${month}`}
-		<div class="m3-calendar__grid" use:reveal={{ duration: 200, fromX: direction * 0.75 }}>
-			{#each cells as cell}
-				{#if cell === null}
-					<span class="m3-calendar__blank" aria-hidden="true"></span>
-				{:else}
-					<button
-						type="button"
-						class={`m3-calendar__day${cell.posts.length > 0 ? " m3-calendar__day--has-posts m3-state-layer" : ""}${isTodayCell(cell) ? " m3-calendar__day--today" : ""}${cell.key === selectedDate ? " m3-calendar__day--selected" : ""}`}
-						disabled={cell.posts.length === 0}
-						aria-expanded={cell.posts.length ? cell.key === selectedDate : undefined}
-						aria-current={isTodayCell(cell) ? "date" : undefined}
-						aria-label={formatDayAccessibleName(cell)}
-						onclick={() => toggleDay(cell)}
-					>
-						{cell.day}
-					</button>
-				{/if}
+	{#if overview}
+		<div class="m3-calendar__years">
+			{#each years as y}
+				<button type="button" class="m3-state-layer" aria-pressed={y === overviewYear} onclick={() => overviewYear = y}>{y}</button>
 			{/each}
 		</div>
-	{/key}
-
-	<div class="m3-calendar__panel" use:collapse={{ open: listOpen }}>
-		<ul class="m3-calendar__posts">
-			{#each selectedPosts as post}
-				<li class="m3-calendar__post">
-					<a class="m3-state-layer" href={post.url}>
-						<span>{post.title}</span>
-					<span class="m3-calendar__post-date">{post.date.slice(5)}</span>
-					</a>
-				</li>
+		{#key overviewYear}
+			<div class="m3-calendar__months" use:reveal>
+				{#each counts as count, i}
+					<button type="button" disabled={!count} class:m3-state-layer={count > 0}
+						style:--heat={`${12 + Math.round(28 * count / peak)}%`}
+						aria-label={`${monthNames[i]} ${overviewYear}, ${count} ${i18n(count === 1 ? I18nKey.postCount : I18nKey.postsCount)}`}
+						onclick={() => showMonth(overviewYear, i)}>
+						{monthNames[i]}
+						{#if count}<strong>{count}</strong>{/if}
+					</button>
+				{/each}
+			</div>
+		{/key}
+	{:else}
+		<div class="m3-calendar__weekdays" aria-hidden="true">
+			{#each weekdays as weekday}
+				<span class="m3-calendar__weekday">{weekday}</span>
 			{/each}
-		</ul>
-	</div>
+		</div>
+
+		{#key `${year}-${month}`}
+			<div class="m3-calendar__grid" use:reveal={{ duration: 200, fromX: direction * 0.75 }}>
+				{#each cells as cell}
+					{#if cell === null}
+						<span class="m3-calendar__blank" aria-hidden="true"></span>
+					{:else}
+						<button
+							type="button"
+							class={`m3-calendar__day${cell.posts.length > 0 ? " m3-calendar__day--has-posts m3-state-layer" : ""}${isTodayCell(cell) ? " m3-calendar__day--today" : ""}${cell.key === selectedDate ? " m3-calendar__day--selected" : ""}`}
+							disabled={cell.posts.length === 0}
+							aria-expanded={cell.posts.length ? cell.key === selectedDate : undefined}
+							aria-current={isTodayCell(cell) ? "date" : undefined}
+							aria-label={formatDayAccessibleName(cell)}
+							onclick={() => toggleDay(cell)}
+						>
+							{cell.day}
+						</button>
+					{/if}
+				{/each}
+			</div>
+		{/key}
+
+		<div class="m3-calendar__panel" use:collapse={{ open: listOpen }}>
+			<ul class="m3-calendar__posts">
+				{#each selectedPosts as post}
+					<li class="m3-calendar__post">
+						<a class="m3-state-layer" href={post.url}>
+							<span>{post.title}</span>
+						<span class="m3-calendar__post-date">{post.date.slice(5)}</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</div>
+	{/if}
 </div>
 
 <style lang="stylus">
@@ -323,6 +403,63 @@ function toggleDay(cell: DayCell) {
 			display: flex
 			align-items: center
 			gap: 0.25rem
+
+		&__summary
+			flex: 1
+			font: var(--m3e-type-title-medium)
+			color: var(--on-surface)
+			small
+				margin-inline-start: var(--m3e-space-2)
+				font: var(--m3e-type-label-medium)
+				color: var(--on-surface-variant)
+
+		&__years, &__months
+			display: grid
+			grid-template-columns: repeat(4, minmax(0, 1fr))
+			gap: var(--m3e-space-1)
+			button
+				min-height: var(--m3e-space-8)
+				font: var(--m3e-type-label-large)
+				font-variant-numeric: tabular-nums
+				color: var(--on-surface-variant)
+				border-radius: var(--shape-corner-full)
+				cursor: pointer
+				&[aria-pressed=true]
+					background: var(--primary)
+					color: var(--on-primary)
+
+		&__years
+			max-height: 6.5rem
+			overflow-y: auto
+			scrollbar-width: thin
+
+		&__months
+			grid-template-columns: repeat(3, minmax(0, 1fr))
+			button
+				display: flex
+				align-items: center
+				justify-content: center
+				gap: var(--m3e-space-1)
+				flex-wrap: wrap
+				min-height: var(--m3e-space-10)
+				border-radius: var(--shape-corner-m)
+				background: var(--surface-container-low)
+				&:enabled
+					background: unquote("color-mix(in srgb, var(--primary) var(--heat), var(--surface-container))")
+					color: var(--on-surface)
+				&:disabled
+					cursor: default
+				strong
+					display: inline-grid
+					place-items: center
+					min-width: var(--m3e-space-5)
+					min-height: var(--m3e-space-5)
+					padding-inline: var(--m3e-space-1)
+					border-radius: var(--shape-corner-s)
+					background: var(--card-bg)
+					color: var(--primary)
+					font: var(--m3e-type-label-medium)
+					font-weight: 700
 
 		&__title
 			flex: 1

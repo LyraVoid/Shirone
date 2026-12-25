@@ -224,6 +224,7 @@ export const es: Translation = {
 	[Key.profileStatsVisits]: "Visitas",
 
 	[Key.calendar]: "Calendario",
+	[Key.calendarOverview]: "Vista anual",
 	[Key.calendarBackToday]: "Volver a hoy",
 	[Key.calendarPrevMonth]: "Mes anterior",
 	[Key.calendarNextMonth]: "Mes siguiente",

@@ -221,6 +221,7 @@ export const ja: Translation = {
 	[Key.profileStatsVisits]: "訪問数",
 
 	[Key.calendar]: "カレンダー",
+	[Key.calendarOverview]: "年間の投稿",
 	[Key.calendarBackToday]: "今日に戻る",
 	[Key.calendarPrevMonth]: "前の月",
 	[Key.calendarNextMonth]: "次の月",

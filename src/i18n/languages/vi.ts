@@ -224,6 +224,7 @@ export const vi: Translation = {
 	[Key.profileStatsVisits]: "Lượt truy cập",
 
 	[Key.calendar]: "Lịch",
+	[Key.calendarOverview]: "Tổng quan theo năm",
 	[Key.calendarBackToday]: "Về hôm nay",
 	[Key.calendarPrevMonth]: "Tháng trước",
 	[Key.calendarNextMonth]: "Tháng sau",

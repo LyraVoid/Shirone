@@ -1,4 +1,5 @@
 ---
+import Icon from "@components/atoms/display/Icon.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { CALENDAR_DATA_PATH } from "@utils/calendar-data";
@@ -33,6 +34,11 @@ const dataUrl = url(CALENDAR_DATA_PATH);
 ---
 
 <WidgetLayout name={i18n(I18nKey.calendar)} id="calendar" class={className} style={style}>
+	<button slot="action" type="button" hidden class="calendar-overview m3-state-layer"
+		aria-label={i18n(I18nKey.calendarOverview)} title={i18n(I18nKey.calendarOverview)} aria-expanded="false">
+		<Icon icon="material-symbols:grid-view-rounded" />
+		<Icon icon="material-symbols:close-rounded" />
+	</button>
 	<CalendarView
 		client:visible
 		{locale}
@@ -43,3 +49,21 @@ const dataUrl = url(CALENDAR_DATA_PATH);
 		nextMonthLabel={i18n(I18nKey.calendarNextMonth)}
 	/>
 </WidgetLayout>
+
+<style lang="stylus">
+.calendar-overview
+	width: var(--m3e-space-8)
+	height: var(--m3e-space-8)
+	border-radius: var(--shape-corner-full)
+	color: var(--on-surface-variant)
+	font-size: 1.125rem
+	cursor: pointer
+	&:not([hidden])
+		display: grid
+		place-items: center
+	&[aria-expanded=true]
+		background: var(--secondary-container)
+		color: var(--on-secondary-container)
+	&[aria-expanded=true] :global(svg:first-child), &[aria-expanded=false] :global(svg:last-child)
+		display: none
+</style>

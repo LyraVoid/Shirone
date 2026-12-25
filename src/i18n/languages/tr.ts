@@ -224,6 +224,7 @@ export const tr: Translation = {
 	[Key.profileStatsVisits]: "Ziyaret",
 
 	[Key.calendar]: "Takvim",
+	[Key.calendarOverview]: "Yıllık görünüm",
 	[Key.calendarBackToday]: "Bugüne dön",
 	[Key.calendarPrevMonth]: "Önceki ay",
 	[Key.calendarNextMonth]: "Sonraki ay",

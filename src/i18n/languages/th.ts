@@ -213,6 +213,7 @@ export const th: Translation = {
 	[Key.profileStatsVisits]: "การเข้าชม",
 
 	[Key.calendar]: "ปฏิทิน",
+	[Key.calendarOverview]: "ภาพรวมรายปี",
 	[Key.calendarBackToday]: "กลับไปวันนี้",
 	[Key.calendarPrevMonth]: "เดือนก่อน",
 	[Key.calendarNextMonth]: "เดือนถัดไป",

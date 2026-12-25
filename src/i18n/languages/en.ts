@@ -223,6 +223,7 @@ export const en: Translation = {
 	[Key.profileStatsVisits]: "Visits",
 
 	[Key.calendar]: "Calendar",
+	[Key.calendarOverview]: "Year overview",
 	[Key.calendarBackToday]: "Back to today",
 	[Key.calendarPrevMonth]: "Previous month",
 	[Key.calendarNextMonth]: "Next month",

@@ -212,6 +212,27 @@ test.describe("sidebar calendar widget", () => {
 		await expect(current).not.toHaveCSS("box-shadow", "none");
 	});
 
+	test("年度概览按发文年份筛选，可直达月份并保留选中日", async ({ page }) => {
+		await openHome(page);
+		const widget = calendar(page);
+		const overview = widget
+			.locator(".widget-layout__header")
+			.getByRole("button", { name: "Year overview" });
+		await overview.click();
+		await widget.getByRole("button", { name: "2024" }).click();
+		await expect(widget.locator(".m3-calendar__months button")).toHaveCount(12);
+		await expect(
+			widget.getByRole("button", { name: "Jan 2024" }),
+		).toBeDisabled();
+		await widget.getByRole("button", { name: "May 2024" }).click();
+		await expect(title(page)).toHaveText("May 2024");
+		await expect(overview).toBeFocused();
+		await widget.locator(".m3-calendar__day--has-posts").first().click();
+		await overview.click();
+		await overview.click();
+		await expect(widget.locator(".m3-calendar__post a").first()).toBeVisible();
+	});
+
 	test("navigates months and returns to today via title", async ({ page }) => {
 		await openHome(page);
 

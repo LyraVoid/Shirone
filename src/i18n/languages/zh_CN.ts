@@ -214,6 +214,7 @@ export const zh_CN: Translation = {
 	[Key.profileStatsVisits]: "访问次数",
 
 	[Key.calendar]: "日历",
+	[Key.calendarOverview]: "年度发文概览",
 	[Key.calendarBackToday]: "回到今天",
 	[Key.calendarPrevMonth]: "上一月",
 	[Key.calendarNextMonth]: "下一月",

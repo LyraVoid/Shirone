@@ -226,6 +226,7 @@ export const id: Translation = {
 	[Key.profileStatsVisits]: "Kunjungan",
 
 	[Key.calendar]: "Kalender",
+	[Key.calendarOverview]: "Ikhtisar tahunan",
 	[Key.calendarBackToday]: "Kembali ke hari ini",
 	[Key.calendarPrevMonth]: "Bulan sebelumnya",
 	[Key.calendarNextMonth]: "Bulan berikutnya",

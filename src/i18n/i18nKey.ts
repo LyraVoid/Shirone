@@ -212,6 +212,7 @@ enum I18nKey {
 	profileStatsVisits = "profileStatsVisits",
 
 	calendar = "calendar",
+	calendarOverview = "calendarOverview",
 	calendarBackToday = "calendarBackToday",
 	calendarPrevMonth = "calendarPrevMonth",
 	calendarNextMonth = "calendarNextMonth",

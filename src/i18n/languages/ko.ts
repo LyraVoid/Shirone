@@ -221,6 +221,7 @@ export const ko: Translation = {
 	[Key.profileStatsVisits]: "방문",
 
 	[Key.calendar]: "캘린더",
+	[Key.calendarOverview]: "연간 게시물",
 	[Key.calendarBackToday]: "오늘로 돌아가기",
 	[Key.calendarPrevMonth]: "이전 달",
 	[Key.calendarNextMonth]: "다음 달",
