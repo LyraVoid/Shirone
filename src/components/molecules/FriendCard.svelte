@@ -25,7 +25,7 @@ const host = $derived.by(() => {
 			<Avatar
 				src={friend.imgurl}
 				alt=""
-				size={40}
+				size={48}
 				shape="circle"
 				loadingFeedback
 				fallback={friend.title.trim()[0]}
@@ -42,7 +42,7 @@ const host = $derived.by(() => {
 			</div>
 
 			<span class="friend-card__arrow" aria-hidden="true">
-				<Icon icon="material-symbols:chevron-right-rounded" />
+				<Icon icon="material-symbols:arrow-outward-rounded" />
 			</span>
 		</div>
 
@@ -70,28 +70,26 @@ const host = $derived.by(() => {
 	overflow: hidden
 	border-radius: var(--shape-corner-l)
 	background: var(--card-bg)
-	color: var(--on-surface)
 	border: 1px solid var(--outline-variant)
+	color: var(--on-surface)
 	text-decoration: none
-	transition:
-		border-color var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
-		box-shadow var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
-		background-color var(--m3e-duration-medium) var(--m3e-easing-standard)
-	&:hover
-		border-color: var(--outline)
-		box-shadow: var(--m3e-elevation-1)
-		background: unquote("color-mix(in oklab, var(--on-surface) 3%, var(--card-bg))")
+	--m3e-state-color: var(--primary)
+	&:focus-visible
+		outline: 2px solid var(--primary)
+		outline-offset: var(--m3e-space-1)
 
 	&__body
+		display: flex
+		flex-direction: column
+		gap: var(--m3e-space-3)
 		flex: 1
-		min-width: 0
-		padding: var(--m3e-space-4) var(--m3e-space-5)
+		padding: var(--m3e-space-4)
+		overflow-wrap: anywhere
 
 	&__header
 		display: flex
 		align-items: center
 		gap: var(--m3e-space-3)
-		margin-bottom: var(--m3e-space-3)
 
 	&__info
 		min-width: 0
@@ -102,9 +100,8 @@ const host = $derived.by(() => {
 		align-items: center
 		margin: 0
 		color: var(--on-surface)
-		font: var(--m3e-type-title-small)
+		font: var(--m3e-type-title-large)
 		font-weight: 600
-		line-height: 1.3
 		text-decoration: none
 		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
 		.friend-card:hover &
@@ -112,12 +109,10 @@ const host = $derived.by(() => {
 
 	&__title-text
 		min-width: 0
-		overflow: hidden
-		text-overflow: ellipsis
-		white-space: nowrap
+		overflow-wrap: anywhere
 
 	&__host
-		margin-top: 0.125rem
+		margin-top: var(--m3e-space-1)
 		color: var(--on-surface-variant)
 		font: var(--m3e-type-body-small)
 
@@ -135,12 +130,12 @@ const host = $derived.by(() => {
 
 		.friend-card:hover &
 			color: var(--primary)
-			transform: translateX(0.25rem)
+			transform: translate(10%, -10%)
 
 	&__desc
-		margin: 0 0 var(--m3e-space-2)
+		margin: 0
 		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-small)
+		font: var(--m3e-type-body-medium)
 		line-height: 1.5
 		display: -webkit-box
 		-webkit-line-clamp: 2
@@ -150,9 +145,10 @@ const host = $derived.by(() => {
 	&__tags
 		display: flex
 		flex-wrap: wrap
-		gap: var(--m3e-space-1)
+		margin-top: auto
+		gap: var(--m3e-space-2)
 
 	&__tag
 		color: var(--on-surface-variant)
-		font: var(--m3e-type-label-small)
+		font: var(--m3e-type-label-medium)
 </style>
