@@ -316,6 +316,8 @@ export const es: Translation = {
 	[Key.shareArticle]: "Compartir artículo",
 	[Key.shareArticleDescription]:
 		"Genera una tarjeta para compartir o copia el enlace.",
+	[Key.sharePoster]: "Cartel",
+	[Key.nativeShareFailed]: "No se pudo compartir. Prueba a copiar el enlace.",
 	[Key.generateSharePoster]: "Generar tarjeta de compartir",
 	[Key.generatingSharePoster]: "Generando tarjeta de compartir...",
 	[Key.sharePosterPreviewAlt]: "Vista previa de la tarjeta para {title}",

@@ -329,6 +329,8 @@ enum I18nKey {
 
 	shareArticle = "shareArticle",
 	shareArticleDescription = "shareArticleDescription",
+	sharePoster = "sharePoster",
+	nativeShareFailed = "nativeShareFailed",
 	generateSharePoster = "generateSharePoster",
 	generatingSharePoster = "generatingSharePoster",
 	sharePosterPreviewAlt = "sharePosterPreviewAlt",

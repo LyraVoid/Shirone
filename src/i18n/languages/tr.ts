@@ -316,6 +316,8 @@ export const tr: Translation = {
 	[Key.shareArticle]: "Makaleyi Paylaş",
 	[Key.shareArticleDescription]:
 		"Paylaşım görseli oluşturun veya bağlantıyı kopyalayın.",
+	[Key.sharePoster]: "Afiş",
+	[Key.nativeShareFailed]: "Paylaşılamadı. Bağlantıyı kopyalamayı deneyin.",
 	[Key.generateSharePoster]: "Paylaşım Görseli Oluştur",
 	[Key.generatingSharePoster]: "Paylaşım görseli oluşturuluyor...",
 	[Key.sharePosterPreviewAlt]: "{title} için paylaşım görseli önizlemesi",

@@ -313,6 +313,8 @@ export const ko: Translation = {
 	[Key.shareArticle]: "게시글 공유",
 	[Key.shareArticleDescription]:
 		"공유 카드를 생성하거나 링크를 복사하여 공유하세요.",
+	[Key.sharePoster]: "공유 카드",
+	[Key.nativeShareFailed]: "공유하지 못했습니다. 링크를 복사해 보세요.",
 	[Key.generateSharePoster]: "공유 카드 생성",
 	[Key.generatingSharePoster]: "공유 카드를 생성하는 중...",
 	[Key.sharePosterPreviewAlt]: "「{title}」 공유 카드 미리보기",

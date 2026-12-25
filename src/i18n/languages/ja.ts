@@ -313,6 +313,8 @@ export const ja: Translation = {
 	[Key.shareArticle]: "記事をシェア",
 	[Key.shareArticleDescription]:
 		"シェアカードを生成するかリンクをコピーして、みんなと共有しましょう。",
+	[Key.sharePoster]: "シェアカード",
+	[Key.nativeShareFailed]: "共有できませんでした。リンクをコピーしてください。",
 	[Key.generateSharePoster]: "シェアカードを生成",
 	[Key.generatingSharePoster]: "シェアカードを生成中...",
 	[Key.sharePosterPreviewAlt]: "「{title}」のシェアカードプレビュー",

@@ -303,6 +303,8 @@ export const th: Translation = {
 
 	[Key.shareArticle]: "แชร์บทความ",
 	[Key.shareArticleDescription]: "สร้างรูปภาพแชร์หรือคัดลอกลิงก์เพื่อส่งต่อบทความนี้",
+	[Key.sharePoster]: "โปสเตอร์",
+	[Key.nativeShareFailed]: "แชร์ไม่สำเร็จ ลองคัดลอกลิงก์",
 	[Key.generateSharePoster]: "สร้างรูปภาพแชร์",
 	[Key.generatingSharePoster]: "กำลังสร้างรูปภาพแชร์...",
 	[Key.sharePosterPreviewAlt]: "ตัวอย่างรูปภาพแชร์สำหรับ {title}",

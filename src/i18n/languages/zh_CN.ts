@@ -304,6 +304,8 @@ export const zh_CN: Translation = {
 
 	[Key.shareArticle]: "分享文章",
 	[Key.shareArticleDescription]: "生成精美分享图或复制链接，与更多人分享本文。",
+	[Key.sharePoster]: "分享海报",
+	[Key.nativeShareFailed]: "分享失败，请尝试复制链接。",
 	[Key.generateSharePoster]: "生成分享海报",
 	[Key.generatingSharePoster]: "正在生成分享图...",
 	[Key.sharePosterPreviewAlt]: "文章《{title}》的分享海报预览",

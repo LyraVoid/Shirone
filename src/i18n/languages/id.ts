@@ -319,6 +319,8 @@ export const id: Translation = {
 	[Key.shareArticle]: "Bagikan Artikel",
 	[Key.shareArticleDescription]:
 		"Buat poster berbagi atau salin tautan artikel ini.",
+	[Key.sharePoster]: "Poster",
+	[Key.nativeShareFailed]: "Gagal berbagi. Coba salin tautan.",
 	[Key.generateSharePoster]: "Buat Poster Berbagi",
 	[Key.generatingSharePoster]: "Membuat poster berbagi...",
 	[Key.sharePosterPreviewAlt]: "Pratinjau poster berbagi untuk {title}",

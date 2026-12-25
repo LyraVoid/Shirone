@@ -17,6 +17,8 @@ const translations = [en, es, id, ja, ko, th, tr, vi, zh_CN, zh_TW];
 
 const shareKeys = [
 	I18nKey.shareArticle,
+	I18nKey.sharePoster,
+	I18nKey.nativeShareFailed,
 	I18nKey.shareArticleDescription,
 	I18nKey.generateSharePoster,
 	I18nKey.generatingSharePoster,
@@ -270,6 +272,53 @@ test.describe("article share page integration", () => {
 			overflows: el.scrollWidth > el.clientWidth,
 		}));
 		expect(overflow.overflows).toBe(false);
+	});
+
+	test("copies a clean link without opening the poster", async ({
+		page,
+		context,
+	}) => {
+		await context.grantPermissions(["clipboard-read", "clipboard-write"], {
+			origin: "http://localhost:4321",
+		});
+		await page.goto("/posts/guide/?from=feed#intro", {
+			waitUntil: "networkidle",
+		});
+		const share = page.locator("[data-article-share]");
+		await share.scrollIntoViewIfNeeded();
+		await share.getByRole("button", { name: "Copy link" }).click();
+		await expect(share.locator("dialog")).toHaveCount(0);
+		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+			"http://localhost:4321/posts/guide/",
+		);
+	});
+
+	test("shares title and clean URL through the system and allows cancellation", async ({
+		page,
+	}) => {
+		await page.addInitScript(() => {
+			Object.defineProperty(navigator, "share", {
+				value: async (data: ShareData) => {
+					document.body.dataset.shared = JSON.stringify(data);
+					throw new DOMException("Cancelled", "AbortError");
+				},
+			});
+		});
+		await page.setViewportSize({ width: 320, height: 720 });
+		await page.goto("/posts/guide/?from=feed", { waitUntil: "networkidle" });
+		const share = page.locator("[data-article-share]");
+		await share.scrollIntoViewIfNeeded();
+		await share.getByRole("button", { name: "Share page link" }).click();
+		const payload = JSON.parse(
+			(await page.locator("body").getAttribute("data-shared")) ?? "{}",
+		);
+		expect(payload.url).toBe("http://localhost:4321/posts/guide/");
+		expect(payload.title).toContain("Shirone");
+		await expect(share.locator("dialog")).toHaveCount(0);
+		await expect(page.locator(".m3-snackbar.visible")).toHaveCount(0);
+		expect(await share.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+			true,
+		);
 	});
 
 	test("copies link and shows snackbar feedback", async ({ page, context }) => {

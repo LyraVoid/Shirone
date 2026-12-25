@@ -314,6 +314,8 @@ export const en: Translation = {
 	[Key.shareArticle]: "Share Article",
 	[Key.shareArticleDescription]:
 		"Generate a share poster or copy the link to share this article.",
+	[Key.sharePoster]: "Share poster",
+	[Key.nativeShareFailed]: "Sharing failed. Try copying the link.",
 	[Key.generateSharePoster]: "Generate Share Poster",
 	[Key.generatingSharePoster]: "Generating share poster...",
 	[Key.sharePosterPreviewAlt]: "Share poster preview for {title}",

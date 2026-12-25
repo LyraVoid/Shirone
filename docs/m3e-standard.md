@@ -331,7 +331,7 @@ variables.styl  --mc-* → 语义令牌（--primary、--surface-container-low…
 | `src/components/molecules/Series.astro` | 系列列表侧栏 widget（WidgetLayout + 复用 `CategoryList`，按最近更新排序，受 `seriesConfig.enable` 门控），见 `docs/sidebar-widgets.md` 第 11 节 |
 | `src/components/molecules/SeriesCard.astro` | 文章内系列块（系列名 + 第 N/共 M + 组内上一篇/下一篇，位置由 `seriesConfig.cardPosition` 决定），两条文章路由共用；无容器背景的分节，状态 pill 走 M3 tonal 配对 |
 | `src/components/organisms/ArticleDiscovery.astro` | 文章主 Card 内的延伸阅读编排：接收页面构建期选好的相关文章与随机文章，以分隔线和语义列表承接正文，随 Swup 主内容整体替换 |
-| `src/components/organisms/ArticleShare.svelte` | 文章主 Card 内的分享编排：链接复制、海报生成中状态、预览与下载 |
+| `src/components/organisms/ArticleShare.svelte` | 文章主 Card 内可直接复制链接、按需生成海报并预览下载。支持系统分享时显示图标按钮，窄屏放在标题行右端。 |
 | `src/utils/share-poster.ts` | 分享海报生成底层工具：动态按需加载 qrcode、读取当前主题色快照、Canvas 2D 绘制固定宽度、内容高度的海报并输出 PNG Blob |
 | `src/components/organisms/MomentSection.svelte` | 动态页主体（搜索/标签筛选/加载更多 + Fancybox 接线） |
 | `src/components/organisms/ProtectedMoment.svelte` | 受保护动态编排：复用 PasswordGate 解密 JSON 载荷，解锁后恢复 MomentCard 与 Markdown/图片运行时 |
