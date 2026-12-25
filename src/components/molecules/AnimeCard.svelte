@@ -1,13 +1,4 @@
 <script lang="ts">
-/**
- * 番剧卡片（分子）：2:3 封面 + 状态 tonal pill + 评分 + 追番进度。
- * - cover 省略时显示主题色渐变占位（tv 水印），补图前不破版；
- * - link 存在时整张封面可点（外链），悬停显示播放层；否则封面为纯展示块；
- * - watching 状态渲染 ProgressIndicator（linear determinate）+ watched/total 文本；
- * - 状态语义色经 inline --anime-status-color 注入（ANIME_STATUS_META 的 M3E 角色映射），
- *   避免动态 class 触发 Svelte unused-CSS 剥离（见 rules/pitfalls.md 1.6）。
- */
-
 import Icon from "@components/atoms/display/Icon.svelte";
 import Skeleton from "@components/atoms/display/Skeleton.svelte";
 import ProgressIndicator from "@components/atoms/feedback/ProgressIndicator.svelte";
@@ -18,11 +9,7 @@ import { reveal } from "@utils/motion";
 import { url } from "@utils/url-utils";
 import type { AnimeItem } from "../../data/anime";
 
-let {
-	anime,
-	/** stagger 入场延迟 ms（由列表传入：第 i 项 i × step） */
-	delay = 0,
-}: { anime: AnimeItem; delay?: number } = $props();
+let { anime, delay = 0 }: { anime: AnimeItem; delay?: number } = $props();
 
 const statusMeta = $derived(ANIME_STATUS_META[anime.status]);
 const isWatching = $derived(
@@ -41,10 +28,9 @@ const metaLine = $derived(
 <article
 	class="anime-card"
 	data-status={anime.status}
-	style={`--anime-status-color: ${statusMeta.color};`}
+	style={`--anime-status-bg: ${statusMeta.containerColor}; --anime-status-fg: ${statusMeta.onContainerColor};`}
 	use:reveal={{ delay }}
 >
-	<!-- 封面内部内容（img/占位 + 播放层 + 评分）：link/非 link 两分支共享，避免重复维护 -->
 	{#snippet coverContent()}
 		{#if anime.cover}
 			<img
@@ -64,9 +50,10 @@ const metaLine = $derived(
 		</span>
 		<span class="anime-card__scrim" aria-hidden="true"></span>
 		{#if anime.link}
-			<!-- 可点封面：悬停深色 scrim + 播放钮 -->
 			<span class="anime-card__play" aria-hidden="true">
-				<Icon icon="material-symbols:play-arrow-rounded" />
+				<span class="anime-card__play-disc">
+					<Icon icon="material-symbols:play-arrow-rounded" />
+				</span>
 			</span>
 		{/if}
 		<span class="anime-card__rating">
@@ -95,20 +82,20 @@ const metaLine = $derived(
 	{/if}
 
 	<div class="anime-card__body">
-		<div class="anime-card__header-row">
-			<span class="anime-card__status">
-				<span class="anime-card__status-dot" aria-hidden="true"></span>
-				{i18n(statusMeta.key)}
-			</span>
-		</div>
+		<span class="anime-card__status">
+			<Icon icon={statusMeta.icon} aria-hidden="true" />
+			<span>{i18n(statusMeta.key)}</span>
+		</span>
 
-		<span class="anime-card__title" title={anime.title}>{anime.title}</span>
+		<h2 class="anime-card__title" title={anime.title}>{anime.title}</h2>
 
 		{#if isWatching && anime.progress}
 			<div class="anime-card__progress">
 				<span class="anime-card__progress-track">
 					<ProgressIndicator
 						progress={progressRatio}
+						wavy
+						color={statusMeta.color}
 						label={`${anime.progress.watched}/${anime.progress.total}`}
 					/>
 				</span>
@@ -145,24 +132,31 @@ const metaLine = $derived(
 	background: var(--card-bg)
 	border: 1px solid var(--outline-variant)
 	transition:
-		border-color var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
+		background-color var(--m3e-duration-medium) var(--m3e-easing-standard),
 		box-shadow var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
 		transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
+
 	&:hover
-		border-color: var(--outline)
-		box-shadow: var(--m3e-elevation-2)
+		background: unquote("color-mix(in oklab, var(--on-surface) 2%, var(--card-bg))")
+		box-shadow: var(--m3e-elevation-1)
 		transform: translateY(-2px)
 
-	/* 2:3 海报封面：渐变占位同时充当图片加载背景 */
+	&:has(a.anime-card__cover:focus-visible)
+		outline: 2px solid var(--primary)
+		outline-offset: 2px
+
 	&__cover
 		position: relative
 		display: block
 		aspect-ratio: 2 / 3
 		overflow: hidden
 		background: linear-gradient(160deg,
-			unquote("color-mix(in oklab, var(--primary) 16%, var(--surface-container-low))"),
-			var(--surface-container-high))
+			unquote("color-mix(in oklab, var(--primary) 14%, var(--surface-container-high))"),
+			var(--surface-container-highest))
 		text-decoration: none
+
+	a.anime-card__cover:focus-visible
+		outline: none
 
 	&__cover-img
 		display: block
@@ -170,53 +164,62 @@ const metaLine = $derived(
 		height: 100%
 		object-fit: cover
 		transition: transform var(--m3e-duration-long) var(--m3e-easing-emphasized-decelerate), opacity var(--m3e-duration-short) var(--m3e-easing-standard)
-		/* The action owns this runtime attribute; exclude it from CSS pruning. */
 		&:global([data-image-state="pending"]), &:global([data-image-state="error"])
 			opacity: 0
 		.anime-card:hover &
-			transform: scale(1.05)
+			transform: scale(1.04)
 
-	/* 封面顶部/底部渐变暗影（确保评分徽标可读性） */
 	&__scrim
 		position: absolute
 		inset: 0
 		pointer-events: none
-		background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 40%, rgba(0, 0, 0, 0.25) 100%)
-		opacity: 0.6
-		transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard)
-		.anime-card:hover &
-			opacity: 0.8
+		background: linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, transparent 26%, transparent 70%, rgba(0, 0, 0, 0.2) 100%)
 
-	/* 悬停播放层：深色 scrim + 圆形播放钮（仅 link 卡片），hover 淡入放大 */
 	&__play
 		position: absolute
 		inset: 0
 		display: flex
 		align-items: center
 		justify-content: center
-		background: unquote("color-mix(in srgb, #000 40%, transparent)")
+		background: unquote("color-mix(in srgb, #000 32%, transparent)")
 		opacity: 0
-		transition:
-			opacity var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
-			transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
-		transform: scale(0.9)
-		> :global(svg)
-			width: 2.75rem
-			height: 2.75rem
-			color: #fff
-			filter: drop-shadow(0 0.125rem 0.375rem rgba(0, 0, 0, 0.5))
-		.anime-card:hover &
-			opacity: 1
-			transform: scale(1)
+		transition: opacity var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
+		pointer-events: none
 
-	/* 占位水印：主题色淡渐变 + tv 图标（无封面时） */
+	&__play-disc
+		display: flex
+		align-items: center
+		justify-content: center
+		width: 3.5rem
+		height: 3.5rem
+		border-radius: var(--shape-corner-l)
+		background: var(--primary-container)
+		color: var(--on-primary-container)
+		box-shadow: var(--m3e-elevation-2)
+		transform: scale(0.75) rotate(-10deg)
+		transition:
+			border-radius var(--m3e-duration-long) var(--m3e-easing-emphasized),
+			transform var(--m3e-duration-long) var(--m3e-easing-emphasized-decelerate)
+		> :global(svg)
+			width: 1.75rem
+			height: 1.75rem
+
+	.anime-card:hover &__play,
+	a.anime-card__cover:focus-visible &__play
+		opacity: 1
+
+	.anime-card:hover &__play-disc,
+	a.anime-card__cover:focus-visible &__play-disc
+		border-radius: var(--shape-corner-full)
+		transform: scale(1) rotate(0deg)
+
 	&__placeholder
 		position: absolute
 		inset: 0
 		display: flex
 		align-items: center
 		justify-content: center
-		color: unquote("color-mix(in oklab, var(--on-surface-variant) 40%, transparent)")
+		color: unquote("color-mix(in oklab, var(--primary) 45%, var(--on-surface-variant))")
 		> :global(svg)
 			width: 2.5rem
 			height: 2.5rem
@@ -233,25 +236,22 @@ const metaLine = $derived(
 	&__cover:has(:global(img[data-image-state="pending"])) .anime-card__loading
 		display: block
 
-	/* 评分 scrim pill：毛玻璃 + star 图标 + 数字 */
 	&__rating
 		position: absolute
-		top: 0.5rem
-		right: 0.5rem
+		top: var(--m3e-space-2)
+		right: var(--m3e-space-2)
 		z-index: 2
 		display: inline-flex
 		align-items: center
-		gap: 0.1875rem
-		padding: 0.1875rem 0.5rem
-		border-radius: var(--shape-corner-full)
-		background: unquote("color-mix(in srgb, #000 60%, transparent)")
-		backdrop-filter: blur(0.375rem)
-		-webkit-backdrop-filter: blur(0.375rem)
+		gap: 0.125rem
+		padding: 0.25rem 0.5rem
+		border-radius: var(--shape-corner-s)
+		background: unquote("color-mix(in srgb, #000 62%, transparent)")
+		backdrop-filter: blur(0.5rem)
+		-webkit-backdrop-filter: blur(0.5rem)
 		color: #fff
-		font: var(--m3e-type-label-small)
-		font-weight: 700
+		font: var(--m3e-type-label-medium)
 		font-variant-numeric: tabular-nums
-		border: 1px solid rgba(255, 255, 255, 0.15)
 		> :global(svg)
 			width: 0.875rem
 			height: 0.875rem
@@ -262,40 +262,27 @@ const metaLine = $derived(
 		flex-direction: column
 		flex: 1
 		min-width: 0
-		gap: var(--m3e-space-1)
+		gap: var(--m3e-space-2)
 		padding: var(--m3e-space-3) var(--m3e-space-4) var(--m3e-space-4)
 
-	&__header-row
-		display: flex
-		align-items: center
-		justify-content: space-between
-		gap: 0.5rem
-
-	/* 状态 tonal pill：语义色来自 inline --anime-status-color */
 	&__status
 		display: inline-flex
-		align-items: center
 		align-self: flex-start
-		gap: 0.3125rem
-		padding: 0.125rem 0.5rem
+		align-items: center
+		gap: 0.25rem
+		padding: 0.1875rem 0.625rem
 		border-radius: var(--shape-corner-full)
-		background: unquote("color-mix(in oklab, var(--anime-status-color) 12%, transparent)")
-		color: var(--anime-status-color)
-		font: var(--m3e-type-label-small)
-		font-weight: 600
-
-	&__status-dot
-		width: 0.375rem
-		height: 0.375rem
-		border-radius: var(--shape-corner-full)
-		background: currentColor
+		background: var(--anime-status-bg)
+		color: var(--anime-status-fg)
+		font: var(--m3e-type-label-medium)
+		> :global(svg)
+			width: 0.875rem
+			height: 0.875rem
 
 	&__title
 		margin: 0
 		color: var(--on-surface)
-		font: var(--m3e-type-title-small)
-		font-weight: 600
-		line-height: 1.3
+		font: var(--m3e-type-title-medium)
 		display: -webkit-box
 		-webkit-line-clamp: 2
 		-webkit-box-orient: vertical
@@ -308,7 +295,7 @@ const metaLine = $derived(
 		margin: 0
 		color: var(--on-surface-variant)
 		font: var(--m3e-type-body-small)
-		line-height: 1.4
+		line-height: 1.45
 		display: -webkit-box
 		-webkit-line-clamp: 2
 		-webkit-box-orient: vertical
@@ -317,8 +304,8 @@ const metaLine = $derived(
 	&__progress
 		display: flex
 		align-items: center
-		gap: 0.5rem
-		padding: 0.125rem 0
+		gap: var(--m3e-space-3)
+		padding: var(--m3e-space-1) 0 0
 
 	&__progress-track
 		flex: 1
@@ -327,11 +314,9 @@ const metaLine = $derived(
 	&__progress-text
 		flex-shrink: 0
 		color: var(--on-surface-variant)
-		font: var(--m3e-type-label-small)
-		font-weight: 600
+		font: var(--m3e-type-label-medium)
 		font-variant-numeric: tabular-nums
 
-	/* 年份 · 制作：沉底，让无进度/无感想的卡片对齐 */
 	&__meta
 		margin: auto 0 0
 		color: var(--on-surface-variant)
@@ -343,25 +328,25 @@ const metaLine = $derived(
 	&__genres
 		display: flex
 		flex-wrap: wrap
-		gap: 0.25rem 0.375rem
+		gap: var(--m3e-space-1)
 
 	&__genre
+		padding: 0.125rem 0.5rem
+		border-radius: var(--shape-corner-xs)
+		background: var(--surface-container-high)
 		color: var(--on-surface-variant)
 		font: var(--m3e-type-label-small)
-		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
-		&:hover
-			color: var(--primary)
 
 :global(html.motion-reduced) .anime-card,
 :global(html.motion-reduced) .anime-card__cover-img,
-:global(html.motion-reduced) .anime-card__play
+:global(html.motion-reduced) .anime-card__play-disc
 	transition: none
 	transform: none
 
 @media (prefers-reduced-motion: reduce)
 	.anime-card,
 	.anime-card__cover-img,
-	.anime-card__play
+	.anime-card__play-disc
 		transition: none
 		transform: none
 </style>
