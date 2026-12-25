@@ -6,6 +6,24 @@ import { expect, test } from "@playwright/test";
  * 站点默认语言为 en（siteConfig.lang），文案断言用英文。
  */
 
+test("分类栏精确匹配名称，切换后仅当前分类高亮", async ({ page }) => {
+	await page.goto("/archive/?category=Guide");
+	const bar = page.locator("#category-bar");
+	await expect(bar.locator(".m3-chip--selected")).toHaveCount(0);
+	for (const name of ["Guides", "Examples"]) {
+		await bar.getByRole("link", { name, exact: true }).click();
+		await expect(
+			bar.locator('.m3-chip--selected[aria-current="page"]'),
+		).toHaveAccessibleName(name);
+		await expect(bar.locator("[aria-current]")).toHaveCount(1);
+		const adjacent = bar.locator("a:not([aria-current])");
+		const inner = name === "Guides" ? "right" : "left";
+		const outer = name === "Guides" ? "left" : "right";
+		await expect(adjacent).toHaveCSS(`border-top-${inner}-radius`, "8px");
+		await expect(adjacent).toHaveCSS(`border-top-${outer}-radius`, "20px");
+	}
+});
+
 test.describe("分类索引页 /categories/", () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto("/categories/");
