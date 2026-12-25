@@ -115,6 +115,7 @@ const defaultWallpaperMode = siteConfig.wallpaperMode.defaultMode;
 const textureOptions = resolveTextureOptions();
 const defaultTexturePreset = textureOptions.defaultPreset;
 const defaultTextureOpacity = textureOptions.defaultOpacity;
+const defaultTextureScale = 1;
 const textureEnabled = textureOptions.enable;
 const textureStylesheetHref = await getShellStylesheetHref("textures");
 const umamiOptions = resolveUmamiOptions(umamiConfig);
@@ -258,6 +259,11 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 				const textureOpacity = storedTextureOpacity ? parseFloat(storedTextureOpacity) : defaultTextureOpacity;
 				if (!isNaN(textureOpacity)) {
 					document.documentElement.style.setProperty('--texture-opacity', String(textureOpacity));
+				}
+				const storedTextureScale = readPreference('texture-scale');
+				const textureScale = storedTextureScale ? parseFloat(storedTextureScale) : defaultTextureScale;
+				if (!isNaN(textureScale) && textureScale >= 0.5 && textureScale <= 8) {
+					document.documentElement.style.setProperty('--texture-scale', String(textureScale));
 				}
 			}
 

@@ -328,6 +328,7 @@ export const th: Translation = {
 	[Key.texturePresetGeometric]: "เรขาคณิต",
 	[Key.texturePresetSakura]: "กลีบซากุระ",
 	[Key.textureOpacity]: "ความเข้มของพื้นผิว",
+	[Key.textureScale]: "ขนาดลวดลาย",
 	[Key.layoutMode]: "เลย์เอาต์",
 	[Key.layoutList]: "รายการ",
 	[Key.layoutGrid]: "กริด",

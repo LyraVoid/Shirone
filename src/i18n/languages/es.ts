@@ -342,6 +342,7 @@ export const es: Translation = {
 	[Key.texturePresetGeometric]: "Geométrico",
 	[Key.texturePresetSakura]: "Pétalos de sakura",
 	[Key.textureOpacity]: "Intensidad de textura",
+	[Key.textureScale]: "Tamaño del patrón",
 	[Key.layoutMode]: "Diseño",
 	[Key.layoutList]: "Lista",
 	[Key.layoutGrid]: "Cuadrícula",

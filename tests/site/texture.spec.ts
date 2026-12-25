@@ -292,4 +292,72 @@ test.describe("M3E Ambient Texture & Pattern System", () => {
 		await expect(slider).toBeVisible();
 		await expect(readout).toHaveText("12%");
 	});
+
+	test("11. 纹理尺寸滑块缩放纹理并随重置还原", async ({ page }) => {
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.locator("#display-settings-switch").click();
+		await page.getByRole("tab", { name: "Background", exact: true }).click();
+
+		const scaleSlider = page
+			.locator("#display-setting")
+			.getByRole("slider", { name: "Pattern Size" });
+		await expect(scaleSlider).toBeVisible();
+		const readout = page.locator(
+			'#display-setting .ds-seg:has(input[aria-label="Pattern Size"]) .ds-field-value',
+		);
+		await expect(readout).toHaveText("1.0×");
+
+		await scaleSlider.focus();
+		await page.keyboard.press("ArrowRight");
+		await expect(readout).toHaveText("1.1×");
+		await expect
+			.poll(() =>
+				page.evaluate(() =>
+					document.documentElement.style.getPropertyValue("--texture-scale"),
+				),
+			)
+			.toBe("1.1");
+		expect(
+			await page.evaluate(() => localStorage.getItem("texture-scale")),
+		).toBe("1.1");
+		const maskSize = await page.evaluate(() => {
+			const el = document.getElementById("m3e-texture-canvas");
+			return el ? getComputedStyle(el).getPropertyValue("mask-size") : "";
+		});
+		expect(maskSize).toContain("154px");
+
+		await page.keyboard.press("Shift+ArrowRight");
+		await expect(readout).toHaveText("2.1×");
+
+		await page.reload({ waitUntil: "domcontentloaded" });
+		expect(
+			await page.evaluate(() =>
+				document.documentElement.style.getPropertyValue("--texture-scale"),
+			),
+		).toBe("2.1");
+
+		await page.locator("#display-settings-switch").click();
+		await page.getByRole("tab", { name: "Background", exact: true }).click();
+		const retainedSlider = page
+			.locator("#display-setting")
+			.getByRole("slider", { name: "Pattern Size" });
+		await retainedSlider.dblclick({ force: true });
+		await expect(readout).toHaveText("1.0×");
+		await expect
+			.poll(() =>
+				page.evaluate(() =>
+					document.documentElement.style.getPropertyValue("--texture-scale"),
+				),
+			)
+			.toBe("1");
+
+		await page
+			.locator('#display-setting button[role="radio"][aria-label="None"]')
+			.click();
+		await expect(
+			page
+				.locator("#display-setting")
+				.getByRole("slider", { name: "Pattern Size" }),
+		).toHaveCount(0);
+	});
 });

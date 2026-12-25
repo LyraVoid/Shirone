@@ -343,6 +343,7 @@ export const tr: Translation = {
 	[Key.texturePresetGeometric]: "Geometrik",
 	[Key.texturePresetSakura]: "Sakura Yaprakları",
 	[Key.textureOpacity]: "Doku Yoğunluğu",
+	[Key.textureScale]: "Desen boyutu",
 	[Key.layoutMode]: "Düzen",
 	[Key.layoutList]: "Liste",
 	[Key.layoutGrid]: "Izgara",

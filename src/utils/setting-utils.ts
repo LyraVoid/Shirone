@@ -7,6 +7,9 @@ import {
 	TEXTURE_OPACITY_KEY,
 	TEXTURE_PRESET_KEY,
 	TEXTURE_PRESETS,
+	TEXTURE_SCALE_KEY,
+	TEXTURE_SCALE_MAX,
+	TEXTURE_SCALE_MIN,
 	THEME_CHANGE_EVENT,
 	WALLPAPER_MODE_CHANGE_EVENT,
 	WALLPAPER_MODE_KEY,
@@ -43,7 +46,11 @@ export function setTexturePreset(preset: TexturePreset): void {
 	document.documentElement.dataset.texturePreset = preset;
 	window.dispatchEvent(
 		new CustomEvent(TEXTURE_CHANGE_EVENT, {
-			detail: { preset, opacity: getStoredTextureOpacity() },
+			detail: {
+				preset,
+				opacity: getStoredTextureOpacity(),
+				scale: getStoredTextureScale(),
+			},
 		}),
 	);
 }
@@ -83,7 +90,51 @@ export function setTextureOpacity(opacity: number): void {
 	);
 	window.dispatchEvent(
 		new CustomEvent(TEXTURE_CHANGE_EVENT, {
-			detail: { preset: getStoredTexturePreset(), opacity: clamped },
+			detail: {
+				preset: getStoredTexturePreset(),
+				opacity: clamped,
+				scale: getStoredTextureScale(),
+			},
+		}),
+	);
+}
+
+export function getDefaultTextureScale(): number {
+	return 1;
+}
+
+export function getStoredTextureScale(): number {
+	const value = readPreference(TEXTURE_SCALE_KEY);
+	if (value) {
+		const parsed = Number.parseFloat(value);
+		if (
+			Number.isFinite(parsed) &&
+			parsed >= TEXTURE_SCALE_MIN &&
+			parsed <= TEXTURE_SCALE_MAX
+		) {
+			return parsed;
+		}
+	}
+	return getDefaultTextureScale();
+}
+
+export function setTextureScale(scale: number): void {
+	const clamped = Math.min(
+		Math.max(scale, TEXTURE_SCALE_MIN),
+		TEXTURE_SCALE_MAX,
+	);
+	writePreference(TEXTURE_SCALE_KEY, String(clamped));
+	document.documentElement.style.setProperty(
+		"--texture-scale",
+		String(clamped),
+	);
+	window.dispatchEvent(
+		new CustomEvent(TEXTURE_CHANGE_EVENT, {
+			detail: {
+				preset: getStoredTexturePreset(),
+				opacity: getStoredTextureOpacity(),
+				scale: clamped,
+			},
 		}),
 	);
 }

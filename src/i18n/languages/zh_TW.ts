@@ -329,6 +329,7 @@ export const zh_TW: Translation = {
 	[Key.texturePresetGeometric]: "幾何晶體",
 	[Key.texturePresetSakura]: "落櫻微瓣",
 	[Key.textureOpacity]: "紋理濃度",
+	[Key.textureScale]: "紋理尺寸",
 	[Key.layoutMode]: "佈局",
 	[Key.layoutList]: "列表",
 	[Key.layoutGrid]: "網格",

@@ -340,6 +340,7 @@ export const ja: Translation = {
 	[Key.texturePresetGeometric]: "ジオメトリック",
 	[Key.texturePresetSakura]: "桜・花びら",
 	[Key.textureOpacity]: "テクスチャ濃度",
+	[Key.textureScale]: "テクスチャサイズ",
 	[Key.layoutMode]: "レイアウト",
 	[Key.layoutList]: "リスト",
 	[Key.layoutGrid]: "グリッド",

@@ -342,6 +342,7 @@ export const vi: Translation = {
 	[Key.texturePresetGeometric]: "Hình học",
 	[Key.texturePresetSakura]: "Cánh hoa anh đào",
 	[Key.textureOpacity]: "Độ đậm họa tiết",
+	[Key.textureScale]: "Kích thước họa tiết",
 	[Key.layoutMode]: "Bố cục",
 	[Key.layoutList]: "Danh sách",
 	[Key.layoutGrid]: "Lưới",

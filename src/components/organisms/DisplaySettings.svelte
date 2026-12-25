@@ -4,6 +4,7 @@ import Tabs from "@components/atoms/navigation/Tabs.svelte";
 import SegmentedButton from "@components/atoms/selection/SegmentedButton.svelte";
 import Slider from "@components/atoms/selection/Slider.svelte";
 import Switch from "@components/atoms/selection/Switch.svelte";
+import { TEXTURE_SCALE_MAX, TEXTURE_SCALE_MIN } from "@constants/constants.ts";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
@@ -24,15 +25,18 @@ import {
 	getDefaultHue,
 	getDefaultTextureOpacity,
 	getDefaultTexturePreset,
+	getDefaultTextureScale,
 	getHue,
 	getMotionPreference,
 	getStoredTextureOpacity,
 	getStoredTexturePreset,
+	getStoredTextureScale,
 	getStoredWallpaperMode,
 	setHue,
 	setMotionPreference,
 	setTextureOpacity,
 	setTexturePreset,
+	setTextureScale,
 	setWallpaperMode,
 } from "@utils/setting-utils";
 import {
@@ -101,12 +105,14 @@ const defaultWallpaperMode = siteConfig.wallpaperMode.defaultMode;
 let wallpaperMode = $state<WallpaperMode>(getStoredWallpaperMode());
 let lastAppliedWallpaperMode = wallpaperMode;
 
-// 背景纹理预设与浓度
+// 背景纹理预设、浓度与尺寸
 const defaultTexturePreset = getDefaultTexturePreset();
 const defaultTextureOpacity = getDefaultTextureOpacity();
+const defaultTextureScale = getDefaultTextureScale();
 let texturePreset = $state<TexturePreset>(getStoredTexturePreset());
 let lastAppliedTexturePreset = texturePreset;
 let textureOpacity = $state<number>(getStoredTextureOpacity());
+let textureScale = $state<number>(getStoredTextureScale());
 
 const textureOptions: { value: TexturePreset; labelKey: I18nKey }[] = [
 	{ value: "none", labelKey: I18nKey.texturePresetNone },
@@ -225,6 +231,7 @@ function confirmReset() {
 	wallpaperMode = defaultWallpaperMode;
 	texturePreset = defaultTexturePreset;
 	textureOpacity = defaultTextureOpacity;
+	textureScale = defaultTextureScale;
 	motionReduced = false;
 }
 
@@ -237,6 +244,7 @@ const isDirty = $derived(
 		wallpaperMode !== defaultWallpaperMode ||
 		texturePreset !== defaultTexturePreset ||
 		textureOpacity !== defaultTextureOpacity ||
+		textureScale !== defaultTextureScale ||
 		motionReduced,
 );
 
@@ -264,6 +272,9 @@ $effect(() => {
 });
 $effect(() => {
 	setTextureOpacity(textureOpacity);
+});
+$effect(() => {
+	setTextureScale(textureScale);
 });
 $effect(() => {
 	if (postListMode === lastAppliedMode) return;
@@ -518,6 +529,21 @@ const stylePreviews = $derived(
                 </div>
 
                 {#if texturePreset !== "none"}
+                    <div class="ds-seg">
+                        <div class="ds-field">
+                            <span class="ds-field-icon" aria-hidden="true"><Icon icon="material-symbols:open-in-full-rounded" /></span>
+                            <span>{i18n(I18nKey.textureScale)}</span>
+                            <span class="ds-field-value">{textureScale.toFixed(1)}×</span>
+                        </div>
+                        <Slider
+                            bind:value={() => textureScale, (v) => (textureScale = Math.round(v * 10) / 10)}
+                            min={TEXTURE_SCALE_MIN}
+                            max={TEXTURE_SCALE_MAX}
+                            step={0.1}
+                            onReset={() => (textureScale = defaultTextureScale)}
+                            label={i18n(I18nKey.textureScale)}
+                        />
+                    </div>
                     <div class="ds-seg">
                         <div class="ds-field">
                             <span class="ds-field-icon" aria-hidden="true"><Icon icon="material-symbols:invert-colors" /></span>

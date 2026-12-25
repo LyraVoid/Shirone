@@ -339,6 +339,7 @@ export const ko: Translation = {
 	[Key.texturePresetGeometric]: "기하학 크리스탈",
 	[Key.texturePresetSakura]: "벚꽃 꽃잎",
 	[Key.textureOpacity]: "텍스처 농도",
+	[Key.textureScale]: "텍스처 크기",
 	[Key.layoutMode]: "레이아웃",
 	[Key.layoutList]: "목록",
 	[Key.layoutGrid]: "그리드",

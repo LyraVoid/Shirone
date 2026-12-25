@@ -286,6 +286,7 @@ enum I18nKey {
 	texturePresetGeometric = "texturePresetGeometric",
 	texturePresetSakura = "texturePresetSakura",
 	textureOpacity = "textureOpacity",
+	textureScale = "textureScale",
 
 	layoutMode = "layoutMode",
 	layoutList = "layoutList",
