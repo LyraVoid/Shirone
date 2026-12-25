@@ -24,6 +24,29 @@ test("分类栏精确匹配名称，切换后仅当前分类高亮", async ({ pa
 	}
 });
 
+test("分类栏缩窄时露出选中项，滚到边界后放行滚轮", async ({ page }) => {
+	await page.goto("/archive/?category=Guides");
+	const list = page.locator("#category-bar .category-bar-list");
+	await expect(list.locator('[aria-current="page"]')).toBeVisible();
+	await list.evaluate((el) => {
+		el.style.maxWidth = "140px";
+	});
+	await expect
+		.poll(() =>
+			list.evaluate((el) => el.scrollLeft + el.clientWidth - el.scrollWidth),
+		)
+		.toBeCloseTo(0, 0);
+	const wheel = (deltaY: number) =>
+		list.evaluate(
+			(el, deltaY) =>
+				el.dispatchEvent(new WheelEvent("wheel", { deltaY, cancelable: true })),
+			deltaY,
+		);
+	expect(await wheel(120)).toBe(true);
+	expect(await wheel(-120)).toBe(false);
+	expect(await wheel(-120)).toBe(true);
+});
+
 test.describe("分类索引页 /categories/", () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto("/categories/");

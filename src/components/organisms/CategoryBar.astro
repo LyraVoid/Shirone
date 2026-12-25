@@ -101,6 +101,29 @@ const softCategory = postCategory;
 </style>
 
 <script>
+	const list = document.querySelector<HTMLElement>("#category-bar .category-bar-list");
+
+	function revealCategory() {
+		if (!list || list.scrollWidth <= list.clientWidth) return;
+		const active = list.querySelector(".m3-chip--selected, .m3-chip--soft");
+		if (!active) return;
+		const item = active.getBoundingClientRect();
+		const bounds = list.getBoundingClientRect();
+		if (item.left < bounds.left) list.scrollLeft += item.left - bounds.left;
+		else if (item.right > bounds.right) list.scrollLeft += item.right - bounds.right;
+	}
+
+	if (list) {
+		new ResizeObserver(revealCategory).observe(list);
+		list.addEventListener("wheel", (event) => {
+			if (event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY || !event.cancelable || list.scrollWidth <= list.clientWidth) return;
+			const before = list.scrollLeft;
+			const unit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? list.clientWidth : event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
+			list.scrollLeft += event.deltaY * unit;
+			if (list.scrollLeft !== before) event.preventDefault();
+		}, { passive: false });
+	}
+
 	// 高亮同步：分类栏静态渲染在 Swup 容器外，导航后不重渲染，
 	// 因此分类筛选强高亮与文章页所属分类弱高亮都在客户端维护。
 	// 文章页所属分类从 #swup-container 的 data-current-post-category 读取。
@@ -129,6 +152,7 @@ const softCategory = postCategory;
 			if (isActive) pill.setAttribute("aria-current", "page");
 			else pill.removeAttribute("aria-current");
 		});
+		revealCategory();
 	}
 
 	syncCategoryBar();
