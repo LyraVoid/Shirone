@@ -4,6 +4,24 @@
   "description": "Shirone music config schema generated from @/types/musicConfig.MusicConfig",
   "type": "object",
   "properties": {
+    "coverEffect": {
+      "anyOf": [
+        {},
+        {
+          "type": "string",
+          "enum": [
+            "swaying-square"
+          ]
+        },
+        {
+          "type": "string",
+          "enum": [
+            "rotating-cookie"
+          ]
+        }
+      ],
+      "description": "封面动效：rotating-cookie（默认，曲奇形旋转）或 swaying-square（圆角方形轻摆）。"
+    },
     "enable": {
       "type": "boolean",
       "description": "是否全局启用音乐功能"

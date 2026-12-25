@@ -55,6 +55,8 @@ export interface MetingMusicConfig {
 }
 
 export interface MusicConfig {
+	/** 封面动效：rotating-cookie（默认，曲奇形旋转）或 swaying-square（圆角方形轻摆）。 */
+	readonly coverEffect?: "swaying-square" | "rotating-cookie";
 	/** 是否全局启用音乐功能 */
 	readonly enable: boolean;
 	/** 音频数据源模式：local（本地曲目） | meting（Meting 远端歌单） | custom（显式传入 tracks） | mixed（本地与远端歌单合并） */

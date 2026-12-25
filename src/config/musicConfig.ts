@@ -69,6 +69,8 @@ export const musicConfig: MusicConfig = withUserConfig("music", {
 		// "metadata"（取）| "none"（默认，不取；交互后才请求，卡片显示「尚未请求」占位）
 		preload: "none",
 	},
+	// 暂停时为正圆，播放时图片固定，仅轮廓运动："rotating-cookie"（默认，曲奇形旋转）或 "swaying-square"（圆角方形轻摆）。
+	coverEffect: "rotating-cookie",
 	defaultVolume: 0.7,
 	defaultMode: "sequence",
 });
@@ -77,6 +79,7 @@ export interface ResolvedMusicOptions {
 	readonly provider: MusicProvider;
 	readonly playlist: readonly TrackDescriptor[];
 	readonly meting?: MetingMusicConfig;
+	readonly coverEffect?: MusicConfig["coverEffect"];
 	readonly defaultVolume: number;
 	readonly defaultMode: PlaybackMode;
 }
@@ -137,6 +140,11 @@ export function resolveMusicOptions(
 	if (!config.enable) return null;
 
 	const provider: MusicProvider = config.provider ?? "local";
+	const defaults = {
+		coverEffect: config.coverEffect ?? "rotating-cookie",
+		defaultVolume: clampMusicVolume(config.defaultVolume),
+		defaultMode: config.defaultMode,
+	};
 
 	if (provider === "meting") {
 		const id = config.meting?.id?.trim();
@@ -145,8 +153,7 @@ export function resolveMusicOptions(
 			provider: "meting",
 			playlist: Object.freeze([]),
 			meting: resolveMetingConfig(config.meting),
-			defaultVolume: clampMusicVolume(config.defaultVolume),
-			defaultMode: config.defaultMode,
+			...defaults,
 		});
 	}
 
@@ -169,8 +176,7 @@ export function resolveMusicOptions(
 			provider: "mixed",
 			playlist: Object.freeze(playlist),
 			meting: resolveMetingConfig(config.meting),
-			defaultVolume: clampMusicVolume(config.defaultVolume),
-			defaultMode: config.defaultMode,
+			...defaults,
 		});
 	}
 
@@ -179,7 +185,6 @@ export function resolveMusicOptions(
 	return Object.freeze({
 		provider,
 		playlist: Object.freeze(playlist),
-		defaultVolume: clampMusicVolume(config.defaultVolume),
-		defaultMode: config.defaultMode,
+		...defaults,
 	});
 }

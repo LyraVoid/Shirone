@@ -124,6 +124,7 @@ test.describe("music configuration and playlist helpers", () => {
 		const resolved = resolveMusicOptions(config);
 		expect(resolved).not.toBeNull();
 		expect(resolved?.defaultVolume).toBe(1);
+		expect(resolved?.coverEffect).toBe("rotating-cookie");
 		expect(resolved?.defaultMode).toBe("shuffle");
 		expect(resolved?.playlist).toEqual([
 			{
