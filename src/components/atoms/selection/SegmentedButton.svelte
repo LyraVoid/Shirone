@@ -2,15 +2,15 @@
 /**
  * M3E SegmentedButton — M3 分段按钮（单选 / 多选，官方 SegmentedButton +
  * MultiChoiceSegmentedButton）。
- * 互联式分段（M3E Connected Segmented）：2dp 段缝，首尾外端 --shape-corner-full、相邻侧
+ * 互联式分段（M3E Connected Segmented）：2dp 段缝，首尾外端半圆、相邻侧
  * --shape-corner-s 小圆角，按压相邻侧收紧到 --shape-corner-xs，选中项变形成完整胶囊
- * --shape-corner-full + check 图标；未选中 surface-container-highest，选中 --secondary-container；
+ * + check 图标；未选中 surface-container-highest，选中 --secondary-container；
  * .m3-state-layer 挂在 input 的兄弟层上，避免鼠标点击后 :focus-within 叠色粘住，焦点环仅随
  * input:focus-visible 出现。
  * 单选：<SegmentedButton options={[{value,label}]} bind:value={spec} />
  * 多选：<SegmentedButton multiple options={...} bind:checkedValues={[]} />
  */
-import Icon from "@iconify/svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
 
 let {
 	options = [],
@@ -98,9 +98,11 @@ let {
     align-items: center
     justify-content: center
     gap: var(--m3e-space-1)
-    height: calc(3rem + var(--m3e-density, 0) * 8px) /* 触摸 48dp，桌面密度 -1 为 40dp */
+    --segment-height: calc(3rem + var(--m3e-density, 0) * 8px)
+    height: var(--segment-height)
     padding: 0 var(--m3e-space-3)
-    border-radius: var(--shape-corner-full)
+    /* 外圆角限制在半高，避免浏览器等比缩小内圆角。 */
+    border-radius: calc(var(--segment-height) / 2)
     font: var(--m3e-type-label-large)
     color: var(--on-surface-variant)
     background: var(--surface-container-highest)
@@ -127,7 +129,7 @@ let {
     border-bottom-right-radius: var(--shape-corner-xs)
 
 .m3-segmented__item--on .m3-segmented__surface
-    border-radius: var(--shape-corner-full)
+    border-radius: calc(var(--segment-height) / 2)
     background: var(--secondary-container)
     color: var(--on-secondary-container)
     --m3e-state-color: var(--on-secondary-container)

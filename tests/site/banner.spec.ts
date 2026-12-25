@@ -518,6 +518,22 @@ test.describe("banner wallpaper", () => {
 		await page.getByRole("tab", { name: "Background", exact: true }).click();
 		await page.getByText("Solid", { exact: true }).click();
 		await waitForBannerState(page, false);
+		const segments = page.locator(".m3-segmented").filter({ hasText: "Solid" });
+		const surfaces = segments.locator(".m3-segmented__surface");
+		const banner = surfaces.last();
+		const height = await banner.evaluate((el) => el.clientHeight);
+		await expect(banner).toHaveCSS(
+			"border-top-right-radius",
+			`${height / 2}px`,
+		);
+		await expect(banner).toHaveCSS("border-top-left-radius", "8px");
+		const widths = await surfaces.evaluateAll((items) =>
+			items.map((el) => el.clientWidth),
+		);
+		expect(widths[0]).toBe(widths[1]);
+		expect(widths[0] + widths[1] + 2).toBe(
+			await segments.evaluate((el) => el.clientWidth),
+		);
 		expect(
 			await page.evaluate(() => localStorage.getItem("wallpaper-mode")),
 		).toBe("none");
