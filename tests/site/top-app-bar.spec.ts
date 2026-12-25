@@ -169,6 +169,31 @@ test.describe("top app bar content alignment", () => {
 			.toBe(true);
 	});
 
+	test("expands desktop search on hover and shows results while typing", async ({
+		page,
+	}) => {
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		const shell = page.locator(".top-app-bar__search-shell");
+		const input = page.locator("#search-input-desktop");
+		await expect(shell).not.toHaveClass(/top-app-bar__search-shell--expanded/);
+		await shell.hover();
+		await expect(shell).toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect(input).toBeFocused();
+		await input.fill("guide");
+		await expect(page.locator("#search-panel")).not.toHaveClass(
+			/float-panel-closed/,
+		);
+		await page.mouse.move(640, 600);
+		await expect(shell).not.toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect(input).not.toBeFocused();
+		await expect(page.locator("#search-panel")).toHaveClass(
+			/float-panel-closed/,
+		);
+		await shell.hover();
+		await expect(shell).toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect(input).toBeFocused();
+	});
+
 	test("styles the theme switch menu with standard M3E menu geometry", async ({
 		page,
 	}) => {
