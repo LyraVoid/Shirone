@@ -167,13 +167,12 @@ const markerIcon = $derived(
 		gap: var(--m3e-space-3)
 		padding: var(--inset)
 		min-width: 0
+		border-radius: var(--shape-corner-s) var(--shape-corner-xl) var(--shape-corner-xl) var(--shape-corner-xl)
+		background: unquote("color-mix(in oklab, var(--primary) 7%, var(--card-bg))")
+
 
 	&:not(:last-child) &__body
 		margin-bottom: var(--m3e-space-4)
-
-	&--featured &__body
-		border-radius: var(--shape-corner-s) var(--shape-corner-xl) var(--shape-corner-xl) var(--shape-corner-xl)
-		background: unquote("color-mix(in oklab, var(--primary) 7%, var(--card-bg))")
 
 	&__heading
 		display: grid
