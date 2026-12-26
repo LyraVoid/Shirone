@@ -142,6 +142,7 @@ widget 的专属配置（如分类的折叠阈值 `collapseAfter`）只存在于
 
 ## 4. 页框与 TOC 联动
 
+- **目录选中态**：侧栏与悬浮目录共享 `TocList` 的胶囊选中态；侧栏同步当前标题的 `aria-current="location"`，长目录仍在卡片内独立滚动。悬浮目录沿用侧栏数据，按导航和文章解锁状态刷新；模态焦点、遮罩和阅读工具栏见 [FAB 系统规范](fab-system.md)。
 - **页框宽度自动解析**：`--page-width` 由 `resolvePageWidth()`（`src/utils/responsive-utils.ts`）按编排注入——`single` → 85rem，`dual`（三列生效时）→ 96rem。导航栏 / 主面板 / TOC 容器的 `max-w-[var(--page-width)]` 全部自动跟随，无需手改。
 - **TOC 让位**：三列生效时右侧悬浮目录轨（`min-[1700px]` rail）自动隐藏，避免与副栏抢右侧视口余量；空的 `#toc` 元素保留（它是 swup 的替换容器，删除会破坏切页）。
 - 调整默认宽度：`src/constants/constants.ts` 的 `PAGE_WIDTH` / `PAGE_WIDTH_DUAL`。
