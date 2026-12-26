@@ -351,7 +351,7 @@ onMount(() => {
 			width: 2.75rem
 			min-height: 2.75rem
 			padding: 0
-			border-radius: var(--shape-corner-full)
+			border-radius: 50%
 			background: var(--surface-container-highest)
 			color: var(--on-surface-variant)
 
@@ -360,10 +360,10 @@ onMount(() => {
 			color: var(--on-primary)
 
 		:global(.anime-section__layout-btn--first:not(.m3-toggle-button--checked))
-			border-radius: var(--shape-corner-full) var(--shape-corner-m) var(--shape-corner-m) var(--shape-corner-full)
+			border-radius: 50% var(--shape-corner-s) var(--shape-corner-s) 50%
 
 		:global(.anime-section__layout-btn--last:not(.m3-toggle-button--checked))
-			border-radius: var(--shape-corner-m) var(--shape-corner-full) var(--shape-corner-full) var(--shape-corner-m)
+			border-radius: var(--shape-corner-s) 50% 50% var(--shape-corner-s)
 
 	&__pagination
 		margin-top: var(--m3e-space-6)
