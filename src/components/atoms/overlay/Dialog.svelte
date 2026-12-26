@@ -1,3 +1,6 @@
+<!-- Keep the dialog CSS with the component when it first loads on demand. -->
+<svelte:options css="injected" />
+
 <script lang="ts">
 /**
  * M3E Dialog atom. Native <dialog> supplies top-layer rendering, modal

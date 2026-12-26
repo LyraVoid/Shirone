@@ -90,7 +90,19 @@ test.describe("music sidebar architecture", () => {
 				"false",
 			);
 			expect(requests).toEqual([]);
+			return;
 		}
+		const expand = page.locator(".music-expand");
+		await expand.click();
+		const dialog = page.locator("dialog.music-full");
+		await expect(dialog).toHaveCSS("position", "fixed");
+		await expect(dialog.locator(".m3-dialog__header")).toHaveCSS(
+			"display",
+			"flex",
+		);
+		await page.keyboard.press("Escape");
+		await expect(dialog).toHaveCount(0);
+		await expect(expand).toBeFocused();
 	});
 	test("all ten locales provide complete music copy with matching placeholders", () => {
 		for (const key of musicKeys) {

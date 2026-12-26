@@ -278,7 +278,7 @@ function empty(retry: boolean) {
 	overflow: auto;
 	overscroll-behavior: contain;
 }
-:global(.music-full .m3-dialog__title) {
+:global(.m3-dialog.music-full .m3-dialog__title) {
 	font: var(--m3e-type-title-medium);
 	color: var(--on-surface-variant);
 }
