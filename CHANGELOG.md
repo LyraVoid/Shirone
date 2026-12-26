@@ -3,6 +3,28 @@
 Shirone release history, in Chinese and English. Version numbers follow `package.json`.
 Shirone 各版本的主要改动，中英双语。版本号以 `package.json` 为准。
 
+## 2.2.0 — 2026-12-27
+
+### 中文
+- 新增：显示设置面板重建为颜色、背景、布局三个标签页，支持连体分段控件、可键盘步进与双击重置的滑块、纹理强度与 0.5×–8× 图案尺寸调节，桌面端为弹出面板、移动端为底部抽屉
+- 新增：顶栏改为实色扁平应用栏与色调胶囊导航，菜单对齐标准 M3E 几何；桌面搜索悬停展开，移动抽屉支持折叠分组与资料插画
+- 新增：桌面与移动搜索共享加载、空、可重试错误和结果状态，支持 Escape 焦点返回、外部点击关闭与 Swup 清理
+- 新增：可选完整音乐播放器，支持同步歌词、队列控制、按需高清封面、本地音频元数据与内嵌封面提取、六种封面动效及侧栏歌词同步
+- 新增：沉浸式阅读与连续文章导航，文章目录与阅读控制优化，复制直链与系统分享
+- 改进：相册、动态、导航、番剧、归档、时间线、友链、技能、项目、设备与游戏页面布局，日历年度文章热力图，响应式封面融合，连体分页分段，图片加载优化与可重试兜底
+- 修复：Markdown 容器内的列表标记恢复显示，清理弃用的 DOM 事件与编辑命令用法
+- 测试：扩充浏览器、无障碍、离线兜底与单元测试覆盖
+
+### English
+- Added: rebuilt display settings with Colors, Background, and Layout tabs, connected segmented controls, keyboard-stepped sliders with double-click reset, texture intensity and 0.5×–8× pattern size controls, as a desktop popover and mobile bottom sheet
+- Added: solid flat top app bar with tonal pill navigation and standard M3E menu geometry, hover-expanding desktop search, and a mobile drawer with collapsible groups and profile artwork
+- Added: shared loading, empty, retryable error, and result states for desktop and mobile search, with Escape focus return, outside-click dismissal, and Swup cleanup
+- Added: optional full music player with synchronized lyrics, queue controls, on-demand high-resolution artwork, local audio metadata and embedded cover extraction, six cover effects, and sidebar lyric synchronization
+- Added: immersive reading with continuous article navigation, refined article TOC and reading controls, direct link copying, and native article sharing
+- Improved: album, moment, compass, anime, archive, timeline, friend, skill, project, device, and game layouts; yearly post heatmap in the calendar; responsive cover blending; connected pagination segments; image loading with retryable fallbacks
+- Fixed: list markers inside Markdown containers, and removed deprecated DOM event and editing command usage
+- Tests: expanded browser, accessibility, offline-fallback, and unit test coverage
+
 ## 2.0.6 — 2026-12-22
 
 ### 中文
