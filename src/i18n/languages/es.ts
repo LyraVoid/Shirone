@@ -21,6 +21,7 @@ export const es: Translation = {
 
 	[Key.moments]: "Momentos",
 	[Key.momentsNoResults]: "No hay momentos que coincidan con los filtros",
+	[Key.momentsLoadFailed]: "Error al cargar los momentos",
 	[Key.momentsBanner]: "Notas cortas — vida, trabajo y pequeñas alegrías.",
 	[Key.momentsCount]: "momento",
 	[Key.momentsCounts]: "momentos",

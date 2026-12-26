@@ -21,6 +21,7 @@ export const vi: Translation = {
 
 	[Key.moments]: "Khoảnh khắc",
 	[Key.momentsNoResults]: "Không có khoảnh khắc nào khớp bộ lọc",
+	[Key.momentsLoadFailed]: "Không thể tải khoảnh khắc",
 	[Key.momentsBanner]:
 		"Ghi chú ngắn — cuộc sống, công việc và những niềm vui nhỏ.",
 	[Key.momentsCount]: "khoảnh khắc",
