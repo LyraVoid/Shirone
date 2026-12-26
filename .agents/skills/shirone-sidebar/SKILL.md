@@ -21,6 +21,10 @@ description: Working on the Shirone mobile navigation drawer, sidebar widgets, F
 6. **FAB 契约**:`src/config/fabConfig.ts` 的 item 支持 `devices` 设备矩阵(SSR 阶段直接输出响应式类,CLS=0)与 `pages` 过滤;评论按钮在评论系统关闭时 0 DOM;FAB 不集成音乐播放器。
 7. **新增 widget**:遵循 `docs/common-components.md` 的新增 checklist,并阅读 `docs/sidebar-widgets.md` 的同类 widget 文档;可选 widget 关闭时遵循零额外负担(见 `shirone-feature` 技能)。
 
+## 文章目录与阅读模式
+
+修改悬浮目录或阅读工具栏前，读 `docs/fab-system.md` 的模态交互和阅读模式契约。用 `tests/site/fab-navigation.spec.ts` 验证焦点循环、背景隔离及切页清理；用 `tests/site/toc.spec.ts` 验证侧栏锚点跳转和当前项。
+
 ## 侧栏播放器
 
 按 `docs/sidebar-widgets.md` 第 8、9 节核对已有 `type: "music"` 条目的 `enable`、`slot`、`column` 和 `pages`，避免重复挂载。再检查 `src/config/musicConfig.ts` 的总开关和数据源，音源配置见 `shirone-config`，本地曲目见 `shirone-data`。
