@@ -144,8 +144,8 @@ const isHomeItemVisible = homeItem
 <style lang="stylus">
 .m3-floating-controls-container
 	position: fixed
-	right: var(--fab-inline-offset)
-	bottom: var(--fab-bottom)
+	right: calc(var(--fab-inline-offset) + env(safe-area-inset-right))
+	bottom: calc(var(--fab-bottom) + env(safe-area-inset-bottom))
 	z-index: 45
 	display: flex
 	flex-direction: column
@@ -161,7 +161,7 @@ const isHomeItemVisible = homeItem
 
 	&--start
 		right: auto
-		left: var(--fab-inline-offset)
+		left: calc(var(--fab-inline-offset) + env(safe-area-inset-left))
 
 @media (prefers-reduced-motion: reduce)
 	.m3-floating-controls-container

@@ -22,7 +22,7 @@ const wide = i18n(I18nKey.wideReading);
 	pages={["post"]} size={size} class={visible ? "" : "is-page-hidden"}>
 	<Icon icon="material-symbols:auto-stories-outline-rounded" class="text-xl" />
 </FloatingActionButton>
-<IconButton id="reading-width" icon="material-symbols:open-in-full-rounded" label={wide} title={wide} />
+<IconButton id="reading-width" icon="material-symbols:open-in-full-rounded" label={wide} title={wide} toggle />
 <IconButton id="reading-exit" icon="material-symbols:close-rounded" label={exit} title={exit} variant="filled" />
 
 <style is:inline>
@@ -36,33 +36,42 @@ const wide = i18n(I18nKey.wideReading);
 	}
 	body[data-reading="wide"] #main-grid { max-width: 64rem; }
 	body[data-reading] #floating-controls {
-		inset-inline: 0;
+		left: env(safe-area-inset-left);
+		right: env(safe-area-inset-right);
 		bottom: calc(var(--m3e-space-4) + env(safe-area-inset-bottom));
 		margin-inline: auto;
 		width: fit-content;
 		flex-direction: row;
 		align-items: center;
 		padding: var(--m3e-space-2);
+		gap: var(--m3e-space-1);
 		border-radius: var(--shape-corner-full);
 		background: var(--surface-container-high);
 		box-shadow: var(--m3e-elevation-3);
 		pointer-events: auto;
 	}
 	body[data-reading] #floating-controls > :has(> #fab-toc-btn) { display: flex; position: static; }
-	body[data-reading]:has(astro-dev-toolbar) #floating-controls { bottom: 5rem; }
+	body[data-reading]:has(astro-dev-toolbar) #floating-controls { bottom: calc(5rem + env(safe-area-inset-bottom)); }
 	body[data-reading] #fab-toc-btn { display: flex; }
-	body[data-reading] #fab-toc-btn button {
-		width: var(--m3e-space-10);
-		height: var(--m3e-space-10);
+	body[data-reading] :is(#fab-toc-btn button, #reading-width, #reading-exit) {
+		width: calc(var(--m3e-space-10) + var(--m3e-space-2));
+		height: calc(var(--m3e-space-10) + var(--m3e-space-2));
 		border-radius: var(--shape-corner-full);
 		box-shadow: none;
 	}
-	body[data-reading] :is(#reading-width, #reading-exit) { width: var(--m3e-space-10); height: var(--m3e-space-10); }
-	body[data-reading] #floating-toc-panel { max-height: min(60dvh, 28rem); right: 50%; translate: 50% 0; transform-origin: bottom center; }
-	body[data-reading="wide"] #reading-width {
+	body[data-reading] #fab-toc-btn button {
+		background: transparent;
+		color: var(--on-surface);
+		--m3e-state-color: var(--on-surface);
+	}
+	body[data-reading] #fab-toc-btn button[aria-expanded="true"],
+	body[data-reading] #reading-width[aria-pressed="true"] {
 		background: var(--secondary-container);
 		color: var(--on-secondary-container);
 		border-radius: var(--shape-corner-m);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		body[data-reading] #floating-controls button { transition: none; }
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		body[data-reading] #floating-controls {

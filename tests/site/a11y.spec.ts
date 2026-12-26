@@ -127,6 +127,18 @@ for (const mode of modes) {
 			});
 		}
 
+		test("手机悬浮目录（展开）", async ({ page }) => {
+			await page.setViewportSize({ width: 390, height: 844 });
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await openSitePage(page, "/posts/guide/", mode.theme);
+			await page.locator("#fab-toc-btn button").click();
+			await expect(page.locator("#floating-toc-close-btn")).toBeFocused();
+			const results = await new AxeBuilder({ page })
+				.include("#floating-toc-panel")
+				.analyze();
+			expect(results.violations).toEqual([]);
+		});
+
 		test("手机搜索展开（空闲与结果状态）", async ({ page }) => {
 			await page.setViewportSize({ width: 390, height: 844 });
 			await openSitePage(page, "/", mode.theme);
