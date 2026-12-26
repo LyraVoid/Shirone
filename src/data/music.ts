@@ -14,6 +14,8 @@ import type { MusicTrackInput } from "@/types/musicConfig";
  * - artist: 艺术家（可选）
  * - album: 专辑名称（可选，仅保存在曲目数据中）
  * - cover: 封面图地址（可选；推荐相对 /src，亦支持 /public 或绝对 URL）
+ * - coverHD: 完整播放器专用高清图（可选，路径规则同 cover）。未填时沿用普通封面或内嵌缩略图。
+ *   推荐使用相对 src 的高清原图，构建时自动生成不同尺寸；public 和外链按原地址加载。
  * - source: 音频文件地址（相对 /public 或绝对 URL）
  * - duration: 曲目时长（秒，可选）
  * - lyrics: 歌词正文或 .lrc 路径（可选）。开启 showLyrics 后，未填写时优先查找音频旁同名 .lrc，
@@ -27,6 +29,7 @@ import type { MusicTrackInput } from "@/types/musicConfig";
  *    {
  *      id: "demo", title: "示例曲目", artist: "艺术家", album: "专辑",
  *      source: "/music/demo.mp3", cover: "/music/demo.webp", duration: 180,
+ *      coverHD: "/music/demo-hd.webp",
  *      lyrics: "/music/demo.lrc", translation: "/music/demo.zh.lrc",
  *    }
  */

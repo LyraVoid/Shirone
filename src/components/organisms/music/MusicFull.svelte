@@ -21,7 +21,7 @@ let {
 	error,
 }: {
 	open: boolean;
-	artwork: Snippet<[boolean]>;
+	artwork: Snippet<[Snippet?]>;
 	transport: Snippet<[boolean, boolean, () => void]>;
 	queue: Snippet;
 	words: Snippet<[boolean, (retry: boolean) => void]>;
@@ -96,6 +96,59 @@ $effect(() => {
 	});
 });
 
+async function onlineCover(source: string, signal: AbortSignal) {
+	let url = new URL(source);
+	if (url.hostname === "api.injahow.cn") {
+		if (
+			url.searchParams.get("type") !== "pic" ||
+			url.searchParams.get("server") !== "netease"
+		)
+			return;
+		const response = await fetch(url, { method: "HEAD", signal });
+		if (!response.ok) return;
+		url = new URL(response.url);
+	}
+	if (
+		url.protocol !== "https:" ||
+		!/^p\d+\.music\.126\.net$/.test(url.hostname)
+	)
+		return;
+	const size = url.searchParams.get("param")?.match(/^(\d+)y\d+$/);
+	if (!size) return;
+	const widths = [480, 768, 1080].filter((width) => width > Number(size[1]));
+	if (!widths.length) return;
+	const srcset = widths.map((width) => {
+		url.searchParams.set("param", `${width}y${width}`);
+		return `${url.href} ${width}w`;
+	});
+	return { coverHD: url.href, coverHDSrcset: srcset.join(", ") };
+}
+
+function loadCover(node: HTMLImageElement) {
+	const controller = new AbortController();
+	const { signal } = controller;
+	async function load() {
+		const image = track?.coverHD
+			? track
+			: track?.metingCover && track.cover
+				? await onlineCover(track.cover, signal)
+				: undefined;
+		if (signal.aborted || !image?.coverHD) return;
+		if (image.coverHDSrcset) node.srcset = image.coverHDSrcset;
+		node.src = image.coverHD;
+		await node.decode();
+		if (!signal.aborted) node.classList.add("ready");
+	}
+	void load().catch(() => (node.hidden = true));
+	return {
+		destroy() {
+			controller.abort();
+			node.removeAttribute("srcset");
+			node.removeAttribute("src");
+		},
+	};
+}
+
 function animateCover(node: HTMLElement) {
 	let animation: Animation | undefined;
 	const frame = requestAnimationFrame(() => {
@@ -141,6 +194,14 @@ function empty(retry: boolean) {
 }
 </script>
 
+{#snippet highResolution()}
+	{#if track?.coverHD || track?.metingCover}
+		{#key trackId}
+			<img class="hd" alt="" sizes="(max-width: 46rem) min(84vw, 22rem), min(36dvh, 20rem)" use:loadCover />
+		{/key}
+	{/if}
+{/snippet}
+
 <Dialog bind:open title={labels.playerTitle} class="music-full">
 	<div class="stage" class:compact bind:this={stage}>
 		{#if track?.cover}
@@ -152,7 +213,7 @@ function empty(retry: boolean) {
 					<div class="verses">{@render words(open,empty)}</div>
 				{:else}
 					<div class="art" use:animateCover>
-						{@render artwork(true)}
+						{@render artwork(highResolution)}
 						{#if mobile && available}<button class="to-lyrics" type="button" aria-label={labels.lyricsTitle} onclick={()=>showWords=true}></button>{/if}
 					</div>
 				{/if}
@@ -289,6 +350,16 @@ function empty(retry: boolean) {
 .art :global(.music-player__cover > svg) {
 	width: 40%;
 	height: 40%;
+}
+.hd {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard);
+}
+.hd:global(.ready) {
+	opacity: 1;
 }
 .to-lyrics {
 	position: absolute;

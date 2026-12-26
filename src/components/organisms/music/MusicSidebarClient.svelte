@@ -4,7 +4,7 @@ import IconButton from "@components/atoms/action/IconButton.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
 import ProgressIndicator from "@components/atoms/feedback/ProgressIndicator.svelte";
 import Tooltip from "@components/atoms/overlay/Tooltip.svelte";
-import { onMount } from "svelte";
+import { onMount, type Snippet } from "svelte";
 import type { ResolvedMusicOptions } from "@/config/musicConfig";
 import type {
 	MusicErrorCode,
@@ -319,7 +319,7 @@ function setVolume(event: Event): void {
 					{/if}
 				</clipPath>
 			</svg>
-			{@render artwork(false)}
+			{@render artwork()}
 			<div class="music-player__metadata">
 				<strong title={currentTitle}>{currentTitle}</strong>
 				<span title={currentArtist}>{currentArtist}</span>
@@ -350,22 +350,23 @@ function setVolume(event: Event): void {
 	<p class="sr-only" aria-live="polite" aria-atomic="true">{liveMessage}</p>
 </div>
 
-{#snippet artwork(large: boolean)}
+{#snippet artwork(overlay?: Snippet)}
 	<div class="music-player__cover" style:clip-path={`url(#${clipId})`}>
 		{#if snapshot.currentTrack?.cover}
 			<img
 				src={snapshot.currentTrack.cover}
 				srcset={snapshot.currentTrack.coverSrcset}
-				sizes={large ? "320px" : snapshot.currentTrack.coverSizes}
+				sizes={snapshot.currentTrack.coverSizes}
 				width={snapshot.currentTrack.coverWidth}
 				height={snapshot.currentTrack.coverHeight}
 				alt=""
-				loading={large ? "eager" : "lazy"}
+				loading={overlay ? "eager" : "lazy"}
 				decoding="async"
 			/>
 		{:else}
 			<Icon icon="material-symbols:music-note-rounded" aria-hidden="true" />
 		{/if}
+		{@render overlay?.()}
 	</div>
 {/snippet}
 

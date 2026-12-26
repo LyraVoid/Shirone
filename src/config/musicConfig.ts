@@ -96,6 +96,8 @@ export const musicConfig: MusicConfig = withUserConfig("music", {
 	// 		title: "示例曲目",
 	// 		artist: "艺术家",
 	// 		cover: "/assets/music/cover/example.webp",
+	// 		// 可选：仅打开完整播放器显示封面时加载。省略时继续使用上面的普通封面。
+	// 		coverHD: "/assets/music/cover/example-hd.webp",
 	// 		source: "/assets/music/url/example.mp3",
 	// 		duration: 240,
 	// 		lyrics: "/music/demo.lrc",

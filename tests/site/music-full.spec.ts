@@ -141,3 +141,91 @@ for (const width of [1280, 390]) {
 		}
 	});
 }
+
+test("高清封面只加载当前曲目，失败或未配置时保留普通图", async ({ page }) => {
+	const cover = "/assets/music/cover/cl.webp";
+	const tracks = [
+		"/hd/one.webp",
+		"/hd/error.webp",
+		undefined,
+		"/hd/slow.webp",
+	].map((coverHD, i) => ({
+		...defaultTestOptions.playlist[0],
+		id: `hd-${i}`,
+		cover,
+		coverHD,
+	}));
+	const requests: string[] = [];
+	const { promise, resolve } = Promise.withResolvers<void>();
+	await page.route("**/hd/*.webp", async (route) => {
+		const path = new URL(route.request().url()).pathname;
+		requests.push(path);
+		if (path.includes("slow")) await promise;
+		if (path.includes("error")) return route.fulfill({ status: 404 });
+		await route.fulfill({ path: "public/assets/music/cover/xryx.webp" });
+	});
+	await mountMusicClient(
+		page,
+		{ ...defaultTestOptions, playlist: tracks },
+		true,
+	);
+	const sidebar = page.locator("[data-music-player]");
+	await sidebar.locator(".music-player__playlist-toggle").click();
+	await sidebar.locator("ol button").nth(2).click();
+	expect(requests).toEqual([]);
+	await page.locator(".music-expand").click();
+	const player = page.locator("dialog.music-full");
+	const items = player.locator("ol button");
+	const hd = player.locator(".hd");
+	await expect(player.locator(".art img")).toHaveCount(1);
+	await items.nth(0).click();
+	await expect(hd).toHaveCSS("opacity", "1");
+	await expect(player.locator(".wash")).toHaveAttribute("src", cover);
+	expect(requests).toEqual(["/hd/one.webp"]);
+	await items.nth(1).click();
+	await expect(hd).toHaveAttribute("hidden", "");
+	await expect(player.locator(".art img").first()).toHaveAttribute(
+		"src",
+		cover,
+	);
+	await items.nth(3).click();
+	await expect.poll(() => requests.length).toBe(3);
+	await items.nth(2).click();
+	resolve();
+	await expect(hd).toHaveCount(0);
+	await page.keyboard.press("Escape");
+	await expect(player).toHaveCount(0);
+	await sidebar.locator("ol button").nth(1).click();
+	expect(requests).toEqual(["/hd/one.webp", "/hd/error.webp", "/hd/slow.webp"]);
+});
+
+test("在线缩略图仅在展开后切换高清尺寸", async ({ page }) => {
+	const pic = "https://p3.music.126.net/test.jpg?param=90y90";
+	const requests: string[] = [];
+	await page.route("**/meting/**", (route) =>
+		route.fulfill({
+			json: [{ name: "Online", url: "https://example.org/song.mp3", pic }],
+		}),
+	);
+	await page.route("https://p3.music.126.net/**", (route) => {
+		requests.push(route.request().url());
+		return route.fulfill({ path: "public/assets/music/cover/cl.webp" });
+	});
+	await mountMusicClient(
+		page,
+		{ ...defaultTestOptions, provider: "mixed", meting: { id: "123" } },
+		true,
+	);
+	await page.locator(".music-player__playlist-toggle").click();
+	await page
+		.locator("ol .music-player__playlist-item")
+		.filter({ hasText: "Online" })
+		.click();
+	await expect.poll(() => requests.length).toBeGreaterThan(0);
+	expect(requests.every((url) => url === pic)).toBe(true);
+	await page.locator(".music-expand").click();
+	await expect(page.locator("dialog.music-full .hd")).toHaveCSS("opacity", "1");
+	expect(requests.filter((url) => url !== pic)).toEqual([
+		pic.replace("90y90", "480y480"),
+	]);
+});

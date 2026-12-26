@@ -6,7 +6,7 @@ import WidgetLayout from "@components/molecules/WidgetLayout.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { resolveImageAsset } from "@utils/asset-utils";
-import { musicTrackId } from "@utils/music/track-input";
+import { musicTrackId, normalizeMediaSource } from "@utils/music/track-input";
 import { getShellStylesheetHref } from "@utils/shell-stylesheets";
 import { musicConfig, resolveMusicOptions } from "@/config/musicConfig";
 import { musicTracks } from "@/data/music";
@@ -75,17 +75,34 @@ const optimizedOptions = options
 								translation: input?.translation,
 							};
 					}
+					const hd = fullPlayer && input?.coverHD?.trim();
+					if (hd) {
+						const asset = await resolveImageAsset(hd);
+						if (typeof asset === "string") {
+							const url = normalizeMediaSource(asset);
+							if (url && url !== track.cover)
+								track = { ...track, coverHD: url };
+						} else {
+							const width = Math.min(1080, asset.width);
+							const image = await getImage({
+								src: asset,
+								width,
+								format: "webp",
+								quality: 85,
+								widths: [...[480, 768].filter((size) => size < width), width],
+							});
+							track = {
+								...track,
+								coverHD: image.src,
+								coverHDSrcset: image.srcSet.attribute,
+							};
+						}
+					}
 					const configuredCover = input?.cover ?? original.cover;
 					if (!configuredCover) return track;
 					const asset = await resolveImageAsset(configuredCover);
 					if (typeof asset === "string") return track;
-					const widths = [
-						64,
-						128,
-						...(fullPlayer ? [Math.min(640, asset.width)] : []),
-					].filter(
-						(width, i, all) => width <= asset.width && all.indexOf(width) === i,
-					);
+					const widths = [64, 128].filter((width) => width <= asset.width);
 					if (!widths.length) widths.push(asset.width);
 					const candidates = await Promise.all(
 						widths.map(async (width) => ({

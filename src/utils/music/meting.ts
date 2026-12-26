@@ -89,6 +89,11 @@ export function parseMetingSong(
 		source,
 		artist,
 		cover,
+		...(server === "netease" &&
+			cover &&
+			/^https:\/\/(?:api\.injahow\.cn\/meting\/\?|p\d+\.music\.126\.net\/)/.test(
+				cover,
+			) && { metingCover: true }),
 		...(lyrics && { lyrics }),
 		duration,
 	});

@@ -29,6 +29,10 @@ export interface TrackDescriptor {
 	readonly translation?: string;
 	readonly source: string;
 	readonly cover?: string;
+	/** 完整播放器专用高清封面；本地曲目省略时沿用普通封面。 */
+	readonly coverHD?: string;
+	readonly coverHDSrcset?: string;
+	readonly metingCover?: boolean;
 	/** 构建期生成的封面候选；远程 Meting 曲目保持为空。 */
 	readonly coverSrcset?: string;
 	readonly coverSizes?: string;
