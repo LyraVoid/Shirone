@@ -7,15 +7,14 @@
  *   与设备页的瀑布流打包刻意区分；
  * - 卡片为横屏封面主视觉的 GameCard。
  */
-import Chips from "@components/atoms/action/Chips.svelte";
 import Card from "@components/atoms/display/Card.svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
 import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
-import TextField from "@components/atoms/input/TextField.svelte";
+import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
 import GameCard from "@components/molecules/GameCard.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
 import { onMount } from "svelte";
 import type { GameCategory, GameItem } from "@/types/gamesConfig";
 
@@ -114,7 +113,7 @@ onMount(() => {
 });
 </script>
 
-<Card color="var(--card-bg)" radius="l" class="games-section px-8 py-6">
+<Card color="var(--card-bg)" radius="l" class="games-section px-3 py-4 sm:px-8 sm:py-6">
 	<PageHeader
 		icon="material-symbols:sports-esports-outline-rounded"
 		{title}
@@ -122,49 +121,14 @@ onMount(() => {
 	/>
 
 	{#if enabledItems.length > 0}
-		<div class="games-section__tools">
-			<div class="games-section__search-row">
-				<div class="games-section__search">
-					<TextField
-						type="search"
-						bind:value={query}
-						placeholder={i18n(I18nKey.gamesSearchPlaceholder)}
-						label={i18n(I18nKey.search)}
-						hideLabel
-						variant="outlined"
-						class="!rounded-(--shape-corner-l)"
-					>
-						<Icon slot="leading" icon="material-symbols:search-rounded" aria-hidden="true" />
-					</TextField>
-					{#if query}
-						<button
-							type="button"
-							class="games-section__search-clear"
-							aria-label={i18n(I18nKey.clear)}
-							onclick={() => (query = "")}
-						>
-							<Icon icon="material-symbols:close-rounded" aria-hidden="true" />
-						</button>
-					{/if}
-				</div>
-			</div>
-
-			<div class="games-section__filter-row">
-				<div class="games-section__chips" aria-label={i18n(I18nKey.gamesCategoryLabel)}>
-					<Chips
-						items={categoryChipItems}
-						variant="filter"
-						bind:value={selectedCategory}
-						onchange={onFilterChange}
-					/>
-				</div>
-				{#if filteredItems.length > 0}
-					<p class="games-section__count" aria-live="polite">
-						{filteredItems.length} {i18n(I18nKey.gamesCounts)}
-					</p>
-				{/if}
-			</div>
-		</div>
+		<CollectionFilters
+			bind:query
+			bind:category={selectedCategory}
+			items={categoryChipItems}
+			label={i18n(I18nKey.gamesCategoryLabel)}
+			count={filteredItems.length ? `${filteredItems.length} ${i18n(I18nKey.gamesCounts)}` : ""}
+			onchange={onFilterChange}
+		/>
 	{/if}
 
 	{#if phase !== "idle"}
@@ -195,77 +159,6 @@ onMount(() => {
 @import "../../styles/breakpoints.styl"
 
 .games-section
-	display: block
-
-	@media (max-width: bp-sm - 1px)
-		padding: 1rem 0.75rem
-
-	&__tools
-		display: flex
-		flex-direction: column
-		gap: 0.75rem
-		padding-bottom: 1.25rem
-		border-bottom: 1px solid var(--outline-variant)
-
-	&__search-row
-		display: flex
-		align-items: center
-		width: 100%
-
-	&__search
-		position: relative
-		width: 100%
-		max-width: 32rem
-
-		:global(.m3-text-field)
-			width: 100%
-
-	&__search-clear
-		position: absolute
-		right: 0.5rem
-		top: 50%
-		transform: translateY(-50%)
-		display: inline-flex
-		flex-shrink: 0
-		align-items: center
-		justify-content: center
-		width: 1.75rem
-		height: 1.75rem
-		padding: 0.25rem
-		border: none
-		background: none
-		color: var(--on-surface-variant)
-		cursor: pointer
-		border-radius: var(--shape-corner-full)
-		> :global(svg)
-			width: 1.25rem
-			height: 1.25rem
-		&:hover
-			background: unquote("color-mix(in oklab, var(--on-surface-variant) 8%, transparent)")
-
-	&__filter-row
-		display: flex
-		flex-wrap: wrap
-		align-items: center
-		gap: 0.75rem
-		width: 100%
-
-	&__chips
-		flex: 1
-		min-width: 0
-		max-width: 100%
-		overflow-x: auto
-		scrollbar-width: none
-		&::-webkit-scrollbar
-			display: none
-
-	&__count
-		margin: 0
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-small)
-		white-space: nowrap
-
-	/* 筛选过渡：大号 contained LoadingIndicator（out = 淡出退场） */
 	&__loading
 		display: flex
 		align-items: center
@@ -297,11 +190,11 @@ onMount(() => {
 		display: grid
 		grid-template-columns: minmax(0, 1fr)
 		gap: var(--m3e-space-4)
-		margin-top: 1.25rem
+		margin-top: var(--m3e-space-5)
 		align-items: stretch
 
 		@media (min-width: bp-md)
-			grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr))
+			grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr))
 
 /* 指示器退场：淡出 + 轻微收拢（reduced-motion 由全局规则压至终态） */
 @keyframes games-loading-out

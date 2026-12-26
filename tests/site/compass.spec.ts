@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * 站点罗盘页功能锁定（pages/compass.astro -> organisms/CompassSection -> molecules/CompassTile，client:only）。
+ * 站点罗盘页功能锁定（pages/compass.astro -> organisms/CompassSection -> molecules/CompassTile，client:visible）。
  * 筛选与站内 friends/moments/anime 同一交互语言：
  * 分组 filter chips 单选（再点取消恢复全部）切换时走站内同款 LoadingIndicator 三段过渡
  * （loading → 淡出 → stagger 揭幕）；搜索即时过滤（每键收放，不闪加载器，与 MomentSection 分工一致），
@@ -132,6 +132,21 @@ test.describe("站点罗盘页", () => {
 		);
 	});
 
+	test("窄屏保持双列，站点链接覆盖整张卡片", async ({ page }) => {
+		await page.setViewportSize({ width: 360, height: 800 });
+		const grid = page.locator(".compass-shelf__grid").first();
+		const layout = await grid.evaluate((el) => ({
+			columns: getComputedStyle(el).gridTemplateColumns.split(" ").length,
+			fits: el.scrollWidth <= el.clientWidth,
+			fullLinks: [...el.querySelectorAll("a")].every(
+				(link) =>
+					link.offsetWidth === link.parentElement?.offsetWidth &&
+					link.offsetHeight === link.parentElement?.offsetHeight,
+			),
+		}));
+		expect(layout).toEqual({ columns: 2, fits: true, fullLinks: true });
+	});
+
 	test("搜索过滤（label / 域名命中，?q= 同步，清空恢复）", async ({ page }) => {
 		// 站内顶栏搜索框同名 placeholder，限定罗盘页内搜索框
 		const search = page.locator(
@@ -143,7 +158,11 @@ test.describe("站点罗盘页", () => {
 		await expect(page.locator(".compass-tile")).toHaveCount(1);
 		await expect(page.locator(".compass-tile__label")).toHaveText("GitHub");
 		// 清空恢复全部 + URL 参数移除
-		await search.fill("");
+		await page
+			.locator(".compass-section__search")
+			.getByRole("button", { name: "Clear" })
+			.click();
+		await expect(search).toHaveValue("");
 		await expect(page.locator(".compass-tile")).toHaveCount(ENTRY_COUNT);
 		await expect(page).not.toHaveURL(/q=/);
 		// note 命中（Regex testing & debugging → Regex101）

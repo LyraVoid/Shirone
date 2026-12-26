@@ -21,7 +21,7 @@ const { mode, cover, cardWidth } = postListConfig.layout;
         class:list={[
             "transition m3e-post-list mb-4",
             `m3e-post-list--${mode}`,
-            { "m3e-post-list--cover-left": mode === "list" && cover === "left" },
+            { "m3e-post-list--cover-left": cover === "left" },
         ]}
         data-layout-mode={mode}
         style={`--post-card-min: ${POST_CARD_MIN_WIDTH[cardWidth]};`}
@@ -98,7 +98,8 @@ activate-post-grid()
 (function () {
 	var el = document.getElementById("post-list");
 	if (!el) return;
-	var m = localStorage.getItem("post-list-mode");
+	let m;
+	try { m = localStorage.getItem("post-list-mode"); } catch { return; }
 	if (m !== "list" && m !== "grid") return;
 	if (m !== el.getAttribute("data-layout-mode")) {
 		el.classList.remove("m3e-post-list--list", "m3e-post-list--grid");
@@ -120,15 +121,4 @@ activate-post-grid()
 		heights[shortest] += h;
 	}
 })();
-</script>
-
-<script>
-	// 首载挂接瀑布流（打包 + ResizeObserver）；字体加载后卡片高度可能微调，重排一次。
-	// swup 导航由 Layout 的 content:replace 钩子调用 applyStoredLayoutMode 兜底。
-	import { packMasonry, setupMasonry } from "@utils/masonry";
-	const container = document.getElementById("post-list");
-	if (container) {
-		setupMasonry(container);
-		document.fonts?.ready.then(() => packMasonry(container));
-	}
 </script>

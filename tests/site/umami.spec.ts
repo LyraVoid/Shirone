@@ -98,6 +98,21 @@ test.describe("Umami analytics", () => {
 		});
 	});
 
+	test("tracking credentials do not require public statistics", () => {
+		expect(
+			resolveUmamiOptions({
+				enable: true,
+				shareUrl: "",
+				websiteId: "site-id",
+				scriptUrl: "https://example.test/script.js",
+			}),
+		).toEqual({
+			shareUrl: undefined,
+			websiteId: "site-id",
+			scriptUrl: "https://example.test/script.js",
+		});
+	});
+
 	test("disabled mode has no analytics DOM, runtime, or requests", async ({
 		page,
 	}) => {

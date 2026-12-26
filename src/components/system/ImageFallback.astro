@@ -1,0 +1,149 @@
+---
+import Button from "@components/atoms/action/Button.svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+---
+
+<template id="image-fallback">
+	<span class="image-fallback">
+		<span class="image-fallback__icon" aria-hidden="true">
+			<Icon icon="material-symbols:broken-image-outline-rounded" />
+		</span>
+		<span role="status">{i18n(I18nKey.imageFailed)}</span>
+		<Button variant="tonal" size="small" radius="full" icon="material-symbols:refresh-rounded" label={i18n(I18nKey.retry)} />
+	</span>
+</template>
+
+<script>
+	const template = document.querySelector<HTMLTemplateElement>("#image-fallback")!;
+	const frameSelector = ".m3-blog-postcard__cover, #post-cover, .album-gallery__item, .moment-card__tile, .moment-viewer__stage-btn, .moment-viewer__thumb, .image-grid__link";
+	const failures = new WeakMap<HTMLImageElement, HTMLElement>();
+
+	function showFailure(image: HTMLImageElement | null, frame: HTMLElement) {
+		const fallback = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+		const retry = fallback.querySelector("button")!;
+		if (!image || frame.closest("a, button")) {
+			retry.remove();
+		} else {
+			retry.addEventListener("click", () => {
+				retry.disabled = true;
+				image.src = image.src;
+			});
+		}
+		if (image) {
+			failures.set(image, fallback);
+			image.dataset.imageFailed = "";
+			if (image.alt && !frame.closest("a, button")) {
+				fallback.title = image.alt;
+				fallback.querySelector("[role=status]")?.append(` · ${image.alt}`);
+			}
+		}
+		frame.append(fallback);
+	}
+
+	function update(image: HTMLImageElement) {
+		const fallback = failures.get(image);
+		if (image.naturalWidth) {
+			if (!fallback) return;
+			const frame = fallback.parentElement;
+			fallback.remove();
+			if (frame?.classList.contains("image-failed-inline")) frame.replaceWith(...frame.childNodes);
+			delete image.dataset.imageFailed;
+			failures.delete(image);
+			return;
+		}
+		if (fallback) {
+			const retry = fallback.querySelector("button");
+			if (retry) retry.disabled = false;
+			return;
+		}
+		let frame = image.closest<HTMLElement>(frameSelector);
+		if (!frame) {
+			if (!image.closest(".custom-md") || image.closest(".expressive-code, .markdown-mermaid")) return;
+			const media = image.closest("picture") ?? image;
+			frame = document.createElement("span");
+			frame.className = "image-failed-inline";
+			frame.style.width = image.style.width || (image.width ? `${image.width}px` : "100%");
+			if (image.hasAttribute("height") && image.hasAttribute("width")) {
+				frame.style.aspectRatio = `${image.getAttribute("width")} / ${image.getAttribute("height")}`;
+			}
+			media.replaceWith(frame);
+			frame.append(media);
+		}
+		showFailure(image, frame);
+	}
+
+	document.addEventListener("error", event => {
+		if (event.target instanceof HTMLImageElement) update(event.target);
+	}, true);
+	document.addEventListener("load", event => {
+		if (event.target instanceof HTMLImageElement && failures.has(event.target)) update(event.target);
+	}, true);
+	function syncImages() {
+		for (const image of document.querySelectorAll<HTMLImageElement>("#swup-container img")) {
+			if (image.complete && !image.naturalWidth && image.hasAttribute("src")) update(image);
+		}
+		const missing = document.querySelector<HTMLElement>("#post-cover [data-missing-image]");
+		if (missing?.parentElement) {
+			showFailure(null, missing.parentElement);
+			missing.remove();
+		}
+	}
+	syncImages();
+	document.addEventListener("swup:page:view", syncImages);
+</script>
+
+<style>
+	:global(.image-failed-inline) {
+		position: relative;
+		display: inline-block;
+		vertical-align: middle;
+		min-height: 9rem;
+		max-width: 100%;
+	}
+	:global(.image-failed-inline > :is(img, picture)) { position: absolute; inset: 0; }
+	:global(.image-grid__link:has(.image-fallback)) { position: relative; }
+	:global(img[data-image-failed]) { visibility: hidden; }
+	.image-fallback {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--m3e-space-2);
+		container-type: size;
+		overflow: hidden;
+		border-radius: inherit;
+		background: var(--surface-container);
+		color: var(--on-surface-variant);
+		font: var(--m3e-type-label-large);
+		text-align: center;
+	}
+	:global(.image-failed-inline) .image-fallback { border-radius: var(--shape-corner-m); }
+	.image-fallback > [role="status"] {
+		max-width: 90%;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.image-fallback__icon {
+		display: grid;
+		place-items: center;
+		width: var(--m3e-space-10);
+		aspect-ratio: 1;
+		border-radius: var(--shape-corner-l);
+		font-size: 1.5rem;
+		background: var(--secondary-container);
+		color: var(--on-secondary-container);
+	}
+	@container (height < 8rem) or (width < 9rem) {
+		.image-fallback > [role="status"] { display: none; }
+	}
+	@container (height < 6rem) or (width < 6rem) {
+		.image-fallback__icon:has(~ button) { display: none; }
+		.image-fallback__icon { width: var(--m3e-space-8); font-size: 1.125rem; }
+	}
+</style>

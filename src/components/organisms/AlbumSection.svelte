@@ -78,7 +78,7 @@ onMount(() => {
 });
 </script>
 
-<Card color="var(--card-bg)" radius="l" class="album-section px-8 py-6">
+<Card color="var(--card-bg)" radius="l" class="album-section px-3 py-4 sm:px-8 sm:py-6">
 	<PageHeader
 		icon="material-symbols:photo-library-outline-rounded"
 		{title}
@@ -102,7 +102,7 @@ onMount(() => {
 				{#if query}
 					<button
 						type="button"
-						class="album-section__clear"
+						class="album-section__clear m3-state-layer"
 						aria-label={i18n(I18nKey.clear)}
 						onclick={() => (query = "")}
 					>
@@ -143,12 +143,17 @@ onMount(() => {
 .album-section
 	display: block
 	&__tools
-		display: grid
-		gap: 0.875rem
-		padding-bottom: 1.5rem
+		display: flex
+		align-items: center
+		justify-content: space-between
+		flex-wrap: wrap
+		gap: var(--m3e-space-3)
+		padding-bottom: var(--m3e-space-5)
 		border-bottom: 1px solid var(--outline-variant)
 	&__search
 		position: relative
+		flex: 1 1 14rem
+		min-width: 0
 		width: 100%
 		max-width: 32rem
 		:global(.m3-text-field)
@@ -178,13 +183,14 @@ onMount(() => {
 	&__grid
 		display: grid
 		grid-template-columns: repeat(1, minmax(0, 1fr))
-		gap: 1rem
-		padding-top: 1.5rem
+		gap: var(--m3e-space-4)
+		padding-top: var(--m3e-space-5)
 		@media (min-width: 40rem)
 			grid-template-columns: repeat(2, minmax(0, 1fr))
 		@media (min-width: 75rem)
 			grid-template-columns: repeat(3, minmax(0, 1fr))
 	&__item
+		display: grid
 		min-width: 0
 		animation: album-card-in var(--m3e-duration-long) var(--m3e-easing-emphasized-decelerate) both
 		animation-delay: var(--album-delay)

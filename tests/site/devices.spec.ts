@@ -15,7 +15,7 @@ test.describe("设备展示页", () => {
 			"devices",
 		);
 		await expect(page.locator(".page-header__title")).toHaveText("My Devices");
-		await expect(page.locator(".devices-section__count")).toHaveText(
+		await expect(page.locator(".collection-filters__count")).toHaveText(
 			"5 devices",
 		);
 
@@ -25,10 +25,14 @@ test.describe("设备展示页", () => {
 		await expect(macbook.locator('[data-status="active"]')).toContainText(
 			"Active",
 		);
-		await expect(macbook.locator(".device-card__specs")).toContainText(
-			"M3 Max / 64GB / 2TB",
-		);
+		const specs = macbook.locator(".device-card__footer .device-card__specs");
+		await expect(specs).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+		await expect(specs).toContainText("M3 Max / 64GB / 2TB");
 		await expect(macbook).toHaveClass(/device-card--featured/);
+		await expect(
+			macbook.locator('.collection-card__subtitle [data-status="active"]'),
+		).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+		await expect(macbook.locator(".device-card__featured svg")).toBeVisible();
 		await expect(
 			macbook.getByRole("link", { name: "View details" }),
 		).toHaveAttribute("href", "https://www.apple.com/macbook-pro/");
@@ -65,7 +69,7 @@ test.describe("设备展示页", () => {
 			page.locator(".devices-section__loading .m3-loading--contained"),
 		).toBeVisible();
 		await expect(page.locator(".device-card")).toHaveCount(2);
-		await expect(page.locator(".devices-section__count")).toHaveText(
+		await expect(page.locator(".collection-filters__count")).toHaveText(
 			"2 devices",
 		);
 		await expect(page.locator('[data-device="iphone-16-pro"]')).toBeVisible();
@@ -81,7 +85,7 @@ test.describe("设备展示页", () => {
 	});
 
 	test("搜索无结果时展示空状态反馈", async ({ page }) => {
-		const searchInput = page.locator(".devices-section__search input");
+		const searchInput = page.locator(".collection-filters__search input");
 		await searchInput.fill("Unknown9999");
 		await expect(page.locator(".device-card")).toHaveCount(0);
 		await expect(page.locator(".devices-section__empty")).toContainText(
@@ -90,7 +94,7 @@ test.describe("设备展示页", () => {
 	});
 
 	test("实时搜索过滤与清除（URL ?q= 同步）", async ({ page }) => {
-		const searchInput = page.locator(".devices-section__search input");
+		const searchInput = page.locator(".collection-filters__search input");
 		await expect(searchInput).toBeVisible();
 		await searchInput.fill("MacBook");
 		await expect(page.locator(".device-card")).toHaveCount(1);
@@ -98,7 +102,7 @@ test.describe("设备展示页", () => {
 		await expect(page).toHaveURL(/[?&]q=MacBook/);
 
 		// 清除搜索恢复全部
-		const clearBtn = page.locator(".devices-section__search-clear");
+		const clearBtn = page.locator(".collection-filters__search button");
 		await clearBtn.click();
 		await expect(page.locator(".device-card")).toHaveCount(DEVICE_COUNT);
 		await expect(page).not.toHaveURL(/q=/);

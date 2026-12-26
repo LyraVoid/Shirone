@@ -233,6 +233,8 @@ $effect(() => {
 	padding: 0.5rem 0.25rem
 	border-radius: var(--shape-corner-l)
 	box-shadow: var(--m3e-elevation-2)
+	--menu-first-corner: var(--shape-corner-m)
+	--menu-last-corner: var(--shape-corner-m)
 
 .context-menu-layer :global(.context-menu .m3-menu-item)
 	min-height: 3rem

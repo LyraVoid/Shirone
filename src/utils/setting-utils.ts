@@ -7,6 +7,9 @@ import {
 	TEXTURE_OPACITY_KEY,
 	TEXTURE_PRESET_KEY,
 	TEXTURE_PRESETS,
+	TEXTURE_SCALE_KEY,
+	TEXTURE_SCALE_MAX,
+	TEXTURE_SCALE_MIN,
 	THEME_CHANGE_EVENT,
 	WALLPAPER_MODE_CHANGE_EVENT,
 	WALLPAPER_MODE_KEY,
@@ -15,6 +18,7 @@ import { applyCurrentScheme } from "@utils/theme-utils";
 import { expressiveCodeConfig, siteConfig } from "@/config";
 import type { LIGHT_DARK_MODE, WallpaperMode } from "@/types/config";
 import type { TexturePreset } from "@/types/textureConfig";
+import { readPreference, writePreference } from "./preferences-storage";
 
 export function isTexturePreset(value: unknown): value is TexturePreset {
 	return (
@@ -33,16 +37,20 @@ export function getDefaultTexturePreset(): TexturePreset {
 }
 
 export function getStoredTexturePreset(): TexturePreset {
-	const value = localStorage.getItem(TEXTURE_PRESET_KEY);
+	const value = readPreference(TEXTURE_PRESET_KEY);
 	return isTexturePreset(value) ? value : getDefaultTexturePreset();
 }
 
 export function setTexturePreset(preset: TexturePreset): void {
-	localStorage.setItem(TEXTURE_PRESET_KEY, preset);
+	writePreference(TEXTURE_PRESET_KEY, preset);
 	document.documentElement.dataset.texturePreset = preset;
 	window.dispatchEvent(
 		new CustomEvent(TEXTURE_CHANGE_EVENT, {
-			detail: { preset, opacity: getStoredTextureOpacity() },
+			detail: {
+				preset,
+				opacity: getStoredTextureOpacity(),
+				scale: getStoredTextureScale(),
+			},
 		}),
 	);
 }
@@ -63,7 +71,7 @@ export function getDefaultTextureOpacity(): number {
 }
 
 export function getStoredTextureOpacity(): number {
-	const value = localStorage.getItem(TEXTURE_OPACITY_KEY);
+	const value = readPreference(TEXTURE_OPACITY_KEY);
 	if (value) {
 		const parsed = Number.parseFloat(value);
 		if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 1) {
@@ -75,14 +83,58 @@ export function getStoredTextureOpacity(): number {
 
 export function setTextureOpacity(opacity: number): void {
 	const clamped = Math.min(Math.max(opacity, 0), 1);
-	localStorage.setItem(TEXTURE_OPACITY_KEY, String(clamped));
+	writePreference(TEXTURE_OPACITY_KEY, String(clamped));
 	document.documentElement.style.setProperty(
 		"--texture-opacity",
 		String(clamped),
 	);
 	window.dispatchEvent(
 		new CustomEvent(TEXTURE_CHANGE_EVENT, {
-			detail: { preset: getStoredTexturePreset(), opacity: clamped },
+			detail: {
+				preset: getStoredTexturePreset(),
+				opacity: clamped,
+				scale: getStoredTextureScale(),
+			},
+		}),
+	);
+}
+
+export function getDefaultTextureScale(): number {
+	return 1;
+}
+
+export function getStoredTextureScale(): number {
+	const value = readPreference(TEXTURE_SCALE_KEY);
+	if (value) {
+		const parsed = Number.parseFloat(value);
+		if (
+			Number.isFinite(parsed) &&
+			parsed >= TEXTURE_SCALE_MIN &&
+			parsed <= TEXTURE_SCALE_MAX
+		) {
+			return parsed;
+		}
+	}
+	return getDefaultTextureScale();
+}
+
+export function setTextureScale(scale: number): void {
+	const clamped = Math.min(
+		Math.max(scale, TEXTURE_SCALE_MIN),
+		TEXTURE_SCALE_MAX,
+	);
+	writePreference(TEXTURE_SCALE_KEY, String(clamped));
+	document.documentElement.style.setProperty(
+		"--texture-scale",
+		String(clamped),
+	);
+	window.dispatchEvent(
+		new CustomEvent(TEXTURE_CHANGE_EVENT, {
+			detail: {
+				preset: getStoredTexturePreset(),
+				opacity: getStoredTextureOpacity(),
+				scale: clamped,
+			},
 		}),
 	);
 }
@@ -98,12 +150,12 @@ export function getDefaultWallpaperMode(): WallpaperMode {
 }
 
 export function getStoredWallpaperMode(): WallpaperMode {
-	const value = localStorage.getItem(WALLPAPER_MODE_KEY);
+	const value = readPreference(WALLPAPER_MODE_KEY);
 	return isWallpaperMode(value) ? value : getDefaultWallpaperMode();
 }
 
 export function setWallpaperMode(mode: WallpaperMode): void {
-	localStorage.setItem(WALLPAPER_MODE_KEY, mode);
+	writePreference(WALLPAPER_MODE_KEY, mode);
 	document.documentElement.dataset.wallpaperMode = mode;
 	window.dispatchEvent(
 		new CustomEvent(WALLPAPER_MODE_CHANGE_EVENT, { detail: { mode } }),
@@ -115,12 +167,12 @@ export function getDefaultHue(): number {
 }
 
 export function getHue(): number {
-	const stored = localStorage.getItem("hue");
+	const stored = readPreference("hue");
 	return stored ? Number.parseInt(stored, 10) : getDefaultHue();
 }
 
 export function setHue(hue: number): void {
-	localStorage.setItem("hue", String(hue));
+	writePreference("hue", String(hue));
 	const r = document.querySelector(":root") as HTMLElement;
 	if (!r) {
 		return;
@@ -166,19 +218,19 @@ export function applyThemeToDocument(theme: LIGHT_DARK_MODE): void {
 }
 
 export function setTheme(theme: LIGHT_DARK_MODE): void {
-	localStorage.setItem("theme", theme);
+	writePreference("theme", theme);
 	applyThemeToDocument(theme);
 }
 
 export function getStoredTheme(): LIGHT_DARK_MODE {
-	return (localStorage.getItem("theme") as LIGHT_DARK_MODE) || DEFAULT_THEME;
+	return (readPreference("theme") as LIGHT_DARK_MODE) || DEFAULT_THEME;
 }
 
 const MOTION_KEY = "mc-motion";
 
 /** 是否开启「减少动态效果」（手动覆盖 prefers-reduced-motion） */
 export function getMotionPreference(): boolean {
-	return localStorage.getItem(MOTION_KEY) === "reduced";
+	return readPreference(MOTION_KEY) === "reduced";
 }
 
 export function applyMotionPreference(reduced: boolean): void {
@@ -186,6 +238,6 @@ export function applyMotionPreference(reduced: boolean): void {
 }
 
 export function setMotionPreference(reduced: boolean): void {
-	localStorage.setItem(MOTION_KEY, reduced ? "reduced" : "full");
+	writePreference(MOTION_KEY, reduced ? "reduced" : "full");
 	applyMotionPreference(reduced);
 }

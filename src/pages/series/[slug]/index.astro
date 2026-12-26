@@ -11,7 +11,7 @@ import Markdown from "@components/content/Markdown.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { getSeriesCatalog, getSortedPostsList } from "@utils/content-utils";
+import { getListedPostsList, getSeriesCatalog } from "@utils/content-utils";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import { getMarkdownStylesheetAssets } from "@utils/markdown-assets";
 import {
@@ -44,7 +44,7 @@ const markdownStylesheetAssets = await getMarkdownStylesheetAssets(
 	remarkPluginFrontmatter.markdownSyntaxes,
 );
 
-const posts = await getSortedPostsList();
+const posts = await getListedPostsList();
 const members: SeriesMemberInput[] = posts
 	.filter((post) => normaliseSeriesSlug(post.data.series) === series.id)
 	.map((post) => ({

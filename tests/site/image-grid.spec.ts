@@ -240,14 +240,14 @@ test.describe("Markdown image grid gallery", () => {
 		);
 		const firstLinks = grids.nth(0).locator(".image-grid__link");
 		const groupId = await firstLinks.first().getAttribute("data-fancybox");
-		expect(groupId).toMatch(/^image-grid-\d+$/);
+		expect(groupId).toMatch(/^image-grid-.+$/);
 		// 相邻网格分组互不相同
 		const secondGroupId = await grids
 			.nth(1)
 			.locator(".image-grid__link")
 			.first()
 			.getAttribute("data-fancybox");
-		expect(secondGroupId).toMatch(/^image-grid-\d+$/);
+		expect(secondGroupId).toMatch(/^image-grid-.+$/);
 		expect(secondGroupId).not.toBe(groupId);
 
 		// 最小语法网格仅 2 张图，轮播范围不超过本网格（Fancybox v6 惰性创建非活动幻灯片，

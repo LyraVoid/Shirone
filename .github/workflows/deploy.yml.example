@@ -126,6 +126,22 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
 
+      # 图片优化结果：按「源图内容 + 变换参数」的哈希命名，条目要么正确、要么用不到，
+      # 跨 commit 复用是安全的；示例站冷构建里这一步约 50 秒，命中后不到 1 秒。
+      # 只缓存 assets 这一个子目录，同级的内容层存储仍然不缓存（理由见上）。
+      # 放在安装依赖之后，避免 pnpm 处理 node_modules 时碰到它。
+      # key 是「锁文件 + 全部源图」的哈希：图片没变就完全命中，构建后不再上传；图片变了
+      # 先恢复最近的一份，构建后存一份新的。两次依赖升级之间这个目录只增不减，
+      # 依赖升级（锁文件变化）后从空缓存开始，被替换掉的旧图到那时才清掉。
+      # 下面的 `.content-src` 要和上面的 CONTENT_WORKING_COPY 保持一致。
+      - name: Restore optimised images
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: node_modules/.astro/assets
+          key: ${{ runner.os }}-shirone-astro-assets-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**/*.png', 'src/**/*.jpg', 'src/**/*.jpeg', 'src/**/*.webp', 'src/**/*.avif', 'src/**/*.gif', 'public/**/*.png', 'public/**/*.jpg', 'public/**/*.jpeg', 'public/**/*.webp', '.content-src/**/*.png', '.content-src/**/*.jpg', '.content-src/**/*.jpeg', '.content-src/**/*.webp', '.content-src/**/*.avif', '.content-src/**/*.gif') }}
+          restore-keys: |
+            ${{ runner.os }}-shirone-astro-assets-${{ hashFiles('pnpm-lock.yaml') }}-
+
       # 独立成步，而不是依赖 `pnpm build` 内部再跑一次：
       # 内容问题（含 config/*.yaml 的类型校验）与构建问题因此在日志里天然分开，
       # 且 fonts:subset 需要内容与配置都已就位。
@@ -149,11 +165,27 @@ jobs:
         env:
           BILI_SESSDATA: ${{ secrets.BILI_SESSDATA }}
 
+      - name: Restore Meting playlist text
+        id: meting-text-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: src/assets/fonts/.subset/meting-text.cache
+          key: ${{ runner.os }}-shirone-meting-text-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ runner.os }}-shirone-meting-text-
+
       - name: Build site
         run: pnpm build
         env:
           # 按需补齐可选功能的凭据。
           BILI_SESSDATA: ${{ secrets.BILI_SESSDATA }}
+
+      - name: Save Meting playlist text
+        if: ${{ hashFiles('src/assets/fonts/.subset/meting-text.cache') != '' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: src/assets/fonts/.subset/meting-text.cache
+          key: ${{ steps.meting-text-cache.outputs.cache-primary-key }}
 
       # ───────────────────────────────────────────────────────────────────────
       # 部署：按你的平台替换这一步，下面给了四种常见写法。

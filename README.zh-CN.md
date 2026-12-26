@@ -101,7 +101,7 @@ npx shirones init   # 写入 package.json，安装 astro、主题及其 peer 依
 pnpm dev
 ```
 
-`init` 会生成 `astro.config.mjs`、`shirones/` 下的类型化配置、示例内容与静态资源；你依然可以通过 `src/components/` 和 `src/layouts/` 覆盖主题组件。随时重新运行 `npx shirones init` 检查漂移（只报告、不修改）；运行 `npx shirones init --update` 恢复缺失文件，或 `--force` 从模板重新初始化。详见 [shirones wiki](https://github.com/yCENzh/shirones/wiki)、[npm 包模式](./docs/npm-package-mode.md) 与 [shirones 仓库](https://github.com/yCENzh/shirones)。
+`init` 会生成 `astro.config.mjs`、`shirones/` 下的类型化配置、示例内容与静态资源；你依然可以通过 `src/components/` 和 `src/layouts/` 覆盖主题组件。随时重新运行 `npx shirones init` 检查漂移（只报告、不修改）；运行 `npx shirones init --update` 恢复缺失文件，或 `--force` 从模板重新初始化。`public/` 由你自行取舍：删掉的文件既不会被报告，也不会被恢复；需要找回模板资源时运行 `npx shirones init --public`。详见 [shirones wiki](https://github.com/yCENzh/shirones/wiki)、[npm 包模式](./docs/npm-package-mode.md) 与 [shirones 仓库](https://github.com/yCENzh/shirones)。
 
 ### 定制站点
 
@@ -152,7 +152,7 @@ draft: false
 ---
 ```
 
-常用可选字段包括 `updated`、`pinned`、`comment`、`lang`、`encrypted`、`password`、`passwordHint` 和 `hideHomeContent`。图片可以使用远程 URL、从 `public/` 开始的绝对路径，或相对于文章文件的路径。
+常用可选字段包括 `updated`、`pinned`、`hidden`、`comment`、`lang`、`encrypted`、`password`、`passwordHint` 和 `hideHomeContent`。`hidden: true` 会让文章不进入任何列表入口（首页、归档、系列、订阅源、站内搜索、sitemap），但页面照常生成、用链接仍可访问；详见 [未列出文章](./docs/hidden-posts.md)。图片可以使用远程 URL、从 `public/` 开始的绝对路径，或相对于文章文件的路径。
 
 ## 常用命令
 

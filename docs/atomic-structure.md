@@ -83,7 +83,7 @@
 
 ### 4.4 职责边界
 
-14. **禁止在原子 / 分子中引入业务副作用**——数据获取（pagefind、`getSortedPosts`）、持久化（localStorage）、路由跳转属于有机体；交互副作用（事件监听、焦点管理，如 SearchBar 的窗口焦点保护）允许留在分子。
+14. **禁止在原子 / 分子中引入业务副作用**——数据获取（pagefind、`getListedPosts`）、持久化（localStorage）、路由跳转属于有机体；交互副作用（事件监听、焦点管理，如 SearchBar 的窗口焦点保护）允许留在分子。
 15. **禁止在分子中编排页面级布局**——网格列数、固定定位、`hidden lg:block` 之类的响应式骨架属于模板（MainGridLayout）与有机体；分子只承载自身尺寸。
 16. **禁止原子 / 分子直接查询站点内容集合**——`posts` / `categories` / `tags` 的集合访问在 molecules（Tags、Categories）及以上层。
 17. **禁止在分子中渲染 Markdown 正文**——正文渲染唯一入口是 `content/Markdown.astro`，由 pages 调用。

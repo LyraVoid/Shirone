@@ -2,13 +2,14 @@
 import Button from "@components/atoms/action/Button.svelte";
 import AccentBar from "@components/atoms/display/AccentBar.svelte";
 import Card from "@components/atoms/display/Card.svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
 
 interface Props {
 	id: string;
 	name?: string;
+	footerLink?: { href: string; label: string; external?: boolean };
 	isCollapsed?: boolean;
 	collapsedHeight?: string;
 	class?: string;
@@ -21,6 +22,7 @@ interface Props {
 const {
 	id,
 	name,
+	footerLink,
 	isCollapsed,
 	collapsedHeight,
 	style,
@@ -34,6 +36,7 @@ const className = Astro.props.class;
     <div class="widget-layout__header">
         <AccentBar size="small" />
         <span>{name}</span>
+        <slot name="action" />
     </div>
     <div id={id} class:list={["collapse-wrapper px-4 overflow-hidden", {"collapsed": isCollapsed, "widget-layout__scroll-content": scrollContent, "widget-layout__flex-scroll": flexScroll}]}>
         <slot></slot>
@@ -47,6 +50,20 @@ const className = Astro.props.class;
         </Button>
     </div>}
     {/* 底部扩展区：消费方在折叠态传入索引页入口等补充链接（slot 未填则无输出） */}
+    {footerLink && (
+        <div class="widget-index-link">
+            <Button href={footerLink.href} variant="text" radius="full" full
+                target={footerLink.external ? "_blank" : undefined}
+                rel={footerLink.external ? "noopener noreferrer" : undefined}>
+                {footerLink.label}
+                {footerLink.external ? (
+                    <Icon icon="material-symbols:arrow-outward-rounded" />
+                ) : (
+                    <Icon icon="material-symbols:chevron-right-rounded" />
+                )}
+            </Button>
+        </div>
+    )}
     <slot name="footer" />
     </Card>
 </widget-layout>
@@ -67,6 +84,24 @@ const className = Astro.props.class;
 	font-weight: 600
 	color: var(--on-surface)
 	transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
+
+	> span
+		flex: 1
+		min-width: 0
+		overflow-wrap: anywhere
+
+.widget-index-link
+	padding: var(--m3e-space-1) var(--m3e-space-4) 0
+	:global(.m3-button)
+		white-space: normal
+		overflow-wrap: anywhere
+		height: auto
+		min-height: 2.5rem
+		padding-inline: var(--m3e-space-2)
+	:global(svg)
+		flex-shrink: 0
+		width: 1.125rem
+		height: 1.125rem
 
 .widget-layout__scroll-content
 	max-height: calc(100dvh - 11rem)

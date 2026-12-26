@@ -70,11 +70,12 @@ let {
         outline-offset: 2px
 
     &__track
+        --switch-track-border-width: 2px
         position: relative
         width: 3.25rem
         height: 2rem
         border-radius: var(--shape-corner-full)
-        border: 2px solid var(--outline)
+        border: var(--switch-track-border-width) solid var(--outline)
         box-sizing: border-box
         background: var(--surface-container-highest)
         transition: background-color var(--m3e-duration-medium) var(--m3e-easing-standard), border-color var(--m3e-duration-medium) var(--m3e-easing-standard)
@@ -100,7 +101,7 @@ let {
         border-color: var(--primary)
 
     &__input:checked ~ &__track &__thumb
-        left: 1.5rem
+        left: calc(100% - 1.5rem - 0.25rem + var(--switch-track-border-width))
         width: 1.5rem
         height: 1.5rem
         background: var(--on-primary)
@@ -110,9 +111,6 @@ let {
         left: 0.125rem
         width: 1.5rem
         height: 1.5rem
-
-    &.m3-switch--icons &__input:checked ~ &__track &__thumb
-        left: 1.5rem
 
     &__icon
         position: absolute

@@ -35,8 +35,13 @@ export function getBilibiliEmbedData(attributes = {}) {
 	return { bvid, title, part, preload };
 }
 
-/** Produces the sole provider URL permitted after an explicit user action. */
-export function getBilibiliPlayerUrl(bvid, part) {
+/**
+ * Produces the sole provider URL permitted after an explicit user action.
+ * `autoplay` is set only when the reader pressed the play button, so the
+ * player starts with sound instead of waiting for a second click; players
+ * prepared ahead of the viewport (`preload="auto"`) never autoplay.
+ */
+export function getBilibiliPlayerUrl(bvid, part, options = {}) {
 	if (!BILIBILI_BVID_PATTERN.test(bvid)) return null;
 	if (!POSITIVE_INTEGER_PATTERN.test(String(part))) return null;
 
@@ -48,5 +53,6 @@ export function getBilibiliPlayerUrl(bvid, part) {
 	url.searchParams.set("p", String(parsedPart));
 	url.searchParams.set("high_quality", "1");
 	url.searchParams.set("danmaku", "0");
+	if (options.autoplay === true) url.searchParams.set("autoplay", "1");
 	return url.toString();
 }

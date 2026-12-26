@@ -101,7 +101,7 @@ npx shirones init   # package.json を書き、astro・テーマ・peer 依存�
 pnpm dev
 ```
 
-`init` は `astro.config.mjs`、`shirones/` 配下の型付き設定、サンプルコンテンツと静的アセットを生成します。`src/components/` と `src/layouts/` でテーマのコンポーネントを上書きすることもできます。いつでも `npx shirones init` を再実行して差分を確認できます（報告のみで何も変更しません）。`npx shirones init --update` で不足ファイルを復元し、`--force` でテンプレートから再初期化します。詳しくは [shirones wiki](https://github.com/yCENzh/shirones/wiki)、[npm パッケージモード](./docs/npm-package-mode.md) と [shirones リポジトリ](https://github.com/yCENzh/shirones) を参照してください。
+`init` は `astro.config.mjs`、`shirones/` 配下の型付き設定、サンプルコンテンツと静的アセットを生成します。`src/components/` と `src/layouts/` でテーマのコンポーネントを上書きすることもできます。いつでも `npx shirones init` を再実行して差分を確認できます（報告のみで何も変更しません）。`npx shirones init --update` で不足ファイルを復元し、`--force` でテンプレートから再初期化します。`public/` の中身は自由に整理できます。削除したファイルは報告も復元もされません。テンプレートのアセットを戻したいときは `npx shirones init --public` を実行してください。詳しくは [shirones wiki](https://github.com/yCENzh/shirones/wiki)、[npm パッケージモード](./docs/npm-package-mode.md) と [shirones リポジトリ](https://github.com/yCENzh/shirones) を参照してください。
 
 ### サイトをカスタマイズする
 
@@ -152,7 +152,7 @@ draft: false
 ---
 ```
 
-よく使う任意フィールドには `updated`、`pinned`、`comment`、`lang`、`encrypted`、`password`、`passwordHint`、`hideHomeContent` があります。画像にはリモート URL、`public/` を基準とした絶対パス、記事ファイルからの相対パスを指定できます。
+よく使う任意フィールドには `updated`、`pinned`、`hidden`、`comment`、`lang`、`encrypted`、`password`、`passwordHint`、`hideHomeContent` があります。`hidden: true` を指定すると、記事はあらゆる一覧（ホーム、アーカイブ、シリーズ、フィード、サイト内検索、sitemap）に出なくなり、ページ自体は生成されてリンクからは引き続き閲覧できます。詳細は [未掲載記事](./docs/hidden-posts.md) を参照してください。画像にはリモート URL、`public/` を基準とした絶対パス、記事ファイルからの相対パスを指定できます。
 
 ## コマンド
 

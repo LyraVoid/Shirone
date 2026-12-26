@@ -49,7 +49,7 @@ let {
 	containerWidth = undefined as number | undefined,
 	indeterminate = "dual",
 	color = "var(--primary)",
-	trackColor = "var(--surface-container-highest)",
+	trackColor,
 	ariaHidden = false,
 	strokeCap = "round",
 	gapSize = 4,
@@ -109,6 +109,13 @@ const resolvedWidth = $derived(
 			: 240,
 );
 
+const resolvedTrackColor = $derived(
+	trackColor ??
+		(wavy && variant === "linear"
+			? "var(--secondary-container)"
+			: "var(--surface-container-highest)"),
+);
+
 // 响应式派生：progress 变化时实时重算（const 只算一次会导致滑块拖动不更新）
 const determinate = $derived(progress !== undefined && progress >= 0);
 const p = $derived(progress ?? 0);
@@ -131,14 +138,14 @@ const wavyLinearWaveLength = $derived(
 const wavyLinearWaveSpeed = $derived(
 	waveSpeed > 0 ? waveSpeed : wavyLinearWaveLength,
 );
-// 实例级唯一 clipId，供 determinate wavy linear 模式裁切可视区域
-const clipId = `pi-wavy-clip-${Math.random().toString(36).slice(2, 9)}`;
-
-// 全宽路径 = 容器宽 + 左右各 2 个波长余量（官方 widthWithExtraPhase）
-const wavyLinearPathW = $derived(resolvedWidth + wavyLinearWaveLength * 2);
-// pathLength=100 归一化：1px 宽度对应的归一化长度
-const wavyLinearUnitsPerPx = $derived(100 / wavyLinearPathW);
-const wavyCapW = $derived(strokeCap === "butt" ? 0 : strokeWidth / 2);
+// 用完整半波的水平跨度归一化弧长，让虚线窗口和波形平移同步。
+const halfWave = $derived(wavyLinearWaveLength / 2);
+const wavyLinearPathW = $derived(
+	(Math.floor(resolvedWidth / halfWave) + 4) * halfWave,
+);
+const wavyCapW = $derived(
+	strokeCap === "butt" || resolvedWidth < WAVY_LINEAR_H ? 0 : strokeWidth / 2,
+);
 // determinate active 头位置（官方 barHead.coerceIn(capW, width-capW)）
 const wavyLinearHeadPx = $derived(
 	determinate
@@ -151,21 +158,20 @@ const wavyLinearHeadPx = $derived(
 			)
 		: 0,
 );
-const wavyLinearHeadUnits = $derived(wavyLinearHeadPx * wavyLinearUnitsPerPx);
-// 一个波长的像素偏移（用于 CSS 流动平移）
-const wavyLinearShiftPx = $derived(wavyLinearWaveLength);
 // 波流动画时长（官方 (wavelength/waveSpeed)*1000ms）
 const wavyLinearFlowMs = $derived(
 	(wavyLinearWaveLength / wavyLinearWaveSpeed) * 1000,
 );
 // determinate track 起始 x（紧跟 head 后的 gap，无论滑到哪里都保持恒定间隙）
+const wavyLinearVisible = $derived(
+	determinate && p > 0 && p * resolvedWidth >= wavyCapW,
+);
 const wavyLinearTrackX1 = $derived(
-	(() => {
-		const head = wavyLinearHeadPx;
-		const cap = wavyCapW;
-		const effectiveGap = showThumb ? gapSize + 2 : gapSize;
-		return Math.min(resolvedWidth, Math.max(cap, head + effectiveGap));
-	})(),
+	wavyLinearVisible
+		? wavyLinearHeadPx +
+				2 * wavyCapW +
+				Math.min(wavyLinearHeadPx - wavyCapW, gapSize + (showThumb ? 2 : 0))
+		: wavyCapW,
 );
 const wavyLinearTrackX2 = $derived(resolvedWidth - wavyCapW);
 // determinate stop 圆点（官方 drawStopIndicator：右端 4dp，progress 接近末端时缩小消失）
@@ -262,7 +268,7 @@ $effect(() => {
 	return cleanup;
 });
 
-// wavy linear 波浪路径（随振幅更新；determinate 模式向左预留一个波长以消除平移闪烁）
+// wavy linear 波浪路径（随振幅更新）
 const wavyLinearPathD = $derived(
 	buildLinearWavePath(
 		wavyLinearPathW,
@@ -270,7 +276,6 @@ const wavyLinearPathD = $derived(
 		WAVY_LINEAR_H,
 		strokeWidth,
 		wavyAmp,
-		determinate ? -wavyLinearWaveLength : 0,
 	),
 );
 
@@ -302,23 +307,20 @@ const wavyStarD = $derived(
 	        aria-valuenow={determinate ? pct : undefined}
 	        aria-valuemin={determinate ? 0 : undefined}
 	        aria-valuemax={determinate ? 100 : undefined}
-	        style={`--pi-color: ${color}; --pi-track: ${trackColor}; --pi-wave-dur: ${wavyLinearFlowMs}ms; --pi-wave-shift: ${-wavyLinearWaveLength}px`}
+	        style={`--pi-color: ${color}; --pi-track: ${resolvedTrackColor}; --pi-wave-dur: ${wavyLinearFlowMs}ms; --pi-wave-shift: ${-wavyLinearWaveLength}px`}
 	    >
 	        {#if determinate}
 	            <svg class="m3-progress__wavy-svg" viewBox={`0 0 ${resolvedWidth} 10`} width="100%" height="10">
-	                <defs>
-	                    <clipPath id={clipId}>
-	                        <rect x="0" y="0" width={wavyLinearHeadPx} height="10" />
-	                    </clipPath>
-	                </defs>
 	                {#if wavyLinearTrackX2 > wavyLinearTrackX1}
-	                    <line x1={wavyLinearTrackX1} x2={wavyLinearTrackX2} y1="5" y2="5" stroke={trackColor} stroke-width={strokeWidth} stroke-linecap={strokeCap}></line>
+	                    <line x1={wavyLinearTrackX1} x2={wavyLinearTrackX2} y1="5" y2="5" stroke={resolvedTrackColor} stroke-width={strokeWidth} stroke-linecap={strokeCap}></line>
 	                {/if}
-	                {#if p > 0}
-	                    <g class="m3-progress__wavy-group" clip-path={`url(#${clipId})`}>
-	                        <path class:m3-progress__wavy-flow={wavyAmp > 0} d={wavyLinearPathD}
-	                              fill="none" stroke={color} stroke-width={strokeWidth} stroke-linecap={strokeCap}></path>
-	                    </g>
+	                {#if wavyLinearVisible}
+	                    <path class:m3-progress__wavy-flow={wavyAmp > 0} d={wavyLinearPathD}
+	                          pathLength={wavyLinearPathW}
+	                          stroke-dasharray={`${wavyLinearHeadPx - wavyCapW} ${wavyLinearPathW}`}
+	                          stroke-dashoffset={-wavyCapW}
+	                          style={`--pi-cap: ${wavyCapW}px`}
+	                          fill="none" stroke={color} stroke-width={strokeWidth} stroke-linecap={strokeCap}></path>
 	                {/if}
 	            </svg>
 	            {#if showStop && wavyStop.size > 0.5}
@@ -353,7 +355,7 @@ const wavyStarD = $derived(
     <svg
         class="m3-progress m3-progress--circular m3-progress--wavy m3-progress--circular-wavy {className}"
         class:m3-progress--indeterminate={!determinate}
-        style={`--pi-color: ${color}; --pi-track: ${trackColor}; --pi-size: ${resolvedSize}px; --pi-circ-flow-dur: ${wavyCircFlowMs}ms`}
+        style={`--pi-color: ${color}; --pi-track: ${resolvedTrackColor}; --pi-size: ${resolvedSize}px; --pi-circ-flow-dur: ${wavyCircFlowMs}ms`}
         role="progressbar"
         aria-hidden={ariaHidden}
         aria-label={label}
@@ -411,7 +413,7 @@ const wavyStarD = $derived(
         aria-valuenow={determinate ? pct : undefined}
         aria-valuemin={determinate ? 0 : undefined}
         aria-valuemax={determinate ? 100 : undefined}
-        style={`--pi-progress: ${pct}; --pi-gap: ${gapSize}px; --pi-color: ${color}; --pi-track: ${trackColor}`}
+        style={`--pi-progress: ${pct}; --pi-gap: ${gapSize}px; --pi-color: ${color}; --pi-track: ${resolvedTrackColor}`}
     >
         <div class="m3-progress__track">
             {#if determinate}
@@ -434,7 +436,7 @@ const wavyStarD = $derived(
     <svg
         class="m3-progress m3-progress--circular m3-progress--circular-{indeterminate} {className}"
         class:m3-progress--indeterminate={!determinate}
-        style={`--pi-color: ${color}; --pi-track: ${trackColor}; --pi-circ: ${CIRC}px; --pi-size: ${resolvedSize}px`}
+        style={`--pi-color: ${color}; --pi-track: ${resolvedTrackColor}; --pi-circ: ${CIRC}px; --pi-size: ${resolvedSize}px`}
         role="progressbar"
         aria-hidden={ariaHidden}
         aria-label={label}
@@ -700,9 +702,8 @@ const wavyStarD = $derived(
             pointer-events: none
             transition: left var(--m3e-duration-short) var(--m3e-easing-standard)
 
-        /* determinate 波流动画：单一路水平平移，周期无缝衔接，由 clipPath 物理限定可视宽度 */
         .m3-progress__wavy-flow
-            animation: m3-progress-wavy-shift var(--pi-wave-dur) linear infinite
+            animation: m3-progress-wavy-window var(--pi-wave-dur) linear infinite
 
         /* indeterminate 波流动画：路径左移一个波长（--pi-wave-shift 负 px） */
         .m3-progress__wavy-shift
@@ -850,6 +851,14 @@ const wavyStarD = $derived(
     100%
         transform: rotate(1350deg)
 /* linear wavy indeterminate 波流动画：路径左移一个波长（--pi-wave-shift 负 px） */
+@keyframes m3-progress-wavy-window
+    from
+        stroke-dashoffset: calc(0px - var(--pi-cap))
+        transform: translateX(0)
+    to
+        stroke-dashoffset: calc(var(--pi-wave-shift) - var(--pi-cap))
+        transform: translateX(var(--pi-wave-shift))
+
 @keyframes m3-progress-wavy-shift
     from
         transform: translateX(0)

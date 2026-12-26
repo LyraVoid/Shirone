@@ -1,9 +1,11 @@
 import type { CollectionEntry } from "astro:content";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+import { visit } from "unist-util-visit";
 import type { LlmsConfig, LlmsCustomLink } from "@/types/llmsConfig";
 import { getPostUrl } from "./url-utils.ts";
 
-const CODE_BLOCK_RE =
-	/(?:^|\n)(?<marker>\s*(?:`{3,}|~{3,}))([\s\w-]*)\n[\s\S]*?\n\k<marker>(?:\n|$)/g;
+const markdownParser = unified().use(remarkParse);
 const LLM_ONLY_RE = /<llm-only>([\s\S]*?)<\/llm-only>/gi;
 const LLM_EXCLUDE_RE = /<llm-exclude>[\s\S]*?<\/llm-exclude>/gi;
 const HTML_COMMENT_RE = /<!--[\s\S]*?-->/g;
@@ -18,15 +20,20 @@ const DIRECTIVE_CONTAINER_RE =
 export function cleanMarkdownForLLM(rawMarkdown: string): string {
 	if (!rawMarkdown || typeof rawMarkdown !== "string") return "";
 
-	const placeholders: Record<string, string> = {};
-	let counter = 0;
-
-	// 1. 保护代码块不被后续正则误伤
-	let content = rawMarkdown.replace(CODE_BLOCK_RE, (match) => {
-		const key = `__LLMS_CODE_BLOCK_${counter++}__`;
-		placeholders[key] = match;
-		return `\n${key}\n`;
+	const codeBlocks: string[] = [];
+	let marker = "__LLMS_CODE_BLOCK_";
+	while (rawMarkdown.includes(marker)) marker += "_";
+	let cursor = 0;
+	let content = "";
+	visit(markdownParser.parse(rawMarkdown), "code", ({ position }) => {
+		const start = position?.start.offset;
+		const end = position?.end.offset;
+		if (start === undefined || end === undefined) return;
+		content += `${rawMarkdown.slice(cursor, start)}${marker}${codeBlocks.length}__`;
+		codeBlocks.push(rawMarkdown.slice(start, end));
+		cursor = end;
 	});
+	content += rawMarkdown.slice(cursor);
 
 	// 2. 彻底剔除加密容器内容
 	content = content.replace(ENCRYPT_CONTAINER_RE, "\n");
@@ -82,13 +89,13 @@ export function cleanMarkdownForLLM(rawMarkdown: string): string {
 		},
 	);
 
-	// 7. 还原受保护的代码块
-	for (const [key, code] of Object.entries(placeholders)) {
-		content = content.replace(key, code.trim());
-	}
-
-	// 8. 规范化连续多余空行
-	return content.replace(/\n{3,}/g, "\n\n").trim();
+	return content
+		.replace(/\n{3,}/g, "\n\n")
+		.trim()
+		.replace(
+			new RegExp(`${marker}(\\d+)__`, "g"),
+			(_, index) => codeBlocks[Number(index)],
+		);
 }
 
 /**
@@ -110,6 +117,13 @@ export function toAbsoluteUrl(url: string, baseUrl: string): string {
 	}
 	const cleanBase = baseUrl.replace(/\/$/, "");
 	const cleanPath = url.startsWith("/") ? url : `/${url}`;
+	const basePath = new URL(baseUrl).pathname.replace(/\/$/, "");
+	if (
+		basePath &&
+		(cleanPath === basePath || cleanPath.startsWith(`${basePath}/`))
+	) {
+		return new URL(cleanPath, baseUrl).href;
+	}
 	return `${cleanBase}${cleanPath}`;
 }
 

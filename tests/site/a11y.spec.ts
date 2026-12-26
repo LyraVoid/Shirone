@@ -126,5 +126,36 @@ for (const mode of modes) {
 				).toEqual([]);
 			});
 		}
+
+		test("显示设置面板展开（全部标签页）", async ({ page }) => {
+			await openSitePage(page, "/", mode.theme);
+			await page.locator("#display-settings-switch").click();
+			const panel = page.locator("#display-setting");
+			await expect(panel).not.toHaveAttribute("inert");
+			await expect(
+				panel.locator(".m3-style-cell__dot").first(),
+			).toHaveAttribute("style", /background:\s*(#|rgb)/);
+			await page.waitForFunction(() => {
+				const el = document.getElementById("display-setting");
+				return el && getComputedStyle(el).opacity === "1";
+			});
+			for (const tabName of ["Colors", "Background", "Layout"]) {
+				await page.getByRole("tab", { name: tabName, exact: true }).click();
+				const results = await new AxeBuilder({ page })
+					.include("#display-setting")
+					.disableRules(DISABLED_RULES)
+					.analyze();
+				const summary = results.violations.map((v) => ({
+					tab: tabName,
+					id: v.id,
+					impact: v.impact,
+					nodes: v.nodes.map((n) => n.target.join(" ")),
+				}));
+				expect(
+					summary,
+					`display settings tab "${tabName}" has accessibility violations (${mode.name})`,
+				).toEqual([]);
+			}
+		});
 	});
 }

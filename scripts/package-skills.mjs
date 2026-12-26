@@ -2,15 +2,19 @@ import { spawnSync } from "node:child_process";
 import {
 	cpSync,
 	existsSync,
+	lstatSync,
 	mkdirSync,
+	mkdtempSync,
 	readdirSync,
 	readFileSync,
+	realpathSync,
+	renameSync,
 	rmSync,
 	statSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -35,17 +39,22 @@ function hasFlag(name) {
 	return process.argv.includes(name);
 }
 
-function assertSafeOutputPath(destination) {
+function assertSafeOutputPath(destination, source = sourceDir) {
 	const resolvedDestination = resolve(destination);
-	const sourceRelative = relative(resolve(sourceDir), resolvedDestination);
-	if (
-		resolvedDestination === resolve(root) ||
-		!sourceRelative ||
-		(!sourceRelative.startsWith("..") && !isAbsolute(sourceRelative))
-	) {
+	const fromSource = relative(source, resolvedDestination);
+	const toSource = relative(resolvedDestination, source);
+	if (isWithinDirectory(fromSource) || isWithinDirectory(toSource)) {
 		throw new Error(`输出路径不能覆盖项目或技能源目录：${resolvedDestination}`);
 	}
 	return resolvedDestination;
+}
+
+function isWithinDirectory(relativePath) {
+	return (
+		relativePath !== ".." &&
+		!relativePath.startsWith(`..${sep}`) &&
+		!isAbsolute(relativePath)
+	);
 }
 
 function pluginManifest() {
@@ -95,15 +104,23 @@ function discoverSkills() {
 
 function preparePlugin(destination, skills, force = false) {
 	const resolvedDestination = assertSafeOutputPath(destination);
-	if (existsSync(resolvedDestination)) {
+	const entry = lstatSync(resolvedDestination, { throwIfNoEntry: false });
+	if (entry?.isSymbolicLink()) {
+		throw new Error(`输出目录不能是符号链接：${resolvedDestination}`);
+	}
+	if (entry) {
+		assertSafeOutputPath(
+			realpathSync(resolvedDestination),
+			realpathSync(sourceDir),
+		);
 		const marker = join(resolvedDestination, ".shirone-skills-package");
 		if (!force && !existsSync(marker)) {
 			throw new Error(
 				`输出目录已存在且不是本工具生成的目录，请更换路径或使用 --force：${resolvedDestination}`,
 			);
 		}
+		rmSync(resolvedDestination, { recursive: true, force: true });
 	}
-	rmSync(resolvedDestination, { recursive: true, force: true });
 	mkdirSync(join(resolvedDestination, ".codex-plugin"), { recursive: true });
 	mkdirSync(join(resolvedDestination, "skills"), { recursive: true });
 	writeFileSync(
@@ -130,31 +147,33 @@ function createZip(pluginRoot, zipPath) {
 		throw new Error(`ZIP 输出路径已经是目录：${resolvedZip}`);
 	}
 	mkdirSync(dirname(resolvedZip), { recursive: true });
-	rmSync(resolvedZip, { force: true });
-	if (process.platform === "win32") {
-		const command =
-			"Compress-Archive -Path " +
-			"'" +
-			pluginRoot.replaceAll("'", "''") +
-			"\\*' -DestinationPath '" +
-			resolvedZip.replaceAll("'", "''") +
-			"' -Force";
-		const result = spawnSync(
-			"powershell.exe",
-			["-NoProfile", "-Command", command],
-			{
+	const temporaryDirectory = mkdtempSync(
+		join(dirname(resolvedZip), ".shirone-skills-"),
+	);
+	const temporaryZip = join(temporaryDirectory, "skills.zip");
+	try {
+		if (process.platform === "win32") {
+			const source = pluginRoot.replaceAll("'", "''");
+			const target = temporaryZip.replaceAll("'", "''");
+			const command = `Compress-Archive -Path '${source}\\*' -DestinationPath '${target}' -ErrorAction Stop`;
+			const result = spawnSync(
+				"powershell.exe",
+				["-NoProfile", "-Command", command],
+				{ stdio: "inherit" },
+			);
+			if (result.status !== 0) throw new Error("Compress-Archive 打包失败");
+		} else {
+			const result = spawnSync("zip", ["-qr", temporaryZip, "."], {
+				cwd: pluginRoot,
 				stdio: "inherit",
-			},
-		);
-		if (result.status !== 0) throw new Error("Compress-Archive 打包失败");
-		return resolvedZip;
+			});
+			if (result.status !== 0)
+				throw new Error("zip 打包失败，请安装 zip 命令后重试");
+		}
+		renameSync(temporaryZip, resolvedZip);
+	} finally {
+		rmSync(temporaryDirectory, { recursive: true, force: true });
 	}
-	const result = spawnSync("zip", ["-qr", resolvedZip, "."], {
-		cwd: pluginRoot,
-		stdio: "inherit",
-	});
-	if (result.status !== 0)
-		throw new Error("zip 打包失败，请安装 zip 命令后重试");
 	return resolvedZip;
 }
 
@@ -168,7 +187,7 @@ function main() {
 	);
 	const skills = discoverSkills();
 	if (zip) {
-		const staging = join(tmpdir(), `${pluginName}-skills-${process.pid}`);
+		const staging = mkdtempSync(join(tmpdir(), `${pluginName}-skills-`));
 		try {
 			preparePlugin(staging, skills, true);
 			createZip(staging, output);

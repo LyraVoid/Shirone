@@ -12,6 +12,9 @@ export const WALLPAPER_MODE_OPTIONS = ["none", "banner"] as const;
 
 export const TEXTURE_PRESET_KEY = "texture-preset";
 export const TEXTURE_OPACITY_KEY = "texture-opacity";
+export const TEXTURE_SCALE_KEY = "texture-scale";
+export const TEXTURE_SCALE_MIN = 0.5;
+export const TEXTURE_SCALE_MAX = 8;
 export const TEXTURE_CHANGE_EVENT = "texture:change";
 export const TEXTURE_PRESETS = [
 	"none",

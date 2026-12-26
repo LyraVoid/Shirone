@@ -1,4 +1,6 @@
 ---
+import Button from "@components/atoms/action/Button.svelte";
+import Card from "@components/atoms/display/Card.svelte";
 import PageHeader from "@components/atoms/display/PageHeader.astro";
 import AlbumGallery from "@components/organisms/AlbumGallery.svelte";
 import ProtectedAlbum from "@components/organisms/ProtectedAlbum.svelte";
@@ -45,26 +47,22 @@ if (resolvedAlbum.password) {
 	bannerDate={resolvedAlbum.date}
 	page="albums"
 >
-		<section class="album-detail">
-		<div class="album-detail__hero">
-			<img
-				src={resolvedAlbum.cover ? url(resolvedAlbum.cover) : ""}
-				alt={resolvedAlbum.title}
-				loading="eager"
-				decoding="async"
-				referrerpolicy="no-referrer"
-			/>
-			<a class="album-detail__back" href={url("/albums/")}>
-				<Icon icon="material-symbols:arrow-back-rounded" aria-hidden="true" />
-				<span>{i18n(I18nKey.albumsBack)}</span>
-			</a>
-			<div class="album-detail__hero-content">
-				<PageHeader
-					title={resolvedAlbum.title}
-					subtitle={resolvedAlbum.description}
-					icon="material-symbols:photo-library-outline-rounded"
-					class="album-detail__header"
-				/>
+	{resolvedAlbum.hidden && <meta slot="head" name="robots" content="noindex" />}
+	<section class="album-detail">
+		<Card color="var(--card-bg)" radius="l">
+			<header class="album-detail__header">
+				<div class="album-detail__info">
+					<Button
+						variant="tonal"
+						icon="material-symbols:arrow-back-rounded"
+						label={i18n(I18nKey.albumsBack)}
+						href={url("/albums/")}
+					/>
+					<PageHeader
+						title={resolvedAlbum.title}
+						subtitle={resolvedAlbum.description}
+						icon="material-symbols:photo-library-outline-rounded"
+					/>
 					<div class="album-detail__meta">
 						<span>
 							<Icon icon="material-symbols:calendar-today-rounded" aria-hidden="true" />
@@ -81,13 +79,17 @@ if (resolvedAlbum.password) {
 							<span>{resolvedAlbum.photos.length} {i18n(I18nKey.albumsPhotos)}</span>
 						</span>
 					</div>
-				{resolvedAlbum.tags.length > 0 && (
-					<div class="album-detail__tags" aria-label={i18n(I18nKey.tags)}>
-						{resolvedAlbum.tags.map((tag) => <span>#{tag}</span>)}
-					</div>
+					{resolvedAlbum.tags.length > 0 && (
+						<div class="album-detail__tags" aria-label={i18n(I18nKey.tags)}>
+							{resolvedAlbum.tags.map((tag) => <span>#{tag}</span>)}
+						</div>
+					)}
+				</div>
+				{resolvedAlbum.cover && (
+					<img class="album-detail__cover" src={url(resolvedAlbum.cover)} alt="" decoding="async" referrerpolicy="no-referrer" />
 				)}
-			</div>
-		</div>
+			</header>
+		</Card>
 
 		<div class:list={["album-detail__gallery", payload && "album-detail__gallery--protected"]}>
 			{payload ? (
@@ -112,108 +114,77 @@ if (resolvedAlbum.password) {
 </MainGridLayout>
 
 <style lang="stylus">
-	.album-detail
-		&__back
-			position: absolute
-			top: 1rem
-			left: 1rem
-			z-index: 2
-			display: inline-flex
-			align-items: center
-			gap: 0.375rem
-			padding: 0.375rem 0.75rem
-			border-radius: var(--shape-corner-s)
-			background: unquote("rgb(0 0 0 / 0.3)")
-			backdrop-filter: blur(0.25rem)
-			color: unquote("rgb(255 255 255 / 0.9)")
-			font: var(--m3e-type-label-medium)
-			line-height: 1.25rem
-			text-decoration: none
-			transition: background-color var(--m3e-duration-short) var(--m3e-easing-standard), color var(--m3e-duration-short) var(--m3e-easing-standard)
-			> :global(svg)
-				width: 1rem
-				height: 1rem
-			&:hover
-				background: unquote("rgb(0 0 0 / 0.5)")
-				color: #fff
-			&:focus-visible
-				outline: 2px solid #fff
-				outline-offset: 2px
-		&__hero
-			position: relative
-			min-height: 22rem
-			overflow: hidden
-			border-radius: var(--shape-corner-l)
-			background: var(--surface-container-high)
-			> img
-				position: absolute
-				inset: 0
-				width: 100%
-				height: 100%
-				object-fit: cover
-				filter: saturate(0.9)
-		&__hero::after
-			position: absolute
-			inset: 0
-			background: unquote("linear-gradient(to top, rgb(0 0 0 / 0.78) 0%, rgb(0 0 0 / 0.38) 42%, rgb(0 0 0 / 0.12) 68%, transparent 92%)")
-			content: ""
-		&__hero-content
-			position: relative
-			z-index: 1
-			display: flex
-			flex-direction: column
-			justify-content: flex-end
-			min-height: 22rem
-			padding: 1.5rem
-			color: #fff
-			--page-header-title-color: #fff
-			--page-header-subtitle-color: unquote("rgb(255 255 255 / 0.86)")
-			--page-header-icon-color: #fff
-			text-shadow: 0 1px 2px rgb(0 0 0 / 0.7)
-		&__header
-			margin-bottom: 0.75rem
-			text-shadow: 0 1px 2px rgb(0 0 0 / 0.7)
-		&__meta,
-		&__tags
-			display: flex
-			flex-wrap: wrap
-			align-items: center
-			gap: 0.75rem 1rem
-			font: var(--m3e-type-body-small)
-		&__meta > span
-			display: inline-flex
-			align-items: center
-			gap: 0.375rem
-			color: #fff
-			text-shadow: 0 1px 2px rgb(0 0 0 / 0.7)
-			> :global(svg)
-				width: 1.125rem
-				height: 1.125rem
-		&__tags
-			margin-top: 0.75rem
-			color: #fff
-			text-shadow: 0 1px 2px rgb(0 0 0 / 0.7)
-		&__tags span
-			padding: 0.25rem 0.5rem
-			border-radius: var(--shape-corner-s)
-			background: unquote("rgb(255 255 255 / 0.16)")
-		&__gallery
-			margin-top: 1rem
-			padding: 1.25rem
-			border-radius: var(--shape-corner-l)
-			background: var(--card-bg)
-			&--protected:has(.password-gate)
-				padding: 0
-				background: transparent
+.album-detail
+	container-type: inline-size
 
-@media (max-width: 39.99rem)
-	.album-detail__hero,
-	.album-detail__hero-content
-		min-height: 19rem
-	.album-detail__hero-content
-		padding: 1rem
+	&__header
+		display: flex
+		align-items: center
+		gap: var(--m3e-space-6)
+		padding: var(--m3e-space-6) var(--m3e-space-8)
+
+	&__info
+		flex: 1
+		min-width: 0
+		overflow-wrap: anywhere
+		:global(.page-header)
+			margin: var(--m3e-space-4) 0 var(--m3e-space-3)
+
+	&__cover
+		width: min(30%, 14rem)
+		aspect-ratio: 4 / 3
+		object-fit: cover
+		border-radius: var(--shape-corner-l)
+		background: var(--surface-container-high)
+
+	&__meta, &__tags
+		display: flex
+		flex-wrap: wrap
+		align-items: center
+		gap: var(--m3e-space-2) var(--m3e-space-4)
+		color: var(--on-surface-variant)
+		font: var(--m3e-type-body-small)
+
+	&__meta > span
+		display: inline-flex
+		align-items: center
+		gap: var(--m3e-space-1)
+		> :global(svg)
+			flex: none
+			width: 1.125rem
+			height: 1.125rem
+			color: var(--primary)
+
+	&__tags
+		gap: var(--m3e-space-2)
+		margin-top: var(--m3e-space-3)
+		font: var(--m3e-type-label-medium)
+		span
+			padding: var(--m3e-space-1) var(--m3e-space-2)
+			border-radius: var(--shape-corner-s)
+			background: var(--surface-container-high)
+
+	&__gallery
+		margin-top: var(--m3e-space-4)
+		padding: var(--m3e-space-5)
+		border-radius: var(--shape-corner-l)
+		background: var(--card-bg)
+		&--protected:has(:global(.password-gate))
+			padding: 0
+			background: transparent
+
+@container (max-width: 36rem)
+	.album-detail__header
+		position: relative
+		padding: var(--m3e-space-4)
+	.album-detail__cover
+		position: absolute
+		inset-block-start: var(--m3e-space-4)
+		inset-inline-end: var(--m3e-space-4)
+		width: 3rem
+		border-radius: var(--shape-corner-m)
+	.album-detail__info > :global(.m3-button)
+		max-width: calc(100% - 4rem)
 	.album-detail__gallery
-		padding: 0.75rem
-	.album-detail__gallery--protected:has(.password-gate)
-		padding: 0
+		padding: var(--m3e-space-3)
 </style>

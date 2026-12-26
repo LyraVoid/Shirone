@@ -23,8 +23,21 @@ test.describe("时间线页", () => {
 		const featuredItem = page.locator(".timeline-card--featured").first();
 		await expect(featuredItem).toBeVisible();
 		await expect(
-			featuredItem.locator(".timeline-card__featured-pill"),
+			featuredItem.locator(".timeline-card__featured"),
 		).toBeVisible();
+		const surfaces = await page
+			.locator(".timeline-card__body")
+			.evaluateAll((cards) =>
+				cards.map((card) => {
+					const { backgroundColor, borderRadius, borderTopWidth } =
+						getComputedStyle(card);
+					return { backgroundColor, borderRadius, borderTopWidth };
+				}),
+			);
+		expect(surfaces[0].backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+		expect(surfaces[0].borderRadius).not.toBe("0px");
+		expect(surfaces[0].borderTopWidth).toBe("1px");
+		expect(surfaces).toEqual(Array(TOTAL_COUNT).fill(surfaces[0]));
 		await expect(featuredItem.locator(".timeline-card__title")).toContainText(
 			"Shirone Theme M3E Major Architecture Upgrade",
 		);

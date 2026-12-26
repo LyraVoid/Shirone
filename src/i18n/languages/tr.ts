@@ -119,6 +119,7 @@ export const tr: Translation = {
 	[Key.timeline]: "Zaman Çizelgesi",
 	[Key.timelineBanner]:
 		"Büyüme yolculuğu, kilometre taşları ve unutulmaz anlar.",
+	[Key.timelineFeatured]: "Öne çıkan",
 	[Key.timelineCounts]: "dönüm noktası",
 	[Key.timelineCategories]: "Zaman çizelgesi kategorileri",
 	[Key.timelineNoResults]:
@@ -155,6 +156,7 @@ export const tr: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"Bu yazı şifrelidir. Tamamını okumak için lütfen siteyi ziyaret edin.",
 
+	[Key.imageFailed]: "Görsel yüklenemedi",
 	[Key.imageViewer]: "Görsel görüntüleyici",
 	[Key.openImage]: "Görseli aç",
 	[Key.previousImage]: "Önceki görsel",
@@ -184,6 +186,9 @@ export const tr: Translation = {
 	[Key.codeBlockCollapse]: "Kod bloğunu daralt",
 	[Key.codeTreeExpand]: "Kod ağacını genişlet",
 	[Key.codeTreeCollapse]: "Genişletilmiş görünümü kapat",
+	[Key.codeTreeFileNav]: "Dosya gezinmesi",
+	[Key.codeTreeContent]: "Kod içeriği",
+	[Key.codeTreeDefaultTitle]: "Proje",
 	[Key.announcement]: "Duyuru",
 	[Key.announcementClose]: "Duyuruyu Kapat",
 
@@ -220,10 +225,13 @@ export const tr: Translation = {
 	[Key.profileStatsVisits]: "Ziyaret",
 
 	[Key.calendar]: "Takvim",
+	[Key.calendarOverview]: "Yıllık görünüm",
 	[Key.calendarBackToday]: "Bugüne dön",
 	[Key.calendarPrevMonth]: "Önceki ay",
 	[Key.calendarNextMonth]: "Sonraki ay",
 
+	[Key.markdownTableExpand]: "Tabloyu genişlet",
+	[Key.markdownTablePreview]: "Tablo önizlemesi",
 	[Key.mermaidControls]: "Diyagram denetimleri",
 	[Key.mermaidZoomIn]: "Yakınlaştır",
 	[Key.mermaidZoomOut]: "Uzaklaştır",
@@ -309,6 +317,8 @@ export const tr: Translation = {
 	[Key.shareArticle]: "Makaleyi Paylaş",
 	[Key.shareArticleDescription]:
 		"Paylaşım görseli oluşturun veya bağlantıyı kopyalayın.",
+	[Key.sharePoster]: "Afiş",
+	[Key.nativeShareFailed]: "Paylaşılamadı. Bağlantıyı kopyalamayı deneyin.",
 	[Key.generateSharePoster]: "Paylaşım Görseli Oluştur",
 	[Key.generatingSharePoster]: "Paylaşım görseli oluşturuluyor...",
 	[Key.sharePosterPreviewAlt]: "{title} için paylaşım görseli önizlemesi",
@@ -316,6 +326,9 @@ export const tr: Translation = {
 	[Key.sharePosterFailed]:
 		"Paylaşım görseli oluşturulamadı. Lütfen tekrar deneyin.",
 	[Key.retry]: "Tekrar Dene",
+	[Key.readingMode]: "Odaklı okuma",
+	[Key.exitReading]: "Odaklı okumadan çık",
+	[Key.wideReading]: "Geniş metin sütunu",
 	[Key.backToTop]: "Yukarı dön",
 	[Key.backToComment]: "Yorumlara git",
 	[Key.notFound]: "404",
@@ -338,6 +351,7 @@ export const tr: Translation = {
 	[Key.texturePresetGeometric]: "Geometrik",
 	[Key.texturePresetSakura]: "Sakura Yaprakları",
 	[Key.textureOpacity]: "Doku Yoğunluğu",
+	[Key.textureScale]: "Desen boyutu",
 	[Key.layoutMode]: "Düzen",
 	[Key.layoutList]: "Liste",
 	[Key.layoutGrid]: "Izgara",
@@ -362,6 +376,9 @@ export const tr: Translation = {
 	[Key.navigationDrawer]: "Gezinme çekmecesi",
 	[Key.breadcrumb]: "Gezinme yolu",
 	[Key.displaySettings]: "Görünüm ayarları",
+	[Key.displayTabColor]: "Renk",
+	[Key.displayTabBackground]: "Arka plan",
+	[Key.displayTabLayout]: "Düzen",
 	[Key.searchPanel]: "Arama paneli",
 	[Key.lightDarkMode]: "Açık/koyu mod",
 	[Key.resetToDefault]: "Varsayılana sıfırla",

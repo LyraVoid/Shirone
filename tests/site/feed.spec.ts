@@ -1,6 +1,14 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Feed and Subscription System", () => {
+	test("renders file includes in both feeds", async ({ request }) => {
+		for (const route of ["/rss.xml", "/atom.xml"]) {
+			const response = await request.get(route);
+			expect(response.ok()).toBeTruthy();
+			const xml = await response.text();
+			expect(/(?:>|&gt;) greet(?:<|&lt;)\/span/.test(xml)).toBe(true);
+		}
+	});
 	test("serves valid RSS 2.0 XML feed", async ({ request }) => {
 		const response = await request.get("/rss.xml");
 		expect(response.status()).toBe(200);

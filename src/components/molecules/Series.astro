@@ -2,8 +2,7 @@
 import CategoryList from "@components/atoms/blog/CategoryList.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
-import { getSeriesCatalog, getSortedPostsList } from "@utils/content-utils";
+import { getListedPostsList, getSeriesCatalog } from "@utils/content-utils";
 import { normaliseSeriesSlug } from "@utils/series-utils";
 import { getSeriesUrl, url } from "@utils/url-utils";
 import { seriesConfig } from "@/config";
@@ -38,7 +37,7 @@ interface SeriesItem {
 
 // 功能关闭时短路：不查集合、不产出 DOM
 const catalog = seriesConfig.enable ? await getSeriesCatalog() : null;
-const posts = catalog ? await getSortedPostsList() : [];
+const posts = catalog ? await getListedPostsList() : [];
 
 const seriesItems: SeriesItem[] = !catalog
 	? []
@@ -69,38 +68,13 @@ const hasOverflow = seriesItems.length > DISPLAY_LIMIT;
 ---
 
 {seriesItems.length > 0 && (
-	<WidgetLayout name={i18n(I18nKey.series)} id="series" class={className} style={style}>
-		<CategoryList categories={visibleItems} />
-		{hasOverflow && (
-			<div slot="footer" class="widget-index-link">
-				<a href={url("/series/")} class="m3-state-layer">
-					{i18n(I18nKey.seriesViewAll)}
-					<Icon icon="material-symbols:chevron-right-rounded" />
-				</a>
-			</div>
-		)}
+	<WidgetLayout
+		name={i18n(I18nKey.series)}
+		id="series"
+		class={className}
+		style={style}
+		footerLink={hasOverflow ? { href: url("/series/"), label: i18n(I18nKey.seriesViewAll) } : undefined}
+	>
+		<CategoryList categories={visibleItems} icon="material-symbols:auto-stories-outline-rounded" />
 	</WidgetLayout>
 )}
-
-<style lang="stylus">
-.widget-index-link
-	padding: var(--m3e-space-2) var(--m3e-space-4) 0
-	> a
-		display: flex
-		align-items: center
-		justify-content: center
-		gap: var(--m3e-space-1)
-		width: 100%
-		min-height: 2.5rem
-		padding: 0 var(--m3e-space-2)
-		border-radius: var(--shape-corner-m)
-		color: var(--primary)
-		font: var(--m3e-type-label-large)
-		font-weight: 600
-		text-decoration: none
-		--m3e-state-color: var(--primary)
-		transition: background-color var(--m3e-duration-short) var(--m3e-easing-standard)
-		> :global(svg)
-			width: 1.125rem
-			height: 1.125rem
-</style>

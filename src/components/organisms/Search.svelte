@@ -11,12 +11,14 @@ import type { SearchResult } from "@/global";
 
 let keywordDesktop = "";
 let keywordMobile = "";
-let result: SearchResult[] = [];
-let isSearching = false;
+let desktopResults: SearchResult[] = [];
+let mobileResults: SearchResult[] = [];
+let desktopPanel = false;
+const searchTokens = { desktop: 0, mobile: 0 };
 let pagefindLoaded = false;
 let initialized = false;
 
-$: panelResults = result.map((r) => ({
+$: panelResults = (desktopPanel ? desktopResults : mobileResults).map((r) => ({
 	url: r.url,
 	title: r.meta.title,
 	excerpt: r.excerpt,
@@ -41,6 +43,7 @@ const fakeResult: SearchResult[] = [
 ];
 
 const togglePanel = () => {
+	desktopPanel = false;
 	const panel = document.getElementById("search-panel");
 	panel?.classList.toggle("float-panel-closed");
 };
@@ -50,6 +53,7 @@ const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
 	if (!panel || !isDesktop) return;
 
 	if (show) {
+		desktopPanel = true;
 		panel.classList.remove("float-panel-closed");
 	} else {
 		panel.classList.add("float-panel-closed");
@@ -57,17 +61,18 @@ const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
 };
 
 const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
+	const surface = isDesktop ? "desktop" : "mobile";
+	const token = ++searchTokens[surface];
 	if (!keyword) {
 		setPanelVisibility(false, isDesktop);
-		result = [];
+		if (isDesktop) desktopResults = [];
+		else mobileResults = [];
 		return;
 	}
 
 	if (!initialized) {
 		return;
 	}
-
-	isSearching = true;
 
 	try {
 		let searchResults: SearchResult[] = [];
@@ -97,18 +102,27 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 			searchResults = fakeResult;
 		}
 
-		result = searchResults;
-		setPanelVisibility(result.length > 0, isDesktop);
+		if (token !== searchTokens[surface]) return;
+		if (isDesktop) desktopResults = searchResults;
+		else mobileResults = searchResults;
+		setPanelVisibility(searchResults.length > 0, isDesktop);
 	} catch (error) {
+		if (token !== searchTokens[surface]) return;
 		console.error("Search error:", error);
-		result = [];
+		if (isDesktop) desktopResults = [];
+		else mobileResults = [];
 		setPanelVisibility(false, isDesktop);
-	} finally {
-		isSearching = false;
 	}
 };
 
 onMount(() => {
+	const dismiss = () => {
+		searchTokens.desktop++;
+		searchTokens.mobile++;
+		document
+			.getElementById("search-panel")
+			?.classList.add("float-panel-closed");
+	};
 	const initializeSearch = () => {
 		initialized = true;
 		pagefindLoaded =
@@ -126,18 +140,17 @@ onMount(() => {
 		);
 		initializeSearch();
 	} else {
-		document.addEventListener("pagefindready", () => {
-			console.log("Pagefind ready event received.");
-			initializeSearch();
-		});
-		document.addEventListener("pagefindloaderror", () => {
-			console.warn(
-				"Pagefind load error event received. Search functionality will be limited.",
-			);
-			initializeSearch();
-		});
+		document.addEventListener("pagefindready", initializeSearch);
+		document.addEventListener("pagefindloaderror", initializeSearch);
 		initializeSearch();
 	}
+	document.addEventListener("swup:visit:start", dismiss);
+	return () => {
+		document.removeEventListener("pagefindready", initializeSearch);
+		document.removeEventListener("pagefindloaderror", initializeSearch);
+		document.removeEventListener("swup:visit:start", dismiss);
+		dismiss();
+	};
 });
 
 $: if (initialized) {

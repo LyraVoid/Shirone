@@ -29,6 +29,9 @@ if (!fabConfig.enable) {
 }
 
 const enabledItems = fabConfig.items.filter((item) => item.enable);
+const readingItem = enabledItems.find((i) => i.type === "reading");
+const ReadingControls =
+	readingItem && (await import("./ReadingControls.astro")).default;
 const tocItem = enabledItems.find((i) => i.type === "toc");
 const commentItem = enabledItems.find((i) => i.type === "comment");
 const homeItem = enabledItems.find((i) => i.type === "home");
@@ -80,6 +83,10 @@ const isHomeItemVisible = homeItem
 				<Icon icon="material-symbols:format-list-bulleted-rounded" class="text-xl" />
 			</FloatingActionButton>
 		</div>
+	)}
+
+	{readingItem && ReadingControls && (
+		<ReadingControls devices={readingItem.devices} size={fabConfig.size} visible={page === "post"} />
 	)}
 
 	<!-- 2. 直达评论区：仅当站点已启用评论系统时渲染 -->

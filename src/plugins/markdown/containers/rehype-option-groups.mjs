@@ -74,25 +74,25 @@ function parseMarker(node) {
 	let value = "";
 	const finalText = lastTextNode(title);
 	if (finalText) {
-		const valueMatch = finalText.value.match(/#([^#\n]+)$/);
-		if (valueMatch) {
+		const fullTitle = textContent(title);
+		const valueMatch = fullTitle.match(/(?<=\S)#([^#\n]+)$/);
+		const offset = valueMatch
+			? valueMatch.index - (fullTitle.length - finalText.value.length)
+			: -1;
+		if (valueMatch && offset >= 0) {
 			value = valueMatch[1].trim();
-			finalText.value = finalText.value.slice(0, valueMatch.index).trimEnd();
+			finalText.value = finalText.value.slice(0, offset).trimEnd();
 		}
 	}
 
 	const titleText = textContent(title).trim();
-	if (!titleText || (valueMatchWasEmpty(value, finalText) && !value))
-		return null;
+	if (!titleText) return null;
 	return {
 		active: rawText.startsWith("@tab:active"),
 		title,
+		titleText,
 		value: value || titleText,
 	};
-}
-
-function valueMatchWasEmpty(value, finalText) {
-	return value === "" && Boolean(finalText?.value?.endsWith("#"));
 }
 
 function parseItems(children) {
@@ -139,6 +139,7 @@ function renderTab(item, index, activeIndex, groupId) {
 			],
 			type: "button",
 			role: "tab",
+			title: item.titleText,
 			ariaControls: `${groupId}-panel-${index + 1}`,
 			ariaSelected: selected ? "true" : "false",
 			tabIndex: selected ? 0 : -1,

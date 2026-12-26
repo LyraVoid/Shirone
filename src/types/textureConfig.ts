@@ -3,8 +3,8 @@ export type TexturePreset =
 	| "none" // 纯色无纹理
 	| "starlight" // 二次元星芒光斑
 	| "cyber-dots" // 极客点阵与准星
-	| "topography" // 流光等高线波纹
-	| "geometric" // M3E 晶体折纸
+	| "topography" // 有机等高线纹理
+	| "geometric" // 平行波浪线纹理
 	| "sakura"; // 落樱微瓣飘落
 
 /** 纹理配置契约 */

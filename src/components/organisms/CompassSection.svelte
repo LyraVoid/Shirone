@@ -11,7 +11,9 @@
  * 分组标题用站内 SectionTitle 语言（归档/日历同款），不引入额外装置。
  */
 import Chips from "@components/atoms/action/Chips.svelte";
+import IconButton from "@components/atoms/action/IconButton.svelte";
 import Card from "@components/atoms/display/Card.svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
 import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
 import TextField from "@components/atoms/input/TextField.svelte";
 import CompassTile from "@components/molecules/CompassTile.svelte";
@@ -19,7 +21,6 @@ import PageHeader from "@components/molecules/PageHeader.svelte";
 import SectionTitle from "@components/molecules/SectionTitle.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
 import { onMount } from "svelte";
 import type { CompassShelf } from "../../data/compass";
 
@@ -118,7 +119,7 @@ onMount(() => {
 });
 </script>
 
-<Card color="var(--card-bg)" radius="l" class="compass-section px-8 py-6">
+<Card color="var(--card-bg)" radius="l" class="compass-section px-3 py-4 sm:px-8 sm:py-6">
 	<PageHeader
 		icon="material-symbols:explore-rounded"
 		{title}
@@ -138,19 +139,22 @@ onMount(() => {
 					class="!rounded-(--shape-corner-l)"
 				>
 					<Icon slot="leading" icon="material-symbols:search-rounded" aria-hidden="true" />
+					<svelte:fragment slot="trailing">
+						{#if query}
+							<IconButton
+								icon="material-symbols:close-rounded"
+								variant="standard"
+								size="xsmall"
+								label={i18n(I18nKey.clear)}
+								onclick={() => (query = "")}
+							/>
+						{/if}
+					</svelte:fragment>
 				</TextField>
-				{#if query}
-					<button
-						type="button"
-						class="compass-section__search-clear"
-						aria-label={i18n(I18nKey.clear)}
-						onclick={() => (query = "")}
-					>
-						<Icon icon="material-symbols:close-rounded" aria-hidden="true" />
-					</button>
-				{/if}
 			</div>
-
+			{#if totalCount > 1}
+				<p class="compass-section__count" aria-live="polite">{totalCount} {i18n(I18nKey.compassCounts)}</p>
+			{/if}
 			{#if groupItems.length > 1}
 				<div class="compass-section__chips">
 					<Chips
@@ -160,9 +164,6 @@ onMount(() => {
 						onchange={onGroupChange}
 					/>
 				</div>
-			{/if}
-			{#if totalCount > 1}
-				<p class="compass-section__count">{totalCount} {i18n(I18nKey.compassCounts)}</p>
 			{/if}
 		</div>
 	{/if}
@@ -197,52 +198,22 @@ onMount(() => {
 </Card>
 
 <style lang="stylus">
-@import "../../styles/breakpoints.styl"
-
-/* 卡片容器（Card 原子根）移动端收窄内边距（同 anime/moment 风格） */
 .compass-section
-	display: block
-
-	@media (max-width: bp-sm - 1px)
-		padding: 1rem 0.75rem
-
 	&__tools
 		display: flex
-		flex-direction: column
-		gap: 0.875rem
-		padding-bottom: 1.25rem
+		align-items: center
+		justify-content: space-between
+		flex-wrap: wrap
+		gap: var(--m3e-space-3)
+		padding-bottom: var(--m3e-space-5)
 		border-bottom: 1px solid var(--outline-variant)
 
 	&__search
-		position: relative
-		width: 100%
+		flex: 1 1 14rem
+		min-width: 0
 		max-width: 32rem
-
-		:global(.m3-text-field)
-			width: 100%
-
-	&__search-clear
-		position: absolute
-		right: 0.5rem
-		top: 50%
-		transform: translateY(-50%)
-		display: inline-flex
-		flex-shrink: 0
-		align-items: center
-		justify-content: center
-		width: 1.75rem
-		height: 1.75rem
-		padding: 0.25rem
-		border: none
-		background: none
-		color: var(--on-surface-variant)
-		cursor: pointer
-		border-radius: var(--shape-corner-full)
-		> :global(svg)
-			width: 1.25rem
-			height: 1.25rem
-		&:hover
-			background: unquote("color-mix(in oklab, var(--on-surface-variant) 8%, transparent)")
+		:global(input[type="search"]::-webkit-search-cancel-button)
+			appearance: none
 
 	&__chips
 		width: 100%
@@ -258,7 +229,7 @@ onMount(() => {
 		align-items: center
 		justify-content: center
 		min-height: 11rem
-		padding-top: 1.5rem
+		padding-top: var(--m3e-space-6)
 
 		&--out
 			animation: compass-loading-out var(--m3e-duration-short) var(--m3e-easing-emphasized-accelerate) both
@@ -268,9 +239,9 @@ onMount(() => {
 		flex-direction: column
 		align-items: center
 		justify-content: center
-		gap: 0.75rem
+		gap: var(--m3e-space-3)
 		min-height: 11rem
-		padding-top: 1.5rem
+		padding-top: var(--m3e-space-6)
 		color: var(--on-surface-variant)
 		font: var(--m3e-type-body-large)
 		> :global(svg)
@@ -279,15 +250,16 @@ onMount(() => {
 
 /* 分组：间距 + 站内 SectionTitle 标题行（自带 margin-bottom） */
 .compass-shelf
-	margin-top: 1.75rem
+	margin-top: var(--m3e-space-6)
 
 .compass-shelf__grid
 	display: grid
-	grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr))
-	gap: 0.75rem
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr))
+	gap: var(--m3e-space-3)
 
-	@media (max-width: bp-sm - 1px)
-		gap: 0.625rem
+	@media (max-width: 39.99rem)
+		grid-template-columns: repeat(2, minmax(0, 1fr))
+		gap: var(--m3e-space-2)
 
 /* 指示器退场：淡出 + 轻微收拢（reduced-motion 由全局规则压至终态） */
 @keyframes compass-loading-out

@@ -209,6 +209,19 @@ test("pre-bundles the theme's own dependencies inside its repository", () => {
 	assert.deepEqual(prebundleCandidates(paths, SPECIFIERS), SPECIFIERS);
 });
 
+test("leaves the pre-bundle hint out of anything but the dev server", () => {
+	// A build also starts a Vite server (to load the content config), and it
+	// would pre-bundle the whole list for a browser that never connects.
+	const paths = resolvePaths(
+		{},
+		rootUrl(themeRoot),
+		url(join(themeRoot, "src", "integration", "index.ts")),
+	);
+	assert.deepEqual(prebundleCandidates(paths, SPECIFIERS, "dev"), SPECIFIERS);
+	assert.deepEqual(prebundleCandidates(paths, SPECIFIERS, "build"), []);
+	assert.deepEqual(prebundleCandidates(paths, SPECIFIERS, "preview"), []);
+});
+
 test("skips the pre-bundle hint for an installed package", () => {
 	const paths = resolvePaths(
 		{},

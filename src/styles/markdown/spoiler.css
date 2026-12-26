@@ -5,7 +5,7 @@
 	padding: 0 var(--m3e-space-1);
 	border: 0;
 	border-radius: var(--shape-corner-xs);
-	background: var(--surface-container-high);
+	background: color-mix(in oklab, var(--on-surface) 12%, transparent);
 	color: var(--on-surface);
 	font: inherit;
 	line-height: inherit;

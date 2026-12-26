@@ -13,12 +13,26 @@ interface Props {
 const { tags = [], class: className } = Astro.props;
 ---
 
-<div class:list={["m3-blog-taglist flex flex-wrap gap-2", className]}>
+<div class:list={["m3-blog-taglist flex flex-wrap gap-1.5", className]}>
 	{tags.map((t) => (
-		<Chip
-			href={t.href}
-			variant="tonal"
-			
-		>{t.name}</Chip>
+		<Chip href={t.href} variant="tonal">{t.name}</Chip>
 	))}
 </div>
+
+<style lang="stylus">
+.m3-blog-taglist :global(.m3-chip)
+	max-width: 100%
+	min-height: 2rem
+	height: auto
+	padding: var(--m3e-space-1) var(--m3e-space-3)
+	overflow-wrap: anywhere
+	--m3e-state-color: var(--primary)
+	&:focus-visible
+		outline-offset: -2px
+	&:hover, &:focus-visible
+		background: var(--secondary-container)
+		color: var(--on-secondary-container)
+	&:active
+		background: var(--primary-container)
+		color: var(--on-primary-container)
+</style>

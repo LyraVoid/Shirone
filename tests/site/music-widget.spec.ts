@@ -11,7 +11,11 @@ import { tr } from "../../src/i18n/languages/tr";
 import { vi } from "../../src/i18n/languages/vi";
 import { zh_CN } from "../../src/i18n/languages/zh_CN";
 import { zh_TW } from "../../src/i18n/languages/zh_TW";
-import { mountMusicClient, remountMusicClient } from "../fixtures/music-client";
+import {
+	defaultTestOptions,
+	mountMusicClient,
+	remountMusicClient,
+} from "../fixtures/music-client";
 
 const translations = [en, es, id, ja, ko, th, tr, vi, zh_CN, zh_TW];
 const musicKeys = [
@@ -72,6 +76,7 @@ test.describe("music sidebar architecture", () => {
 				/\.(?:mp3|m4a|ogg|wav)(?:\?|$)/i.test(url) ||
 				/MusicSidebar/i.test(url) ||
 				/music-player/i.test(url) ||
+				/music-sidebar/i.test(url) ||
 				/music\.[a-zA-Z\d_-]+\.js/i.test(url)
 			) {
 				requests.push(url);
@@ -177,6 +182,11 @@ test.describe("music sidebar client", () => {
 		const progress = page.getByRole("slider", { name: /Progress:/ });
 		await expect(progress).toHaveAttribute("min", "0");
 		await expect(progress).toHaveAttribute("max", "180");
+		await progress.focus();
+		await expect(page.locator(".music-player__progress-control")).toHaveCSS(
+			"outline-style",
+			"solid",
+		);
 		const volume = page.getByRole("slider", { name: "Volume: 70%" });
 		await volume.focus();
 		await page.keyboard.press("ArrowLeft");
@@ -216,6 +226,10 @@ test.describe("music sidebar client", () => {
 		const toggle = page.locator(".music-player__playlist-toggle");
 		await toggle.click();
 		await expect(toggle).toHaveAttribute("aria-expanded", "true");
+		await expect(page.locator(".music-player__playlist")).toHaveCSS(
+			"scrollbar-width",
+			"none",
+		);
 		await expect(toggle).toHaveAttribute(
 			"aria-controls",
 			"sidebar-music-playlist",
@@ -240,18 +254,50 @@ test.describe("music sidebar client", () => {
 		).toHaveAttribute("aria-current", "true");
 	});
 
-	test("normal motion animates the playing cover", async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: "no-preference" });
-		await page.getByRole("button", { name: "Play", exact: true }).click();
-		await expect(page.locator(".music-player__cover--playing")).toHaveCSS(
-			"animation-name",
-			"music-cover-playing",
-		);
-		await expect(page.locator(".music-player__cover--playing")).not.toHaveCSS(
-			"animation-duration",
-			"0s",
-		);
-	});
+	for (const [coverEffect, shape, duration] of [
+		["rotating-cookie", "path", "30s"],
+		["swaying-square", "rect", "8s"],
+	] as const) {
+		test(`${coverEffect} moves only the clip during playback`, async ({
+			page,
+		}) => {
+			await page.emulateMedia({ reducedMotion: "no-preference" });
+			await remountMusicClient(page, { ...defaultTestOptions, coverEffect });
+			const clip = page.locator(`.music-player__clip ${shape}`);
+			const cover = page.locator(".music-player__cover");
+			await expect(cover).not.toHaveCSS("clip-path", "none");
+			await expect(clip).toHaveCSS("animation-duration", duration);
+			const geometry = shape === "path" ? "d" : "rx";
+			const outline = () =>
+				clip.evaluate(
+					(el, prop) => getComputedStyle(el).getPropertyValue(prop),
+					geometry,
+				);
+			const circle = await outline();
+			await clip.evaluate((el, prop) => {
+				el.addEventListener("transitionend", (event) => {
+					if ((event as TransitionEvent).propertyName === prop) {
+						el.setAttribute(
+							"data-transitions",
+							String(Number(el.getAttribute("data-transitions")) + 1),
+						);
+					}
+				});
+			}, geometry);
+			await expect(clip).toHaveCSS("animation-play-state", "paused");
+			await page.getByRole("button", { name: "Play", exact: true }).click();
+			await expect(clip).toHaveCSS("animation-play-state", "running");
+			await expect(clip).toHaveAttribute("data-transitions", "1");
+			expect(await outline()).not.toBe(circle);
+			await expect(cover).toHaveCSS("transform", "none");
+			await page.getByRole("button", { name: "Pause", exact: true }).click();
+			await expect(clip).toHaveCSS("animation-play-state", "paused");
+			await expect(clip).toHaveAttribute("data-transitions", "2");
+			expect(await outline()).toBe(circle);
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await expect(clip).toHaveCSS("animation-name", "none");
+		});
+	}
 
 	test("manual transport advances in repeat-one mode", async ({ page }) => {
 		await page.getByRole("button", { name: "Playback mode: Sequence" }).click();
@@ -271,7 +317,7 @@ test.describe("music sidebar client", () => {
 	test("reduced motion removes cover animation", async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: "reduce" });
 		await page.getByRole("button", { name: "Play", exact: true }).click();
-		await expect(page.locator(".music-player__cover--playing")).toHaveCSS(
+		await expect(page.locator(".music-player__clip--playing path")).toHaveCSS(
 			"animation-name",
 			"none",
 		);

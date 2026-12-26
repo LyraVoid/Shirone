@@ -52,6 +52,10 @@ test.describe("sidebar calendar widget", () => {
 	async function openHome(page: import("@playwright/test").Page) {
 		await page.goto("/", { waitUntil: "networkidle" });
 		await calendar(page).scrollIntoViewIfNeeded();
+		// 文章数据在水合后拉取（/widget-data/calendar.json），等它就绪再断言
+		await expect(
+			calendar(page).locator('.m3-calendar[data-calendar-state="ready"]'),
+		).toBeVisible();
 		await page.waitForTimeout(800);
 	}
 
@@ -81,6 +85,110 @@ test.describe("sidebar calendar widget", () => {
 		throw new Error(`month ${target} not reached`);
 	}
 
+	test("loads post data from one shared file instead of the page HTML", async ({
+		page,
+	}) => {
+		const dataRequests: string[] = [];
+		page.on("request", (request) => {
+			if (request.url().includes("/widget-data/calendar.json")) {
+				dataRequests.push(request.url());
+			}
+		});
+		const response = await page.goto("/", { waitUntil: "networkidle" });
+		// 页面 HTML 不再携带全站文章列表：日历岛屿的 props 里只有数据地址，
+		// 没有任何一篇文章的地址（按数据文件的内容断言，不依赖 prop 的名字）。
+		const html = (await response?.text()) ?? "";
+		const island =
+			html.match(/<astro-island\b[^>]*CalendarView[^>]*>/)?.[0] ?? "";
+		expect(island).toContain("/widget-data/calendar.json");
+		const data = (await (
+			await page.request.get("/widget-data/calendar.json")
+		).json()) as { postsByDate: Record<string, { url: string }[]> };
+		const postUrls = Object.values(data.postsByDate).flatMap((posts) =>
+			posts.map((post) => post.url),
+		);
+		expect(postUrls.length).toBeGreaterThan(0);
+		for (const postUrl of postUrls) expect(island).not.toContain(postUrl);
+
+		await calendar(page).scrollIntoViewIfNeeded();
+		await expect(
+			calendar(page).locator('.m3-calendar[data-calendar-state="ready"]'),
+		).toBeVisible();
+		expect(dataRequests).toHaveLength(1);
+	});
+
+	test("disables month navigation until the post data has arrived", async ({
+		page,
+	}) => {
+		let release: () => void = () => {};
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		await page.route("**/widget-data/calendar.json", async (route) => {
+			await held;
+			await route.continue();
+		});
+		await page.goto("/");
+		await calendar(page).scrollIntoViewIfNeeded();
+		await expect(
+			calendar(page).locator('.m3-calendar[data-calendar-state="loading"]'),
+		).toBeVisible();
+		const nextBtn = calendar(page).locator('[aria-label="Next month"]');
+		await expect(prevBtn(page)).toBeDisabled();
+		await expect(nextBtn).toBeDisabled();
+
+		release();
+		await expect(
+			calendar(page).locator('.m3-calendar[data-calendar-state="ready"]'),
+		).toBeVisible();
+		// 示例数据：当前月之后没有有文月，之前有
+		await expect(prevBtn(page)).toBeEnabled();
+		await expect(nextBtn).toBeDisabled();
+	});
+
+	test("stops waiting for a data file that never answers", async ({ page }) => {
+		await page.clock.install();
+		// Never fulfilled: the request stays pending for the whole test.
+		await page.route("**/widget-data/calendar.json", () => {});
+		await page.goto("/");
+		await calendar(page).scrollIntoViewIfNeeded();
+		await expect(
+			calendar(page).locator('.m3-calendar[data-calendar-state="loading"]'),
+		).toBeVisible();
+		await expect(prevBtn(page)).toBeDisabled();
+
+		// 超时后按失败处理：按钮解除禁用，退化为逐月切换
+		await page.clock.fastForward(9000);
+		await expect(
+			calendar(page).locator('.m3-calendar[data-calendar-state="error"]'),
+		).toBeVisible();
+		const initial = (await title(page).textContent())?.trim();
+		await prevBtn(page).click();
+		await expect(title(page)).not.toHaveText(initial ?? "");
+		await page.unrouteAll({ behavior: "ignoreErrors" });
+	});
+
+	test("keeps the month grid usable when the data file cannot be loaded", async ({
+		page,
+	}) => {
+		await page.route("**/widget-data/calendar.json", (route) => route.abort());
+		await page.goto("/", { waitUntil: "networkidle" });
+		await calendar(page).scrollIntoViewIfNeeded();
+		await expect(
+			calendar(page).locator('.m3-calendar[data-calendar-state="error"]'),
+		).toBeVisible();
+
+		// 没有数据：无有文日标记，切月退化为逐月，网格与回今天照常
+		await expect(
+			calendar(page).locator(".m3-calendar__day--has-posts"),
+		).toHaveCount(0);
+		const initial = (await title(page).textContent())?.trim();
+		await prevBtn(page).click();
+		await expect(title(page)).not.toHaveText(initial ?? "");
+		await title(page).click();
+		await expect(title(page)).toHaveText(initial ?? "");
+	});
+
 	test("renders month grid with today highlighted", async ({ page }) => {
 		await openHome(page);
 
@@ -99,6 +207,30 @@ test.describe("sidebar calendar widget", () => {
 		await expect(
 			calendar(page).locator(".m3-calendar__day--today"),
 		).toHaveAttribute("aria-current", "date");
+		const current = calendar(page).locator('[aria-current="date"]');
+		await expect(current).toHaveCSS("opacity", "1");
+		await expect(current).not.toHaveCSS("box-shadow", "none");
+	});
+
+	test("年度概览按发文年份筛选，可直达月份并保留选中日", async ({ page }) => {
+		await openHome(page);
+		const widget = calendar(page);
+		const overview = widget
+			.locator(".widget-layout__header")
+			.getByRole("button", { name: "Year overview" });
+		await overview.click();
+		await widget.getByRole("button", { name: "2024" }).click();
+		await expect(widget.locator(".m3-calendar__months button")).toHaveCount(12);
+		await expect(
+			widget.getByRole("button", { name: "Jan 2024" }),
+		).toBeDisabled();
+		await widget.getByRole("button", { name: "May 2024" }).click();
+		await expect(title(page)).toHaveText("May 2024");
+		await expect(overview).toBeFocused();
+		await widget.locator(".m3-calendar__day--has-posts").first().click();
+		await overview.click();
+		await overview.click();
+		await expect(widget.locator(".m3-calendar__post a").first()).toBeVisible();
 	});
 
 	test("navigates months and returns to today via title", async ({ page }) => {
@@ -164,6 +296,7 @@ test.describe("sidebar calendar widget", () => {
 
 		// 展开：panel 高度 > 0，文章链接出现
 		await postDay.click();
+		await expect(postDay).toHaveAttribute("aria-expanded", "true");
 		await expect(
 			calendar(page).locator(".m3-calendar__post a"),
 		).toHaveAttribute("href", "/posts/markdown-extended/");
@@ -175,6 +308,7 @@ test.describe("sidebar calendar widget", () => {
 
 		// 收起：panel 归零
 		await postDay.click();
+		await expect(postDay).toHaveAttribute("aria-expanded", "false");
 		await page.waitForTimeout(400);
 		const closedHeight = await calendar(page)
 			.locator(".m3-calendar__panel")

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { getBilibiliPlayerUrl } from "../../../../src/plugins/markdown/core/bilibili.mjs";
 import { siteMarkdownProcessor } from "../../../../src/utils/markdown-processor.mjs";
 
 const renderer = await siteMarkdownProcessor.createRenderer({});
@@ -57,4 +58,19 @@ test("accepts viewport-aware preloading", async () => {
 		'::bilibili{bvid="BV1fK4y1s7Qf" title="Prepared video" preload="auto"}',
 	);
 	assert.match(result.code, /data-video-preload="auto"/);
+});
+
+test("autoplays only when the reader starts the player", () => {
+	const base =
+		"https://player.bilibili.com/player.html?bvid=BV1fK4y1s7Qf&p=1&high_quality=1&danmaku=0";
+	assert.equal(getBilibiliPlayerUrl("BV1fK4y1s7Qf", 1), base);
+	assert.equal(
+		getBilibiliPlayerUrl("BV1fK4y1s7Qf", 1, { autoplay: false }),
+		base,
+	);
+	assert.equal(
+		getBilibiliPlayerUrl("BV1fK4y1s7Qf", 1, { autoplay: true }),
+		`${base}&autoplay=1`,
+	);
+	assert.equal(getBilibiliPlayerUrl("av170001", 1, { autoplay: true }), null);
 });

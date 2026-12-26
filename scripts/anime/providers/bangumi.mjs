@@ -99,16 +99,15 @@ async function fetchCollectionType(userId, type, status, options) {
 
 		const res = await fetchJson(url);
 		if (!res.ok) {
-			if (res.status === 404) {
+			if (res.status === 404 && offset === 0) {
 				console.log(
 					`   [Bangumi] User ${userId} has no data or 404 for type ${type}`,
 				);
 				return [];
 			}
-			console.warn(
-				`   [Bangumi] Request failed for type ${type}: HTTP ${res.status || res.error?.message}`,
+			throw new Error(
+				`Bangumi request failed for type ${type}: HTTP ${res.status || res.error?.message}`,
 			);
-			break;
 		}
 
 		const data = res.data;

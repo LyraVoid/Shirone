@@ -12,7 +12,7 @@ import { withUserConfig } from "../utils/config-overlay.ts";
 export const umamiConfig: UmamiConfig = withUserConfig("umami", {
 	/** 全局 Umami 统计总开关：false 时完全不加载 oddmisc 运行时脚本与 DOM */
 	enable: false,
-	/** Umami 分享链接（必填） */
+	/** 读取公开分享统计时填写 */
 	shareUrl: "",
 	/** Umami Website ID；与 scriptUrl 同时填写时启用访问采集 */
 	websiteId: "",
@@ -27,14 +27,16 @@ export function resolveUmamiOptions(config: UmamiConfig): ResolvedUmamiOptions {
 	if (!config.enable) {
 		return null;
 	}
-	const shareUrl = config.shareUrl?.trim();
-	if (!shareUrl) {
+	const shareUrl = config.shareUrl?.trim() || undefined;
+	const websiteId = config.websiteId?.trim() || undefined;
+	const scriptUrl = config.scriptUrl?.trim() || undefined;
+	if (!shareUrl && !(websiteId && scriptUrl)) {
 		return null;
 	}
 	return {
 		shareUrl,
-		websiteId: config.websiteId?.trim() || undefined,
-		scriptUrl: config.scriptUrl?.trim() || undefined,
+		websiteId,
+		scriptUrl,
 	};
 }
 

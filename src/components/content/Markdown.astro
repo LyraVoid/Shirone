@@ -1,10 +1,14 @@
 ---
 interface Props {
 	class: string;
+	/** 是否参与站内搜索（Pagefind）索引。未列出（hidden）文章传 false：
+	 *  页面里不再有 `data-pagefind-body`，Pagefind 只索引带该属性的页面，因此整页被排除。 */
+	indexable?: boolean;
 }
 const className = Astro.props.class;
+const indexable = Astro.props.indexable ?? true;
 ---
-<div data-pagefind-body class={`prose dark:prose-invert prose-base !max-w-none custom-md markdown-content ${className}`}>
+<div data-pagefind-body={indexable ? true : undefined} class={`prose dark:prose-invert prose-base !max-w-none custom-md markdown-content ${className}`}>
 	<slot />
 </div>
 

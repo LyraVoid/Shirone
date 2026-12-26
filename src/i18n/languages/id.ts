@@ -122,6 +122,7 @@ export const id: Translation = {
 	[Key.timeline]: "Linimasa",
 	[Key.timelineBanner]:
 		"Jejak pertumbuhan, tonggak pencapaian, dan momen berharga.",
+	[Key.timelineFeatured]: "Unggulan",
 	[Key.timelineCounts]: "peristiwa",
 	[Key.timelineCategories]: "Kategori linimasa",
 	[Key.timelineNoResults]: "Tidak ada peristiwa yang cocok dengan kategori ini",
@@ -157,6 +158,7 @@ export const id: Translation = {
 	[Key.postRssEncryptedNotice]:
 		"Artikel ini dienkripsi. Silakan kunjungi situs web untuk membaca.",
 
+	[Key.imageFailed]: "Gambar tidak tersedia",
 	[Key.imageViewer]: "Penampil gambar",
 	[Key.openImage]: "Buka gambar",
 	[Key.previousImage]: "Gambar sebelumnya",
@@ -186,6 +188,9 @@ export const id: Translation = {
 	[Key.codeBlockCollapse]: "Ciutkan blok kode",
 	[Key.codeTreeExpand]: "Perluas pohon kode",
 	[Key.codeTreeCollapse]: "Tutup tampilan diperluas",
+	[Key.codeTreeFileNav]: "Navigasi file",
+	[Key.codeTreeContent]: "Konten kode",
+	[Key.codeTreeDefaultTitle]: "Proyek",
 	[Key.announcement]: "Pengumuman",
 	[Key.announcementClose]: "Tutup pengumuman",
 
@@ -222,10 +227,13 @@ export const id: Translation = {
 	[Key.profileStatsVisits]: "Kunjungan",
 
 	[Key.calendar]: "Kalender",
+	[Key.calendarOverview]: "Ikhtisar tahunan",
 	[Key.calendarBackToday]: "Kembali ke hari ini",
 	[Key.calendarPrevMonth]: "Bulan sebelumnya",
 	[Key.calendarNextMonth]: "Bulan berikutnya",
 
+	[Key.markdownTableExpand]: "Perbesar tabel",
+	[Key.markdownTablePreview]: "Pratinjau tabel",
 	[Key.mermaidControls]: "Kontrol diagram",
 	[Key.mermaidZoomIn]: "Perbesar",
 	[Key.mermaidZoomOut]: "Perkecil",
@@ -312,12 +320,17 @@ export const id: Translation = {
 	[Key.shareArticle]: "Bagikan Artikel",
 	[Key.shareArticleDescription]:
 		"Buat poster berbagi atau salin tautan artikel ini.",
+	[Key.sharePoster]: "Poster",
+	[Key.nativeShareFailed]: "Gagal berbagi. Coba salin tautan.",
 	[Key.generateSharePoster]: "Buat Poster Berbagi",
 	[Key.generatingSharePoster]: "Membuat poster berbagi...",
 	[Key.sharePosterPreviewAlt]: "Pratinjau poster berbagi untuk {title}",
 	[Key.downloadSharePoster]: "Unduh Gambar",
 	[Key.sharePosterFailed]: "Gagal membuat poster berbagi. Silakan coba lagi.",
 	[Key.retry]: "Coba Lagi",
+	[Key.readingMode]: "Mode baca imersif",
+	[Key.exitReading]: "Keluar dari mode baca imersif",
+	[Key.wideReading]: "Kolom teks lebar",
 	[Key.backToTop]: "Kembali ke atas",
 	[Key.backToComment]: "Lompat ke komentar",
 	[Key.notFound]: "404",
@@ -343,6 +356,7 @@ export const id: Translation = {
 	[Key.texturePresetGeometric]: "Geometris",
 	[Key.texturePresetSakura]: "Kelopak sakura",
 	[Key.textureOpacity]: "Intensitas tekstur",
+	[Key.textureScale]: "Ukuran pola",
 	[Key.resetConfirmTitle]: "Atur ulang tema?",
 	[Key.resetConfirmMessage]:
 		"Hue, gaya warna, dan spesifikasi warna akan dikembalikan ke bawaan.",
@@ -364,6 +378,9 @@ export const id: Translation = {
 	[Key.navigationDrawer]: "Laci navigasi",
 	[Key.breadcrumb]: "Remah navigasi",
 	[Key.displaySettings]: "Pengaturan tampilan",
+	[Key.displayTabColor]: "Warna",
+	[Key.displayTabBackground]: "Latar",
+	[Key.displayTabLayout]: "Tata letak",
 	[Key.searchPanel]: "Panel pencarian",
 	[Key.lightDarkMode]: "Mode terang/gelap",
 	[Key.resetToDefault]: "Atur ulang ke bawaan",

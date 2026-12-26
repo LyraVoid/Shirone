@@ -121,6 +121,16 @@
 	padding-inline-start: var(--m3e-space-5);
 }
 
+/* `not-prose` also removes the list markers. Lists without a class come from
+   Markdown; the numbered list of definitions keeps its own style. */
+.m3-content-note__popover ul:not([class]) {
+	list-style: disc;
+}
+
+.m3-content-note__popover ol:not([class]) {
+	list-style: decimal;
+}
+
 .m3-content-note__popover :last-child {
 	margin-bottom: 0;
 }

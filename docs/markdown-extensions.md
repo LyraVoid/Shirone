@@ -209,6 +209,7 @@ Admonitions、Collapse Panels、Option Groups、Marker、File Tree、Code Tree�
 - `tests/site/code-tree.spec.ts`
 - `tests/site/steps.spec.ts`
 - `tests/site/content-annotations.spec.ts`
+- `tests/site/container-lists.spec.ts`（各容器内 Markdown 列表的圆点与编号）
 
 ## 7. 提交前检查
 

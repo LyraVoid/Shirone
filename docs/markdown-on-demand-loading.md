@@ -164,6 +164,13 @@ type MarkdownSyntaxSnapshot = {
 
 Mermaid 样式由 `stylesheetPacks.mermaid` 输出为 Swup 管理的可选 style block，离开 Mermaid 页面后随页面 head 生命周期移除；`mermaid.ts` 与交互模块仍仅在首次命中 Mermaid DOM 时加载。不得在运行时中手工遍历或删除 Vite 注入节点。
 
+Mermaid 库本身不经 Vite 打包。运行时唯一的入口是 `src/utils/mermaid-loader.ts`：
+
+- `astro dev` 与非 Vite 环境：普通的 `import("mermaid")`，由 Vite 预打包。
+- 生产构建：`src/integration/vite/mermaid-vendor.ts` 把这个模块替换成按地址加载的版本，并在 `astro:build:done` 将 Mermaid 自带的浏览器构建（`dist/mermaid.esm.min.mjs` 与 `dist/chunks/mermaid.esm.min/*.mjs`，不含 source map）发布到 `<资源目录>/mermaid-<版本>/`，默认即 `dist/_astro/mermaid-<版本>/`。发布时将文件扩展名及相对模块导入统一改为 `.js`，避免静态托管将 `.mjs` 当成二进制文件而被浏览器拒绝加载。地址随 `base`、`build.assets`、`build.assetsPrefix` 变化。
+- 原因：打包 Mermaid 意味着每次构建都重新打包并压缩约 5 MB 的库代码（示例站 `astro build` 约 20 秒中的 5 秒），不论站点有没有图表。
+- 约束：不得在别处再写 `import("mermaid")`（类型导入除外），否则库会回到打包产物里；`tests/mermaid-vendor.test.mjs` 会拦住。升级 Mermaid 后若其发布目录结构变化，同一个测试会失败——生产路径不在开发服务器的 Playwright 用例覆盖范围内，以它为准。
+
 `github-card` 保留 `::github{repo="owner/repo"}` 作者输入。SSR 始终输出含 `noopener noreferrer` 的仓库链接；仅当页面命中该语法时，`github-cards.ts` 才动态加载并请求 GitHub API，以填充描述、星标、分叉、许可证、语言和头像。请求失败时回退为 SSR 链接，Swup 内容替换会取消尚未完成的请求。`spoiler` 使用 SSR 原生按钮，并仅在命中语法时加载键盘/触屏增强模块。
 
 ## 7. Swup 生命周期

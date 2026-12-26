@@ -1,15 +1,10 @@
 ---
-/**
- * 站点统计侧栏 widget（规格表风格）。
- * 行 = MetaIcon tonal 徽标 + 标签 + 点线引导 + 表格数字，
- * 与 PostMeta 的元信息语言同源；数据来自 utils/site-stats（备忘化汇总）。
- */
 import MetaIcon from "@components/atoms/display/MetaIcon.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import { getSiteStats } from "@utils/site-stats";
-import { seriesConfig } from "@/config";
+import { momentsConfig, seriesConfig } from "@/config";
 import type { StatsWidget } from "@/types/sidebarConfig";
 import WidgetLayout from "./WidgetLayout.astro";
 
@@ -41,11 +36,16 @@ const rows = [
 		label: i18n(I18nKey.statsPosts),
 		value: fmt(stats.posts),
 	},
-	{
-		icon: "material-symbols:forum-outline-rounded",
-		label: i18n(I18nKey.moments),
-		value: fmt(stats.moments),
-	},
+	// 动态功能关闭时同样不产出统计行（与系列一致）
+	...(momentsConfig.enable
+		? [
+				{
+					icon: "material-symbols:forum-outline-rounded",
+					label: i18n(I18nKey.moments),
+					value: fmt(stats.moments),
+				},
+			]
+		: []),
 	{
 		icon: "material-symbols:folder-outline-rounded",
 		label: i18n(I18nKey.categories),
@@ -74,6 +74,7 @@ const rows = [
 	{
 		icon: "material-symbols:calendar-month-outline-rounded",
 		label: i18n(I18nKey.statsDays),
+		groupStart: true,
 		value: fmt(stats.days),
 	},
 	{
@@ -88,10 +89,9 @@ const rows = [
 <WidgetLayout name={i18n(I18nKey.stats)} id="site-stats" class={className} style={style}>
 	<ul class="m3-site-stats">
 		{rows.map((row) => (
-			<li class="m3-site-stats__row">
+			<li class:list={["m3-site-stats__row", { "m3-site-stats__row--group": row.groupStart }]}>
 				<MetaIcon icon={row.icon} />
 				<span class="m3-site-stats__label">{row.label}</span>
-				<span class="m3-site-stats__rule" aria-hidden="true"></span>
 				<span
 					class="m3-site-stats__value"
 					data-last-update={row.relative ? "" : undefined}
@@ -106,36 +106,34 @@ const rows = [
 .m3-site-stats
 	display: flex
 	flex-direction: column
-	gap: var(--m3e-space-2)
+	gap: var(--m3e-space-1)
 	margin: 0
 	padding: 0
 	list-style: none
+	overflow-wrap: anywhere
 
 	&__row
-		display: flex
+		display: grid
+		grid-template-columns: auto minmax(0, 1fr) fit-content(48%)
 		align-items: center
 		gap: var(--m3e-space-2)
+		&--group
+			margin-top: var(--m3e-space-2)
+			padding-top: var(--m3e-space-3)
+			border-top: 1px solid var(--outline-variant)
 
 	&__label
 		font: var(--m3e-type-body-medium)
 		font-weight: 500
 		color: var(--on-surface-variant)
-		white-space: nowrap
-
-	/* 点线引导：沉到文字基线附近，长度伸缩填满中段 */
-	&__rule
-		flex: 1
-		align-self: flex-end
-		margin-bottom: 0.35em
-		min-width: 0.75rem
-		border-bottom: 2px dotted var(--outline-variant)
 
 	&__value
 		font: var(--m3e-type-title-small)
 		font-weight: 600
 		font-variant-numeric: tabular-nums
 		color: var(--on-surface)
-		white-space: nowrap
+		text-align: right
+		text-wrap: pretty
 </style>
 
 <script is:inline define:vars={{ lastActivityISO: stats.lastActivity, todayText, yesterdayText, daysAgoText }}>

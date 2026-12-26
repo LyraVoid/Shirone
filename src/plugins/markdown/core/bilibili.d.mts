@@ -14,4 +14,5 @@ export function getBilibiliEmbedData(
 export function getBilibiliPlayerUrl(
 	bvid: string,
 	part: string | number,
+	options?: { autoplay?: boolean },
 ): string | null;

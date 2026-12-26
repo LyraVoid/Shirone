@@ -61,6 +61,7 @@ let snapshot = $state<MusicSnapshot>({
 });
 let playlistOpen = $state(false);
 let playerEl = $state<HTMLElement | null>(null);
+const clipId = $props.id();
 const playlistId = "sidebar-music-playlist";
 
 const modeLabels: Record<PlaybackMode, string> = {
@@ -200,21 +201,15 @@ function onProgressInput(event: Event): void {
 
 function onProgressChange(event: Event): void {
 	const val = Number((event.currentTarget as HTMLInputElement).value);
-	draggingSeek = false;
-	dragTime = null;
+	cancelSeek();
 	if (Number.isFinite(val)) {
 		runtime?.seek(Math.max(0, val));
 	}
 }
 
-function onProgressPointerUp(event: PointerEvent): void {
+function cancelSeek(): void {
 	draggingSeek = false;
-	const input = event.currentTarget as HTMLInputElement;
-	const val = Number(input.value);
 	dragTime = null;
-	if (Number.isFinite(val)) {
-		runtime?.seek(Math.max(0, val));
-	}
 }
 
 function setVolume(event: Event): void {
@@ -224,7 +219,16 @@ function setVolume(event: Event): void {
 
 	<div class="music-player" data-music-player bind:this={playerEl}>
 		<div class="music-player__track">
-			<div class={`music-player__cover${playing ? " music-player__cover--playing" : ""}`}>
+			<svg width="0" height="0" class="music-player__clip" class:music-player__clip--playing={playing} aria-hidden="true">
+				<clipPath id={clipId} clipPathUnits="objectBoundingBox">
+					{#if options.coverEffect === "swaying-square"}
+						<rect x="0" y="0" width="1" height="1" rx=".5" />
+					{:else}
+						<path d="M1 .5A.5 .5 0 1 1 0 .5A.5 .5 0 1 1 1 .5Z" />
+					{/if}
+				</clipPath>
+			</svg>
+			<div class="music-player__cover" style:clip-path={`url(#${clipId})`}>
 				{#if snapshot.currentTrack?.cover}
 					<img
 						src={snapshot.currentTrack.cover}
@@ -243,37 +247,37 @@ function setVolume(event: Event): void {
 			<div class="music-player__metadata">
 				<strong title={currentTitle}>{currentTitle}</strong>
 				<span title={currentArtist}>{currentArtist}</span>
-				<div class="music-player__submeta">
-					<div class="music-player__time-display" aria-hidden="true">
-						<span>{displayTime}</span>
-						<span class="music-player__time-separator">/</span>
-						<span>{displayDuration}</span>
-					</div>
-					<div class="music-player__volume-inline">
-						<Tooltip label={snapshot.muted ? labels.unmute : labels.mute} placement="top">
-							<IconButton
-								icon="material-symbols:volume-up-rounded"
-								checkedIcon="material-symbols:volume-off-rounded"
-								label={snapshot.muted ? labels.unmute : labels.mute}
-								size="xsmall"
-								toggle
-								checked={snapshot.muted}
-								onclick={() => runtime?.setMuted(!snapshot.muted)}
-							/>
-						</Tooltip>
-						<div class="music-player__volume-slider-wrap">
-							<input
-								type="range"
-								min="0"
-								max="1"
-								step="0.01"
-								value={snapshot.volume}
-								aria-label={volumeLabel}
-								oninput={setVolume}
-								class="music-player__volume-slider"
-								style={`--vol-pct: ${Math.round(snapshot.volume * 100)}%`}
-							/>
-						</div>
+			</div>
+			<div class="music-player__submeta">
+				<div class="music-player__time-display" aria-hidden="true">
+					<span>{displayTime}</span>
+					<span class="music-player__time-separator">/</span>
+					<span>{displayDuration}</span>
+				</div>
+				<div class="music-player__volume-inline">
+					<Tooltip label={snapshot.muted ? labels.unmute : labels.mute} placement="top">
+						<IconButton
+							icon="material-symbols:volume-up-rounded"
+							checkedIcon="material-symbols:volume-off-rounded"
+							label={snapshot.muted ? labels.unmute : labels.mute}
+							size="xsmall"
+							toggle
+							checked={snapshot.muted}
+							onclick={() => runtime?.setMuted(!snapshot.muted)}
+						/>
+					</Tooltip>
+					<div class="music-player__volume-slider-wrap">
+						<input
+							type="range"
+							min="0"
+							max="1"
+							step="0.01"
+							value={snapshot.volume}
+							aria-label={volumeLabel}
+							oninput={setVolume}
+							class="music-player__volume-slider"
+							style={`--vol-pct: ${Math.round(snapshot.volume * 100)}%`}
+						/>
 					</div>
 				</div>
 			</div>
@@ -301,7 +305,8 @@ function setVolume(event: Event): void {
 					disabled={duration <= 0 || !hasTracks}
 					aria-label={progressLabel}
 					onpointerdown={onProgressPointerDown}
-					onpointerup={onProgressPointerUp}
+					onpointerup={onProgressChange}
+					onpointercancel={cancelSeek}
 					oninput={onProgressInput}
 					onchange={onProgressChange}
 				/>

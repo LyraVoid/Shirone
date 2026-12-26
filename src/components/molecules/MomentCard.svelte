@@ -43,22 +43,25 @@ const publishedAt = $derived(new Date(moment.published));
 const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
 </script>
 
-<article class="moment-card {className}" id="moment-{moment.id}" use:reveal={{ delay }}>
+<article class="moment-card {className}" class:moment-card--pinned={moment.pinned} id="moment-{moment.id}" use:reveal={{ delay }}>
 	<header class="moment-card__header">
-		<a class="moment-card__author" href={author.url}>
-			<!-- 作者名紧邻头像可读，头像按装饰图处理（避免与 aria-label 冗余） -->
-			<Avatar
-				src={author.avatar}
-				srcset={author.avatarSrcset}
-				sizes="40px"
-				width={author.avatarWidth}
-				height={author.avatarHeight}
-				alt=""
-				size={40}
-				shape="circle"
-			/>
-			<span class="moment-card__name">{author.name}</span>
-		</a>
+		<div class="moment-card__identity">
+			<a class="moment-card__author" href={author.url}>
+				<!-- 作者名紧邻头像可读，头像按装饰图处理（避免与 aria-label 冗余） -->
+				<Avatar
+					src={author.avatar}
+					srcset={author.avatarSrcset}
+					sizes="40px"
+					width={author.avatarWidth}
+					height={author.avatarHeight}
+					alt=""
+					size={40}
+					shape="circle"
+				/>
+				<span class="moment-card__name">{author.name}</span>
+			</a>
+			<time class="moment-card__time" datetime={moment.published}>{timeText}</time>
+		</div>
 
 		<div class="moment-card__badges">
 			{#if moment.encrypted}
@@ -79,8 +82,6 @@ const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
 				</span>
 			{/if}
 		</div>
-
-		<time class="moment-card__time" datetime={moment.published}>{timeText}</time>
 	</header>
 
 	{#if children}
@@ -127,51 +128,70 @@ const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
 	width: 100%
 	/* 网格项自动最小尺寸归零：卡片随轨道收缩，长内容由正文自行换行 */
 	min-width: 0
-	padding: var(--m3e-space-4) var(--m3e-space-5)
+	padding: var(--m3e-space-5)
 	border-radius: var(--shape-corner-l)
 	background: var(--card-bg)
 	border: 1px solid var(--outline-variant)
 	color: var(--on-surface)
+	overflow-wrap: anywhere
+
+	&--pinned
+		background: unquote("color-mix(in oklab, var(--primary) 5%, var(--card-bg))")
+		border-color: unquote("color-mix(in oklab, var(--primary) 32%, var(--outline-variant))")
 
 	&__header
 		display: flex
+		flex-wrap: wrap
 		align-items: center
+		justify-content: space-between
 		gap: var(--m3e-space-3)
 
 	&__author
-		display: inline-flex
-		align-items: center
-		gap: var(--m3e-space-2)
+		display: grid
+		grid-template-columns: subgrid
+		grid-template-rows: subgrid
+		grid-area: 1 / 1 / 3 / 3
+		:global(.m3-avatar)
+			grid-row: span 2
+			align-self: center
 		min-width: 0
 		text-decoration: none
-		border-radius: var(--shape-corner-full)
+		border-radius: var(--shape-corner-m)
 		&:focus-visible
 			outline: 2px solid var(--primary)
 			outline-offset: 2px
+
+	&__identity
+		display: grid
+		grid-template-columns: auto minmax(0, 1fr)
+		column-gap: var(--m3e-space-3)
+		min-width: 0
 
 	&__name
 		overflow: hidden
 		text-overflow: ellipsis
 		white-space: nowrap
 		color: var(--on-surface)
-		font: var(--m3e-type-title-small)
+		font: var(--m3e-type-title-medium)
 		font-weight: 600
 
 	&__badges
 		display: inline-flex
+		flex-wrap: wrap
 		align-items: center
 		gap: var(--m3e-space-1)
-		flex-shrink: 0
+		&:empty
+			display: none
 
 	&__badge
 		display: inline-flex
 		align-items: center
 		gap: var(--m3e-space-1)
-		padding: 0.1875rem 0.5rem
+		padding: var(--m3e-space-1) var(--m3e-space-2)
 		border-radius: var(--shape-corner-full)
 		background: var(--surface-container-high)
 		color: var(--on-surface-variant)
-		font: var(--m3e-type-label-small)
+		font: var(--m3e-type-label-medium)
 		> :global(svg)
 			width: 1rem
 			height: 1rem
@@ -185,18 +205,17 @@ const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
 			color: var(--on-secondary-container)
 
 	&__time
-		margin-left: auto
-		flex-shrink: 0
+		grid-area: 2 / 2
+		font-variant-numeric: tabular-nums
 		color: var(--on-surface-variant)
 		font: var(--m3e-type-body-small)
 
 	&__content
-		margin-top: var(--m3e-space-3)
+		margin-top: var(--m3e-space-4)
+		overflow-wrap: anywhere
 		color: var(--on-surface)
 		font: var(--m3e-type-body-medium)
 		line-height: 1.75
-		/* anywhere：换行同时参与 min-content 计算，窄宽度下长链接才不会溢出 */
-		overflow-wrap: anywhere
 		:global(p:first-child)
 			margin-top: 0
 		:global(p:last-child)
@@ -215,20 +234,25 @@ const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
 		align-items: center
 		gap: 0.25rem
 		color: var(--on-surface-variant)
-		font: var(--m3e-type-label-small)
+		font: var(--m3e-type-label-medium)
 		> :global(svg)
+			color: var(--primary)
+			flex: none
 			width: 1rem
 			height: 1rem
 
 	&__tags
 		display: flex
 		flex-wrap: wrap
-		gap: 0.375rem
+		gap: var(--m3e-space-2)
 
 	&__tag
+		padding: var(--m3e-space-1) var(--m3e-space-2)
+		border-radius: var(--shape-corner-s)
+		background: var(--surface-container-high)
 		color: var(--on-surface-variant)
-		font: var(--m3e-type-label-small)
+		font: var(--m3e-type-label-medium)
 
 	@media (max-width: bp-sm - 1px)
-		padding: 0.875rem 1rem
+		padding: var(--m3e-space-4)
 </style>

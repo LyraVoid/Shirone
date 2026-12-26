@@ -32,4 +32,63 @@ const items = resolveProjectsData(projectsConfig);
 		subtitle={pageDescription}
 		client:visible
 	/>
+
+	<!-- Pre-layout before hydration. At ≥md the grid is a masonry with 8px
+	     rows; ProjectSection packs the cards only after it hydrates
+	     (client:visible), so until then every card spans one 8px row and
+	     they all stack on top of each other. Like PostPage, this inline
+	     script packs them as soon as the HTML is parsed, with the rules of
+	     utils/masonry.ts (8px rows, 16px row gap); setupMasonry takes over
+	     after hydration. Swup re-runs it on client navigation, where it can
+	     run before this page's stylesheet has loaded: the grid is then not
+	     yet `display: grid`, so wait until it is (a ResizeObserver fires
+	     before paint; stylesheet load events are a fallback).
+	     data-ssr-shown tells ProjectCard that the cards are already
+	     visible, so hydration does not replay their entrance animation. -->
+	<script is:inline>
+	(function () {
+		var grid = document.querySelector(".projects-section__grid");
+		if (!grid) return;
+		grid.setAttribute("data-ssr-shown", "");
+		var done = false;
+		function pack() {
+			var style = getComputedStyle(grid);
+			if (style.display !== "grid") return false;
+			done = true;
+			/* Below md the rows are auto and the cards cannot overlap. */
+			if (style.gridAutoRows === "auto" || style.gridAutoRows === "normal") return true;
+			var cols = style.gridTemplateColumns.split(" ").filter(Boolean).length;
+			if (!cols) return true;
+			var heights = new Array(cols).fill(0);
+			var cards = grid.children;
+			for (var i = 0; i < cards.length; i++) {
+				var card = cards[i];
+				var shortest = 0;
+				for (var c = 1; c < cols; c++) if (heights[c] < heights[shortest]) shortest = c;
+				var h = card.offsetHeight + 16; /* ROW_GAP in utils/masonry.ts */
+				card.style.gridColumnStart = String(shortest + 1);
+				card.style.gridRowEnd = "span " + Math.ceil(h / 8); /* ROW_UNIT */
+				heights[shortest] += h;
+			}
+			return true;
+		}
+		/* Card heights change once web fonts finish loading; pack again then
+		   so hydration does not shift the cards by a row. */
+		function repackWhenFontsLoad() {
+			if (document.fonts) document.fonts.ready.then(function () { if (grid.isConnected) pack(); });
+		}
+		if (pack()) return repackWhenFontsLoad();
+		var links = document.querySelectorAll('link[rel="stylesheet"]');
+		var observer = new ResizeObserver(check);
+		function check() {
+			if (done || !pack()) return;
+			observer.disconnect();
+			repackWhenFontsLoad();
+			for (var i = 0; i < links.length; i++) links[i].removeEventListener("load", check);
+		}
+		observer.observe(grid);
+		for (var i = 0; i < links.length; i++) links[i].addEventListener("load", check);
+		setTimeout(function () { observer.disconnect(); }, 10000);
+	})();
+	</script>
 </MainGridLayout>

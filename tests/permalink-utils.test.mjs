@@ -79,6 +79,16 @@ test("initPostIdMap assigns 1-based sequential IDs ascending by date, excluding 
 	assert.equal(getPostNumericId("post-1"), 0);
 });
 
+test("post IDs update when the collection is loaded again", () => {
+	const first = { id: "first", data: { published: new Date("2026-01-02") } };
+	const earlier = { id: "earlier", data: { published: new Date("2026-01-01") } };
+	initPostIdMap([first]);
+	assert.equal(getPostNumericId(first.id), 1);
+	initPostIdMap([first, earlier]);
+	assert.equal(getPostNumericId(first.id), 2);
+	clearPostIdMap();
+});
+
 test("getPostDateParts extracts date components in UTC date-only and timezone aware modes", () => {
 	// Date-only UTC midnight
 	const dateOnly = new Date("2024-05-18T00:00:00.000Z");
@@ -102,8 +112,14 @@ test("getPostDateParts extracts date components in UTC date-only and timezone aw
 });
 
 test("hasCustomPermalink recognizes custom permalink in frontmatter", () => {
-	assert.equal(hasCustomPermalink({ data: { permalink: "my-custom-url" } }), true);
-	assert.equal(hasCustomPermalink({ data: { permalink: "/nested/url/" } }), true);
+	assert.equal(
+		hasCustomPermalink({ data: { permalink: "my-custom-url" } }),
+		true,
+	);
+	assert.equal(
+		hasCustomPermalink({ data: { permalink: "/nested/url/" } }),
+		true,
+	);
 	assert.equal(hasCustomPermalink({ data: { permalink: "" } }), false);
 	assert.equal(hasCustomPermalink({ data: {} }), false);
 	assert.equal(hasCustomPermalink({}), false);
@@ -163,7 +179,10 @@ test("generatePermalinkSlug handles custom permalink, aliases, and global templa
 			category: null,
 		},
 	};
-	assert.equal(generatePermalinkSlug(uncategorizedPost), "2024-05-0-uncategorized");
+	assert.equal(
+		generatePermalinkSlug(uncategorizedPost),
+		"2024-05-0-uncategorized",
+	);
 
 	// Restore config
 	permalinkConfig.enable = false;
@@ -191,7 +210,10 @@ test("getPostUrl resolves correct URL according to precedence", () => {
 	initPostIdMap([sample]);
 
 	// Pre-calculated URL takes precedence
-	assert.equal(getPostUrl({ ...sample, url: "/custom-precomputed/" }), "/custom-precomputed/");
+	assert.equal(
+		getPostUrl({ ...sample, url: "/custom-precomputed/" }),
+		"/custom-precomputed/",
+	);
 
 	// Custom permalink
 	assert.equal(
@@ -229,4 +251,9 @@ test("getPermalinkPath returns root-relative URL path", () => {
 		data: { permalink: "custom-path" },
 	};
 	assert.equal(getPermalinkPath(post), "/custom-path/");
+	post.data.permalink = " /notes//夏 日/ ";
+	assert.equal(generatePermalinkSlug(post), "notes/夏 日");
+	assert.equal(getPostUrl(post), "/notes/%E5%A4%8F%20%E6%97%A5/");
+	post.data.permalink = "notes/../elsewhere";
+	assert.throws(() => generatePermalinkSlug(post), /Invalid permalink path/);
 });

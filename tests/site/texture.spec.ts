@@ -126,6 +126,8 @@ test.describe("M3E Ambient Texture & Pattern System", () => {
 			});
 		}
 
+		await page.getByRole("tab", { name: "Background", exact: true }).click();
+
 		// 找到 topography 纹理预设按钮并点击
 		const topographyBtn = page.locator(
 			'#display-setting button[role="radio"][aria-label*="Topography"], #display-setting button[role="radio"][aria-label*="流光等高线"], #display-setting button[role="radio"][aria-label*="等高線"]',
@@ -137,6 +139,24 @@ test.describe("M3E Ambient Texture & Pattern System", () => {
 			"data-texture-preset",
 			"topography",
 		);
+		await expect(
+			page.locator("#display-setting .ds-tex-art--topography"),
+		).toBeVisible();
+		const masks = await page.evaluate(() => {
+			const read = (el: Element | null) => {
+				if (!el) return "";
+				const style = getComputedStyle(el);
+				return `${style.getPropertyValue("mask-image") || style.getPropertyValue("-webkit-mask-image")}`;
+			};
+			return {
+				preview: read(
+					document.querySelector("#display-setting .ds-tex-art--topography"),
+				),
+				canvas: read(document.getElementById("m3e-texture-canvas")),
+			};
+		});
+		expect(masks.preview).toContain("data:image/svg+xml");
+		expect(masks.canvas).toContain("data:image/svg+xml");
 
 		// 点击重置按钮
 		const resetBtn = page.locator(
@@ -210,5 +230,134 @@ test.describe("M3E Ambient Texture & Pattern System", () => {
 
 		const textureCanvas = page.locator("#m3e-texture-canvas");
 		await expect(textureCanvas).toHaveCSS("display", "none");
+	});
+
+	test("10. 纹理浓度滑块联动、无纹理时隐藏与双击复位", async ({ page }) => {
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.locator("#display-settings-switch").click();
+		await page.getByRole("tab", { name: "Background", exact: true }).click();
+
+		const slider = page
+			.locator("#display-setting")
+			.getByRole("slider", { name: "Texture Intensity" });
+		await expect(slider).toBeVisible();
+		const readout = page.locator(
+			'#display-setting .ds-seg:has(input[aria-label="Texture Intensity"]) .ds-field-value',
+		);
+		await expect(readout).toHaveText("12%");
+
+		await slider.focus();
+		await page.keyboard.press("ArrowRight");
+		await expect(readout).toHaveText("13%");
+		await expect
+			.poll(() =>
+				page.evaluate(() =>
+					document.documentElement.style.getPropertyValue("--texture-opacity"),
+				),
+			)
+			.toBe("0.13");
+		expect(
+			await page.evaluate(() => localStorage.getItem("texture-opacity")),
+		).toBe("0.13");
+
+		await page.keyboard.press("End");
+		await expect(readout).toHaveText("25%");
+		const sliderWrap = page.locator(
+			'#display-setting .ds-seg:has(input[aria-label="Texture Intensity"]) .m3-slider',
+		);
+		await sliderWrap.click({ position: { x: 4, y: 10 } });
+		await expect(readout).toHaveText("5%");
+		await sliderWrap.dblclick();
+		await expect(readout).toHaveText("12%");
+		await expect
+			.poll(() =>
+				page.evaluate(() =>
+					document.documentElement.style.getPropertyValue("--texture-opacity"),
+				),
+			)
+			.toBe("0.12");
+
+		await page
+			.locator('#display-setting button[role="radio"][aria-label="None"]')
+			.click();
+		await expect(
+			page
+				.locator("#display-setting")
+				.getByRole("slider", { name: "Texture Intensity" }),
+		).toHaveCount(0);
+
+		await page
+			.locator('#display-setting button[role="radio"][aria-label="Starlight"]')
+			.click();
+		await expect(slider).toBeVisible();
+		await expect(readout).toHaveText("12%");
+	});
+
+	test("11. 纹理尺寸滑块缩放纹理并随重置还原", async ({ page }) => {
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await page.locator("#display-settings-switch").click();
+		await page.getByRole("tab", { name: "Background", exact: true }).click();
+
+		const scaleSlider = page
+			.locator("#display-setting")
+			.getByRole("slider", { name: "Pattern Size" });
+		await expect(scaleSlider).toBeVisible();
+		const readout = page.locator(
+			'#display-setting .ds-seg:has(input[aria-label="Pattern Size"]) .ds-field-value',
+		);
+		await expect(readout).toHaveText("1.0×");
+
+		await scaleSlider.focus();
+		await page.keyboard.press("ArrowRight");
+		await expect(readout).toHaveText("1.1×");
+		await expect
+			.poll(() =>
+				page.evaluate(() =>
+					document.documentElement.style.getPropertyValue("--texture-scale"),
+				),
+			)
+			.toBe("1.1");
+		expect(
+			await page.evaluate(() => localStorage.getItem("texture-scale")),
+		).toBe("1.1");
+		const maskSize = await page.evaluate(() => {
+			const el = document.getElementById("m3e-texture-canvas");
+			return el ? getComputedStyle(el).getPropertyValue("mask-size") : "";
+		});
+		expect(maskSize).toContain("154px");
+
+		await page.keyboard.press("Shift+ArrowRight");
+		await expect(readout).toHaveText("2.1×");
+
+		await page.reload({ waitUntil: "domcontentloaded" });
+		expect(
+			await page.evaluate(() =>
+				document.documentElement.style.getPropertyValue("--texture-scale"),
+			),
+		).toBe("2.1");
+
+		await page.locator("#display-settings-switch").click();
+		await page.getByRole("tab", { name: "Background", exact: true }).click();
+		const retainedSlider = page
+			.locator("#display-setting")
+			.getByRole("slider", { name: "Pattern Size" });
+		await retainedSlider.dblclick({ force: true });
+		await expect(readout).toHaveText("1.0×");
+		await expect
+			.poll(() =>
+				page.evaluate(() =>
+					document.documentElement.style.getPropertyValue("--texture-scale"),
+				),
+			)
+			.toBe("1");
+
+		await page
+			.locator('#display-setting button[role="radio"][aria-label="None"]')
+			.click();
+		await expect(
+			page
+				.locator("#display-setting")
+				.getByRole("slider", { name: "Pattern Size" }),
+		).toHaveCount(0);
 	});
 });

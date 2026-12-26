@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import {
 	mkdir,
@@ -13,6 +14,7 @@ import { FONT_ROLES } from "../types/fontConfig.ts";
 import type { MetingMusicConfig, MusicProvider } from "../types/musicConfig.ts";
 import { buildMetingUrl } from "../utils/music/meting.ts";
 import { getFontFallbackOptions } from "./font-fallback.ts";
+import { collectMetingSongText, metingTextSource } from "./meting-text.ts";
 import { loadConfigModule } from "./resolve/load-config.ts";
 import type { ResolvedShironesPaths } from "./types.ts";
 
@@ -66,6 +68,13 @@ const COMMON_SYMBOLS =
 	"，。！？；：、‘’“”【】《》（）—…·「」『』〔〕｛｝〜～￥$€£%^&*+-*/=<>#@~`|\\_";
 
 export const FONT_OUTPUT_DIRNAME = "fonts";
+
+/**
+ * Kept next to the subset fonts; see `meting-text.ts`. The content is JSON,
+ * but the name is not `.json`: this directory is git-ignored build output, and
+ * Biome (which does not read `.gitignore` here) would otherwise check it.
+ */
+export const METING_TEXT_CACHE_FILE = "meting-text.cache";
 
 /** Absolute path of the directory holding generated subsets. */
 export function fontCacheDir(paths: ResolvedShironesPaths): string {
@@ -169,16 +178,14 @@ interface MusicConfigLike {
 	meting?: MetingMusicConfig;
 }
 
-const METING_USER_AGENT =
-	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Shirone/1.0";
-
 /**
  * Mirror of the repo-side text collector's Meting step: when the music module
  * runs in `meting`/`mixed` mode, song titles and artist names only exist on
  * the remote playlist API, so the subset would miss those glyphs entirely.
  *
  * Gated by `fontConfig.subsetting.allowRemoteText`; any failure degrades to a
- * warning — remote text is an enhancement, never a build blocker.
+ * warning and to the text of the last successful request (see
+ * `meting-text.ts`) — remote text is an enhancement, never a build blocker.
  *
  * `registryRef` carries the user's component/config overrides and only exists
  * in package mode. Source mode has no `shirones/` overlay at all, but that
@@ -206,49 +213,13 @@ async function collectMetingText(
 	if (!url) return "";
 
 	logger.info(`fetching Meting playlist text: ${url}`);
-	try {
-		const controller = new AbortController();
-		const timeoutId = setTimeout(() => controller.abort(), 8000);
-		const response = await fetch(url, {
-			signal: controller.signal,
-			headers: { "User-Agent": METING_USER_AGENT },
-		});
-		clearTimeout(timeoutId);
-
-		if (!response.ok) {
-			logger.warn(
-				`Meting API returned HTTP ${response.status}, skipping remote song text`,
-			);
-			return "";
-		}
-
-		const data = (await response.json()) as unknown;
-		if (!Array.isArray(data)) return "";
-
-		let songCount = 0;
-		const charSet = new Set<string>();
-		for (const song of data) {
-			const record = song as {
-				name?: string;
-				title?: string;
-				artist?: string;
-				author?: string;
-			};
-			const str = `${record.name ?? record.title ?? ""} ${record.artist ?? record.author ?? ""}`;
-			if (!str.trim()) continue;
-			songCount += 1;
-			for (const ch of str) {
-				if (ch.charCodeAt(0) > 31) charSet.add(ch);
-			}
-		}
-		logger.info(`collected text from ${songCount} Meting remote songs`);
-		return Array.from(charSet).sort().join("");
-	} catch (error) {
-		logger.warn(
-			`failed to fetch Meting playlist text (${(error as Error).message}), continuing with local charset`,
-		);
-		return "";
-	}
+	return collectMetingSongText({
+		url,
+		// The URL carries a per-request timestamp; the configuration does not.
+		source: metingTextSource(musicConfig.meting ?? {}),
+		cachePath: join(fontCacheDir(paths), METING_TEXT_CACHE_FILE),
+		logger,
+	});
 }
 
 /** Resolve a configured font file to an absolute path on disk. */
@@ -314,6 +285,7 @@ export async function runFontSubsetting(
 
 	const { default: subsetFont } = await import("subset-font");
 	const maxFamilyBytes = fontConfig.budget?.maxFamilyBytes ?? 4 * 1024 * 1024;
+	const charsetDigest = createHash("sha256").update(charset).digest("hex");
 
 	for (const variant of localVariants) {
 		const source = resolveFontSource(paths, variant.file);
@@ -326,23 +298,28 @@ export async function runFontSubsetting(
 
 		const ext = extname(variant.file);
 		const name = basename(variant.file, ext);
-		const outputPath = join(outDir, `${name}.subset.woff2`);
-		const tempPath = join(outDir, `${name}.subset.${Date.now()}.tmp`);
-
-		// Reuse an existing subset when the charset has not changed.
-		const stamp = join(outDir, `${name}.stamp`);
-		if (existsSync(outputPath) && existsSync(stamp)) {
-			const previous = await readFile(stamp, "utf8");
-			if (previous === charset) {
+		const sourceBytes = await readFile(source);
+		const digest = createHash("sha256")
+			.update(charsetDigest)
+			.update(sourceBytes)
+			.digest("hex");
+		const outputPath = join(
+			outDir,
+			`${name}-${digest.slice(0, 24)}.subset.woff2`,
+		);
+		if (existsSync(outputPath)) {
+			const { size } = await stat(outputPath);
+			if (size > 0 && size <= maxFamilyBytes) {
 				outputs.set(variant.file, outputPath);
 				logger.info(`${name}: reused cached subset`);
 				continue;
 			}
 		}
 
+		const tempPath = join(outDir, `${randomUUID()}.tmp`);
 		const started = Date.now();
 		try {
-			const buffer = await subsetFont(await readFile(source), charset, {
+			const buffer = await subsetFont(sourceBytes, charset, {
 				targetFormat: "woff2",
 			});
 			await writeFile(tempPath, buffer);
@@ -357,9 +334,7 @@ export async function runFontSubsetting(
 			}
 
 			await rename(tempPath, outputPath);
-			await writeFile(stamp, charset, "utf8");
-
-			const originalSize = (await stat(source)).size;
+			const originalSize = sourceBytes.length;
 			const saved = (((originalSize - size) / originalSize) * 100).toFixed(1);
 			logger.info(
 				`${name}: ${(originalSize / 1024 / 1024).toFixed(2)} MB -> ` +

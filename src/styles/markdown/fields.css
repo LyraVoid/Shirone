@@ -21,6 +21,11 @@
 .custom-md .m3-field__default { display: block; margin: 0 0 var(--m3e-space-1); padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--inline-code-color); font: var(--m3e-type-code); }
 .custom-md .m3-field__description { color: var(--on-surface-variant); font: var(--m3e-type-body-large); overflow-wrap: anywhere; }
 .custom-md .m3-field__description :is(p, ul, ol) { margin: var(--m3e-space-2) 0; }
+/* `not-prose` also removes the list markers. Lists without a class come from
+   Markdown; component lists such as file trees keep their own style. */
+.custom-md .m3-field__description :is(ul, ol):not([class]) { padding-inline-start: var(--m3e-space-6); }
+.custom-md .m3-field__description ul:not([class]) { list-style: disc; }
+.custom-md .m3-field__description ol:not([class]) { list-style: decimal; }
 .custom-md .m3-field__description > :first-child { margin-top: 0; }
 .custom-md .m3-field__description > :last-child { margin-bottom: 0; }
 

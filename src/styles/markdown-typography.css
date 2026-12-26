@@ -27,3 +27,14 @@
 .markdown-content code {
   font-weight: inherit;
 }
+
+.markdown-content blockquote:not(:where(.not-prose, .not-prose *)) {
+  font-style: normal;
+  font-weight: inherit;
+  border-inline-start-color: transparent;
+
+  p:first-of-type::before,
+  p:last-of-type::after {
+    content: none;
+  }
+}

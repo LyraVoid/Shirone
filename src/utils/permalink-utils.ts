@@ -19,6 +19,7 @@ export interface PermalinkDateParts {
 
 // 缓存按发布时间升序排列的文章 ID -> 序号映射
 let postIdMap: Map<string, number> | null = null;
+let postIdSource: Array<PostLikeForIdMap> | null = null;
 
 export interface PostLikeForIdMap {
 	id: string;
@@ -50,7 +51,7 @@ export function comparePublishedDatesAscending(
 export function initPostIdMap(
 	posts: Array<PostLikeForIdMap>,
 ): Map<string, number> {
-	if (postIdMap) {
+	if (postIdMap && postIdSource === posts) {
 		return postIdMap;
 	}
 
@@ -58,6 +59,7 @@ export function initPostIdMap(
 	const sorted = [...nonDraftPosts].sort(comparePublishedDatesAscending);
 
 	postIdMap = new Map();
+	postIdSource = posts;
 	sorted.forEach((post, index) => {
 		postIdMap?.set(post.id, index + 1);
 	});
@@ -80,6 +82,7 @@ export function getPostNumericId(postId: string): number {
  */
 export function clearPostIdMap(): void {
 	postIdMap = null;
+	postIdSource = null;
 }
 
 /**
@@ -173,13 +176,26 @@ export type PostLikeForPermalink = {
 	};
 };
 
+function normalizePermalinkSlug(value: string): string {
+	const segments = value.trim().normalize().split("/").filter(Boolean);
+	if (
+		segments.some(
+			(segment) =>
+				segment === "." || segment === ".." || segment.includes("\\"),
+		)
+	) {
+		throw new Error(`Invalid permalink path: ${value}`);
+	}
+	return segments.join("/");
+}
+
 /**
  * 生成 permalink 相对 slug（不含 leading/trailing slashes）
  */
 export function generatePermalinkSlug(post: PostLikeForPermalink): string {
 	// 1. 若文章有自定义 permalink，最高优先级直接采用
 	if (post.data?.permalink && post.data.permalink.trim().length > 0) {
-		return post.data.permalink.replace(/^\/+/, "").replace(/\/+$/, "");
+		return normalizePermalinkSlug(post.data.permalink);
 	}
 
 	const postId =
@@ -230,7 +246,7 @@ export function generatePermalinkSlug(post: PostLikeForPermalink): string {
 		.replace(/%raw_postname%/g, rawPostname)
 		.replace(/%category%/g, category);
 
-	return slug.replace(/^\/+/, "").replace(/\/+$/, "");
+	return normalizePermalinkSlug(slug);
 }
 
 /**
@@ -238,6 +254,5 @@ export function generatePermalinkSlug(post: PostLikeForPermalink): string {
  */
 export function getPermalinkPath(post: PostLikeForPermalink): string {
 	const slug = generatePermalinkSlug(post);
-	const cleanSlug = slug.replace(/^\/+/, "").replace(/\/+$/, "");
-	return `/${cleanSlug}/`;
+	return `/${slug.split("/").map(encodeURIComponent).join("/")}/`;
 }

@@ -113,7 +113,7 @@ try {
 
 // `published` 与 `publishedAt` 出自同一次时区换算，保证在站点时区下同一天
 const content = `---
-title: ${args[0]}
+title: ${JSON.stringify(args[0])}
 published: ${zonedNow.date}
 publishedAt: ${zonedNow.datetime}
 description: ''

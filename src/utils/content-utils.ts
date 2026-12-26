@@ -5,10 +5,17 @@ import {
 	comparePublicationEntries,
 	validatePublicationMetadata,
 } from "@utils/content-date";
-import { siteMarkdownProcessor } from "@utils/markdown-processor";
+import { assertMarkdownExtensionsVisible } from "@utils/markdown-extensions.mjs";
+import { siteMarkdownProcessor } from "@utils/markdown-processor.mjs";
 import { isEncryptedMoment } from "@utils/moment-encryption";
 import { encryptProtectedContent } from "@utils/password-protection";
 import { initPostIdMap } from "@utils/permalink-utils";
+import {
+	buildPostNavigation,
+	type PostNavigationMaps,
+	type PostNavigationShape,
+	selectListedPosts,
+} from "@utils/post-visibility";
 import {
 	findUnknownSeriesSlugs,
 	normaliseSeriesSlug,
@@ -49,6 +56,9 @@ async function getRawSortedPosts(): Promise<CollectionEntry<"posts">[]> {
 	// 二次解析不变），因此 permalink 的 %category%、PostMeta 与聚合计数保持一致。
 	const seriesCatalog = await getSeriesCatalog();
 	for (const post of sorted) {
+		post.data.tags = [
+			...new Set(post.data.tags.map((tag) => tag.trim()).filter(Boolean)),
+		];
 		const seriesSlug = normaliseSeriesSlug(post.data.series);
 		const seriesData = seriesSlug
 			? seriesCatalog.get(seriesSlug)?.data
@@ -76,21 +86,56 @@ async function getRawSortedPosts(): Promise<CollectionEntry<"posts">[]> {
 	return sorted;
 }
 
-export async function getSortedPosts(): Promise<CollectionEntry<"posts">[]> {
-	const sorted = await getRawSortedPosts();
+/** 已解析的文章集合：`all` 供路由生成，`listed` 供一切对外入口。 */
+export interface PostCatalog {
+	/** 全量（生产构建已剔除 draft，仍包含 hidden） */
+	all: CollectionEntry<"posts">[];
+	/** 列出版（hidden 已剔除），顺序与 all 一致 */
+	listed: CollectionEntry<"posts">[];
+	/** 两条相邻导航链，见 utils/post-visibility.ts */
+	navigation: PostNavigationMaps;
+}
 
-	for (let i = 1; i < sorted.length; i++) {
-		sorted[i].data.nextSlug = sorted[i - 1].id;
-		sorted[i].data.nextTitle = sorted[i - 1].data.title;
-		sorted[i].data.nextUrl = getPostUrl(sorted[i - 1]);
-	}
-	for (let i = 0; i < sorted.length - 1; i++) {
-		sorted[i].data.prevSlug = sorted[i + 1].id;
-		sorted[i].data.prevTitle = sorted[i + 1].data.title;
-		sorted[i].data.prevUrl = getPostUrl(sorted[i + 1]);
-	}
+function asNavigationShape(
+	post: CollectionEntry<"posts">,
+): PostNavigationShape {
+	return { id: post.id, data: post.data, url: getPostUrl(post) };
+}
 
-	return sorted;
+/** 生产构建期间的取数备忘（dev 下不走缓存，见 getPostCatalog） */
+let postCatalogPromise: Promise<PostCatalog> | null = null;
+
+/**
+ * 构建期文章取数的单一入口。
+ *
+ * 相邻导航不再原地改写共享 entry 的 `data.next*` / `data.prev*` 字段（同一份 entry 同时喂列表页
+ * 与文章页，两条链会互相覆盖），而是按链各算一张映射表，由页面按需取用。
+ *
+ * 生产构建里备忘化：侧栏标签/分类、统计、订阅源等会反复取数，而集合本身在构建期不变。
+ * dev 下刻意不缓存，内容改动才能立刻生效（否则要重启开发服务器）。
+ */
+export function getPostCatalog(): Promise<PostCatalog> {
+	if (import.meta.env.DEV) return loadPostCatalog();
+	postCatalogPromise ??= loadPostCatalog();
+	return postCatalogPromise;
+}
+
+async function loadPostCatalog(): Promise<PostCatalog> {
+	const all = await getRawSortedPosts();
+	const listed = selectListedPosts(all);
+	return {
+		all,
+		listed,
+		navigation: {
+			full: buildPostNavigation(all.map(asNavigationShape)),
+			listed: buildPostNavigation(listed.map(asNavigationShape)),
+		},
+	};
+}
+
+/** 列出版文章：首页/归档/系列/标签/分类/RSS/统计等一切对外入口的唯一取数口。 */
+export async function getListedPosts(): Promise<CollectionEntry<"posts">[]> {
+	return (await getPostCatalog()).listed;
 }
 
 export type PostForList = {
@@ -99,17 +144,15 @@ export type PostForList = {
 	url?: string;
 };
 
-export async function getSortedPostsList(): Promise<PostForList[]> {
-	const sortedFullPosts = await getRawSortedPosts();
+/** 列出版的列表投影（正文剥离、附上已解析的规范 URL）。 */
+export async function getListedPostsList(): Promise<PostForList[]> {
+	const listed = await getListedPosts();
 
-	// delete post.body, attach pre-calculated URL
-	const sortedPostsList: PostForList[] = sortedFullPosts.map((post) => ({
+	return listed.map((post) => ({
 		slug: post.id,
 		data: post.data,
 		url: getPostUrl(post),
 	}));
-
-	return sortedPostsList;
 }
 
 export type Tag = {
@@ -117,25 +160,33 @@ export type Tag = {
 	count: number;
 };
 
-export async function getTagList(): Promise<Tag[]> {
-	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+export async function getTagSummary(): Promise<{
+	tags: Tag[];
+	totalPosts: number;
+}> {
+	// 列出版：未列出（hidden）文章不应出现在标签云与归档筛选的计数里
+	const listedPosts = await getListedPosts();
 
-	const countMap: { [key: string]: number } = {};
-	allBlogPosts.forEach((post: { data: { tags: string[] } }) => {
+	const countMap = new Map<string, number>();
+	let totalPosts = 0;
+	listedPosts.forEach((post: { data: { tags: string[] } }) => {
+		if (post.data.tags.length) totalPosts += 1;
 		post.data.tags.forEach((tag: string) => {
-			if (!countMap[tag]) countMap[tag] = 0;
-			countMap[tag]++;
+			countMap.set(tag, (countMap.get(tag) ?? 0) + 1);
 		});
 	});
 
 	// sort tags
-	const keys: string[] = Object.keys(countMap).sort((a, b) => {
-		return a.toLowerCase().localeCompare(b.toLowerCase());
-	});
+	const tags = Array.from(countMap, ([name, count]) => ({ name, count })).sort(
+		(a, b) => {
+			return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+		},
+	);
+	return { tags, totalPosts };
+}
 
-	return keys.map((key) => ({ name: key, count: countMap[key] }));
+export async function getTagList(): Promise<Tag[]> {
+	return (await getTagSummary()).tags;
 }
 
 export type Category = {
@@ -145,33 +196,20 @@ export type Category = {
 };
 
 export async function getCategoryList(): Promise<Category[]> {
-	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
-	const seriesCatalog = await getSeriesCatalog();
+	// 列出版：有效分类已在 getRawSortedPosts 里按同一回退链（显式 category →
+	// 系列默认分类 → 未分类）落库，这里不再重复解析，也不会统计未列出文章。
+	const listedPosts = await getListedPosts();
 	const count: { [key: string]: number } = {};
-	allBlogPosts.forEach(
-		(post: { data: { category: string | null; series?: string } }) => {
-			// 与 getRawSortedPosts 同一回退链（显式 category → 系列默认分类 → 未分类）
-			const seriesSlug = normaliseSeriesSlug(post.data.series);
-			const seriesData = seriesSlug
-				? seriesCatalog.get(seriesSlug)?.data
-				: undefined;
-			const effectiveCategory = resolveSeriesPostCategory(
-				post.data.category,
-				seriesData,
-			);
-			if (!effectiveCategory) {
-				const ucKey = i18n(I18nKey.uncategorized);
-				count[ucKey] = count[ucKey] ? count[ucKey] + 1 : 1;
-				return;
-			}
+	listedPosts.forEach((post: { data: { category: string | null } }) => {
+		const categoryName = (post.data.category ?? "").trim();
+		if (!categoryName) {
+			const ucKey = i18n(I18nKey.uncategorized);
+			count[ucKey] = count[ucKey] ? count[ucKey] + 1 : 1;
+			return;
+		}
 
-			const categoryName = effectiveCategory.trim();
-
-			count[categoryName] = count[categoryName] ? count[categoryName] + 1 : 1;
-		},
-	);
+		count[categoryName] = count[categoryName] ? count[categoryName] + 1 : 1;
+	});
 
 	const lst = Object.keys(count).sort((a, b) => {
 		return a.toLowerCase().localeCompare(b.toLowerCase());
@@ -275,6 +313,13 @@ export async function getSortedMoments(): Promise<MomentItem[]> {
 
 	const sorted = entries.sort(comparePublicationEntries);
 
+	// This body is rendered here rather than by Astro, so make sure it gets the
+	// same plugin-script extensions (see markdown-extensions.mjs).
+	assertMarkdownExtensionsVisible(
+		typeof __SHIRONES_MARKDOWN_DIGEST__ === "string"
+			? __SHIRONES_MARKDOWN_DIGEST__
+			: undefined,
+	);
 	momentsRendererPromise ??= siteMarkdownProcessor.createRenderer({});
 	const renderer = await momentsRendererPromise;
 

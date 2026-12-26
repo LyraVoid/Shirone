@@ -1,16 +1,33 @@
+function coverPath(valley: number): string {
+	const step = Math.PI / 12;
+	const handle = (4 / 3) * Math.tan(step / 4);
+	function point(i: number, direction = 0): string {
+		const angle = i * step;
+		const radius = i % 2 ? valley : 0.5;
+		const x = radius * Math.cos(angle);
+		const y = radius * Math.sin(angle);
+		return `${(0.5 + x - direction * handle * y).toFixed(4)} ${(0.5 + y + direction * handle * x).toFixed(4)}`;
+	}
+	let path = `M${point(0)}`;
+	for (let i = 0; i < 24; i++) {
+		path += `C${point(i, 1)} ${point(i + 1, -1)} ${point(i + 1)}`;
+	}
+	return `${path}Z`;
+}
+
 export const musicSidebarStylus = `
 .music-player
 	min-width: 0
 	display: flex
 	flex-direction: column
-	gap: 0.75rem
+	gap: var(--m3e-space-1)
 	color: var(--on-surface)
 
 	&__track
 		display: grid
 		grid-template-columns: 3.25rem minmax(0, 1fr)
 		align-items: center
-		gap: 0.75rem
+		gap: var(--m3e-space-1) var(--m3e-space-3)
 		min-width: 0
 
 	&__cover
@@ -19,23 +36,9 @@ export const musicSidebarStylus = `
 		height: 3.25rem
 		display: grid
 		place-items: center
-		border-radius: var(--shape-corner-full)
+		overflow: hidden
 		background: var(--secondary-container)
 		color: var(--on-secondary-container)
-		box-shadow: 0 0 0 1.5px var(--surface-container-lowest), unquote("0 0 0 2.5px color-mix(in oklab, var(--primary) 20%, var(--outline-variant) 80%)"), unquote("0 2px 6px color-mix(in oklab, var(--on-surface) 6%, transparent)")
-		transition: box-shadow var(--m3e-duration-medium) var(--m3e-easing-standard)
-		animation: music-cover-playing var(--m3e-duration-ambient-extra-long) linear infinite
-		animation-play-state: paused
-
-		&::before
-			content: ""
-			position: absolute
-			inset: -2px
-			border-radius: var(--shape-corner-full)
-			border: 1.5px solid var(--primary)
-			opacity: 0
-			pointer-events: none
-			z-index: 1
 
 		> svg
 			width: 1.5rem
@@ -45,23 +48,41 @@ export const musicSidebarStylus = `
 			width: 100%
 			height: 100%
 			object-fit: cover
-			border-radius: var(--shape-corner-full)
 
-		&--playing
+	&__clip
+		position: absolute
+
+		path, rect
+			transform-origin: 0.5px 0.5px
+			transition-duration: var(--m3e-duration-long)
+			transition-timing-function: var(--m3e-easing-standard)
+
+		path
+			d: unquote('path("${coverPath(0.5)}")')
+			transition-property: d
+			animation: music-cookie-spin 30s linear infinite paused
+
+		rect
+			transition-property: rx, x, y, width, height
+			animation: music-square-sway 8s cubic-bezier(0.37, 0, 0.63, 1) -2s infinite paused
+
+		&--playing path
+			d: unquote('path("${coverPath(0.451)}")')
 			animation-play-state: running
-			box-shadow: 0 0 0 1.5px var(--surface-container-lowest), 0 0 0 2.5px var(--primary), unquote("0 3px 10px color-mix(in oklab, var(--primary) 22%, transparent)")
 
-			&::before
-				animation: music-cover-ripple 3.2s cubic-bezier(0.1, 0.8, 0.2, 1) infinite
-
-			img
-				animation: music-cover-bounce 3.2s ease-in-out infinite
+		&--playing rect
+			x: 0.05px
+			y: 0.05px
+			width: 0.9px
+			height: 0.9px
+			rx: 0.16px
+			animation-play-state: running
 
 	&__metadata
 		min-width: 0
 		display: flex
 		flex-direction: column
-		gap: 0.125rem
+		gap: var(--m3e-space-1)
 
 		strong,
 		span
@@ -70,23 +91,22 @@ export const musicSidebarStylus = `
 			white-space: nowrap
 
 		strong
-			font: var(--m3e-type-title-small)
+			font: var(--m3e-type-title-medium)
 
 		span
 			font: var(--m3e-type-body-small)
 			color: var(--on-surface-variant)
 
 	&__submeta
+		grid-column: 1 / -1
 		display: flex
 		justify-content: space-between
 		align-items: center
-		margin-top: 0.125rem
-		min-height: 1.25rem
 
 	&__time-display
 		display: inline-flex
 		align-items: center
-		gap: 0.25rem
+		gap: var(--m3e-space-1)
 		font: var(--m3e-type-label-small)
 		font-variant-numeric: tabular-nums
 		color: var(--on-surface-variant)
@@ -97,20 +117,10 @@ export const musicSidebarStylus = `
 	&__volume-inline
 		display: flex
 		align-items: center
-		gap: 0.25rem
+		gap: var(--m3e-space-1)
 
 		.m3-icon-button
-			position: relative
-			width: 1.25rem
-			height: 1.25rem
-			padding: 0
 			color: var(--on-surface-variant)
-
-			&::after
-				content: ""
-				position: absolute
-				inset: -0.5rem
-				z-index: 1
 
 			&:hover
 				color: var(--primary)
@@ -120,8 +130,8 @@ export const musicSidebarStylus = `
 
 	&__volume-slider-wrap
 		position: relative
-		width: 3.25rem
-		height: 1.25rem
+		width: 5rem
+		height: 2rem
 		display: flex
 		align-items: center
 
@@ -129,12 +139,13 @@ export const musicSidebarStylus = `
 		appearance: none
 		-webkit-appearance: none
 		width: 100%
-		height: 0.25rem
+		height: 100%
+		box-sizing: border-box
 		margin: 0
 		padding: 0
 		border: none
 		border-radius: var(--shape-corner-full)
-		background: linear-gradient(to right, var(--primary) 0%, var(--primary) var(--vol-pct, 70%), var(--surface-container-highest) var(--vol-pct, 70%), var(--surface-container-highest) 100%)
+		background: linear-gradient(to right, var(--primary) 0%, var(--primary) var(--vol-pct, 70%), var(--surface-container-highest) var(--vol-pct, 70%), var(--surface-container-highest) 100%) center / 100% 0.25rem no-repeat
 		cursor: pointer
 		outline: none
 
@@ -149,9 +160,9 @@ export const musicSidebarStylus = `
 		&::-webkit-slider-thumb
 			appearance: none
 			-webkit-appearance: none
-			width: 0.5rem
-			height: 0.5rem
-			margin-top: -0.125rem
+			width: 0.75rem
+			height: 0.75rem
+			margin-top: -0.25rem
 			border: none
 			border-radius: var(--shape-corner-full)
 			background: var(--primary)
@@ -173,8 +184,8 @@ export const musicSidebarStylus = `
 			background: var(--primary)
 
 		&::-moz-range-thumb
-			width: 0.5rem
-			height: 0.5rem
+			width: 0.75rem
+			height: 0.75rem
 			border: none
 			border-radius: var(--shape-corner-full)
 			background: var(--primary)
@@ -200,12 +211,12 @@ export const musicSidebarStylus = `
 	&__progress
 		display: flex
 		flex-direction: column
-		gap: 0.125rem
+		gap: var(--m3e-space-1)
 
 	&__progress-control
 		position: relative
 		width: 100%
-		height: 1.25rem
+		height: 2rem
 		display: flex
 		align-items: center
 		touch-action: pan-y
@@ -230,10 +241,10 @@ export const musicSidebarStylus = `
 			appearance: none
 			-webkit-appearance: none
 			position: absolute
-			inset: -0.625rem 0
+			inset: 0
 			z-index: 2
 			width: 100%
-			height: calc(100% + 1.25rem)
+			height: 100%
 			margin: 0
 			padding: 0
 			border: none
@@ -275,10 +286,10 @@ export const musicSidebarStylus = `
 			&:disabled
 				cursor: default
 
-			&:focus-visible
-				outline: 2px solid var(--primary)
-				outline-offset: 2px
-				border-radius: var(--shape-corner-s)
+		&:has(input:focus-visible)
+			outline: 2px solid var(--primary)
+			outline-offset: 2px
+			border-radius: var(--shape-corner-s)
 
 	&__controls
 		display: flex
@@ -306,21 +317,18 @@ export const musicSidebarStylus = `
 		max-height: 12rem
 		display: flex
 		flex-direction: column
-		gap: 0.125rem
+		gap: var(--m3e-space-1)
 		margin: 0
 		padding: 0.25rem 0 0
 		overflow-y: auto
 		overscroll-behavior: contain
 		scrollbar-width: none
-		-webkit-mask-image: linear-gradient(to bottom, black calc(100% - 1.5rem), transparent 100%)
-		mask-image: linear-gradient(to bottom, black calc(100% - 1.5rem), transparent 100%)
-
 		&::-webkit-scrollbar
 			display: none
 
 	&__playlist-item
 		width: 100%
-		min-height: 2.75rem
+		min-height: 3rem
 		display: grid
 		grid-template-columns: 1.5rem minmax(0, 1fr) auto
 		align-items: center
@@ -386,51 +394,40 @@ export const musicSidebarStylus = `
 
 @media (pointer: coarse)
 	.music-player
-		&__volume-slider-wrap
-			height: 2rem
+		&__volume-slider-wrap,
+		&__volume-inline .m3-icon-button
+			height: 3rem
+
+		&__volume-inline .m3-icon-button
+			width: 3rem
 
 		&__progress-control
-			height: 2.5rem
-
-			input
-				inset: 0
+			height: 3rem
 
 		&__controls
 			max-width: 22rem
 			width: 100%
 			margin: 0 auto
+			.m3-icon-button
+				min-width: 3rem
+				min-height: 3rem
 
-@keyframes music-cover-playing
-	to
-		transform: rotate(360deg)
-
-@keyframes music-cover-ripple
-	0%
-		transform: scale(1)
-		opacity: 0.65
-	28%
-		transform: scale(1.18)
-		opacity: 0
-	100%
-		transform: scale(1.18)
-		opacity: 0
-
-@keyframes music-cover-bounce
+@keyframes music-square-sway
 	0%, 100%
-		transform: scale(1)
-	14%
-		transform: scale(1.035)
-	28%
-		transform: scale(1)
+		transform: rotate(-10deg)
+	50%
+		transform: rotate(10deg)
 
-html.motion-reduced .music-player__cover,
-html.motion-reduced .music-player__cover::before,
-html.motion-reduced .music-player__cover img
+@keyframes music-cookie-spin
+	to
+		transform: rotate(1turn)
+
+html.motion-reduced .music-player__clip :is(path, rect)
 	animation: none
+	transition: none
 
 @media (prefers-reduced-motion: reduce)
-	.music-player__cover,
-	.music-player__cover::before,
-	.music-player__cover img
+	.music-player__clip :is(path, rect)
 		animation: none
+		transition: none
 `;

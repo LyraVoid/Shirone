@@ -116,6 +116,7 @@ export function collapse(node: HTMLElement, params: CollapseParams) {
 }
 
 export interface RevealParams {
+	fromX?: number;
 	/** 起始延迟 ms（stagger：第 i 项传 i × step） */
 	delay?: number;
 	/** 动画时长 ms（默认 250，M3 medium） */
@@ -127,7 +128,7 @@ const REVEAL_EASING = EASING_DECELERATE;
 /**
  * 入场动画插件（列表 stagger / 区块淡入）：
  *   <div use:reveal={{ delay: i * 45 }}>...</div>
- * 从 opacity 0 + translateY(0.25rem) 淡入到位；
+ * 默认从 opacity 0 + translateY(0.25rem) 淡入到位；
  * WAAPI 驱动（可取消、无逐帧 rAF 开销），reduced-motion 时直接到位。
  */
 export function reveal(node: HTMLElement, params: RevealParams = {}) {
@@ -143,8 +144,13 @@ export function reveal(node: HTMLElement, params: RevealParams = {}) {
 		}
 		anim = node.animate(
 			[
-				{ opacity: 0, transform: "translateY(0.25rem)" },
-				{ opacity: 1, transform: "translateY(0)" },
+				{
+					opacity: 0,
+					transform: currentParams.fromX
+						? `translateX(${currentParams.fromX}rem)`
+						: "translateY(0.25rem)",
+				},
+				{ opacity: 1, transform: "translate(0, 0)" },
 			],
 			{
 				duration: currentParams.duration ?? 250,

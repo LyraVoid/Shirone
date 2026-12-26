@@ -54,8 +54,8 @@ interface SidebarWidgetBase {
 ## 3. Categories — 分类列表
 
 - **数据源**：`src/utils/content-utils.ts` 的 `getCategoryList()`；
-- **渲染**：`WidgetLayout` 外壳 + 分类项列表；
-- **折叠行为**：支持 `collapseAfter` 字段，超出数量后以平滑动画展开/收起；
+- **渲染**：`WidgetLayout` 外壳 + 文件夹图标、分类名称和数量徽章，整行可点击；
+- **折叠行为**：超过 `collapseAfter` 时显示分类索引页入口；
 - **页面范围**：全页面通用。
 
 ---
@@ -64,7 +64,7 @@ interface SidebarWidgetBase {
 
 - **数据源**：`src/utils/content-utils.ts` 的 `getTagList()`；
 - **渲染**：`WidgetLayout` 外壳 + 标签 Chip 列表；
-- **折叠行为**：支持 `collapseAfter` 字段；
+- **折叠行为**：超过 `collapseAfter` 时显示标签索引页入口；
 - **页面范围**：全页面通用。
 
 ---
@@ -72,8 +72,8 @@ interface SidebarWidgetBase {
 ## 5. Announcement — 站点公告
 
 - **数据源**：`src/config/announcementConfig.ts` 中的 `announcementConfig`；
-- **渲染**：纯卡片（无 `WidgetLayout` 标题外壳），支持关闭与 localStorage 记忆；
-- **零额外负担**：内容为空或已关闭时不渲染 DOM；
+- **渲染**：`WidgetLayout` 标题栏可选关闭按钮，正文下方可选文字链接；
+- **关闭行为**：内容为空时不渲染卡片；关闭后按 `closeDuration` 记忆隐藏状态；
 - **页面范围**：默认 `pages: ["home"]`。
 
 ---
@@ -88,8 +88,16 @@ interface SidebarWidgetBase {
 
 ## 7. Calendar — 月度文章历
 
-- **数据源**：`src/utils/calendar-data.ts`（文章日期聚合）；
-- **渲染**：`CalendarView.svelte`（`client:visible` 水合岛）；
+- **数据源**：`src/utils/calendar-data.ts`（文章日期聚合）。全站只输出一份
+  `/widget-data/calendar.json`（端点 `src/pages/widget-data/[name].json.ts`），
+  页面 HTML 里不带文章列表；日历 widget 关闭时不输出该文件。文件名不带内容哈希
+  （哈希要写进每个页面，一篇文章变动就会让所有页面跟着变），因此请求用
+  `cache: "no-cache"`：浏览器每次带条件请求，内容没变时服务器只回 304。不要给它加哈希；
+- **渲染**：`CalendarView.svelte`（`client:visible` 水合岛）。SSR 直出当月网格，
+  水合后拉取一次数据文件，再补上有文日标记与跳月导航。数据到达前切月按钮
+  禁用；拉取失败或 8 秒内没有回应时网格照常可用（逐月切换，无标记）。根节点 `data-calendar-state`
+  （`loading` / `ready` / `error`）标出数据状态；
+- **年度发文概览**：有文章时可用卡片标题最右侧的网格按钮切换视图。年份只列有文章的年份，月份显示篇数，底色按当年最高月发文量分级。选择有文章的月份回到日历，关闭概览则保留原来的日期与文章列表。点击非当月标题仍可回到今天；
 - **页面范围**：全页面通用。
 
 ---
@@ -99,6 +107,8 @@ interface SidebarWidgetBase {
 - **数据源**：本地 `src/data/music.ts` / 自定义 `tracks` / Meting API 云端歌单；
 - **渲染**：M3 卡片风格播放器（专辑封面、歌曲信息、进度条、播放/上一首/下一首/音量控制）；
 - **零额外负担**：仅在全局 `musicConfig.enable` 且本 widget `enable: true` 时动态加载；
+  样式是一份带内容哈希的独立文件 `/shell-styles/music-sidebar.<hash>.css`，
+  同样只在开启时输出和引用（见 `docs/on-demand-loading.md` §3 L3 的全站变体）；
 - **页面范围**：全页面通用，挂载于持久侧栏中，Swup 导航不中断播放。
 
 ---
@@ -122,8 +132,8 @@ interface SidebarWidgetBase {
 
 ## 11. Series — 系列列表
 
-- **数据源**：`src/utils/content-utils.ts` 的 `getSeriesCatalog()`（系列实体）+ `getSortedPostsList()`（统计每系列篇数与最近更新时间）；
-- **渲染**：`WidgetLayout` 外壳 + 复用数据驱动的 `CategoryList` 原子（名称 + 数量徽标），按最近更新降序；超出 `collapseAfter`（默认 5）时在卡片底部给出「查看全部系列」入口指向 `/series/`；
+- **数据源**：`src/utils/content-utils.ts` 的 `getSeriesCatalog()`（系列实体）+ `getListedPostsList()`（统计每系列篇数与最近更新时间）；
+- **渲染**：`WidgetLayout` 外壳 + 复用数据驱动的 `CategoryList` 原子（书册图标、系列名称和数量徽标），按最近更新降序；超出 `collapseAfter`（默认 5）时在卡片底部给出「查看全部系列」入口指向 `/series/`；
 - **开关**：受 `src/config/seriesConfig.ts` 的 `enable` 门控——关闭时连取数都跳过，且不产出任何 DOM；站点没有任何系列实体时同样不渲染（零额外负担）；
 - **页面范围**：默认条目 `pages` 覆盖常规内容页，不含 `"series"` 自身页面（避免系列页上重复列出系列）。
 
@@ -132,7 +142,7 @@ interface SidebarWidgetBase {
 ## 12. 新增 widget 的设计约束
 
 1. **外观语言**：优先复用既有原子——`MetaIcon`（单图标徽标）、`Chip` / `Button` / `Card`、`WidgetLayout`（标题外壳）、`AccentBar`；不要自创新的徽标/容器风格；
-2. **外壳取舍**：短消息类（如公告）不用 `WidgetLayout`；有明确"分组 + 列表"语义的（分类/标签/统计），以及音乐等需要统一侧栏标题的有机体使用；
+2. **外壳取舍**：无标题的短消息类不用 `WidgetLayout`；有明确"分组 + 列表"语义的（分类/标签/统计），以及音乐等需要统一侧栏标题的有机体使用；
 3. **取数**：一律走 `utils/content-utils` 或独立 utils（如 `site-stats`），组件内不直接 `getCollection`；多页面共享的重计算（如总字数）要备忘化；
 4. **文案**：标题与标签用 `i18n(I18nKey.*)`，新增 key 必须补全 `src/i18n/languages/` 全部 10 种语言；
 5. **默认关闭**：新 widget 的默认条目 `enable: false`，保证存量站点 DOM 零变化；

@@ -1,5 +1,5 @@
 ---
-import Icon from "@iconify/svelte";
+import IconButton from "@components/atoms/action/IconButton.svelte";
 import { announcementConfig } from "@/config/announcementConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
@@ -30,47 +30,14 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 		id="announcement"
 		class={className}
 		style={style}
+		footerLink={hasLink ? { href: link.url, label: link.text, external: Boolean(isExternal) } : undefined}
 	>
-		<div class="announcement-wrapper flex flex-col" data-close-duration={String(closeDuration)}>
-			<!-- 公告栏内容 -->
-			<div class="announcement-content">
-				{contentText}
-			</div>
-
-			<!-- 可选链接和关闭按钮 -->
-			{(hasLink || config.closable) && (
-				<div class="announcement-actions">
-					<div>
-						{hasLink && (
-							<a
-								href={link.url}
-								target={isExternal ? "_blank" : "_self"}
-								rel={isExternal ? "noopener noreferrer" : undefined}
-								class="announcement-btn m3-state-layer"
-							>
-								<span>{link.text}</span>
-								{isExternal && (
-									<Icon icon="material-symbols:arrow-outward-rounded"
-										class="announcement-btn__icon"
-									/>
-								)}
-							</a>
-						)}
-					</div>
-
-					{config.closable && (
-						<button
-							type="button"
-							class="announcement-close-btn m3-state-layer"
-							onclick="closeAnnouncement()"
-							aria-label={i18n(I18nKey.announcementClose)}
-							title={i18n(I18nKey.announcementClose)}
-						>
-							<Icon icon="material-symbols:close-rounded" class="announcement-close-btn__icon" />
-						</button>
-					)}
-				</div>
-			)}
+		{config.closable && (
+			<IconButton slot="action" class="announcement-close-btn" size="xsmall"
+				icon="material-symbols:close-rounded" label={i18n(I18nKey.announcementClose)} />
+		)}
+		<div class="announcement-wrapper" data-close-duration={String(closeDuration)}>
+			<div class="announcement-content">{contentText}</div>
 		</div>
 	</WidgetLayout>
 )}
@@ -80,62 +47,13 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 	font: var(--m3e-type-body-medium)
 	color: var(--on-surface-variant)
 	line-height: 1.6
-	margin-bottom: var(--m3e-space-3)
-	word-break: break-word
+	overflow-wrap: anywhere
 	white-space: pre-line
-
-.announcement-actions
-	display: flex
-	align-items: center
-	justify-content: space-between
-	gap: var(--m3e-space-3)
-
-.announcement-btn
-	display: inline-flex
-	align-items: center
-	gap: var(--m3e-space-1)
-	height: 2rem
-	padding: 0 var(--m3e-space-3)
-	border-radius: var(--shape-corner-m)
-	background: var(--secondary-container)
-	color: var(--on-secondary-container)
-	font: var(--m3e-type-label-medium)
-	font-weight: 500
-	text-decoration: none
-	--m3e-state-color: var(--on-secondary-container)
-	transition: background-color var(--m3e-duration-short) var(--m3e-easing-standard)
-
-	&__icon
-		width: 1rem
-		height: 1rem
-		opacity: 0.8
-
-.announcement-close-btn
-	display: flex
-	align-items: center
-	justify-content: center
-	width: 2rem
-	height: 2rem
-	border-radius: var(--shape-corner-full)
-	background: var(--btn-regular-bg)
-	color: var(--on-surface-variant)
-	cursor: pointer
-	border: none
-	--m3e-state-color: var(--error)
-	transition:
-		color var(--m3e-duration-short) var(--m3e-easing-standard),
-		background-color var(--m3e-duration-short) var(--m3e-easing-standard)
-
-	&:hover
-		color: var(--error)
-		background: var(--error-container)
-
-	&__icon
-		width: 1.125rem
-		height: 1.125rem
 </style>
 
 <script>
+	import { EASING_EMPHASIZED, prefersReducedMotion } from "@utils/motion";
+	import { clearPreference, readPreference, writePreference } from "@utils/preferences-storage";
 	const STORAGE_KEY_CLOSED = "announcementClosed";
 	const STORAGE_KEY_TIME = "announcementClosedTime";
 
@@ -143,7 +61,7 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 		if (Number.isNaN(durationSeconds) || durationSeconds <= 0) {
 			return false;
 		}
-		const closedTime = localStorage.getItem(STORAGE_KEY_TIME);
+		const closedTime = readPreference(STORAGE_KEY_TIME);
 		if (!closedTime) {
 			return true;
 		}
@@ -156,12 +74,22 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 			'widget-layout[data-id="announcement"]',
 		);
 		if (widgetLayouts.length > 0) {
-			widgetLayouts.forEach((widget) => {
+			widgetLayouts.forEach(async (widget) => {
 				const container = widget.closest<HTMLElement>(".sidebar-widget") || widget;
+				if (!prefersReducedMotion() && container.offsetHeight) {
+					const gap = getComputedStyle(container.parentElement!).rowGap;
+					container.inert = true;
+					const animation = container.animate([
+						{ height: `${container.offsetHeight}px`, opacity: 1, overflow: "hidden" },
+						{ height: "0px", opacity: 0, overflow: "hidden", marginBottom: `-${gap}` },
+					], { duration: 240, easing: EASING_EMPHASIZED });
+					await animation.finished.catch(() => {});
+					container.inert = false;
+				}
 				container.style.display = "none";
 			});
-			localStorage.setItem(STORAGE_KEY_CLOSED, "true");
-			localStorage.setItem(STORAGE_KEY_TIME, Date.now().toString());
+			writePreference(STORAGE_KEY_CLOSED, "true");
+			writePreference(STORAGE_KEY_TIME, Date.now().toString());
 		}
 	}
 
@@ -175,7 +103,7 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 		const durationAttr = wrapper?.getAttribute("data-close-duration");
 		const durationSeconds = durationAttr ? Number.parseFloat(durationAttr) : 86400;
 
-		const isClosed = localStorage.getItem(STORAGE_KEY_CLOSED) === "true";
+		const isClosed = readPreference(STORAGE_KEY_CLOSED) === "true";
 		if (!isClosed) {
 			widgetLayouts.forEach((widget) => {
 				const container = widget.closest<HTMLElement>(".sidebar-widget") || widget;
@@ -186,8 +114,8 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 		}
 
 		if (isAnnouncementExpired(durationSeconds)) {
-			localStorage.removeItem(STORAGE_KEY_CLOSED);
-			localStorage.removeItem(STORAGE_KEY_TIME);
+			clearPreference(STORAGE_KEY_CLOSED);
+			clearPreference(STORAGE_KEY_TIME);
 			widgetLayouts.forEach((widget) => {
 				const container = widget.closest<HTMLElement>(".sidebar-widget") || widget;
 				container.style.display = "";
@@ -200,6 +128,10 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 			});
 		}
 	}
+
+	document.querySelectorAll(".announcement-close-btn").forEach((button) => {
+		button.addEventListener("click", closeAnnouncement);
+	});
 
 	if (document.readyState === "loading") {
 		document.addEventListener("DOMContentLoaded", checkAnnouncementClosed);

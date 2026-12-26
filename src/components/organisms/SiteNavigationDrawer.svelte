@@ -16,6 +16,7 @@ import { siteConfig } from "@/config";
 import { navBarConfig } from "@/config/navBarConfig";
 
 let open = $state(false);
+let trigger: HTMLElement | null = null;
 let activePrimary = $state("");
 const openGroups = $state<Record<string, boolean>>({});
 
@@ -66,7 +67,13 @@ function syncFromRoute() {
 
 // 点击链接后收起抽屉；外部链接不改变路由，高亮已由路由同步维护
 function handleNavClick() {
+	closeDrawer();
+}
+
+function closeDrawer() {
 	open = false;
+	trigger?.focus();
+	trigger = null;
 }
 
 function toggleGroup(group: string) {
@@ -76,15 +83,40 @@ function toggleGroup(group: string) {
 onMount(() => {
 	syncFromRoute();
 	const onToggle = () => {
-		open = !open;
 		if (open) {
-			tick().then(() => {
-				drawerEl?.querySelector<HTMLElement>("a, button")?.focus();
-			});
+			closeDrawer();
+			return;
 		}
+		trigger =
+			document.activeElement instanceof HTMLElement
+				? document.activeElement
+				: null;
+		open = true;
+		void tick().then(() => {
+			if (open)
+				drawerEl
+					?.querySelector<HTMLElement>("a[href], button:not([disabled])")
+					?.focus();
+		});
 	};
 	const onKey = (e: KeyboardEvent) => {
-		if (e.key === "Escape") open = false;
+		if (!open) return;
+		if (e.key === "Escape") {
+			closeDrawer();
+			return;
+		}
+		if (e.key !== "Tab") return;
+		const items = drawerEl?.querySelectorAll<HTMLElement>(
+			"a[href], button:not([disabled])",
+		);
+		if (!items?.length) return;
+		const first = items[0];
+		const last = items[items.length - 1];
+		const active = document.activeElement;
+		if (!drawerEl?.contains(active) || active === (e.shiftKey ? first : last)) {
+			e.preventDefault();
+			(e.shiftKey ? last : first).focus();
+		}
 	};
 	document.addEventListener("site-drawer:toggle", onToggle);
 	document.addEventListener("swup:content:replace", syncFromRoute);
@@ -103,8 +135,8 @@ let drawerEl: HTMLElement | undefined = $state();
 	class="site-drawer"
 	class:site-drawer--open={open}
 >
-	<div class="site-drawer__scrim" aria-hidden="true" onclick={() => (open = false)}></div>
-	<aside
+	<div class="site-drawer__scrim" aria-hidden="true" onclick={closeDrawer}></div>
+	<div
 		bind:this={drawerEl}
 		class="site-drawer__panel"
 		role="dialog"
@@ -145,7 +177,7 @@ let drawerEl: HTMLElement | undefined = $state();
 			{/each}
 
 		</nav>
-	</aside>
+	</div>
 </div>
 
 <style lang="stylus">

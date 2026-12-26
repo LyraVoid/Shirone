@@ -1,0 +1,116 @@
+---
+import IconButton from "@components/atoms/action/IconButton.svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
+import FloatingActionButton from "@components/molecules/FloatingActionButton.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import type { FabConfig, FabDeviceTarget } from "@/types/fabConfig";
+
+interface Props {
+	devices?: FabDeviceTarget[];
+	size?: FabConfig["size"];
+	visible: boolean;
+}
+
+const { devices, size, visible } = Astro.props;
+const enter = i18n(I18nKey.readingMode);
+const exit = i18n(I18nKey.exitReading);
+const wide = i18n(I18nKey.wideReading);
+---
+
+<FloatingActionButton id="fab-reading-btn" type="reading" ariaLabel={enter} devices={devices}
+	pages={["post"]} size={size} class={visible ? "" : "is-page-hidden"}>
+	<Icon icon="material-symbols:auto-stories-outline-rounded" class="text-xl" />
+</FloatingActionButton>
+<IconButton id="reading-width" icon="material-symbols:open-in-full-rounded" label={wide} title={wide} />
+<IconButton id="reading-exit" icon="material-symbols:close-rounded" label={exit} title={exit} variant="filled" />
+
+<style is:inline>
+	body:not([data-reading]) :is(#reading-width, #reading-exit),
+	body[data-reading] :is(#top-row, #banner-wrapper, #sidebar, #sidebar-secondary, #category-bar-region, #main-grid .footer, #fab-reading-btn, #fab-home-btn, #fab-comment-btn, #fab-top-btn) { display: none; }
+	html body[data-reading][data-banner-layout] #main-layout { top: var(--m3e-space-4); }
+	body[data-reading] #main-grid {
+		display: block;
+		max-width: 48rem;
+		padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+	}
+	body[data-reading="wide"] #main-grid { max-width: 64rem; }
+	body[data-reading] #floating-controls {
+		inset-inline: 0;
+		bottom: calc(var(--m3e-space-4) + env(safe-area-inset-bottom));
+		margin-inline: auto;
+		width: fit-content;
+		flex-direction: row;
+		align-items: center;
+		padding: var(--m3e-space-2);
+		border-radius: var(--shape-corner-full);
+		background: var(--surface-container-high);
+		box-shadow: var(--m3e-elevation-3);
+		pointer-events: auto;
+	}
+	body[data-reading] #floating-controls > :has(> #fab-toc-btn) { display: flex; position: static; }
+	body[data-reading]:has(astro-dev-toolbar) #floating-controls { bottom: 5rem; }
+	body[data-reading] #fab-toc-btn { display: flex; }
+	body[data-reading] #fab-toc-btn button {
+		width: var(--m3e-space-10);
+		height: var(--m3e-space-10);
+		border-radius: var(--shape-corner-full);
+		box-shadow: none;
+	}
+	body[data-reading] :is(#reading-width, #reading-exit) { width: var(--m3e-space-10); height: var(--m3e-space-10); }
+	body[data-reading] #floating-toc-panel { max-height: min(60dvh, 28rem); right: 50%; translate: 50% 0; transform-origin: bottom center; }
+	body[data-reading="wide"] #reading-width {
+		background: var(--secondary-container);
+		color: var(--on-secondary-container);
+		border-radius: var(--shape-corner-m);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		body[data-reading] #floating-controls {
+			animation: reading-enter var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate);
+		}
+		@keyframes reading-enter {
+			from { opacity: 0; translate: 0 var(--m3e-space-3); }
+		}
+	}
+	@media (max-width: 48rem) { #floating-controls #reading-width { display: none; } }
+</style>
+
+<script is:inline data-swup-ignore-script>
+	(() => {
+		const body = document.body;
+		const entry = document.querySelector("#fab-reading-btn button");
+		const exit = document.getElementById("reading-exit");
+		const width = document.getElementById("reading-width");
+		entry.title = entry.getAttribute("aria-label");
+
+		function setMode(mode) {
+			const layout = document.getElementById("main-layout");
+			const article = document.querySelector(".post-card");
+			const anchor = window.scrollY && article && document.elementFromPoint(
+				article.getBoundingClientRect().left + article.clientWidth / 2, innerHeight / 3
+			)?.closest(".markdown-content > *, #post-cover, .post-card");
+			const top = (anchor || layout).getBoundingClientRect().top;
+			layout.style.transition = "none";
+			if (mode) body.dataset.reading = mode;
+			else delete body.dataset.reading;
+			width.setAttribute("aria-pressed", String(mode === "wide"));
+			const delta = (anchor || layout).getBoundingClientRect().top - top;
+			layout.style.removeProperty("transition");
+			if (anchor && delta) window.scrollBy({ top: delta, behavior: "instant" });
+		}
+
+		entry.addEventListener("click", () => {
+			setMode("standard");
+			exit.focus({ preventScroll: true });
+		});
+		width.addEventListener("click", () => setMode(body.dataset.reading === "wide" ? "standard" : "wide"));
+		exit.addEventListener("click", () => {
+			setMode(null);
+			entry.focus({ preventScroll: true });
+		});
+		window.addEventListener("keydown", event => {
+			if (event.key !== "Escape" || !body.dataset.reading || event.defaultPrevented) return;
+			if (!document.querySelector("dialog[open], [aria-modal=true]:focus-within, .fancybox__container")) exit.click();
+		});
+	})();
+</script>

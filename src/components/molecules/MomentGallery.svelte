@@ -28,10 +28,7 @@ let thumbEls: HTMLElement[] = [];
 /** 收起后焦点返回被点击的瓦片（记索引：开查看器时网格已卸载） */
 let lastIndex = 0;
 
-/** 瓦片图片加载进度：lazy 触发 loadstart 后才挂载指示器（离屏瓦片不空转 rAF） */
-let startedTiles = $state(new Set<string>());
-let loadedTiles = $state(new Set<string>());
-let loadedViewerImages = $state(new Set<string>());
+let settledViewerImages = $state(new Set<string>());
 
 const current = $derived(images[index] ?? images[0]);
 const visibleImages = $derived(
@@ -116,8 +113,8 @@ function thumbnailSrc(image: MomentImage) {
 	return image.thumbnailSrc ?? image.src;
 }
 
-function markViewerImageLoaded(src: string) {
-	loadedViewerImages = new Set(loadedViewerImages).add(src);
+function markViewerImageSettled(src: string) {
+	settledViewerImages = new Set(settledViewerImages).add(src);
 }
 
 function tileSizes(i: number) {
@@ -197,7 +194,7 @@ $effect(() => {
 						: i18n(I18nKey.viewOriginal)}
 					onclick={() => openLightbox(index)}
 				>
-					{#if !loadedViewerImages.has(current.src)}
+					{#if !settledViewerImages.has(current.src)}
 						<span class="moment-viewer__stage-loading" aria-hidden="true">
 							<LoadingIndicator contained size={32} />
 						</span>
@@ -207,10 +204,11 @@ $effect(() => {
 						alt=""
 						loading="eager"
 						decoding="async"
-						class:moment-viewer__stage-img--loaded={loadedViewerImages.has(
+						class:moment-viewer__stage-img--settled={settledViewerImages.has(
 							current.src,
 						)}
-						onload={() => markViewerImageLoaded(current.src)}
+						onload={() => markViewerImageSettled(current.src)}
+						onerror={() => markViewerImageSettled(current.src)}
 					/>
 				</button>
 			{/key}
@@ -262,21 +260,13 @@ $effect(() => {
 				aria-label={tileLabel(i)}
 				onclick={() => (images.length === 1 ? openLightbox(0) : openViewer(i))}
 			>
-				{#if startedTiles.has(image.src) && !loadedTiles.has(image.src)}
-					<span class="moment-card__tile-loading" aria-hidden="true">
-						<LoadingIndicator contained size={28} />
-					</span>
-				{/if}
 				<img
 					src={thumbnailSrc(image)}
 					srcset={image.thumbnailSrcset}
-					sizes={tileSizes(i)}
+					sizes={`auto, ${tileSizes(i)}`}
 					alt={image.alt}
 					loading="lazy"
 					decoding="async"
-					class:moment-card__tile-img--loaded={loadedTiles.has(image.src)}
-					onloadstart={() => (startedTiles = new Set(startedTiles).add(image.src))}
-					onload={() => (loadedTiles = new Set(loadedTiles).add(image.src))}
 				/>
 				{#if remainder > 0 && i === MAX_TILES - 1}
 					<span class="moment-card__more">+{remainder}</span>
@@ -292,8 +282,12 @@ $effect(() => {
 /* ===== 网格态（类名保持 moment-card__*，与卡片视觉一体） ===== */
 .moment-card__gallery
 	display: grid
-	gap: 0.5rem
-	margin-top: 0.875rem
+	gap: var(--m3e-space-1)
+	margin-top: var(--m3e-space-4)
+	border-radius: var(--shape-corner-l)
+	overflow: clip
+	&:has(:focus-visible)
+		overflow: visible
 
 	/* 桌面端限宽：多图网格的格子保持精致尺度，窄屏自然全宽 */
 	&--pair
@@ -314,7 +308,7 @@ $effect(() => {
 	padding: 0
 	border: none
 	overflow: hidden
-	border-radius: var(--shape-corner-m)
+	border-radius: var(--shape-corner-s)
 	aspect-ratio: 1
 	background: var(--surface-container-high)
 	cursor: zoom-in
@@ -326,13 +320,6 @@ $effect(() => {
 		width: 100%
 		height: 100%
 		object-fit: cover
-		/* 加载前隐藏（指示器占位），加载完成后淡入 */
-		opacity: 0
-		transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard)
-
-		&.moment-card__tile-img--loaded
-			opacity: 1
-
 	/* 单图：固定 4:3 比例盒（限宽 30rem）。
 	   不用自然尺寸：lazy 图片加载前无内在尺寸，fit-content 会塌成 0×0，
 	   Chrome 对零尺寸元素的懒加载可能永不触发 */
@@ -350,16 +337,6 @@ $effect(() => {
 		grid-row: span 2
 		aspect-ratio: auto
 
-/* 瓦片加载指示器：lazy 图开始加载后出现，加载完成即卸载（避免离屏空转） */
-.moment-card__tile-loading
-	position: absolute
-	inset: 0
-	display: flex
-	align-items: center
-	justify-content: center
-	background: var(--surface-container-high)
-	pointer-events: none
-
 .moment-card__more
 	position: absolute
 	inset: 0
@@ -375,12 +352,11 @@ $effect(() => {
 .moment-viewer
 	display: flex
 	flex-direction: column
-	gap: 0.75rem
-	margin-top: 0.875rem
-	padding: 0.75rem
+	gap: var(--m3e-space-3)
+	margin-top: var(--m3e-space-4)
+	padding: var(--m3e-space-3)
 	border-radius: var(--shape-corner-l)
 	background: var(--surface-container-low)
-	border: 1px solid var(--outline-variant)
 	outline: none
 	animation: moment-viewer-in var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
 
@@ -391,10 +367,10 @@ $effect(() => {
 		gap: 0.5rem
 
 	&__counter
-		padding: 0.1875rem 0.625rem
+		padding: var(--m3e-space-1) var(--m3e-space-3)
 		border-radius: var(--shape-corner-full)
-		background: var(--surface-container-high)
-		color: var(--on-surface-variant)
+		background: var(--secondary-container)
+		color: var(--on-secondary-container)
 		font: var(--m3e-type-label-medium)
 		font-variant-numeric: tabular-nums
 
@@ -433,7 +409,7 @@ $effect(() => {
 			opacity: 0
 			transition: opacity var(--m3e-duration-short) var(--m3e-easing-standard)
 
-		> img.moment-viewer__stage-img--loaded
+		> img.moment-viewer__stage-img--settled
 			opacity: 1
 
 	&__stage-loading
@@ -456,10 +432,11 @@ $effect(() => {
 		display: flex
 		gap: 0.5rem
 		overflow-x: auto
-		padding-bottom: 0.25rem
+		padding: var(--m3e-space-1)
 		scroll-snap-type: x proximity
 
 	&__thumb
+		position: relative
 		flex-shrink: 0
 		width: 3.5rem
 		height: 3.5rem

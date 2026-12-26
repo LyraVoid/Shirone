@@ -277,7 +277,7 @@ class TableOfContents extends HTMLElement {
 		const element = document.querySelector(".prose");
 		let initialized = false;
 		const runInit = () => {
-			if (initialized) return;
+			if (initialized || !this.isConnected) return;
 			initialized = true;
 			this.init();
 		};
@@ -291,6 +291,7 @@ class TableOfContents extends HTMLElement {
 	}
 
 	init() {
+		this.teardown();
 		this.tocEl =
 			document.getElementById("toc") ??
 			document.getElementById("toc-inner-wrapper");
@@ -345,12 +346,13 @@ class TableOfContents extends HTMLElement {
 	}
 
 	disconnectedCallback() {
-		this.sections.forEach((section) => {
-			if (section) this.observer.unobserve(section);
-		});
+		this.teardown();
+	}
+
+	teardown() {
 		this.observer.disconnect();
 		window.removeEventListener("scroll", this.update);
-		this.tocEl?.removeEventListener("click", this.handleAnchorClick);
+		this.tocEl?.removeEventListener("click", this.handleAnchorClick, true);
 		window.removeEventListener("wheel", this.releaseAnchorNavigation);
 		window.removeEventListener("touchstart", this.releaseAnchorNavigation);
 		window.removeEventListener("pointerdown", this.releaseAnchorNavigation);

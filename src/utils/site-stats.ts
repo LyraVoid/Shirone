@@ -4,12 +4,13 @@
  * 文章跑 render 提取 remark 字数，不做缓存会逐页重复开销）。
  */
 import { render } from "astro:content";
+import { momentsConfig } from "../config/momentsConfig.ts";
 import { seriesConfig } from "../config/seriesConfig.ts";
 import {
 	getCategoryList,
+	getListedPosts,
 	getSeriesCatalog,
 	getSortedMoments,
-	getSortedPosts,
 	getTagList,
 } from "./content-utils";
 
@@ -36,8 +37,10 @@ export async function getSiteStats(): Promise<SiteStats> {
 	if (cache) return cache;
 
 	const [posts, moments, categories, tags, seriesCatalog] = await Promise.all([
-		getSortedPosts(),
-		getSortedMoments(),
+		// 列出版：未列出（hidden）文章不计入篇数、总字数、运行天数与最近更新
+		getListedPosts(),
+		// 功能关闭时不查集合（SiteStats 也不产出动态行）
+		momentsConfig.enable ? getSortedMoments() : Promise.resolve([]),
 		getCategoryList(),
 		getTagList(),
 		// 功能关闭时不查集合（SiteStats 也不产出系列行）
@@ -61,6 +64,7 @@ export async function getSiteStats(): Promise<SiteStats> {
 
 	cache = {
 		posts: posts.length,
+		/** 动态条数（功能关闭时为 0，SiteStats 不产出该行） */
 		moments: moments.length,
 		categories: categories.length,
 		tags: tags.length,

@@ -62,6 +62,7 @@ export interface FabHomeConfig extends BaseFabItemConfig {
 
 /** 判别联合类型：FAB 项配置集 */
 export type FabItemConfig =
+	| (Pick<BaseFabItemConfig, "enable" | "devices"> & { type: "reading" })
 	| FabTopConfig
 	| FabTocConfig
 	| FabCommentConfig

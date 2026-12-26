@@ -18,7 +18,7 @@ test("renders rich option titles, explicit values, and an active item", async ()
 
 Use the supported runtime.
 
-@tab:active **Bun**#bun
+@tab:active **Bun** runtime for development and testing#bun
 
 - Install Bun.
 - Run the project.
@@ -30,9 +30,21 @@ Use the supported runtime.
 	assert.equal(html.match(/role="tab"/g)?.length, 2);
 	assert.equal(html.match(/role="tabpanel"/g)?.length, 2);
 	assert.match(html, /aria-selected="true"[^>]*data-option-value="bun"/);
+	assert.match(html, /<button[^>]* title="Node\.js"/);
+	assert.match(
+		html,
+		/<button[^>]* title="Bun runtime for development and testing"/,
+	);
 	assert.match(html, /<strong>Bun<\/strong>/);
 	assert.match(html, /<ul>/);
 	assert.doesNotMatch(html, /@tab/);
+});
+
+test("preserves a heading-style hash in a tab title", async () => {
+	const html = await render(
+		":::tabs\n\n@tab Before #heading\n\nContent\n\n@tab After\n\nMore\n\n:::",
+	);
+	assert.match(html, /data-option-value="Before #heading"/);
 });
 
 test("keeps every SSR panel readable before enhancement", async () => {
