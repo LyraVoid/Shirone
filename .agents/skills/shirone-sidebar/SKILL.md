@@ -1,11 +1,15 @@
 ---
 name: shirone-sidebar
-description: Working on the Shirone sidebar system, widgets, FAB floating controls, and Swup persistent-shell synchronization. Use when adding or configuring sidebar widgets, changing sidebar arrangement or page filters, adjusting FAB items, or building route-reactive shell behavior.
+description: Working on the Shirone mobile navigation drawer, sidebar widgets, FAB floating controls, and Swup persistent-shell synchronization. Use when changing drawer groups, selection or focus behavior, sidebar arrangement, widget page filters, FAB items, or route-reactive shell behavior.
 ---
 
 # Shirone 侧栏 / FAB / Swup 持久壳
 
 `src/components/organisms/SideBar.astro` 是纯编排容器:过滤(`enable`)→ 分栏(`column`)→ 分停靠位(`slot`)→ 经中央注册表 `componentMap` 透传配置给 widget。所有行为由 `src/config/sidebarConfig.ts` 驱动,类型在 `src/types/sidebarConfig.ts`。
+
+## 手机导航抽屉
+
+用户说「手机侧栏」时先核实入口。顶栏菜单对应 `src/components/organisms/SiteNavigationDrawer.svelte`，先读 `docs/sidebar-system.md` 的「手机导航抽屉与内容侧栏」。菜单改 `navBarConfig.links`，资料与插画改 `profileConfig`。修改分组时检查当前页胶囊、折叠后的焦点隔离、短屏滚动和减少动效；直达与站内跳转都要验证。运行 `tests/site/navigation-drawer-a11y.spec.ts`、`tests/site/top-app-bar.spec.ts` 和 `tests/site/a11y.spec.ts`。
 
 ## 核心红线
 

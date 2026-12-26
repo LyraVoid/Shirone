@@ -18,7 +18,7 @@ description: Configuring a Shirone blog site - site identity, theme colors, navi
 | 文件 | 职能 |
 |---|---|
 | `siteConfig.ts` | 站点 URL/base、标题、语言、HCT 主题色种子(色相×风格)、背景纹理、横幅、TOC 深度、favicon |
-| `profileConfig.ts` | 头像、名称、简介、社交链接 |
+| `profileConfig.ts` | 头像、名称、简介、社交链接、手机导航抽屉底部插画 |
 | `navBarConfig.ts` | 导航链接(`LinkPresets` 预设) |
 | `sidebarConfig.ts` | 侧栏编排:`arrangement` 单/双栏、`side`、widget 清单与页面过滤 |
 | `postListConfig.ts` | 分页大小、list/grid 布局 |
@@ -35,6 +35,10 @@ description: Configuring a Shirone blog site - site identity, theme colors, navi
 | `footerConfig.ts` / `FooterConfig.html` | 可选页脚 HTML 注入(默认关闭) |
 | `licenseConfig.ts` / `expressiveCodeConfig.ts` | 文章版权声明（全站默认；单篇可用 frontmatter `license` 覆写）与代码块主题 |
 | `announcementConfig.ts` / `imageBloomConfig.ts` / `textureConfig.ts` | 公告、图片辉光与背景纹理的站点级行为 |
+
+## 手机导航抽屉
+
+先读 `src/config/README.md` 的「手机导航抽屉」。底部插画用 `profileConfig.drawerIllustration`，默认使用内置图片；关闭时显式设为空字符串。内容仓在 `config/profile.yaml` 覆盖。更换后打开抽屉验证图片加载和短屏滚动；关闭时确认没有插画节点和请求。分组交互改动转 `shirone-sidebar`。
 
 ## 内容时间
 
