@@ -1,6 +1,15 @@
 /// <reference types="astro/client" />
 /// <reference path="../.astro/types.d.ts" />
 
+declare module "virtual:shirone-full-player" {
+	const load:
+		| (() => Promise<
+				typeof import("@components/organisms/music/MusicFull.svelte")
+		  >)
+		| null;
+	export default load;
+}
+
 declare module "virtual:shirone-music-sidebar" {
 	const component:
 		| typeof import("@components/organisms/music/MusicSidebar.astro").default

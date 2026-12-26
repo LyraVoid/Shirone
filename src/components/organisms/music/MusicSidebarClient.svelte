@@ -1,4 +1,5 @@
 <script lang="ts">
+import loadFullPlayer from "virtual:shirone-full-player";
 import IconButton from "@components/atoms/action/IconButton.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
 import ProgressIndicator from "@components/atoms/feedback/ProgressIndicator.svelte";
@@ -13,12 +14,14 @@ import type {
 } from "@/types/musicConfig";
 
 interface Labels {
-	viewError: string;
-	playerTitle: string;
-	lyricsTitle: string;
-	queueTitle: string;
-	coverTitle: string;
-	close: string;
+	full?: {
+		viewError: string;
+		playerTitle: string;
+		lyricsTitle: string;
+		queueTitle: string;
+		coverTitle: string;
+		close: string;
+	};
 	lyrics?: {
 		follow: string;
 		base: string;
@@ -189,15 +192,18 @@ $effect(() => {
 });
 
 onMount(() => {
-	const expand = playerEl
-		?.closest("widget-layout")
-		?.querySelector<HTMLButtonElement>(".music-expand");
+	const expand =
+		loadFullPlayer && labels.full
+			? playerEl
+					?.closest("widget-layout")
+					?.querySelector<HTMLButtonElement>(".music-expand")
+			: null;
 	async function openPlayer() {
-		if (expand?.ariaBusy === "true") return;
+		if (!loadFullPlayer || expand?.ariaBusy === "true") return;
 		failedOpen = false;
 		expand?.setAttribute("aria-busy", "true");
 		try {
-			fullModule ??= await import("./MusicFull.svelte");
+			fullModule ??= await loadFullPlayer();
 			if (!active) return;
 			fullOpen = true;
 			void runtime?.initialize();
@@ -336,8 +342,8 @@ function setVolume(event: Event): void {
 				{@render queue()}
 			</div>
 		</div>
-	{#if failedOpen}
-		<p role="alert" class="music-player__error">{labels.viewError}</p>
+	{#if failedOpen && labels.full}
+		<p role="alert" class="music-player__error">{labels.full.viewError}</p>
 	{:else if snapshot.error && snapshot.status === "error"}
 		<p class="music-player__error">{labels.errors[snapshot.error]}</p>
 	{/if}
@@ -535,9 +541,9 @@ function setVolume(event: Event): void {
 	{/if}
 {/snippet}
 
-{#if fullModule}
+{#if fullModule && labels.full}
 	{@const Full = fullModule.default}
-	<Full bind:open={fullOpen} {artwork} {transport} {queue} {words} {labels} available={available && !failedOpen}
+	<Full bind:open={fullOpen} {artwork} {transport} {queue} {words} labels={labels.full} available={available && !failedOpen}
 		title={currentTitle} artist={currentArtist} track={snapshot.currentTrack}
-		origin={playerEl} onempty={closeEmptyLyrics} status={liveMessage} error={failedOpen ? labels.viewError : snapshot.error && snapshot.status === "error" ? labels.errors[snapshot.error] : ""} />
+		origin={playerEl} onempty={closeEmptyLyrics} status={liveMessage} error={failedOpen ? labels.full.viewError : snapshot.error && snapshot.status === "error" ? labels.errors[snapshot.error] : ""} />
 {/if}

@@ -85,6 +85,9 @@ export const musicConfig: MusicConfig = withUserConfig("music", {
 	parseMetadata: false,
 	// 省略时关闭。有来源才显示入口；同名 .lrc 可独立使用，内嵌歌词还需开启 parseMetadata。
 	showLyrics: true,
+	// 完整播放器：默认开启，省略时同样开启。桌面端展开双栏面板，窄屏设备全屏显示。
+	// 设为 false 时不生成展开入口、完整播放器脚本和样式，侧栏控制、歌单和 showLyrics 独立生效。
+	fullPlayer: true,
 	// 按曲目 ID 覆盖歌词或翻译，在线曲目用歌曲 ID，示例：
 	// lyricsById: { "meting-netease-12345": { lyrics: "/music/demo.lrc", translation: "/music/demo.zh.lrc" } },
 	// tracks: [

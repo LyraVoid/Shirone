@@ -55,6 +55,34 @@ function placeholders(value: string): string[] {
 }
 
 test.describe("music sidebar architecture", () => {
+	test("full player respects the site setting and loads only on demand", async ({
+		page,
+	}) => {
+		test.skip(!resolveMusicOptions(musicConfig), "Music disabled");
+		const requests: string[] = [];
+		page.on("request", (request) => {
+			if (request.url().includes("MusicFull")) requests.push(request.url());
+		});
+		await page.goto("/", { waitUntil: "networkidle" });
+		const player = page.locator("[data-music-player]");
+		await expect(player).toHaveCount(1);
+		await expect(page.locator(".music-expand")).toHaveCount(
+			musicConfig.fullPlayer === false ? 0 : 1,
+		);
+		await expect(page.locator("dialog.music-full")).toHaveCount(0);
+		expect(requests).toEqual([]);
+		if (musicConfig.fullPlayer === false) {
+			await expect(
+				player.locator(".music-player__cover img"),
+			).not.toHaveAttribute("srcset", / (?:[2-9]\d{2}|1[3-9]\d)w/);
+			await player.locator(".music-player__playlist-toggle").click();
+			await expect(player.locator("#sidebar-music-playlist")).toHaveAttribute(
+				"aria-hidden",
+				"false",
+			);
+			expect(requests).toEqual([]);
+		}
+	});
 	test("all ten locales provide complete music copy with matching placeholders", () => {
 		for (const key of musicKeys) {
 			const expected = placeholders(en[key] as string);

@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { musicConfig } from "../../src/config/musicConfig";
 import { defaultTestOptions, mountMusicClient } from "../fixtures/music-client";
+
+test.skip(
+	musicConfig.fullPlayer === false,
+	"Full player disabled by configuration",
+);
 
 const playlist = defaultTestOptions.playlist.map((track, i) => ({
 	...track,

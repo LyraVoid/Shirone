@@ -16,7 +16,7 @@ function coverPath(valley: number): string {
 }
 
 export const musicSidebarStylus: string = `
-.music-lyrics-toggle, .music-expand
+.music-header-action
 	display: grid
 	place-items: center
 	width: 2.5rem

@@ -73,6 +73,8 @@ export interface MusicConfig {
 	readonly parseMetadata?: boolean;
 	/** 有歌词来源时显示入口，省略时关闭。 */
 	readonly showLyrics?: boolean;
+	/** 完整播放器入口，默认开启。关闭后仍可使用侧栏播放控制、歌词和队列。 */
+	readonly fullPlayer?: boolean;
 	/** 按播放器曲目 ID 分别覆盖原文、译文。 */
 	readonly lyricsById?: Readonly<
 		Record<string, Pick<TrackDescriptor, "lyrics" | "translation">>
