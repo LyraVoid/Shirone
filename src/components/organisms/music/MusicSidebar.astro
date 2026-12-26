@@ -78,7 +78,9 @@ const optimizedOptions = options
 					if (!configuredCover) return track;
 					const asset = await resolveImageAsset(configuredCover);
 					if (typeof asset === "string") return track;
-					const widths = [64, 128].filter((width) => width <= asset.width);
+					const widths = [64, 128, Math.min(640, asset.width)].filter(
+						(width, i, all) => width <= asset.width && all.indexOf(width) === i,
+					);
 					if (!widths.length) widths.push(asset.width);
 					const candidates = await Promise.all(
 						widths.map(async (width) => ({
@@ -93,7 +95,7 @@ const optimizedOptions = options
 					);
 					return {
 						...track,
-						cover: candidates.at(-1)?.image.src ?? asset.src,
+						cover: (candidates[1] ?? candidates[0]).image.src,
 						coverSrcset: candidates
 							.map(({ image, width }) => `${image.src} ${width}w`)
 							.join(", "),
@@ -120,6 +122,12 @@ const initialLyrics =
 	initial &&
 	(musicConfig.lyricsById?.[initial.id]?.lyrics ?? initial.lyrics)?.trim();
 const labels = {
+	viewError: i18n(I18nKey.musicViewError),
+	playerTitle: i18n(I18nKey.musicPlayerTitle),
+	lyricsTitle: i18n(I18nKey.musicLyrics),
+	queueTitle: i18n(I18nKey.musicQueue),
+	coverTitle: i18n(I18nKey.musicCover),
+	close: i18n(I18nKey.close),
 	...(hasLyrics && {
 		lyrics: {
 			follow: i18n(I18nKey.musicFollowLyrics),
@@ -164,6 +172,10 @@ const labels = {
 			style={style}
 		>
 			{hasLyrics && <button hidden={!initialLyrics} slot="action" type="button" class="music-lyrics-toggle m3-state-layer" aria-label={i18n(I18nKey.musicLyrics)} title={i18n(I18nKey.musicLyrics)} aria-expanded="false" aria-controls="sidebar-music-lyrics"><Icon icon="material-symbols:lyrics-rounded" /></button>}
+			<button slot="action" type="button" class="music-expand m3-state-layer" aria-haspopup="dialog"
+				aria-label={i18n(I18nKey.musicExpand)} title={i18n(I18nKey.musicExpand)}>
+				<Icon icon="material-symbols:open-in-full-rounded" />
+			</button>
 			<MusicSidebarClient client:load options={optimizedOptions} {labels} />
 		</WidgetLayout>
 	</>

@@ -20,6 +20,12 @@ import {
 const translations = [en, es, id, ja, ko, th, tr, vi, zh_CN, zh_TW];
 const musicKeys = [
 	I18nKey.musicPlayerTitle,
+	I18nKey.musicViewError,
+	I18nKey.musicExpand,
+	I18nKey.musicQueue,
+	I18nKey.musicCover,
+	I18nKey.musicLyrics,
+	I18nKey.musicFollowLyrics,
 	I18nKey.musicPrevious,
 	I18nKey.musicPlay,
 	I18nKey.musicPause,

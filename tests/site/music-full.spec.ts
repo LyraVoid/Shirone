@@ -1,0 +1,137 @@
+import { expect, test } from "@playwright/test";
+import { defaultTestOptions, mountMusicClient } from "../fixtures/music-client";
+
+const playlist = defaultTestOptions.playlist.map((track, i) => ({
+	...track,
+	lyrics: i
+		? undefined
+		: Array.from({ length: 60 }, (_, j) => `[00:${j}]Test ${j}`).join("\n"),
+}));
+
+test("完整播放器共享进度、队列、焦点与站内导航状态", async ({ page }) => {
+	await mountMusicClient(page, { ...defaultTestOptions, playlist }, true);
+	const expand = page.locator(".music-expand");
+	const player = page.locator("dialog.music-full");
+	await page.getByRole("button", { name: "Play", exact: true }).click();
+	await expand.click();
+	await expect(
+		player.getByRole("button", { name: "Pause", exact: true }),
+	).toBeVisible();
+	await player.locator(".line").nth(2).click();
+	await expect(player.locator(".line[aria-current]")).toHaveText("Test 2");
+	const toggle = player.locator(".music-player__playlist-toggle");
+	const tabs = player.locator(".tabs button");
+	for (const selected of [1, 0]) {
+		await tabs.nth(selected).click();
+		await expect(tabs.nth(selected)).toHaveAttribute("aria-pressed", "true");
+		const half = await tabs
+			.first()
+			.evaluate((el) => `${el.clientHeight / 2}px`);
+		await expect(tabs.nth(selected)).toHaveCSS("border-radius", half);
+		await expect(tabs.nth(1 - selected)).toHaveCSS(
+			"border-radius",
+			selected === 0 ? `8px ${half} ${half} 8px` : `${half} 8px 8px ${half}`,
+		);
+	}
+	await toggle.click();
+	await player.locator(".music-player__playlist-item").nth(1).click();
+	await expect(player.locator("h2")).toHaveText("Second track");
+	await toggle.click();
+	await expect(player.locator(".side")).toBeHidden();
+	await toggle.click();
+	await expect(player.locator(".side")).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(player).toHaveCount(0);
+	await expect(expand).toBeFocused();
+	await expect(page.locator(".music-player__metadata strong")).toHaveText(
+		"Second track",
+	);
+	await page.waitForFunction(() => Boolean(window.swup?.hooks));
+	await page.evaluate(() =>
+		(
+			window.swup as typeof window.swup & { navigate: (path: string) => void }
+		).navigate("/archive/"),
+	);
+	await page.waitForURL("**/archive/");
+	await expand.click();
+	await expect(player.locator("h2")).toHaveText("Second track");
+	expect(
+		await page.evaluate(() =>
+			(
+				window as typeof window & { __musicAudioCreations: () => number }
+			).__musicAudioCreations(),
+		),
+	).toBe(1);
+});
+
+test("手机封面切换歌词，队列抽屉独立关闭", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await mountMusicClient(page, { ...defaultTestOptions, playlist }, true);
+	await page.locator(".music-expand").click();
+	const player = page.locator("dialog.music-full");
+	await player.locator(".to-lyrics").click();
+	await expect(player.locator(".lines")).toBeVisible();
+	await player.getByRole("button", { name: "Album cover" }).click();
+	await expect(player.locator(".art")).toBeVisible();
+	await player.locator(".music-player__playlist-toggle").click();
+	const sheet = player.locator("dialog.sheet");
+	await expect(sheet).toBeVisible();
+	await sheet.locator(".music-player__playlist-item").nth(1).click();
+	await page.keyboard.press("Escape");
+	await expect(sheet).toBeHidden();
+	await expect(player.locator("h2")).toHaveText("Second track");
+	await expect(player.locator(".to-lyrics")).toHaveCount(0);
+	expect(await player.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(
+		0,
+	);
+	await player.locator(".m3-dialog__close-btn").click();
+	await expect(player).toHaveCount(0);
+});
+
+for (const width of [1280, 390]) {
+	test(`队列手动滚动后播放进度变化不抢回位置（${width}）`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 820 });
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		const tracks = Array.from({ length: 30 }, (_, i) => ({
+			...defaultTestOptions.playlist[0],
+			id: `track-${i}`,
+			title: `Track ${i}`,
+		}));
+		await mountMusicClient(
+			page,
+			{ ...defaultTestOptions, playlist: tracks },
+			true,
+		);
+		await page.getByRole("button", { name: "Play", exact: true }).click();
+		await page.locator(".music-expand").click();
+		const player = page.locator("dialog.music-full");
+		if (width === 390)
+			await player.locator(".music-player__playlist-toggle").click();
+		const list = player.locator("ol");
+		await list.locator("button").nth(14).click();
+		await expect
+			.poll(() => list.evaluate((el) => el.scrollTop))
+			.toBeGreaterThan(500);
+		for (const position of [150, 1100]) {
+			await list.evaluate((el, y) => {
+				el.scrollTop = y;
+			}, position);
+			await player
+				.locator(".music-player__progress input")
+				.evaluate((el: HTMLInputElement, t) => {
+					el.value = String(t);
+					el.dispatchEvent(new Event("change", { bubbles: true }));
+				}, position / 10);
+			await expect(player.locator(".music-player__time-display")).toContainText(
+				position === 150 ? "0:15" : "1:50",
+			);
+			expect(
+				await list.evaluate(async (el) => {
+					await new Promise(requestAnimationFrame);
+					return el.scrollTop;
+				}),
+			).toBe(position);
+		}
+	});
+}
