@@ -119,7 +119,7 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 | `sidebarConfig.ts` | 侧栏编排与 widget 清单（`arrangement` 单/双栏、`side` 主栏物理侧、widget `column` 分栏标签；判别联合类型见 `types/sidebarConfig.ts`；编排指导见 `docs/sidebar-system.md`，组件文档见 `docs/sidebar-widgets.md`，新增 widget checklist 见 `docs/common-components.md` §3.1） |
 | `fabConfig.ts` | 右下角悬浮控制流（FAB）配置：总开关、各操作项（返回顶部、悬浮目录、直达评论、返回首页、自定义操作）、细粒度设备受控矩阵（`devices?: ("mobile" \| "tablet" \| "desktop")[]`）、页面范围过滤与图标定制；架构见 `docs/fab-system.md` |
 | `announcementConfig.ts` | 公告内容（侧栏 announcement widget 消费，text 为空不渲染） |
-| `musicConfig.ts` | 侧栏音乐全局配置：总开关（默认关闭）、`provider` 模式切换接口、`defaultVolume` 初始音量与 `defaultMode` 初始播放模式（本地曲目清单维护在 `src/data/music.ts`）；与 `sidebarConfig` 的 music 条目共同控制 `MusicSidebar`，详见下文与 `docs/sidebar-widgets.md` |
+| `musicConfig.ts` | 侧栏音乐全局配置：总开关（当前示例启用）、`provider` 模式切换接口、`defaultVolume` 初始音量与 `defaultMode` 初始播放模式（本地曲目清单维护在 `src/data/music.ts`）；与 `sidebarConfig` 的 music 条目共同控制 `MusicSidebar`，详见下文与 `docs/sidebar-widgets.md` |
 | `postListConfig.ts` | 文章列表：分页大小 + 布局（list/grid 模式、封面位置、grid 卡片宽度档位） |
 | `articleConfig.ts` | 文章详情：最后更新提示、延伸阅读（相关/随机文章抽样）、以及文章尾部分享区块（总开关、海报生成与封面配置） |
 | `commentConfig.ts` | 评论系统：全局开关（默认关闭）、Provider 选择（Twikoo / Giscus / Waline）、视口懒加载与服务凭据配置；Giscus 基于 GitHub Discussions（需公开仓库 + 安装 giscus App + 从 giscus.app 取 repoId/categoryId），主题明暗双值跟随站点切换 |
@@ -204,38 +204,143 @@ export const fabConfig: FabConfig = {
 
 ## 侧栏音乐启用契约与四种模式
 
-### 自动补全本地音乐信息
+### 先启用播放器
 
-在 `musicConfig.ts` 中设置 `parseMetadata: true` 后，`local`、`mixed` 和 `custom` 模式下的本地曲目可只填 `source`。例如将文件放入 `public/music/` 后，在 `src/data/music.ts` 的 `musicTracks` 或配置的 `tracks` 中填写：
+| 要改什么 | 源码仓 | npm 安装、初始化后的用户项目 |
+| --- | --- | --- |
+| 播放器开关、音源、歌词 | `src/config/musicConfig.ts` | `shirones/config/musicConfig.ts` |
+| 侧栏位置、显示页面 | `src/config/sidebarConfig.ts` | `shirones/config/sidebarConfig.ts` |
+| 本地曲目清单 | `src/data/music.ts` | `shirones/config/data/music.ts` |
+| 音频、歌词和静态封面 | `public/` | 用户项目的 `public/` |
 
-```ts
-[
-  { source: "/music/example.mp3" },
-  { source: "/music/second.flac", artist: "自定义歌手", cover: "/music/second.webp" },
-]
+1. 在 `sidebarConfig.components` 中找到 `{ type: "music", enable: true, slot: "top" }`。已有条目就修改它；若设置了 `pages`，确认包含目标页面。
+2. 在 `musicConfig.ts` 的 `withUserConfig("music", { … })` 中设 `enable: true`，再选择下方一种数据源。**示例只列需要替换的字段**，保留原有 `defaultVolume`、`defaultMode` 等配置，避免重复键。
+3. 保存后刷新页面；修改了安装项目配置或新增了静态文件时，重启开发服务再验证。部署前重新构建。不要修改 `node_modules` 里的文件。
+
+本仓库示例已启用 `mixed`、`showLyrics: true`，并设置 `parseMetadata: false`、`preload: "none"`。省略 `provider` 时使用 `local`。没有有效曲目且没有可用的在线资源 ID 时，播放器不会渲染。关闭总开关或侧栏条目时，不加载播放器、专用样式或媒体资源。
+
+### 本地音乐：`local`
+
+先把有权发布的文件放入 `public/`。例如：
+
+```text
+public/music/
+├── demo.mp3
+├── demo.lrc
+├── demo.zh.lrc
+└── demo.webp
 ```
 
-开发服务端和静态构建读取音频标签、时长和内嵌封面，手填的 `title`、`artist`、`album`、`duration`（秒）、`cover` 各自优先。未指定 `id` 时按路径生成，忽略查询参数和片段；同一音频要出现多次时请手填不同 ID。标题缺失时使用文件名，专辑仅保存在曲目数据中。损坏、缺失的音频不会中断构建。仅解析清单中位于 `public/` 内的文件，不下载外链，不扫描目录。`public/` 中的文件会公开发布。
+在 `musicConfig.ts` 中设置：
 
-`parseMetadata` 默认关闭。关闭时以及使用外链时，仍需提供 `id`、`title` 和 `source`。升级旧项目时，如果清单显式标注为 `TrackDescriptor[]`，请改用 `MusicTrackInput[]`；保留了旧版 `musicConfig.ts` 的安装项目也需同步更新其中的曲目校验函数。
+```ts
+provider: "local",
+parseMetadata: true,
+showLyrics: true,
+```
 
-侧栏音乐是默认关闭的可选能力，必须同时满足以下三项才加载并渲染：
+在 `music.ts` 的 `musicTracks` 数组中添加 `{ source: "/music/demo.mp3" }`。路径从 `public/` 下一级写起。播放器不会扫描目录；仅复制音频文件不会增加曲目。若想手动覆盖部分标签，或关闭自动解析，以下三种写法任选一种：
 
-1. `musicConfig.enable` 为 `true`；
-2. 对应数据源（本地 `src/data/music.ts`、自定义 `tracks` 或 `meting` 远端歌单）至少包含一首有效曲目/合法歌单 ID；
-3. `sidebarConfig.components` 中 `type: "music"` 的条目存在且 `enable: true`（默认条目为 `false`）。
+```ts
+// 自动：开启 parseMetadata 后按路径生成 ID，缺少标题时用文件名。
+{ source: "/music/demo.mp3" },
 
-### 四种数据源工作模式（`provider`）
+// 部分覆盖：仍从文件读取未填写的标题、专辑、时长等。
+{ source: "/music/demo.mp3", artist: "自定义歌手", cover: "/music/demo.webp" },
 
-| 模式 | 配置名 | 数据源 | 特点与适用场景 |
-| --- | --- | --- | --- |
-| **本地模式** | `"local"` | `src/data/music.ts` | 默认模式。零外部 API 依赖，构建期静态打包，首屏毫秒级就绪，支持离线/断网播放。 |
-| **自定义列表** | `"custom"` | `musicConfig.tracks` | 灵活自定义。直接在配置中传入曲目数组（支持外链音频与封面），无需修改通用数据文件。 |
-| **云端歌单** | `"meting"` | `musicConfig.meting` | 接入 Meting API（网易云、QQ 音乐、酷狗等），客户端异步按需拉取，曲目与封面自动清洗加载。 |
-| **混合增强模式** | `"mixed"` | 本地数据 + Meting API | **推荐**。首屏立即播放本地音乐，后台无感拉取远端歌单并在就绪后无缝追加合并；若遇断网或云端接口故障，自动静默降级为本地曲目，绝不破版。 |
+// 手动：关闭解析时必须有 id、title、source；duration 的单位是秒。
+{
+  id: "demo", title: "示例", artist: "歌手", album: "专辑",
+  source: "/music/demo.mp3", duration: 180, cover: "/music/demo.webp",
+  lyrics: "/music/demo.lrc", translation: "/music/demo.zh.lrc",
+},
+```
 
-任一条件不满足时，音乐功能不得输出 DOM 或样式，不得请求音频/封面等资源，也不得把播放器代码或依赖带入主 bundle。配置消费者应先完成三项校验，再动态加载 `MusicSidebar`；不能用隐藏空卡片代替短路。
+开发服务端和构建过程仅解析 `public/` 内登记的本地文件，适用于 `local`、`mixed` 和 `custom`。手填字段逐项优先，未指定 `cover` 时可使用内嵌封面。`album` 仅保存在曲目数据中。自动 ID 为 `local:/music/demo.mp3`，忽略查询参数和片段；同一文件需要出现多次时请分别指定唯一 ID。外链音频不会下载解析，始终需要 `id`、`title`、`source`。
+
+旧项目若把清单标注为 `TrackDescriptor[]`，使用自动补全前请改用 `MusicTrackInput[]`。保留旧版 `musicConfig.ts` 的安装项目还需对照新版模板更新曲目校验函数。
+
+### 在线歌单：`meting`
+
+从歌单分享链接中找到**歌单 ID**，保留引号。无需改本地曲目清单。以下为网易云音乐示例：
+
+```ts
+provider: "meting",
+showLyrics: true,
+meting: {
+  server: "netease",
+  type: "playlist",
+  id: "14164869977",
+  preload: "metadata",
+},
+```
+
+使用 QQ 音乐时，把上面的 `meting` 整段换成下面的配置，将占位值替换为自己的公开歌单 ID：
+
+```ts
+meting: {
+  server: "tencent",
+  type: "playlist",
+  id: "你的QQ音乐歌单ID",
+  preload: "none",
+},
+```
+
+- `server` 省略时为 `netease`。酷狗使用 `kugou`。`type` 默认 `playlist`，也可用 `song`、`album`、`artist`，需填写相应资源的 ID，实际可用性取决于接口。
+- `preload: "none"`（默认）等到播放或展开列表时才请求歌单。`"metadata"` 在播放器进入视口时请求歌单信息，不预取音频流或歌词正文，也不会自动播放。
+- 自建接口时，在 `meting` 内添加 `api: "https://example.org/music?server=:server&type=:type&id=:id&r=:r"`，将域名和路径替换为实际接口。`:r` 是请求时间戳。接口需允许站点跨域读取并返回 JSON 数组，每项至少提供 `name` 或 `title` 以及 `url`，可选 `id`、`artist`、`pic`、`lrc`。不要把私密凭据写入客户端配置。
+
+### 本地加在线：`mixed`
+
+```ts
+provider: "mixed",
+parseMetadata: true,
+showLyrics: true,
+meting: { server: "netease", type: "playlist", id: "14164869977", preload: "none" },
+```
+
+按本地模式维护 `musicTracks`。本地曲目先显示，在线歌单按 `preload` 策略请求，成功后按 ID 去重追加。远端请求失败时，已有本地曲目仍可选。`local` 和 `mixed` 若显式设置 `tracks`，会用它替代 `musicTracks`，包括 `tracks: []`。要恢复读取清单，请删除 `tracks` 字段。
+
+### 直接指定曲目：`custom`
+
+```ts
+provider: "custom",
+showLyrics: true,
+tracks: [
+  { id: "demo", title: "示例", source: "/music/demo.mp3" },
+  { id: "remote", title: "外链示例", source: "https://example.org/music/song.mp3" },
+],
+```
+
+替换示例地址后使用。此模式只读取 `tracks`，至少保留一首有效曲目；无需配置 `meting`。
+
+### 侧栏歌词
+
+`showLyrics: true` 允许有歌词来源的当前曲目显示标题栏按钮，省略或关闭时隐藏。仅发布有权分享的歌词。
+
+- **本地**：手填 `lyrics` 优先，其次是音频旁同名的 `.lrc`，最后是内嵌歌词。同名文件不依赖 `parseMetadata`；内嵌歌词需同时开启它。`translation` 需单独指定，`demo.zh.lrc` 不会自动匹配。
+- **在线**：读取接口返回的 HTTPS `lrc` 地址。展开歌词时才请求正文。支持 LRC 文本和 `lyric` / `tlyric` JSON，接口需允许跨域读取。返回链接不代表一定有歌词。
+- **按曲目覆盖**：`lyricsById` 对原文和翻译分别优先。键使用播放器曲目 ID，在线格式为 `meting-平台-歌曲ID`。曲目未返回 `id` 时会尝试读取播放地址的 `id` 参数。下面的 `12345` 要换成歌曲 ID，不能填歌单 ID。
+
+```ts
+lyricsById: {
+  "meting-netease-12345": { lyrics: "/music/demo.lrc", translation: "/music/demo.zh.lrc" },
+  demo: { translation: "/music/demo.zh.lrc" },
+},
+```
+
+`lyrics` 和 `translation` 可填本站 `.lrc` 路径、带时间戳的文本或纯文本。同步歌词按相同时间戳合并双语行，点击可跳转；纯文本仅供阅读。歌词和歌单共用最高 12rem 的滚动区，点击另一入口切换，再点当前入口收起。手动浏览后可点方向箭头，或停留 4 秒恢复跟随。减少动效时直接定位。
+
+### 常见问题
+
+- **没有播放器**：检查总开关、侧栏条目和 `pages`，再检查所选模式是否有有效曲目或非空资源 ID。
+- **本地曲目缺失或标签没变化**：检查 `tracks` 是否覆盖清单、ID 是否重复、文件名大小写以及 `public/` 下的实际路径。已有手填值会保留；损坏或缺失的文件可能无法提取标签。
+- **在线歌单尚未请求**：使用 `none` 时先展开歌单。仍为空时检查平台、资源类型、ID、接口返回结构和跨域设置。
+- **有歌名但无法播放**：检查音频地址能否直接访问、是否已失效或受平台权限限制。HTTPS 站点优先使用 HTTPS 媒体地址。
+- **没有歌词按钮**：检查当前曲目是否有来源。混合歌单里，在线曲目的歌词不会自动匹配到本地同名曲目。空响应或 404 会收起并隐藏入口；临时请求失败可再次点击重试。
+
+### 封面、音量和播放模式
 
 `coverEffect` 控制桌面和移动端的封面动效：`"rotating-cookie"`（默认，曲奇形旋转）或 `"swaying-square"`（圆角方形轻摆）。封面图始终固定，仅裁切轮廓运动：十二瓣曲奇每 30 秒转一圈，圆角方形每 8 秒在 ±10° 之间往返一次。暂停时两种轮廓均平滑变回正圆，播放时再从正圆展开。开启减弱动态效果时直接切换静态轮廓。
 
-`defaultVolume` 与 `defaultMode` 只定义播放器首次初始化的音量和播放模式。播放器挂载后由持久侧栏运行时持有当前曲目、播放位置、音量与模式，Swup 站内导航不应重新读取默认值或重建播放器。
+`defaultVolume` 范围为 0–1，示例为 `0.7`，浏览器保存的音量优先。`defaultMode` 可选 `sequence`（顺序，当前示例）、`repeat-one`（单曲循环）、`shuffle`（随机）。播放器挂载后由持久侧栏运行时持有当前曲目、播放位置、音量与模式，Swup 站内导航不应重新读取默认值或重建播放器。

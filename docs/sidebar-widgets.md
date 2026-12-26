@@ -105,6 +105,7 @@ interface SidebarWidgetBase {
 ## 8. MusicSidebar — 侧栏音乐播放器
 
 - **数据源**：本地 `src/data/music.ts` / 自定义 `tracks` / Meting API 云端歌单；
+- **歌词**：`showLyrics: true` 在标题右侧提供歌词开关，歌词和播放列表共用最高 12rem 的内部滚动区，点另一入口直接切换，再点当前入口收起；切到没有歌词的曲目时自动收起并隐藏入口。歌词来源与操作见 `src/config/README.md`。
 - **本地标签**：`musicConfig.parseMetadata` 默认关闭。开启后可从 `public/` 内的音频补全缺失字段，手动值优先，详见 `src/config/README.md`。
 - **渲染**：M3 卡片风格播放器（专辑封面、歌曲信息、进度条、播放/上一首/下一首/音量控制）；
 - **零额外负担**：仅在全局 `musicConfig.enable` 且本 widget `enable: true` 时动态加载；
@@ -116,8 +117,10 @@ interface SidebarWidgetBase {
 
 ## 9. 音乐配置示例
 
+在 `sidebarConfig.components` 中启用已有条目，避免重复添加。再按[播放器配置指南](../src/config/README.md#侧栏音乐启用契约与四种模式)设置 `musicConfig.enable` 和数据源。
+
 ```ts
-{ type: "music", enable: false, slot: "top" }
+{ type: "music", enable: true, slot: "top" }
 ```
 
 ---
