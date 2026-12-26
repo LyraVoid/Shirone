@@ -59,6 +59,7 @@ description: Configuring a Shirone blog site - site identity, theme colors, navi
 2. 在线歌单填写 `meting.server`（网易云 `netease`、QQ 音乐 `tencent`）、`type: "playlist"` 和字符串 `id`。确认希望交互后请求（`preload: "none"`）还是进入视口时预取歌单信息（`"metadata"`）。本地录入交给 `shirone-data`。
 3. 歌词用 `showLyrics` 控制，在线检查 HTTPS `lrc` 地址，单曲覆盖使用 `lyricsById` 和播放器曲目 ID。不要把歌单 ID 当成歌曲 ID。
 4. 验证 `tests/site/music-core.spec.ts` 和 `tests/site/music-widget.spec.ts`，分别检查首屏请求、展开歌单及切歌。线上接口返回链接时仍需区分地址存在与资源可用。
+5. 高清封面只在完整播放器展示当前封面时加载。网易云默认接口需要跨域 HEAD；已识别的 QQ 和酷狗等 CDN 地址直接转换，未知地址沿用原图。`fullPlayer: false` 不输出专用分包或高清图片候选。完整规则见 `src/config/README.md`。
 
 ## Umami 数据统计
 

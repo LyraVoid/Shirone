@@ -11,6 +11,7 @@ import {
 	parseMetingSong,
 	previousTrackIndex,
 } from "../../src/utils/music";
+import { resolveOnlineCover } from "../../src/utils/music/cover";
 
 class MockAudio extends EventTarget {
 	preload = "";
@@ -102,6 +103,7 @@ test.describe("music configuration and playlist helpers", () => {
 					title: " Local track ",
 					source: "./audio/local.mp3?version=1",
 					cover: "covers/local.webp",
+					coverHD: "https://media.example/local-hd.webp",
 				},
 				{
 					id: "remote",
@@ -132,6 +134,7 @@ test.describe("music configuration and playlist helpers", () => {
 				title: "Local track",
 				source: "/audio/local.mp3?version=1",
 				cover: "/covers/local.webp",
+				coverHD: "https://media.example/local-hd.webp",
 				artist: undefined,
 				duration: undefined,
 			},
@@ -146,6 +149,9 @@ test.describe("music configuration and playlist helpers", () => {
 		]);
 		expect(Object.isFrozen(resolved)).toBe(true);
 		expect(Object.isFrozen(resolved?.playlist)).toBe(true);
+		expect(
+			resolveMusicOptions({ ...config, fullPlayer: false })?.playlist[0],
+		).not.toHaveProperty("coverHD");
 	});
 
 	test("returns null when disabled or when no valid tracks remain", () => {
@@ -264,6 +270,7 @@ test.describe("music configuration and playlist helpers", () => {
 			artist: "Test Artist",
 			source: "https://example.com/song.mp3",
 			cover: "https://example.com/cover.jpg",
+			metingCover: true,
 			duration: 185,
 		});
 
@@ -294,6 +301,46 @@ test.describe("music configuration and playlist helpers", () => {
 		expect(nextTrackIndex(1, 3, "shuffle", () => 0)).not.toBe(1);
 		expect(previousTrackIndex(1, 3, "shuffle", () => 0.99)).not.toBe(1);
 	});
+});
+
+test("only upgrades verified direct artwork URL shapes", async () => {
+	const { signal } = new AbortController();
+	const qq =
+		"https://y.gtimg.cn/music/photo_new/T002R90x90M000003b7Wai2VKEso.jpg?max_age=2592000";
+	const kg =
+		"https://imge.kugou.com/stdmusic/400/20200401/20200401113510596487.jpg";
+	const netease = "https://p3.music.126.net/sample/123.jpg?param=90y90";
+	const kuwo =
+		"https://img2.kuwo.cn/star/albumcover/300/s4s12/25/3049533458.jpg";
+	expect(await resolveOnlineCover(qq, 720, signal)).toBe(
+		qq.replace("90x90", "800x800"),
+	);
+	expect(
+		await resolveOnlineCover(
+			"https://api.injahow.cn/meting/?server=tencent&type=pic&id=003b7Wai2VKEso",
+			320,
+			signal,
+		),
+	).toBe(qq.replace("90x90", "500x500"));
+	expect(await resolveOnlineCover(kg, 720, signal)).toBe(
+		kg.replace("/400/", "/"),
+	);
+	expect(await resolveOnlineCover(netease, 600, signal)).toBe(
+		netease.replace("90y90", "768y768"),
+	);
+	expect(await resolveOnlineCover(kuwo, 600, signal)).toBe(
+		kuwo.replace("/300/", "/800/"),
+	);
+	for (const url of [
+		"",
+		"invalid",
+		"javascript:void(0)",
+		`${qq}&sig=a`,
+		"https://custom.example/meting/?server=netease&type=pic&id=42",
+		netease.replace("90y90", "1080y1080"),
+	]) {
+		expect(await resolveOnlineCover(url, 720, signal)).toBeUndefined();
+	}
 });
 
 test.describe("music runtime", () => {

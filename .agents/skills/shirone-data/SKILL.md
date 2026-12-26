@@ -24,7 +24,7 @@ description: Managing Shirone data-backed pages and albums - adding or editing a
 
 1. 音频放在项目 `public/` 下，逐首登记到 `musicTracks`。例如 `public/assets/music/url/dazbee.mp3` 对应 `source: "/assets/music/url/dazbee.mp3"`。安装项目清单位于 `shirones/config/data/music.ts`。
 2. 开启 `parseMetadata` 后本地音频可只填 `source`，按需覆盖标签和封面。关闭解析或使用外链时填唯一 `id`、`title`、`source`。保留已有 ID，避免破坏歌词绑定。
-3. 普通封面用 `cover`，需要独立高清图时逐曲填写 `coverHD`，省略时始终沿用普通图。用 `tests/site/music-full.spec.ts` 验证展开加载与切歌回退。
+3. 普通封面用 `cover`；省略时可由 `parseMetadata` 补内嵌缩略图。获准再分发的高清原图放到 `src/assets/images/music/` 下的 `hd/` 子目录，逐曲填写 `coverHD: "assets/images/music/hd/demo.webp"`；未填时沿用普通图，不查询外部平台。用 `tests/site/music-full.spec.ts` 验证展开加载与切歌回退。
 4. 开启 `showLyrics` 后，优先检查 `lyricsById`、曲目 `lyrics`、音频旁同名 `.lrc`、内嵌歌词。内嵌歌词需开启标签解析，独立译文填 `translation`。只添加获准公开的媒体。
 5. 用 `tests/site/music-metadata.spec.ts` 和 `tests/site/music-lyrics.spec.ts` 检查字段覆盖、同名文件、双语同步和无歌词曲目的表现。
 

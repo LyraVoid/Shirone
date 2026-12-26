@@ -6,7 +6,7 @@ import WidgetLayout from "@components/molecules/WidgetLayout.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { resolveImageAsset } from "@utils/asset-utils";
-import { musicTrackId, normalizeMediaSource } from "@utils/music/track-input";
+import { musicTrackId } from "@utils/music/track-input";
 import { getShellStylesheetHref } from "@utils/shell-stylesheets";
 import { musicConfig, resolveMusicOptions } from "@/config/musicConfig";
 import { musicTracks } from "@/data/music";
@@ -75,14 +75,10 @@ const optimizedOptions = options
 								translation: input?.translation,
 							};
 					}
-					const hd = fullPlayer && input?.coverHD?.trim();
+					const hd = track.coverHD && input?.coverHD?.trim();
 					if (hd) {
 						const asset = await resolveImageAsset(hd);
-						if (typeof asset === "string") {
-							const url = normalizeMediaSource(asset);
-							if (url && url !== track.cover)
-								track = { ...track, coverHD: url };
-						} else {
+						if (typeof asset !== "string") {
 							const width = Math.min(1080, asset.width);
 							const image = await getImage({
 								src: asset,

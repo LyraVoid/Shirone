@@ -2,7 +2,14 @@ export type PlaybackMode = "sequence" | "repeat-one" | "shuffle";
 
 export type MusicProvider = "local" | "meting" | "custom" | "mixed";
 
-export type MetingServer = "netease" | "tencent" | "kugou" | "xiami" | "baidu";
+export type MetingServer =
+	| "netease"
+	| "tencent"
+	| "kugou"
+	| "xiami"
+	| "baidu"
+	| "kuwo"
+	| (string & {});
 
 export type MetingType = "playlist" | "song" | "album" | "artist";
 
@@ -32,6 +39,7 @@ export interface TrackDescriptor {
 	/** 完整播放器专用高清封面；本地曲目省略时沿用普通封面。 */
 	readonly coverHD?: string;
 	readonly coverHDSrcset?: string;
+	/** 标记 Meting 返回的普通封面；只有完整播放器会识别可升级的地址。 */
 	readonly metingCover?: boolean;
 	/** 构建期生成的封面候选；远程 Meting 曲目保持为空。 */
 	readonly coverSrcset?: string;

@@ -23,6 +23,8 @@ description: Working on the Shirone sidebar system, widgets, FAB floating contro
 
 验证 `tests/site/music-widget.spec.ts` 和 `tests/site/music-lyrics.spec.ts`：歌单与歌词共用最高 12rem 的滚动区，两个入口可直接切换和收起。无歌词时隐藏歌词入口，歌单仍可点击。直接加载和站内导航后都要确认按钮可用、播放位置保留，长歌词不会撑开侧栏。
 
+用 `tests/site/music-full.spec.ts` 检查高清封面只在完整播放器显示当前封面时加载；切歌、手机歌词或队列切换会取消旧加载，背景仍用普通图。`fullPlayer: false` 时检查展开入口、高清候选和解析分包都不存在。
+
 ## 必读文档
 
 - `docs/sidebar-system.md` — 编排模型、三标签、页面过滤、Swup 同步

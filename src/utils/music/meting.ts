@@ -89,11 +89,13 @@ export function parseMetingSong(
 		source,
 		artist,
 		cover,
-		...(server === "netease" &&
-			cover &&
-			/^https:\/\/(?:api\.injahow\.cn\/meting\/\?|p\d+\.music\.126\.net\/)/.test(
-				cover,
-			) && { metingCover: true }),
+		...(cover &&
+			(server === "netease" ||
+				server === "tencent" ||
+				server === "kugou" ||
+				server === "kuwo") && {
+				metingCover: true,
+			}),
 		...(lyrics && { lyrics }),
 		duration,
 	});
@@ -117,7 +119,7 @@ export async function fetchMetingTracks(
 	const data = (await response.json()) as RawMetingSong[];
 	if (!Array.isArray(data)) return [];
 
-	const server = config.server || DEFAULT_METING_SERVER;
+	const server = config.server?.trim() || DEFAULT_METING_SERVER;
 	const tracks: TrackDescriptor[] = [];
 	const seenIds = new Set<string>();
 

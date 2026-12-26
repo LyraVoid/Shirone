@@ -1,6 +1,7 @@
 <script lang="ts">
 import Dialog from "@components/atoms/overlay/Dialog.svelte";
 import { EASING_EMPHASIZED, prefersReducedMotion } from "@utils/motion";
+import { resolveOnlineCover } from "@utils/music/cover";
 import { onMount, type Snippet, tick } from "svelte";
 import type { TrackDescriptor } from "@/types/musicConfig";
 
@@ -96,55 +97,56 @@ $effect(() => {
 	});
 });
 
-async function onlineCover(source: string, signal: AbortSignal) {
-	let url = new URL(source);
-	if (url.hostname === "api.injahow.cn") {
-		if (
-			url.searchParams.get("type") !== "pic" ||
-			url.searchParams.get("server") !== "netease"
-		)
-			return;
-		const response = await fetch(url, { method: "HEAD", signal });
-		if (!response.ok) return;
-		url = new URL(response.url);
-	}
-	if (
-		url.protocol !== "https:" ||
-		!/^p\d+\.music\.126\.net$/.test(url.hostname)
-	)
-		return;
-	const size = url.searchParams.get("param")?.match(/^(\d+)y\d+$/);
-	if (!size) return;
-	const widths = [480, 768, 1080].filter((width) => width > Number(size[1]));
-	if (!widths.length) return;
-	const srcset = widths.map((width) => {
-		url.searchParams.set("param", `${width}y${width}`);
-		return `${url.href} ${width}w`;
-	});
-	return { coverHD: url.href, coverHDSrcset: srcset.join(", ") };
-}
-
-function loadCover(node: HTMLImageElement) {
+function loadCover(node: HTMLImageElement, current: TrackDescriptor) {
 	const controller = new AbortController();
 	const { signal } = controller;
+	const clearSource = () => {
+		node.removeAttribute("srcset");
+		node.removeAttribute("src");
+	};
+	const cancel = () => {
+		controller.abort();
+		clearSource();
+	};
+	const timeout = setTimeout(() => {
+		node.hidden = true;
+		cancel();
+	}, 8_000);
+
 	async function load() {
-		const image = track?.coverHD
-			? track
-			: track?.metingCover && track.cover
-				? await onlineCover(track.cover, signal)
-				: undefined;
-		if (signal.aborted || !image?.coverHD) return;
-		if (image.coverHDSrcset) node.srcset = image.coverHDSrcset;
-		node.src = image.coverHD;
+		await new Promise(requestAnimationFrame);
+		if (signal.aborted) return;
+		const width = node.parentElement?.clientWidth;
+		if (!width) return;
+		const src =
+			current.coverHD ??
+			(current.metingCover && current.cover
+				? await resolveOnlineCover(
+						current.cover,
+						width * window.devicePixelRatio,
+						signal,
+					)
+				: undefined);
+		if (signal.aborted || !src) return;
+		if (current.coverHDSrcset) {
+			node.sizes = `${width}px`;
+			node.srcset = current.coverHDSrcset;
+		}
+		node.src = src;
 		await node.decode();
 		if (!signal.aborted) node.classList.add("ready");
 	}
-	void load().catch(() => (node.hidden = true));
+	void load()
+		.catch(() => {
+			if (signal.aborted) return;
+			node.hidden = true;
+			clearSource();
+		})
+		.finally(() => clearTimeout(timeout));
 	return {
 		destroy() {
-			controller.abort();
-			node.removeAttribute("srcset");
-			node.removeAttribute("src");
+			clearTimeout(timeout);
+			cancel();
 		},
 	};
 }
@@ -195,9 +197,9 @@ function empty(retry: boolean) {
 </script>
 
 {#snippet highResolution()}
-	{#if track?.coverHD || track?.metingCover}
-		{#key trackId}
-			<img class="hd" alt="" sizes="(max-width: 46rem) min(84vw, 22rem), min(36dvh, 20rem)" use:loadCover />
+	{#if open && !(mobile && showQueue) && (track?.coverHD || track?.metingCover)}
+		{#key track}
+			<img class="hd" alt="" use:loadCover={track} />
 		{/key}
 	{/if}
 {/snippet}
@@ -351,12 +353,18 @@ function empty(retry: boolean) {
 	width: 40%;
 	height: 40%;
 }
-.hd {
+.art .hd {
 	position: absolute;
 	inset: 0;
+	object-fit: contain;
+	background: var(--secondary-container);
 	opacity: 0;
 	pointer-events: none;
-	transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard);
+}
+@media (prefers-reduced-motion: no-preference) {
+	:global(html:not(.motion-reduced)) .hd {
+		transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard);
+	}
 }
 .hd:global(.ready) {
 	opacity: 1;

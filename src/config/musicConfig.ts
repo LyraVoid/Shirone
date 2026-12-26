@@ -61,6 +61,8 @@ import {
  *      meting: { server: "tencent", type: "playlist", id: "你的QQ音乐歌单ID", preload: "metadata" }
  *    - server 默认 netease，酷狗使用 kugou。type 默认 playlist，也可按接口支持选择 song、album、artist。
  *      id 填对应资源的 ID 字符串。自定义 api 模板见下方配置；接口应允许跨域读取并返回曲目数组。
+ *    - 完整播放器会尝试升级已识别的网易云、QQ、酷狗和酷我 HTTPS 封面地址；其他地址沿用原图。
+ *      支持范围按实际返回的封面地址判断，不代表默认接口支持所有歌单，详见配置 README。
  *
  * 4. "mixed"（混合增强模式，推荐）：
  *    - 数据源：本地曲目（src/data/music.ts）+ Meting API 远端歌单自动合并
@@ -86,7 +88,7 @@ export const musicConfig: MusicConfig = withUserConfig("music", {
 	// 省略时关闭。有来源才显示入口；同名 .lrc 可独立使用，内嵌歌词还需开启 parseMetadata。
 	showLyrics: true,
 	// 完整播放器：默认开启，省略时同样开启。桌面端展开双栏面板，窄屏设备全屏显示。
-	// 设为 false 时不生成展开入口、完整播放器脚本和样式，侧栏控制、歌单和 showLyrics 独立生效。
+	// 设为 false 时不生成展开入口、完整播放器脚本、样式和高清封面候选，侧栏控制、歌单和 showLyrics 独立生效。
 	fullPlayer: true,
 	// 按曲目 ID 覆盖歌词或翻译，在线曲目用歌曲 ID，示例：
 	// lyricsById: { "meting-netease-12345": { lyrics: "/music/demo.lrc", translation: "/music/demo.zh.lrc" } },
@@ -135,6 +137,7 @@ function normalizeTrack(
 	track: MusicTrackInput,
 	usedIds: Set<string>,
 	parseMetadata: boolean,
+	fullPlayer: boolean,
 ): TrackDescriptor | null {
 	const source = normalizeMediaSource(track.source);
 	if (!source) return null;
@@ -161,6 +164,8 @@ function normalizeTrack(
 	const cover = track.cover
 		? (normalizeMediaSource(track.cover) ?? undefined)
 		: undefined;
+	const coverHD =
+		fullPlayer && track.coverHD && normalizeMediaSource(track.coverHD);
 	const duration =
 		typeof track.duration === "number" &&
 		Number.isFinite(track.duration) &&
@@ -175,6 +180,7 @@ function normalizeTrack(
 		source,
 		artist,
 		cover,
+		...(coverHD && coverHD !== cover && { coverHD }),
 		duration,
 		...(album && { album }),
 	});
@@ -226,7 +232,12 @@ export function resolveMusicOptions(
 	const usedIds = new Set<string>();
 	const playlist = rawTracks
 		.map((track) =>
-			normalizeTrack(track, usedIds, config.parseMetadata === true),
+			normalizeTrack(
+				track,
+				usedIds,
+				config.parseMetadata === true,
+				config.fullPlayer !== false,
+			),
 		)
 		.filter((track): track is TrackDescriptor => track !== null);
 

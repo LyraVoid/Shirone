@@ -202,18 +202,24 @@ test("高清封面只加载当前曲目，失败或未配置时保留普通图",
 test("在线缩略图仅在展开后切换高清尺寸", async ({ page }) => {
 	const pic = "https://p3.music.126.net/test.jpg?param=90y90";
 	const requests: string[] = [];
-	await page.route("**/meting/**", (route) =>
+	const customApi =
+		"https://catalog.example/music?server=:server&type=:type&id=:id";
+	await page.route("https://catalog.example/music?*", (route) =>
 		route.fulfill({
 			json: [{ name: "Online", url: "https://example.org/song.mp3", pic }],
 		}),
 	);
 	await page.route("https://p3.music.126.net/**", (route) => {
 		requests.push(route.request().url());
-		return route.fulfill({ path: "public/assets/music/cover/cl.webp" });
+		return route.fulfill({ path: "public/assets/music/cover/xryx.webp" });
 	});
 	await mountMusicClient(
 		page,
-		{ ...defaultTestOptions, provider: "mixed", meting: { id: "123" } },
+		{
+			...defaultTestOptions,
+			provider: "mixed",
+			meting: { id: "123", api: customApi },
+		},
 		true,
 	);
 	await page.locator(".music-player__playlist-toggle").click();
@@ -228,4 +234,115 @@ test("在线缩略图仅在展开后切换高清尺寸", async ({ page }) => {
 	expect(requests.filter((url) => url !== pic)).toEqual([
 		pic.replace("90y90", "480y480"),
 	]);
+});
+
+test("resolves a NetEase redirect lazily and reuses it when reopened", async ({
+	page,
+}) => {
+	const pic =
+		"https://api.injahow.cn/meting/?server=netease&type=pic&id=109951169913752523";
+	const cdn = "https://p3.music.126.net/sample/42.jpg?param=90y90";
+	await page.addInitScript(
+		({ pic, cdn }) => {
+			const fetch = window.fetch;
+			let headCalls = 0;
+			Object.defineProperty(window, "coverHeadCalls", { get: () => headCalls });
+			window.fetch = async (input, options) => {
+				if (String(input) !== pic || options?.method !== "HEAD")
+					return fetch(input, options);
+				headCalls++;
+				const response = new Response();
+				Object.defineProperty(response, "url", { value: cdn });
+				return response;
+			};
+		},
+		{ pic, cdn },
+	);
+	await page.route("https://api.injahow.cn/meting/**", (route) =>
+		route.request().url() === pic
+			? route.fulfill({ path: "public/assets/music/cover/xryx.webp" })
+			: route.fulfill({
+					json: [{ name: "Online", url: "/music/mock.mp3", pic }],
+				}),
+	);
+	await page.route("https://p3.music.126.net/**", (route) =>
+		route.fulfill({
+			headers: { "access-control-allow-origin": "*" },
+			path: "public/assets/music/cover/xryx.webp",
+		}),
+	);
+	await mountMusicClient(
+		page,
+		{
+			...defaultTestOptions,
+			provider: "meting",
+			playlist: [],
+			meting: { id: "123", preload: "metadata" },
+		},
+		true,
+	);
+	await expect(page.locator(".music-player__metadata strong")).toHaveText(
+		"Online",
+	);
+	const headCalls = () =>
+		page.evaluate(() => Reflect.get(window, "coverHeadCalls"));
+	expect(await headCalls()).toBe(0);
+	const player = page.locator("dialog.music-full");
+	for (let i = 0; i < 2; i++) {
+		await page.locator(".music-expand").click();
+		await expect(player.locator(".hd")).toHaveClass(/ready/);
+		await page.keyboard.press("Escape");
+		await expect(player).toHaveCount(0);
+	}
+	expect(await headCalls()).toBe(1);
+});
+
+test("mobile artwork times out and stays paused behind lyrics and queue", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.clock.install();
+	const requestPaths: string[] = [];
+	const pending = Promise.withResolvers<void>();
+	await page.route("**/hd/mobile-*.webp", async (route) => {
+		const path = new URL(route.request().url()).pathname;
+		requestPaths.push(path);
+		if (path.endsWith("slow.webp")) await pending.promise;
+		await route
+			.fulfill({ path: "public/assets/music/cover/xryx.webp" })
+			.catch(() => {});
+	});
+	const tracks = playlist.map((track, index) => ({
+		...track,
+		cover: "/assets/music/cover/cl.webp",
+		coverHD: `/hd/mobile-${index ? "next" : "slow"}.webp`,
+	}));
+	try {
+		await mountMusicClient(
+			page,
+			{ ...defaultTestOptions, playlist: tracks },
+			true,
+		);
+		await page.locator(".music-expand").click();
+		const player = page.locator("dialog.music-full");
+		await expect.poll(() => requestPaths.length).toBe(1);
+		await page.clock.fastForward(8_001);
+		await expect(player.locator(".hd")).toHaveAttribute("hidden", "");
+		await player.locator(".to-lyrics").click();
+		await expect(player.locator(".hd")).toHaveCount(0);
+		await player.locator(".music-player__playlist-toggle").click();
+		await player.locator("dialog.sheet ol button").nth(1).click();
+		await expect(player.locator("h2")).toHaveText("Second track");
+		await expect(player.locator(".hd")).toHaveCount(0);
+		expect(requestPaths).toEqual(["/hd/mobile-slow.webp"]);
+		await page.keyboard.press("Escape");
+		await expect(player.locator(".hd")).toHaveClass(/ready/);
+		expect(requestPaths).toEqual([
+			"/hd/mobile-slow.webp",
+			"/hd/mobile-next.webp",
+		]);
+	} finally {
+		pending.resolve();
+	}
 });
