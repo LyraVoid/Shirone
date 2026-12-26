@@ -21,6 +21,7 @@ enum I18nKey {
 
 	moments = "moments",
 	momentsNoResults = "momentsNoResults",
+	momentsLoadFailed = "momentsLoadFailed",
 	momentsBanner = "momentsBanner",
 	momentsCount = "momentsCount",
 	momentsCounts = "momentsCounts",

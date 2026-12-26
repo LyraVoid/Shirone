@@ -21,6 +21,7 @@ export const ko: Translation = {
 
 	[Key.moments]: "모먼트",
 	[Key.momentsNoResults]: "조건에 맞는 모먼트가 없습니다",
+	[Key.momentsLoadFailed]: "모먼트를 불러오지 못했습니다",
 	[Key.momentsBanner]: "일상과 작업, 그리고 사소한 행복을 짧게 기록합니다.",
 	[Key.momentsCount]: "개",
 	[Key.momentsCounts]: "개",

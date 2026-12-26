@@ -21,6 +21,7 @@ export const id: Translation = {
 
 	[Key.moments]: "Momen",
 	[Key.momentsNoResults]: "Tidak ada momen yang cocok dengan filter",
+	[Key.momentsLoadFailed]: "Gagal memuat momen",
 	[Key.momentsBanner]:
 		"Catatan singkat — kehidupan, karya, dan kebahagiaan kecil.",
 	[Key.momentsCount]: "momen",

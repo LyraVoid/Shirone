@@ -21,6 +21,7 @@ export const en: Translation = {
 
 	[Key.moments]: "Moments",
 	[Key.momentsNoResults]: "No moments matched your filters",
+	[Key.momentsLoadFailed]: "Failed to load moments",
 	[Key.momentsBanner]:
 		"Short notes — bits of life, work and everything in between.",
 	[Key.momentsCount]: "moment",

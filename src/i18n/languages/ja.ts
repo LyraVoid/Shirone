@@ -21,6 +21,7 @@ export const ja: Translation = {
 
 	[Key.moments]: "モーメンツ",
 	[Key.momentsNoResults]: "条件に一致するモーメンツはありません",
+	[Key.momentsLoadFailed]: "モーメンツの読み込みに失敗しました",
 	[Key.momentsBanner]:
 		"ふとした瞬間を気軽に記録 —— 日々、制作、そして小さな幸せ。",
 	[Key.momentsCount]: "件",
