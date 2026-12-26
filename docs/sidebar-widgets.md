@@ -105,6 +105,7 @@ interface SidebarWidgetBase {
 ## 8. MusicSidebar — 侧栏音乐播放器
 
 - **数据源**：本地 `src/data/music.ts` / 自定义 `tracks` / Meting API 云端歌单；
+- **本地标签**：`musicConfig.parseMetadata` 默认关闭。开启后可从 `public/` 内的音频补全缺失字段，手动值优先，详见 `src/config/README.md`。
 - **渲染**：M3 卡片风格播放器（专辑封面、歌曲信息、进度条、播放/上一首/下一首/音量控制）；
 - **零额外负担**：仅在全局 `musicConfig.enable` 且本 widget `enable: true` 时动态加载；
   样式是一份带内容哈希的独立文件 `/shell-styles/music-sidebar.<hash>.css`，

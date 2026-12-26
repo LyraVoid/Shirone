@@ -1,0 +1,119 @@
+import { createHash } from "node:crypto";
+import { mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
+import { join, sep } from "node:path";
+import { parseFile, selectCover } from "music-metadata";
+import sharp from "sharp";
+import type { TrackDescriptor } from "../../types/musicConfig.ts";
+
+interface Metadata {
+	title?: string;
+	artist?: string;
+	album?: string;
+	duration?: number;
+	artwork?: string;
+}
+
+interface Directories {
+	publicDir: URL;
+	cacheDir: URL;
+	outDir?: URL;
+	base: string;
+}
+
+const pending = new Map<string, Promise<Metadata>>();
+
+async function extract(file: string, cache: URL): Promise<Metadata> {
+	try {
+		return JSON.parse(await readFile(cache, "utf8"));
+	} catch {
+		const { common, format } = await parseFile(file, { duration: true });
+		const metadata: Metadata = {
+			title: common.title?.trim() || undefined,
+			artist: common.artist?.trim() || undefined,
+			album: common.album?.trim() || undefined,
+			duration:
+				format.duration && format.duration > 0 ? format.duration : undefined,
+		};
+		const picture = selectCover(common.picture);
+		if (picture) {
+			try {
+				const bytes = await sharp(picture.data, {
+					limitInputPixels: 40_000_000,
+				})
+					.resize(128, 128)
+					.webp({ quality: 68 })
+					.toBuffer();
+				metadata.artwork = bytes.toString("base64");
+			} catch {
+				console.warn(`[music] Invalid embedded artwork: ${file}`);
+			}
+		}
+		await mkdir(new URL(".", cache), { recursive: true });
+		await writeFile(cache, JSON.stringify(metadata));
+		return metadata;
+	}
+}
+
+const published = new Map<string, Promise<void>>();
+
+async function publishCover(
+	dir: URL,
+	key: string,
+	artwork: string,
+): Promise<void> {
+	await mkdir(dir, { recursive: true });
+	await writeFile(new URL(`${key}.webp`, dir), artwork, "base64");
+}
+
+export async function enrichTrack(
+	track: TrackDescriptor,
+	manualTitle: string | undefined,
+	dirs: Directories,
+): Promise<TrackDescriptor> {
+	if (!/^\/(?!\/)/.test(track.source)) return track;
+	try {
+		const path = decodeURIComponent(track.source.split(/[?#]/)[0]);
+		if (path.includes("\\") || path.split("/").includes("..")) return track;
+		const root = await realpath(dirs.publicDir);
+		const file = await realpath(join(root, path));
+		if (!file.startsWith(root + sep)) return track;
+		const info = await stat(file);
+		if (!info.isFile()) return track;
+		const key = createHash("sha256")
+			.update(JSON.stringify([file, info.size, info.mtimeMs, info.ctimeMs]))
+			.digest("hex");
+		const cache = new URL(`music/${key}.json`, dirs.cacheDir);
+		let result = pending.get(cache.href);
+		if (!result) {
+			result = extract(file, cache);
+			pending.set(cache.href, result);
+		}
+		const metadata = await result;
+		let cover = track.cover;
+		if (!cover && metadata.artwork) {
+			if (dirs.outDir) {
+				const dir = new URL("_astro/music/", dirs.outDir);
+				const url = new URL(`${key}.webp`, dir);
+				if (!published.has(url.href))
+					published.set(url.href, publishCover(dir, key, metadata.artwork));
+				await published.get(url.href);
+				cover = `${dirs.base.replace(/\/$/, "")}/_astro/music/${key}.webp`;
+			} else {
+				cover = `data:image/webp;base64,${metadata.artwork}`;
+			}
+		}
+		return {
+			...track,
+			title: manualTitle?.trim() || metadata.title || track.title,
+			artist: track.artist ?? metadata.artist,
+			album: track.album ?? metadata.album,
+			duration: track.duration ?? metadata.duration,
+			cover,
+		};
+	} catch {
+		console.warn(
+			`[music] Cannot read metadata: ${track.source.split(/[?#]/)[0]}`,
+		);
+		return track;
+	}
+}

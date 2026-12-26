@@ -1,9 +1,11 @@
 ---
 import { getImage } from "astro:assets";
+import { base, cacheDir, outDir, publicDir } from "astro:config/server";
 import WidgetLayout from "@components/molecules/WidgetLayout.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { resolveImageAsset } from "@utils/asset-utils";
+import { musicTrackId } from "@utils/music/track-input";
 import { getShellStylesheetHref } from "@utils/shell-stylesheets";
 import { musicConfig, resolveMusicOptions } from "@/config/musicConfig";
 import { musicTracks } from "@/data/music";
@@ -21,18 +23,42 @@ const style = Astro.props.style;
 const options = resolveMusicOptions(musicConfig);
 const configuredTracks =
 	musicConfig.tracks ??
-	(musicConfig.provider === "local" || musicConfig.provider === "mixed"
+	(options?.provider === "local" || options?.provider === "mixed"
 		? musicTracks
 		: []);
-const configuredCovers = new Map(
-	configuredTracks.map((track) => [track.id.trim(), track.cover] as const),
+const inputs = new Map(
+	configuredTracks
+		.map(
+			(track) =>
+				[musicTrackId(track, musicConfig.parseMetadata), track] as const,
+		)
+		.reverse(),
 );
+const metadata =
+	musicConfig.parseMetadata &&
+	options?.playlist.some((track) => /^\/(?!\/)/.test(track.source))
+		? await import("@utils/music/local-metadata")
+		: null;
 const optimizedOptions = options
 	? {
 			...options,
 			playlist: await Promise.all(
-				options.playlist.map(async (track) => {
-					const configuredCover = configuredCovers.get(track.id) ?? track.cover;
+				options.playlist.map(async (original) => {
+					const input = inputs.get(original.id);
+					const local = metadata && /^\/(?!\/)/.test(original.source);
+					const parsed = local
+						? await metadata.enrichTrack(original, input?.title, {
+								publicDir,
+								cacheDir,
+								outDir: import.meta.env.PROD ? outDir : undefined,
+								base,
+							})
+						: original;
+					const track =
+						local && !parsed.artist
+							? { ...parsed, artist: i18n(I18nKey.musicUnknownArtist) }
+							: parsed;
+					const configuredCover = input?.cover ?? original.cover;
 					if (!configuredCover) return track;
 					const asset = await resolveImageAsset(configuredCover);
 					if (typeof asset === "string") return track;

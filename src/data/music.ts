@@ -1,10 +1,11 @@
-import type { TrackDescriptor } from "@/types/musicConfig";
+import type { MusicTrackInput } from "@/types/musicConfig";
 
 /**
  * 侧栏音乐本地曲目数据源。
  * 遵循「零额外负担」原则：配置与数据解耦，此处专用于管理本地曲目列表。
  *
  * 添加曲目：在 musicTracks 中追加一项即可：
+ * - 开启 parseMetadata 后，本地曲目只需 source，手动填写的字段优先。
  * - id: 唯一标识
  * - title: 曲目标题
  * - artist: 艺术家（可选）
@@ -12,7 +13,7 @@ import type { TrackDescriptor } from "@/types/musicConfig";
  * - source: 音频文件地址（相对 /public 或绝对 URL）
  * - duration: 曲目时长（秒，可选）
  */
-export const musicTracks: readonly TrackDescriptor[] = [
+export const musicTracks: readonly MusicTrackInput[] = [
 	{
 		id: "dazbee",
 		title: "口笛で愛は歌えない",

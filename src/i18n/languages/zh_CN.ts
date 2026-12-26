@@ -247,6 +247,7 @@ export const zh_CN: Translation = {
 	[Key.musicVolume]: "音量：{volume}",
 	[Key.musicShowPlaylist]: "显示播放列表",
 	[Key.musicHidePlaylist]: "隐藏播放列表",
+	[Key.musicUnknownArtist]: "未知艺术家",
 	[Key.musicEmpty]: "播放列表暂无歌曲",
 	[Key.musicLoading]: "正在加载音乐...",
 	[Key.musicNotRequested]: "音乐尚未请求",

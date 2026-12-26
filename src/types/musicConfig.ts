@@ -24,6 +24,7 @@ export interface TrackDescriptor {
 	readonly id: string;
 	readonly title: string;
 	readonly artist?: string;
+	readonly album?: string;
 	readonly source: string;
 	readonly cover?: string;
 	/** 构建期生成的封面候选；远程 Meting 曲目保持为空。 */
@@ -33,6 +34,9 @@ export interface TrackDescriptor {
 	readonly coverHeight?: number;
 	readonly duration?: number;
 }
+
+export type MusicTrackInput = Pick<TrackDescriptor, "source"> &
+	Partial<Omit<TrackDescriptor, "source">>;
 
 export type MetingPreloadMode = "metadata" | "none";
 
@@ -62,7 +66,9 @@ export interface MusicConfig {
 	/** 音频数据源模式：local（本地曲目） | meting（Meting 远端歌单） | custom（显式传入 tracks） | mixed（本地与远端歌单合并） */
 	readonly provider?: MusicProvider;
 	/** 本地播放列表（provider 为 local, custom, mixed 时生效；未填时默认读取 src/data/music.ts） */
-	readonly tracks?: readonly TrackDescriptor[];
+	readonly tracks?: readonly MusicTrackInput[];
+	/** 从 public 下的音频补全缺失字段，默认关闭。 */
+	readonly parseMetadata?: boolean;
 	/** Meting API 配置（provider 为 meting 或 mixed 时生效） */
 	readonly meting?: MetingMusicConfig;
 	/** 初始音量，范围 0–1 */

@@ -204,6 +204,21 @@ export const fabConfig: FabConfig = {
 
 ## 侧栏音乐启用契约与四种模式
 
+### 自动补全本地音乐信息
+
+在 `musicConfig.ts` 中设置 `parseMetadata: true` 后，`local`、`mixed` 和 `custom` 模式下的本地曲目可只填 `source`。例如将文件放入 `public/music/` 后，在 `src/data/music.ts` 的 `musicTracks` 或配置的 `tracks` 中填写：
+
+```ts
+[
+  { source: "/music/example.mp3" },
+  { source: "/music/second.flac", artist: "自定义歌手", cover: "/music/second.webp" },
+]
+```
+
+开发服务端和静态构建读取音频标签、时长和内嵌封面，手填的 `title`、`artist`、`album`、`duration`（秒）、`cover` 各自优先。未指定 `id` 时按路径生成，忽略查询参数和片段；同一音频要出现多次时请手填不同 ID。标题缺失时使用文件名，专辑仅保存在曲目数据中。损坏、缺失的音频不会中断构建。仅解析清单中位于 `public/` 内的文件，不下载外链，不扫描目录。`public/` 中的文件会公开发布。
+
+`parseMetadata` 默认关闭。关闭时以及使用外链时，仍需提供 `id`、`title` 和 `source`。升级旧项目时，如果清单显式标注为 `TrackDescriptor[]`，请改用 `MusicTrackInput[]`；保留了旧版 `musicConfig.ts` 的安装项目也需同步更新其中的曲目校验函数。
+
 侧栏音乐是默认关闭的可选能力，必须同时满足以下三项才加载并渲染：
 
 1. `musicConfig.enable` 为 `true`；

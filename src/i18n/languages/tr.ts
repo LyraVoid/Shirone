@@ -257,6 +257,7 @@ export const tr: Translation = {
 	[Key.musicVolume]: "Ses düzeyi: {volume}",
 	[Key.musicShowPlaylist]: "Çalma listesini göster",
 	[Key.musicHidePlaylist]: "Çalma listesini gizle",
+	[Key.musicUnknownArtist]: "Bilinmeyen sanatçı",
 	[Key.musicEmpty]: "Çalma listesinde parça yok",
 	[Key.musicLoading]: "Müzik yükleniyor...",
 	[Key.musicNotRequested]: "Henüz istenmedi",

@@ -256,6 +256,7 @@ export const en: Translation = {
 	[Key.musicVolume]: "Volume: {volume}",
 	[Key.musicShowPlaylist]: "Show playlist",
 	[Key.musicHidePlaylist]: "Hide playlist",
+	[Key.musicUnknownArtist]: "Unknown artist",
 	[Key.musicEmpty]: "No tracks in the playlist",
 	[Key.musicLoading]: "Loading music...",
 	[Key.musicNotRequested]: "Not requested yet",

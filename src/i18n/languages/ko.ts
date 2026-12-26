@@ -254,6 +254,7 @@ export const ko: Translation = {
 	[Key.musicVolume]: "볼륨: {volume}",
 	[Key.musicShowPlaylist]: "재생 목록 표시",
 	[Key.musicHidePlaylist]: "재생 목록 숨기기",
+	[Key.musicUnknownArtist]: "알 수 없는 아티스트",
 	[Key.musicEmpty]: "재생 목록에 곡이 없습니다",
 	[Key.musicLoading]: "음악을 불러오는 중...",
 	[Key.musicNotRequested]: "아직 요청되지 않음",

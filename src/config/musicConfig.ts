@@ -3,10 +3,16 @@ import type {
 	MetingMusicConfig,
 	MusicConfig,
 	MusicProvider,
+	MusicTrackInput,
 	PlaybackMode,
 	TrackDescriptor,
 } from "../types/musicConfig.ts";
 import { withUserConfig } from "../utils/config-overlay.ts";
+import {
+	ABSOLUTE_MEDIA_SOURCE,
+	musicTrackId,
+	normalizeMediaSource,
+} from "../utils/music/track-input.ts";
 
 /**
  * 侧栏音乐配置单一真源。
@@ -51,6 +57,7 @@ import { withUserConfig } from "../utils/config-overlay.ts";
 export const musicConfig: MusicConfig = withUserConfig("music", {
 	enable: true,
 	provider: "mixed",
+	parseMetadata: false,
 	// tracks: [
 	// 	{
 	// 		id: "custom-1",
@@ -84,27 +91,30 @@ export interface ResolvedMusicOptions {
 	readonly defaultMode: PlaybackMode;
 }
 
-const ABSOLUTE_MEDIA_SOURCE = /^(?:https?:)?\/\//i;
-const UNSAFE_SCHEME = /^[a-z][a-z\d+.-]*:/i;
-
-function normalizeMediaSource(value: string): string | null {
-	const source = value.trim();
-	if (!source) return null;
-	if (ABSOLUTE_MEDIA_SOURCE.test(source) || source.startsWith("/")) {
-		return source;
-	}
-	if (UNSAFE_SCHEME.test(source)) return null;
-	return `/${source.replace(/^\.\//, "")}`;
-}
-
 function normalizeTrack(
-	track: TrackDescriptor,
+	track: MusicTrackInput,
 	usedIds: Set<string>,
+	parseMetadata: boolean,
 ): TrackDescriptor | null {
-	const id = track.id.trim();
-	const title = track.title.trim();
 	const source = normalizeMediaSource(track.source);
-	if (!id || !title || !source || usedIds.has(id)) return null;
+	if (!source) return null;
+	const id = musicTrackId(track, parseMetadata);
+	let title = track.title?.trim();
+	if (!title && parseMetadata && !ABSOLUTE_MEDIA_SOURCE.test(source)) {
+		title = source
+			.split(/[?#]/)[0]
+			.split("/")
+			.pop()
+			?.replace(/\.[^.]+$/, "");
+		if (title) {
+			try {
+				title = decodeURIComponent(title);
+			} catch {
+				/* Keep the original filename. */
+			}
+		}
+	}
+	if (!id || !title || usedIds.has(id)) return null;
 
 	usedIds.add(id);
 	const artist = track.artist?.trim() || undefined;
@@ -118,7 +128,16 @@ function normalizeTrack(
 			? track.duration
 			: undefined;
 
-	return Object.freeze({ id, title, source, artist, cover, duration });
+	const album = track.album?.trim();
+	return Object.freeze({
+		id,
+		title,
+		source,
+		artist,
+		cover,
+		duration,
+		...(album && { album }),
+	});
 }
 
 export function clampMusicVolume(value: number, fallback = 0.7): number {
@@ -157,7 +176,7 @@ export function resolveMusicOptions(
 		});
 	}
 
-	let rawTracks: readonly TrackDescriptor[] = [];
+	let rawTracks: readonly MusicTrackInput[] = [];
 	if (provider === "local" || provider === "mixed") {
 		rawTracks = config.tracks ?? musicTracks;
 	} else if (provider === "custom") {
@@ -166,7 +185,9 @@ export function resolveMusicOptions(
 
 	const usedIds = new Set<string>();
 	const playlist = rawTracks
-		.map((track) => normalizeTrack(track, usedIds))
+		.map((track) =>
+			normalizeTrack(track, usedIds, config.parseMetadata === true),
+		)
 		.filter((track): track is TrackDescriptor => track !== null);
 
 	if (provider === "mixed") {

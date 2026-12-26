@@ -254,6 +254,7 @@ export const ja: Translation = {
 	[Key.musicVolume]: "音量: {volume}",
 	[Key.musicShowPlaylist]: "プレイリストを表示",
 	[Key.musicHidePlaylist]: "プレイリストを非表示",
+	[Key.musicUnknownArtist]: "不明なアーティスト",
 	[Key.musicEmpty]: "プレイリストに曲がありません",
 	[Key.musicLoading]: "音楽を読み込み中...",
 	[Key.musicNotRequested]: "まだ要求されていません",

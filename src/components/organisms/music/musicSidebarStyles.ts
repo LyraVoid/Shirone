@@ -15,7 +15,7 @@ function coverPath(valley: number): string {
 	return `${path}Z`;
 }
 
-export const musicSidebarStylus = `
+export const musicSidebarStylus: string = `
 .music-player
 	min-width: 0
 	display: flex
