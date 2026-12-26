@@ -18,6 +18,8 @@
 
 手机顶栏的搜索按钮 `#search-switch` 打开 `MobileSearch.svelte` 全屏对话框（挂到 `body`，不继承透明顶栏的白色前景）。打开后焦点进入输入框，Tab 在对话框内循环；返回、Escape、点击结果或 `swup:visit:start` 都会收起并把焦点还给 `#search-switch`。搜索状态由 `Search.svelte` 持有，Pagefind 仍由顶栏触发按需加载；桌面端继续使用 `SearchBar` 与 `SearchPanel` 浮层，浮层位于顶栏下方，输入后显示与手机端一致的加载、无结果、出错重试和结果列表；鼠标停留在结果浮层或经过搜索条与浮层之间时保持展开，离开后收起并清空查询（再次展开不会恢复旧搜索）；展开时与搜索条重叠的顶栏导航项自动渐隐并禁用交互。Escape 关闭浮层并把焦点还给桌面搜索输入框，点击结果、点击外部或 Swup 切换会收起并清理状态。两类界面共用 `SearchResults.svelte` 展示状态与结果。回归见 `tests/site/mobile-search.spec.ts`、`tests/site/desktop-search.spec.ts` 与 `tests/site/top-app-bar.spec.ts`。
 
+顶栏的显示设置按钮 `#display-settings-switch` 控制 `DisplaySettings.svelte`，面板与遮罩挂到 `body`，避免顶栏进场动画的 `transform` 改变固定定位的包含块。紧凑视口（`< 640px`）使用带遮罩的 M3E 底部面板：顶部大圆角、底部安全区、内容区独立滚动并锁定页面滚动；桌面端保留锚定在顶栏下方右侧的弹层。两端打开后焦点进入对话框、Tab 在面板内循环，Escape、关闭按钮、遮罩/点击外部、再次点击触发按钮或 `swup:visit:start` 都会关闭；显式关闭会把焦点还给触发按钮。配色引擎仍在首次打开面板时才按需加载，面板关闭时保持 `inert` 且有 `float-panel-closed` 标记。回归见 `tests/site/display-settings.spec.ts` 与 `tests/site/theme-scheme.spec.ts`。
+
 ## 1. 定位
 
 `SideBar.astro`（`src/components/organisms/`）是**纯编排容器**，不做任何业务：

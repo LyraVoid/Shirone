@@ -1,5 +1,6 @@
 <script lang="ts">
 import Button from "@components/atoms/action/Button.svelte";
+import IconButton from "@components/atoms/action/IconButton.svelte";
 import Tabs from "@components/atoms/navigation/Tabs.svelte";
 import SegmentedButton from "@components/atoms/selection/SegmentedButton.svelte";
 import Slider from "@components/atoms/selection/Slider.svelte";
@@ -60,6 +61,13 @@ import type { TexturePreset } from "@/types/textureConfig";
 
 let { class: className = "" }: { class?: string } = $props();
 
+function portal(node: HTMLElement) {
+	document.body.appendChild(node);
+	return {
+		destroy: () => node.remove(),
+	};
+}
+
 const displayConfig = resolveDisplaySettings();
 
 const defaultHue = getDefaultHue();
@@ -75,6 +83,7 @@ let dark = $state(
 let panelOpen = $state(false);
 let activeTab = $state("color");
 let bodyEl = $state<HTMLDivElement>();
+let panelEl = $state<HTMLDivElement>();
 
 let motionReduced = $state(false);
 // 九宫格色卡在面板首次打开前不计算（9 次配色解算只在用户真正查看时发生）
@@ -148,18 +157,82 @@ const panelTabs = $derived(
 		.map(({ value, label, icon }) => ({ value, label, icon })),
 );
 
+function getPanel(): HTMLElement | null {
+	return panelEl ?? document.getElementById("display-setting");
+}
+
 function syncPanelOpen(open: boolean) {
 	panelOpen = open;
 	const trigger = document.getElementById("display-settings-switch");
 	trigger?.setAttribute("aria-controls", "display-setting");
+	trigger?.setAttribute("aria-haspopup", "dialog");
 	trigger?.setAttribute("aria-expanded", String(open));
 }
 
-function closePanel() {
-	document.getElementById("display-settings-switch")?.focus();
-	document
-		.getElementById("display-setting")
-		?.classList.add("float-panel-closed");
+function closePanel(restoreFocus = true) {
+	getPanel()?.classList.add("float-panel-closed");
+	if (restoreFocus) {
+		document.getElementById("display-settings-switch")?.focus();
+	}
+}
+
+let focusFrame = 0;
+
+function schedulePanelFocus() {
+	cancelAnimationFrame(focusFrame);
+	focusFrame = requestAnimationFrame(() => {
+		focusFrame = requestAnimationFrame(() => {
+			if (panelOpen) getPanel()?.focus({ preventScroll: true });
+		});
+	});
+}
+
+function getFocusableItems(): HTMLElement[] {
+	const panel = getPanel();
+	if (!panel) return [];
+	return Array.from(
+		panel.querySelectorAll<HTMLElement>(
+			'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+		),
+	).filter(
+		(el) =>
+			!el.closest("[inert]") &&
+			el.tabIndex >= 0 &&
+			el.getClientRects().length > 0 &&
+			getComputedStyle(el).visibility !== "hidden",
+	);
+}
+
+function handlePanelKeydown(event: KeyboardEvent) {
+	if (!panelOpen) return;
+	if (event.key === "Escape") {
+		event.preventDefault();
+		event.stopPropagation();
+		closePanel();
+		return;
+	}
+	if (event.key !== "Tab") return;
+	const panel = getPanel();
+	if (!panel) return;
+	const items = getFocusableItems();
+	if (!items.length) {
+		event.preventDefault();
+		panel.focus({ preventScroll: true });
+		return;
+	}
+	const first = items[0];
+	const last = items[items.length - 1];
+	const active = document.activeElement;
+	const inside = panel.contains(active);
+	if (event.shiftKey) {
+		if (!inside || active === panel || active === first) {
+			event.preventDefault();
+			last.focus();
+		}
+	} else if (!inside || active === panel || active === last) {
+		event.preventDefault();
+		first.focus();
+	}
 }
 
 function handleGridKeydown(event: KeyboardEvent) {
@@ -196,7 +269,7 @@ onMount(() => {
 		attributeFilter: ["class"],
 	});
 	motionReduced = getMotionPreference();
-	const panel = document.getElementById("display-setting");
+	const panel = getPanel();
 	// 引擎到手之前一直观察：每次打开面板都会再请求一次，直到加载成功
 	let panelWasOpen = false;
 	const onPanelClassChange = () => {
@@ -205,7 +278,9 @@ onMount(() => {
 		if (open && !panelWasOpen) {
 			panelOpened = true;
 			requestSchemeEngine();
+			schedulePanelFocus();
 		}
+		if (!open && panelWasOpen) cancelAnimationFrame(focusFrame);
 		panelWasOpen = open;
 	};
 	const panelObserver = new MutationObserver(onPanelClassChange);
@@ -216,9 +291,23 @@ onMount(() => {
 		});
 		onPanelClassChange();
 	}
+	const onSwupVisit = () => {
+		if (!panelOpen) return;
+		const panel = getPanel();
+		const active = document.activeElement;
+		const focusInside = Boolean(
+			panel && active instanceof Node && panel.contains(active),
+		);
+		closePanel(focusInside);
+	};
+	document.addEventListener("keydown", handlePanelKeydown, true);
+	document.addEventListener("swup:visit:start", onSwupVisit);
 	return () => {
 		observer.disconnect();
 		panelObserver.disconnect();
+		cancelAnimationFrame(focusFrame);
+		document.removeEventListener("keydown", handlePanelKeydown, true);
+		document.removeEventListener("swup:visit:start", onSwupVisit);
 	};
 });
 
@@ -381,21 +470,36 @@ const stylePreviews = $derived(
 {/snippet}
 
 <div
+    class="ds-scrim"
+    class:ds-scrim--open={panelOpen}
+    aria-hidden="true"
+    onclick={() => closePanel()}
+    use:portal
+></div>
+
+<div
+    bind:this={panelEl}
     id="display-setting"
     role="dialog"
+    aria-modal="true"
     aria-label={i18n(I18nKey.displaySettings)}
+    tabindex="-1"
     inert={!panelOpen}
-    class="float-panel float-panel-closed display-settings-panel absolute transition-all w-80 {className}"
-    onkeydown={(e) => {
-        if (e.key === "Escape") {
-            e.stopPropagation();
-            closePanel();
-        }
-    }}
+    class="float-panel float-panel-closed display-settings-panel {className}"
+    use:portal
 >
+    <div class="ds-handle" aria-hidden="true"></div>
     <div class="ds-header">
         <span class="ds-header-title">{i18n(I18nKey.displaySettings)}</span>
-        <span class="ds-header-dot" style={`background: ${currentColor}`} aria-hidden="true"></span>
+        <div class="ds-header-actions">
+            <span class="ds-header-dot" style={`background: ${currentColor}`} aria-hidden="true"></span>
+            <IconButton
+                icon="material-symbols:close-rounded"
+                label={i18n(I18nKey.close)}
+                size="small"
+                onclick={() => closePanel()}
+            />
+        </div>
     </div>
 
     {#if panelTabs.length > 1}
@@ -613,23 +717,65 @@ const stylePreviews = $derived(
 </div>
 
 <style lang="stylus">
+.ds-scrim
+    display: none
+
 .display-settings-panel
+    position: fixed
+    top: calc(4rem + var(--m3e-space-2))
+    right: unquote("calc(max(0px, (100% - var(--page-width)) / 2) + var(--m3e-space-4))")
+    z-index: 56
     display: flex
     flex-direction: column
+    width: 20rem
+    max-width: calc(100vw - var(--m3e-space-8))
     max-height: calc(100dvh - 5rem)
+    box-sizing: border-box
     background: var(--surface-container)
+    color: var(--on-surface)
     border-radius: var(--shape-corner-xl)
     box-shadow: var(--m3e-elevation-2)
     padding: var(--m3e-space-2)
     overflow: hidden
+    translate: 0 0
+    transform: translateY(0)
+    opacity: 1
+    visibility: visible
+    transition:
+        opacity var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
+        transform var(--m3e-duration-long) var(--m3e-easing-emphasized-decelerate),
+        visibility 0s
+
+    &:focus
+        outline: none
+
+    &.float-panel-closed
+        transform: translateY(calc(-1 * var(--m3e-space-2)))
+        opacity: 0
+        visibility: hidden
+        pointer-events: none
+        transition:
+            opacity var(--m3e-duration-short) var(--m3e-easing-emphasized-accelerate),
+            transform var(--m3e-duration-short) var(--m3e-easing-emphasized-accelerate),
+            visibility 0s var(--m3e-duration-short)
+
+.ds-handle
+    display: none
 
 .ds-header
     display: flex
     align-items: center
     justify-content: space-between
     flex-shrink: 0
-    padding: var(--m3e-space-2) var(--m3e-space-3)
+    gap: var(--m3e-space-2)
+    padding: var(--m3e-space-1) var(--m3e-space-1) var(--m3e-space-1) var(--m3e-space-3)
     margin-bottom: var(--m3e-space-1)
+
+.ds-header-actions
+    display: flex
+    align-items: center
+    flex-shrink: 0
+    gap: var(--m3e-space-1)
 
 .ds-tabs
     flex-shrink: 0
@@ -847,4 +993,69 @@ const stylePreviews = $derived(
     padding: var(--m3e-space-3) var(--m3e-space-4)
     border-radius: var(--shape-corner-l)
     background: var(--surface-container-high)
+
+@media (max-width: 639.98px)
+    .ds-scrim
+        position: fixed
+        inset: 0
+        z-index: 55
+        display: block
+        background: unquote("color-mix(in oklab, var(--mc-scrim, var(--mc-shadow)) 32%, transparent)")
+        opacity: 0
+        visibility: hidden
+        pointer-events: none
+        transition:
+            opacity var(--m3e-duration-medium) var(--m3e-easing-standard),
+            visibility 0s var(--m3e-duration-medium)
+
+        &--open
+            opacity: 1
+            visibility: visible
+            pointer-events: auto
+            transition-delay: 0s
+
+    .display-settings-panel
+        position: fixed
+        top: auto
+        left: 0
+        right: 0
+        bottom: 0
+        z-index: 56
+        width: 100%
+        max-width: none
+        max-height: unquote("min(85dvh, calc(100dvh - env(safe-area-inset-top) - var(--m3e-space-8)))")
+        border-radius: var(--shape-corner-xl) var(--shape-corner-xl) 0 0
+        background: var(--surface-container-low)
+        box-shadow: var(--m3e-elevation-2)
+        padding: var(--m3e-space-2) var(--m3e-space-2) calc(var(--m3e-space-2) + env(safe-area-inset-bottom))
+
+        &.float-panel-closed
+            transform: translateY(100%)
+            opacity: 1
+            visibility: hidden
+            transition:
+                transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-accelerate),
+                visibility 0s var(--m3e-duration-medium)
+
+    .ds-handle
+        display: block
+        flex-shrink: 0
+        width: 2rem
+        height: 0.25rem
+        margin: var(--m3e-space-3) auto var(--m3e-space-1)
+        border-radius: var(--shape-corner-full)
+        background: var(--on-surface-variant)
+        opacity: 0.4
+
+    .ds-header
+        padding: var(--m3e-space-1) var(--m3e-space-1) var(--m3e-space-2) var(--m3e-space-3)
+
+:global(html:has(#display-setting:not(.float-panel-closed)))
+    @media (max-width: 639.98px)
+        overflow: hidden
+        scrollbar-gutter: auto
+
+@media (prefers-reduced-motion: reduce)
+    .display-settings-panel, .ds-scrim
+        transition: none
 </style>

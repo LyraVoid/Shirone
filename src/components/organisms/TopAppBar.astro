@@ -100,13 +100,13 @@ function isActive(link: (typeof links)[number]): boolean {
 		<div class="top-app-bar__actions ml-auto flex shrink-0 items-center gap-1">
 			<Search client:only="svelte"></Search>
 			{!siteConfig.themeColor.fixed && (
-				<IconButton id="display-settings-switch" label={i18n(I18nKey.displaySettings)} class="shrink-0">
+				<IconButton id="display-settings-switch" label={i18n(I18nKey.displaySettings)} ariaControls="display-setting" ariaHaspopup="dialog" ariaExpanded={false} class="shrink-0">
 					<Icon icon="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
 				</IconButton>
 			)}
 			<LightDarkSwitch client:only="svelte"></LightDarkSwitch>
 		</div>
-		<DisplaySettings client:only="svelte" class="top-full right-4 max-w-[calc(100vw-2rem)] md:right-4"></DisplaySettings>
+		<DisplaySettings client:only="svelte" />
 	</div>
 </div>
 

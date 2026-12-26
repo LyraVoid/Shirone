@@ -335,7 +335,7 @@ variables.styl  --mc-* → 语义令牌（--primary、--surface-container-low…
 | `src/styles/main.css` | Tailwind 层序、状态层、组件类 |
 | `src/components/atoms/*` | 63 个原子组件（清单单一真源见 `manifest.json`） |
 | `src/components/atoms/manifest.json` | 原子清单单一真源（tier / source / landed），由 `pnpm check:manifest` 校验 |
-| `src/components/organisms/DisplaySettings.svelte` | 色相/风格/规范控制面板 |
+| `src/components/organisms/DisplaySettings.svelte` | 色相/风格/规范控制面板；紧凑视口为底部弹层，桌面为顶栏下方弹层，共享焦点管理与按需配色引擎加载 |
 | `src/components/molecules/PageHeader.svelte` | 页面级标题（图标 + 标题 + 副标题），见 `docs/common-components.md` |
 | `src/components/molecules/SectionTitle.svelte` | 区块级标题（可选图标 + 标题 + 副标题），见 `docs/common-components.md` |
 | `src/components/molecules/Pagination.astro` / `ListPagination.svelte` | 静态文章链接 / 交互列表分页，共用 `styles/pagination.styl` 与 `utils/pagination.ts`，URL 与历史由页面编排层管理 |
