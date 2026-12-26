@@ -22,7 +22,7 @@ let {
 	error,
 }: {
 	open: boolean;
-	artwork: Snippet<[Snippet?]>;
+	artwork: Snippet<[Snippet?, boolean?]>;
 	transport: Snippet<[boolean, boolean, () => void]>;
 	queue: Snippet;
 	words: Snippet<[boolean, (retry: boolean) => void]>;
@@ -227,7 +227,7 @@ function empty(retry: boolean) {
 					<div class="verses">{@render words(open,empty)}</div>
 				{:else}
 					<div class="art" use:animateCover>
-						{@render artwork(highResolution)}
+						{@render artwork(highResolution, !mobile)}
 						{#if mobile && available}<button class="to-lyrics" type="button" aria-label={labels.lyricsTitle} onclick={()=>showWords=true}></button>{/if}
 					</div>
 				{/if}
@@ -361,9 +361,13 @@ function empty(retry: boolean) {
 	width: 100%;
 	height: 100%;
 }
-.art :global(.music-player__cover > svg) {
+.art :global(.music-player__cover-media > svg) {
 	width: 40%;
 	height: 40%;
+}
+.art :global(.music-player__cover-overlay > svg) {
+	width: 3rem;
+	height: 3rem;
 }
 .hd {
 	position: absolute;

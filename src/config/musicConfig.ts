@@ -8,6 +8,7 @@ import type {
 	TrackDescriptor,
 } from "../types/musicConfig.ts";
 import { withUserConfig } from "../utils/config-overlay.ts";
+import { isMusicCoverEffect } from "../utils/music/cover-shapes.ts";
 import {
 	ABSOLUTE_MEDIA_SOURCE,
 	musicTrackId,
@@ -116,7 +117,11 @@ export const musicConfig: MusicConfig = withUserConfig("music", {
 		// "metadata"（取）| "none"（默认，播放或展开歌单时请求；纯在线模式在请求前显示「尚未请求」）
 		preload: "none",
 	},
-	// 暂停时为正圆，播放时图片固定，仅轮廓运动："rotating-cookie"（默认，曲奇形旋转）或 "swaying-square"（圆角方形轻摆）。
+	// 初始封面特效（点击封面可循环切换，刷新后回到此处配置；减弱动态效果时不旋转、过渡直接到位）：
+	// "rotating-cookie"（默认，十二瓣曲奇轮廓 30s/圈旋转，暂停收回正圆，图片固定）
+	// "swaying-square"（圆角方形轮廓 ±10° 轻摆、8s 往返，暂停收回正圆，图片固定）
+	// "circle"（静态正圆） | "rounded-square"（静态 30% 比例圆角方形） | "slanted"（静态圆润斜切轮廓）
+	// "disc"（唱片：图片本体 20s/圈自转，播放时展开 3% 半径轴心孔与细暗环，暂停闭合暗纹并停在当前角度）
 	coverEffect: "rotating-cookie",
 	// 初始音量 0–1，浏览器已保存的音量优先。
 	defaultVolume: 0.7,
@@ -206,7 +211,9 @@ export function resolveMusicOptions(
 
 	const provider: MusicProvider = config.provider ?? "local";
 	const defaults = {
-		coverEffect: config.coverEffect ?? "rotating-cookie",
+		coverEffect: isMusicCoverEffect(config.coverEffect)
+			? config.coverEffect
+			: "rotating-cookie",
 		defaultVolume: clampMusicVolume(config.defaultVolume),
 		defaultMode: config.defaultMode,
 	};

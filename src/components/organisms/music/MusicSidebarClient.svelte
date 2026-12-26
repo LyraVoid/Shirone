@@ -4,7 +4,13 @@ import IconButton from "@components/atoms/action/IconButton.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
 import ProgressIndicator from "@components/atoms/feedback/ProgressIndicator.svelte";
 import Tooltip from "@components/atoms/overlay/Tooltip.svelte";
-import { onMount, type Snippet } from "svelte";
+import {
+	CIRCLE_COVER_PATH,
+	type MusicCoverEffect,
+	nextMusicCoverEffect,
+	SLANTED_COVER_PATH,
+} from "@utils/music/cover-shapes";
+import { onMount, type Snippet, untrack } from "svelte";
 import type { ResolvedMusicOptions } from "@/config/musicConfig";
 import type {
 	MusicErrorCode,
@@ -39,6 +45,8 @@ interface Labels {
 	modeShuffle: string;
 	progress: string;
 	volume: string;
+	coverEffect: string;
+	coverEffectNames: Record<MusicCoverEffect, string>;
 	showPlaylist: string;
 	hidePlaylist: string;
 	empty: string;
@@ -81,7 +89,11 @@ const lyricsOpen = $derived(drawer === "lyrics");
 let lyricPanel = $state.raw<typeof import("./MusicLyrics.svelte") | null>(null);
 let lyricButton = $state<HTMLButtonElement | null>(null);
 let playerEl = $state<HTMLElement | null>(null);
+let coverEffect = $state<MusicCoverEffect>(
+	untrack(() => options.coverEffect) ?? "rotating-cookie",
+);
 const clipId = $props.id();
+const discMaskId = `${clipId}-disc-mask`;
 const playlistId = "sidebar-music-playlist";
 
 const modeLabels: Record<PlaybackMode, string> = {
@@ -140,6 +152,12 @@ const progressLabel = $derived(
 );
 const volumeLabel = $derived(
 	labels.volume.replace("{volume}", String(Math.round(snapshot.volume * 100))),
+);
+const coverEffectLabel = $derived(
+	labels.coverEffect.replace(
+		"{effect}",
+		labels.coverEffectNames[coverEffect] ?? coverEffect,
+	),
 );
 const liveMessage = $derived.by(() => {
 	if (snapshot.error && snapshot.status === "error")
@@ -281,6 +299,19 @@ function togglePlaylist(): void {
 	if (playlistOpen) void runtime?.initialize();
 }
 
+function cycleCoverEffect(): void {
+	coverEffect = nextMusicCoverEffect(coverEffect);
+}
+
+function onCoverPointerDown(event: PointerEvent): void {
+	if (event.pointerType === "touch")
+		(event.currentTarget as HTMLElement).dataset.pressed = "";
+}
+
+function onCoverPointerRelease(event: PointerEvent): void {
+	delete (event.currentTarget as HTMLElement).dataset.pressed;
+}
+
 function onProgressPointerDown(): void {
 	draggingSeek = true;
 }
@@ -310,14 +341,22 @@ function setVolume(event: Event): void {
 
 	<div class="music-player" data-music-player bind:this={playerEl}>
 		<div class="music-player__track">
-			<svg width="0" height="0" class="music-player__clip" class:music-player__clip--playing={playing} aria-hidden="true">
+			<svg width="0" height="0" class="music-player__clip" class:music-player__clip--playing={playing} data-cover-effect={coverEffect} aria-hidden="true">
 				<clipPath id={clipId} clipPathUnits="objectBoundingBox">
-					{#if options.coverEffect === "swaying-square"}
+					{#if coverEffect === "swaying-square"}
 						<rect x="0" y="0" width="1" height="1" rx=".5" />
+					{:else if coverEffect === "rounded-square"}
+						<rect x="0" y="0" width="1" height="1" rx=".3" />
+					{:else if coverEffect === "slanted"}
+						<path d={SLANTED_COVER_PATH} />
 					{:else}
-						<path d="M1 .5A.5 .5 0 1 1 0 .5A.5 .5 0 1 1 1 .5Z" />
+						<path d={CIRCLE_COVER_PATH} />
 					{/if}
 				</clipPath>
+				<mask id={discMaskId} maskUnits="objectBoundingBox" maskContentUnits="objectBoundingBox" x="-0.05" y="-0.05" width="1.1" height="1.1">
+					<circle cx="0.5" cy="0.5" r="0.52" fill="white" />
+					<circle class="music-player__disc-hole" cx="0.5" cy="0.5" r="0" fill="black" />
+				</mask>
 			</svg>
 			{@render artwork()}
 			<div class="music-player__metadata">
@@ -350,8 +389,8 @@ function setVolume(event: Event): void {
 	<p class="sr-only" aria-live="polite" aria-atomic="true">{liveMessage}</p>
 </div>
 
-{#snippet artwork(overlay?: Snippet)}
-	<div class="music-player__cover" style:clip-path={`url(#${clipId})`}>
+{#snippet coverContent(overlay?: Snippet)}
+	<span class="music-player__cover-media">
 		{#if snapshot.currentTrack?.cover}
 			<img
 				src={snapshot.currentTrack.cover}
@@ -367,7 +406,49 @@ function setVolume(event: Event): void {
 			<Icon icon="material-symbols:music-note-rounded" aria-hidden="true" />
 		{/if}
 		{@render overlay?.()}
-	</div>
+	</span>
+	{#if coverEffect === "disc"}
+		<span class="music-player__disc-ring" aria-hidden="true"></span>
+	{/if}
+{/snippet}
+
+{#snippet artwork(overlay?: Snippet, interactive = true)}
+	{#if interactive}
+		<button
+			type="button"
+			class="music-player__cover"
+			class:music-player__cover--playing={playing}
+			data-cover-effect={coverEffect}
+			data-clickable="true"
+			aria-label={coverEffectLabel}
+			onclick={cycleCoverEffect}
+			onpointerdown={onCoverPointerDown}
+			onpointerup={onCoverPointerRelease}
+			onpointercancel={onCoverPointerRelease}
+			onpointerleave={onCoverPointerRelease}
+		>
+			<span
+				class="music-player__cover-inner"
+				style:clip-path={`url(#${clipId})`}
+				style:--music-disc-mask={coverEffect === "disc" ? `url(#${discMaskId})` : "none"}
+			>
+				{@render coverContent(overlay)}
+				<span class="music-player__cover-overlay" aria-hidden="true">
+					<Icon icon="material-symbols:shapes-rounded" aria-hidden="true" />
+				</span>
+			</span>
+		</button>
+	{:else}
+		<div
+			class="music-player__cover"
+			class:music-player__cover--playing={playing}
+			data-cover-effect={coverEffect}
+			style:clip-path={`url(#${clipId})`}
+			style:--music-disc-mask={coverEffect === "disc" ? `url(#${discMaskId})` : "none"}
+		>
+			{@render coverContent(overlay)}
+		</div>
+	{/if}
 {/snippet}
 
 {#snippet transport(large: boolean, queueOpen: boolean, toggleQueue: () => void)}

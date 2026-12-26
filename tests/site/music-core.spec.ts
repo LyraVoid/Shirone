@@ -12,6 +12,11 @@ import {
 	previousTrackIndex,
 } from "../../src/utils/music";
 import { resolveOnlineCover } from "../../src/utils/music/cover";
+import {
+	isMusicCoverEffect,
+	MUSIC_COVER_EFFECTS,
+	nextMusicCoverEffect,
+} from "../../src/utils/music/cover-shapes";
 
 class MockAudio extends EventTarget {
 	preload = "";
@@ -171,6 +176,41 @@ test.describe("music configuration and playlist helpers", () => {
 				defaultMode: "sequence",
 			}),
 		).toBeNull();
+	});
+
+	test("supports all six cover effects, cycles and wraps, and falls back on invalid values", () => {
+		expect(MUSIC_COVER_EFFECTS).toEqual([
+			"rotating-cookie",
+			"swaying-square",
+			"circle",
+			"rounded-square",
+			"disc",
+			"slanted",
+		]);
+		const base: MusicConfig = {
+			enable: true,
+			provider: "custom",
+			tracks: [{ id: "c", title: "C", source: "/c.mp3" }],
+			defaultVolume: 0.7,
+			defaultMode: "sequence",
+		};
+		for (let i = 0; i < MUSIC_COVER_EFFECTS.length; i++) {
+			const value = MUSIC_COVER_EFFECTS[i];
+			expect(isMusicCoverEffect(value)).toBe(true);
+			expect(
+				resolveMusicOptions({ ...base, coverEffect: value })?.coverEffect,
+			).toBe(value);
+			expect(nextMusicCoverEffect(value)).toBe(
+				MUSIC_COVER_EFFECTS[(i + 1) % MUSIC_COVER_EFFECTS.length],
+			);
+		}
+		expect(isMusicCoverEffect("vinyl")).toBe(false);
+		expect(
+			resolveMusicOptions({
+				...base,
+				coverEffect: "vinyl" as MusicConfig["coverEffect"],
+			})?.coverEffect,
+		).toBe("rotating-cookie");
 	});
 
 	test("resolves default local data source when tracks is omitted", () => {

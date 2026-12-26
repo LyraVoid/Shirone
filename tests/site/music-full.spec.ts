@@ -70,6 +70,100 @@ test("完整播放器共享进度、队列、焦点与站内导航状态", async
 	).toBe(1);
 });
 
+test("desktop full player cover click cycles and stays in sync with sidebar across reopen", async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await mountMusicClient(page, { ...defaultTestOptions, playlist }, true);
+	const sidebarCover = page.locator(
+		"#music-client-test-host [data-music-player] button.music-player__cover",
+	);
+	await sidebarCover.click();
+	await expect(sidebarCover).toHaveAttribute(
+		"data-cover-effect",
+		"swaying-square",
+	);
+
+	await page.locator(".music-expand").click();
+	const player = page.locator("dialog.music-full");
+	const fullCover = player.locator(".art button.music-player__cover");
+	await expect(fullCover).toBeVisible();
+	await expect(fullCover).toHaveAttribute(
+		"data-cover-effect",
+		"swaying-square",
+	);
+
+	await expect(player.locator(".art .music-player__cover-hint")).toHaveCount(0);
+	const overlay = fullCover.locator(".music-player__cover-overlay");
+	await fullCover.hover();
+	await expect(overlay).toHaveCSS("opacity", "1");
+	expect(
+		await overlay.evaluate((el) => {
+			const coverEl = el.closest("button.music-player__cover");
+			const coverRect = coverEl?.getBoundingClientRect();
+			const rect = el.getBoundingClientRect();
+			return (
+				Boolean(el.closest("dialog.music-full")) &&
+				!!coverRect &&
+				Math.abs(rect.width - coverRect.width) < 1 &&
+				Math.abs(rect.height - coverRect.height) < 1
+			);
+		}),
+	).toBe(true);
+	expect(
+		await overlay.evaluate((el) => el.closest(".music-player__cover-media")),
+	).toBeNull();
+
+	await fullCover.click();
+	await expect(fullCover).toHaveAttribute("data-cover-effect", "circle");
+	await expect(sidebarCover).toHaveAttribute("data-cover-effect", "circle");
+
+	for (let i = 0; i < 2; i++) await fullCover.click();
+	await expect(fullCover).toHaveAttribute("data-cover-effect", "disc");
+	await expect(sidebarCover).toHaveAttribute("data-cover-effect", "disc");
+	await expect(player.locator(".art .music-player__disc-ring")).toHaveCount(1);
+	await expect(
+		player.getByRole("button", { name: "Play", exact: true }),
+	).toBeVisible();
+
+	await page.keyboard.press("Escape");
+	await expect(player).toHaveCount(0);
+	await page.locator(".music-expand").click();
+	await expect(
+		player.locator(".art button.music-player__cover"),
+	).toHaveAttribute("data-cover-effect", "disc");
+});
+
+test("mobile full player keeps cover tap for lyrics while sidebar cover still cycles effect", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await mountMusicClient(page, { ...defaultTestOptions, playlist }, true);
+	const sidebarCover = page.locator(
+		"#music-client-test-host [data-music-player] button.music-player__cover",
+	);
+	await sidebarCover.click();
+	await expect(sidebarCover).toHaveAttribute(
+		"data-cover-effect",
+		"swaying-square",
+	);
+
+	await page.locator(".music-expand").click();
+	const player = page.locator("dialog.music-full");
+	await expect(player.locator(".art button.music-player__cover")).toHaveCount(
+		0,
+	);
+	await expect(player.locator(".art .music-player__cover")).toHaveAttribute(
+		"data-cover-effect",
+		"swaying-square",
+	);
+	await player.locator(".to-lyrics").click();
+	await expect(player.locator(".lines")).toBeVisible();
+	await player.getByRole("button", { name: "Album cover" }).click();
+	await expect(player.locator(".art")).toBeVisible();
+});
+
 test("手机封面切换歌词，队列抽屉独立关闭", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.emulateMedia({ reducedMotion: "reduce" });

@@ -1,3 +1,5 @@
+import type { MusicCoverEffect } from "../utils/music/cover-shapes.ts";
+
 export type PlaybackMode = "sequence" | "repeat-one" | "shuffle";
 
 export type MusicProvider = "local" | "meting" | "custom" | "mixed";
@@ -73,8 +75,13 @@ export interface MetingMusicConfig {
 }
 
 export interface MusicConfig {
-	/** 封面动效：rotating-cookie（默认，曲奇形旋转）或 swaying-square（圆角方形轻摆）。 */
-	readonly coverEffect?: "swaying-square" | "rotating-cookie";
+	/**
+	 * 初始封面特效（默认 rotating-cookie）：rotating-cookie（曲奇轮廓旋转）、
+	 * swaying-square（圆角方形轻摆）、circle（静态正圆）、rounded-square（静态圆角方形）、
+	 * disc（唱片自转与轴心孔）、slanted（静态斜切圆角轮廓）。
+	 * 用户可点击封面循环切换所有特效；省略或传入未知值时回退 rotating-cookie。
+	 */
+	readonly coverEffect?: MusicCoverEffect;
 	/** 是否全局启用音乐功能 */
 	readonly enable: boolean;
 	/** 音频数据源模式：local（本地曲目） | meting（Meting 远端歌单） | custom（显式传入 tracks） | mixed（本地与远端歌单合并） */

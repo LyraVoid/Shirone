@@ -131,6 +131,16 @@ svelte({
 
 ---
 
+### 1.10 Tooltip 气泡挂到 body，在原生模态 `<dialog>`（showModal）里会被 top layer 遮挡
+
+**现象**：`<Tooltip>` 在侧栏正常弹出，但放进用 `Dialog`（内部调用 `showModal()`）打开的弹窗里后，气泡 DOM 存在、`--open` 类与 `opacity` 也生效，页面上却看不见；用 `document.elementFromPoint` 命中的是弹窗内部元素而不是气泡。
+
+**根因**：`Tooltip.svelte` 在 `onMount` 把气泡节点移动到 `document.body` 并靠 `z-index` 定位；原生 `showModal()` 的 `<dialog>` 渲染在浏览器 **top layer**，普通文档流里的元素无论设多大 `z-index` 都在它下面。Playwright 的 `toHaveCSS("opacity", "1")` 只查自身样式，不会发现被顶层遮挡。
+
+**解法**：原生模态弹窗内的覆盖层或提示，直接渲染在弹窗组件 DOM 内部（绝对定位在被覆盖区域内部，不走 `document.body` 挂载），或复用弹窗内可见的结构内组件。若断言弹窗内覆盖层未被遮挡，断言它位于弹窗内部（`el.closest("dialog")` 非空）且尺寸/矩形与目标容器吻合，不要只断言 `opacity`。
+
+---
+
 ## 2. CSS / Stylus
 
 ### 2.1 Stylus 嵌套同名子元素会拼错类名
@@ -186,6 +196,26 @@ svelte({
 **根因**：Stylus 自带 `min`/`max` 数学函数（`stylus/lib/functions/index.styl`），解析参数时尝试做单位比较；CSS `calc()` 不是 Stylus 可强制的单位。
 
 **解法**：用 `unquote("max(0px, calc(var(--x) - 0.5rem))")` 原样透传给 CSS；`calc()` 与 `var()` 混用时统一走 `unquote()`，不要直接写进 Stylus 函数调用。改完可用 `stylus.render()` 单独编译 `<style>` 快速验证，避免白等 dev server。
+
+---
+
+### 2.6 Stylus 把空格斜杠语法的 `rgb(r g b / alpha)` 编译成不透明 `#hex`
+
+**现象**：在 `.ts` 内联 Stylus 字符串里写 `border: 1px solid rgb(0 0 0 / 0.32)`，编译产物变成 `border: 1px solid #000`，透明度丢失变成纯黑线。
+
+**根因**：Stylus 自带颜色解析器对现代空格+斜杠语法的 `rgb()` 解析会丢掉 alpha 分量并输出十六进制颜色字面量；逗号分隔的旧写法或未知函数（`color-mix(...)`）不会被同样改写，但 `unquote()` 最稳妥。
+
+**解法**：半透明黑白色叠加用 `unquote('rgb(0 0 0 / 0.32)')` 原样透传；内联 Stylus 改完用 `stylus.render()` 直接检查编译后的 CSS 值，不要只看源码。
+
+---
+
+### 2.7 Stylus 把嵌套 `:is()` 里的伪类逗号拆成带父前缀的新分支
+
+**现象**：在 `.music-player` 块内写 `.music-player__cover:is(:focus-visible, :active, [data-pressed])`，编译结果变成 `.music-player .music-player__cover:is(:focus-visible, .music-player :active, .music-player [data-pressed])`——`:active` 与 `[data-pressed]` 分支内部多出祖先选择器，永远匹配不到元素，且规则不报错、静默失效。
+
+**根因**：Stylus 的选择器解析器把 `:is(...)` 括号内的逗号当成选择器列表分隔符，对以伪类 `:` 开头的后续分支自动拼上外层父选择器。
+
+**解法**：在 Stylus（尤其是嵌套块内）避免写含伪类/复合选择器逗号列表的 `:is()`；直接写成顶层的普通逗号分隔选择器（如 `.a:focus-visible, .a:active, .a[data-pressed]`）。改完用 `stylus.render()` 检查 `:is(...)` 括号内是否出现了父类名。
 
 ---
 

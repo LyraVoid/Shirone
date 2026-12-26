@@ -106,6 +106,7 @@ interface SidebarWidgetBase {
 
 - **数据源**：本地 `src/data/music.ts` / 自定义 `tracks` / Meting API 云端歌单；
 - **完整播放器**：`musicConfig.fullPlayer` 默认开启，设为 `false` 只保留侧栏播放器。开启时点击标题最右侧的展开按钮按需打开。桌面左侧保留封面和控制，右侧切换歌词与队列；没有歌词时可用队列按钮收起右栏。窄屏全屏显示，点击封面查看歌词，用封面按钮返回，播放队列从底部展开。关闭后仍沿用侧栏的播放进度、音量和模式。
+- **封面特效**：`musicConfig.coverEffect` 决定初始特效（默认 `"rotating-cookie"`），可选 `"rotating-cookie"`、`"swaying-square"`、`"circle"`、`"rounded-square"`、`"disc"`、`"slanted"` 六种（几何与动效细节见[封面、音量和播放模式](../src/config/README.md#封面音量和播放模式)）。点击侧栏封面或桌面端完整播放器封面按固定顺序循环切换，侧栏与完整播放器同步；点击感与个人信息卡头像一致（悬停/聚焦/按压浮出压暗遮罩与居中图标、按压加深，无文字标题或外置角标），支持键盘 `Enter` / `Space`，`aria-label` 同步当前特效名。侧栏封面与桌面完整播放器共享会话内选择，Swup 导航不丢失，刷新后回到配置值；窄屏完整播放器封面仍用于切换歌词，移动端可通过侧栏封面切换特效。
 - **歌词**：`showLyrics: true` 在标题右侧提供歌词开关，歌词和播放列表共用最高 12rem 的内部滚动区，点另一入口直接切换，再点当前入口收起；切到没有歌词的曲目时自动收起并隐藏入口。歌词来源与操作见 `src/config/README.md`。
 - **本地标签**：`musicConfig.parseMetadata` 默认关闭。开启后可从 `public/` 内的音频补全缺失字段，手动值优先，详见 `src/config/README.md`。
 - **高清封面**：只在完整播放器显示当前封面时请求；侧栏和背景用普通图。网易云默认接口需要一次跨域 HEAD，QQ、酷狗和酷我的已识别地址可直接转换。未识别的地址、加载失败或超时继续显示普通图。本地逐曲用 `coverHD` 指定，省略时使用 `cover` 或内嵌缩略图。`fullPlayer: false` 不输出高清候选、解析模块或完整播放器资源；平台细节见[封面配置](../src/config/README.md#封面音量和播放模式)。

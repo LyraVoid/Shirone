@@ -51,11 +51,59 @@ export const musicSidebarStylus: string = `
 		position: relative
 		width: 3.25rem
 		height: 3.25rem
-		display: grid
-		place-items: center
+		display: block
+		padding: 0
+		border: 0
+		border-radius: 0
+		background: transparent
+		color: var(--on-secondary-container)
+		overflow: hidden
+
+		&[data-clickable]
+			cursor: pointer
+			overflow: visible
+			border-radius: var(--shape-corner-full)
+			-webkit-tap-highlight-color: transparent
+
+			&:focus-visible
+				outline: 2px solid var(--primary)
+				outline-offset: 2px
+
+	&__cover-inner
+		position: absolute
+		inset: 0
 		overflow: hidden
 		background: var(--secondary-container)
 		color: var(--on-secondary-container)
+		mask-image: var(--music-disc-mask, none)
+		-webkit-mask-image: var(--music-disc-mask, none)
+
+	&__cover-overlay
+		position: absolute
+		inset: 0
+		z-index: 2
+		display: grid
+		place-items: center
+		pointer-events: none
+		background-color: unquote('rgba(0, 0, 0, 0.3)')
+		opacity: var(--music-cover-feedback, 0)
+		transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard), background-color var(--m3e-duration-medium) var(--m3e-easing-standard)
+
+		> svg
+			width: 1.5rem
+			height: 1.5rem
+			color: #fff
+			transform: scale(calc(0.9 + var(--music-cover-feedback, 0) * 0.1))
+			transition: transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
+
+	&__cover-media
+		position: absolute
+		inset: 0
+		z-index: 0
+		display: grid
+		place-items: center
+		background: var(--secondary-container)
+		transform-origin: 50% 50%
 
 		> svg
 			width: 1.5rem
@@ -66,6 +114,21 @@ export const musicSidebarStylus: string = `
 			height: 100%
 			object-fit: cover
 
+	&__disc-ring
+		position: absolute
+		inset: 18%
+		z-index: 1
+		box-sizing: border-box
+		border: 1px solid unquote('rgb(0 0 0 / 0.32)')
+		border-radius: var(--shape-corner-full)
+		opacity: 0
+		pointer-events: none
+		transition: opacity var(--m3e-duration-long) var(--m3e-easing-standard)
+
+	&__disc-hole
+		r: 0px
+		transition: r var(--m3e-duration-long) var(--m3e-easing-standard)
+
 	&__clip
 		position: absolute
 
@@ -74,26 +137,36 @@ export const musicSidebarStylus: string = `
 			transition-duration: var(--m3e-duration-long)
 			transition-timing-function: var(--m3e-easing-standard)
 
-		path
+		&[data-cover-effect="rotating-cookie"] path
 			d: unquote('path("${coverPath(0.5)}")')
 			transition-property: d
 			animation: music-cookie-spin 30s linear infinite paused
 
-		rect
+		&[data-cover-effect="swaying-square"] rect
 			transition-property: rx, x, y, width, height
 			animation: music-square-sway 8s cubic-bezier(0.37, 0, 0.63, 1) -2s infinite paused
 
-		&--playing path
+		&[data-cover-effect="rounded-square"] rect,
+		&[data-cover-effect="circle"] path,
+		&[data-cover-effect="disc"] path,
+		&[data-cover-effect="slanted"] path
+			transition: none
+			animation: none
+
+		&--playing[data-cover-effect="rotating-cookie"] path
 			d: unquote('path("${coverPath(0.451)}")')
 			animation-play-state: running
 
-		&--playing rect
+		&--playing[data-cover-effect="swaying-square"] rect
 			x: 0.05px
 			y: 0.05px
 			width: 0.9px
 			height: 0.9px
 			rx: 0.16px
 			animation-play-state: running
+
+	&__clip--playing .music-player__disc-hole
+		r: 0.03px
 
 	&__metadata
 		min-width: 0
@@ -455,12 +528,49 @@ export const musicSidebarStylus: string = `
 	to
 		transform: rotate(1turn)
 
-html.motion-reduced .music-player__clip :is(path, rect)
+@keyframes music-disc-spin
+	to
+		transform: rotate(1turn)
+
+.music-player__cover[data-clickable]:focus-visible,
+.music-player__cover[data-clickable]:active,
+.music-player__cover[data-clickable][data-pressed]
+	--music-cover-feedback: 1
+
+@media (hover: hover)
+	.music-player__cover[data-clickable]:hover
+		--music-cover-feedback: 1
+
+.music-player__cover[data-clickable]:active .music-player__cover-overlay,
+.music-player__cover[data-clickable][data-pressed] .music-player__cover-overlay
+	background-color: unquote('rgba(0, 0, 0, 0.5)')
+
+.music-player__cover[data-cover-effect="disc"] .music-player__cover-media
+	animation: music-disc-spin 20s linear infinite paused
+
+.music-player__cover[data-cover-effect="disc"] .music-player__disc-ring
+	opacity: 0
+
+.music-player__cover[data-cover-effect="disc"].music-player__cover--playing .music-player__cover-media
+	animation-play-state: running
+
+.music-player__cover[data-cover-effect="disc"].music-player__cover--playing .music-player__disc-ring
+	opacity: 1
+
+html.motion-reduced .music-player__clip[data-cover-effect] :is(path, rect),
+html.motion-reduced .music-player__disc-hole,
+html.motion-reduced .music-player__cover-overlay,
+html.motion-reduced .music-player__cover-overlay > svg,
+html.motion-reduced .music-player__cover[data-cover-effect] .music-player__cover-media
 	animation: none
 	transition: none
 
 @media (prefers-reduced-motion: reduce)
-	.music-player__clip :is(path, rect)
+	.music-player__clip[data-cover-effect] :is(path, rect),
+	.music-player__disc-hole,
+	.music-player__cover-overlay,
+	.music-player__cover-overlay > svg,
+	.music-player__cover[data-cover-effect] .music-player__cover-media
 		animation: none
 		transition: none
 `;
