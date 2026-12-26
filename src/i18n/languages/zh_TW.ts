@@ -248,6 +248,8 @@ export const zh_TW: Translation = {
 	[Key.musicShowPlaylist]: "顯示播放清單",
 	[Key.musicHidePlaylist]: "隱藏播放清單",
 	[Key.musicUnknownArtist]: "未知藝人",
+	[Key.musicLyrics]: "歌詞",
+	[Key.musicFollowLyrics]: "跟隨播放",
 	[Key.musicEmpty]: "播放清單中沒有歌曲",
 	[Key.musicLoading]: "正在載入音樂...",
 	[Key.musicNotRequested]: "音樂尚未請求",

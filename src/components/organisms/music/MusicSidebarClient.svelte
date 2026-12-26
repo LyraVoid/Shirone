@@ -3,7 +3,6 @@ import IconButton from "@components/atoms/action/IconButton.svelte";
 import ProgressIndicator from "@components/atoms/feedback/ProgressIndicator.svelte";
 import Tooltip from "@components/atoms/overlay/Tooltip.svelte";
 import Icon from "@iconify/svelte";
-import { collapse } from "@utils/motion";
 import { onMount } from "svelte";
 import type { ResolvedMusicOptions } from "@/config/musicConfig";
 import type {
@@ -14,6 +13,11 @@ import type {
 } from "@/types/musicConfig";
 
 interface Labels {
+	lyrics?: {
+		follow: string;
+		base: string;
+		byId?: Record<string, { lyrics?: string; translation?: string }>;
+	};
 	previous: string;
 	play: string;
 	pause: string;
@@ -59,7 +63,11 @@ let snapshot = $state<MusicSnapshot>({
 	mode: options.defaultMode,
 	error: hasInitialTracks || hasMeting ? null : "empty-playlist",
 });
-let playlistOpen = $state(false);
+let drawer = $state<"lyrics" | "playlist" | null>(null);
+const playlistOpen = $derived(drawer === "playlist");
+const lyricsOpen = $derived(drawer === "lyrics");
+let lyricPanel = $state.raw<typeof import("./MusicLyrics.svelte") | null>(null);
+let lyricButton = $state<HTMLButtonElement | null>(null);
 let playerEl = $state<HTMLElement | null>(null);
 const clipId = $props.id();
 const playlistId = "sidebar-music-playlist";
@@ -131,7 +139,49 @@ const liveMessage = $derived.by(() => {
 	return "";
 });
 
+let emptySources = $state.raw(new Set<string>());
+const lyricSource = $derived(
+	snapshot.currentTrack &&
+		(
+			labels.lyrics?.byId?.[snapshot.currentTrack.id]?.lyrics ??
+			snapshot.currentTrack.lyrics
+		)?.trim(),
+);
+$effect(() => {
+	const available = !!lyricSource && !emptySources.has(lyricSource);
+	if (!available && lyricsOpen) drawer = null;
+	if (lyricButton) lyricButton.hidden = !available;
+	lyricButton?.setAttribute("aria-expanded", String(lyricsOpen));
+});
+
+function closeEmptyLyrics(retry: boolean): void {
+	if (!retry && lyricSource)
+		emptySources = new Set(emptySources).add(lyricSource);
+	if (lyricsOpen) drawer = null;
+}
+
+function toggleLyrics(): void {
+	if (!lyricSource) return;
+	drawer = lyricsOpen ? null : "lyrics";
+	if (!lyricsOpen) return;
+	if (!lyricPanel)
+		void import("./MusicLyrics.svelte")
+			.then((module) => {
+				lyricPanel = module;
+			})
+			.catch(() => {
+				if (lyricsOpen) drawer = null;
+			});
+}
+
 onMount(() => {
+	if (labels.lyrics) {
+		lyricButton =
+			playerEl
+				?.closest("widget-layout")
+				?.querySelector<HTMLButtonElement>(".music-lyrics-toggle") ?? null;
+		lyricButton?.addEventListener("click", toggleLyrics);
+	}
 	let unsubscribe = () => {};
 	let active = true;
 	let viewportObserver: IntersectionObserver | null = null;
@@ -166,6 +216,7 @@ onMount(() => {
 		}
 	});
 	return () => {
+		lyricButton?.removeEventListener("click", toggleLyrics);
 		active = false;
 		viewportObserver?.disconnect();
 		viewportObserver = null;
@@ -186,7 +237,7 @@ function cycleMode(): void {
 }
 
 function togglePlaylist(): void {
-	playlistOpen = !playlistOpen;
+	drawer = playlistOpen ? null : "playlist";
 	if (playlistOpen) void runtime?.initialize();
 }
 
@@ -368,46 +419,65 @@ function setVolume(event: Event): void {
 			</Tooltip>
 		</div>
 
-		<div
-			id={playlistId}
-			class="music-player__playlist-panel"
-			inert={!playlistOpen}
-			aria-hidden={!playlistOpen}
-			use:collapse={{ open: playlistOpen }}
-		>
-		{#if hasTracks}
-			<ol class="music-player__playlist">
-				{#each snapshot.playlist as track, index (track.id)}
-					<li>
-						<button
-							type="button"
-							class={`music-player__playlist-item m3-state-layer${index === snapshot.currentIndex ? " music-player__playlist-item--current" : ""}`}
-							aria-current={index === snapshot.currentIndex ? "true" : undefined}
-							onclick={() => void runtime?.select(index)}
-						>
-							<span class="music-player__playlist-index" aria-hidden="true">
-								{#if index === snapshot.currentIndex && playing}
-									<Icon icon="material-symbols:play-arrow-rounded" />
-								{:else}
-									{index + 1}
-								{/if}
-							</span>
-							<span class="music-player__playlist-copy">
-								<strong>{track.title}</strong>
-								{#if track.artist}<span>{track.artist}</span>{/if}
-							</span>
-							{#if track.duration}
-								<time>{formatTime(track.duration)}</time>
-							{/if}
-						</button>
-					</li>
-				{/each}
-			</ol>
-		{:else}
-			<p class="music-player__empty">{labels.empty}</p>
-		{/if}
-	</div>
-
+		<div class="music-player__drawer" data-open={drawer !== null}>
+			{#if labels.lyrics}
+				<div id="sidebar-music-lyrics" class="music-player__panel" inert={!lyricsOpen} aria-hidden={!lyricsOpen}>
+					{#if lyricPanel}
+						{@const Panel = lyricPanel.default}
+						<Panel
+							open={lyricsOpen}
+							onempty={closeEmptyLyrics}
+							source={lyricSource ?? ""}
+							track={snapshot.currentTrack}
+							time={currentEffectiveTime}
+							seek={(t) => runtime?.seek(t)}
+							labels={labels.lyrics}
+							loading={labels.loading}
+						/>
+					{:else if lyricsOpen}
+						<p class="music-player__empty">{labels.loading}</p>
+					{/if}
+				</div>
+			{/if}
+			<div
+				id={playlistId}
+				class="music-player__panel"
+				inert={!playlistOpen}
+				aria-hidden={!playlistOpen}
+			>
+				{#if hasTracks}
+					<ol class="music-player__playlist">
+						{#each snapshot.playlist as track, index (track.id)}
+							<li>
+								<button
+									type="button"
+									class={`music-player__playlist-item m3-state-layer${index === snapshot.currentIndex ? " music-player__playlist-item--current" : ""}`}
+									aria-current={index === snapshot.currentIndex ? "true" : undefined}
+									onclick={() => void runtime?.select(index)}
+								>
+									<span class="music-player__playlist-index" aria-hidden="true">
+										{#if index === snapshot.currentIndex && playing}
+											<Icon icon="material-symbols:play-arrow-rounded" />
+										{:else}
+											{index + 1}
+										{/if}
+									</span>
+									<span class="music-player__playlist-copy">
+										<strong>{track.title}</strong>
+										{#if track.artist}<span>{track.artist}</span>{/if}
+									</span>
+									{#if track.duration}
+										<time>{formatTime(track.duration)}</time>
+									{/if}
+								</button>
+							</li>
+						{/each}
+					</ol>
+				{:else}
+					<p class="music-player__empty">{labels.empty}</p>
+				{/if}
+			</div>
+		</div>
 	{#if snapshot.error && snapshot.status === "error"}
 		<p class="music-player__error">{labels.errors[snapshot.error]}</p>
 	{/if}

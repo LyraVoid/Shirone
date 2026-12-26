@@ -11,6 +11,7 @@ interface Metadata {
 	album?: string;
 	duration?: number;
 	artwork?: string;
+	lyrics?: string;
 }
 
 interface Directories {
@@ -18,11 +19,16 @@ interface Directories {
 	cacheDir: URL;
 	outDir?: URL;
 	base: string;
+	showLyrics?: boolean;
 }
 
 const pending = new Map<string, Promise<Metadata>>();
 
-async function extract(file: string, cache: URL): Promise<Metadata> {
+async function extract(
+	file: string,
+	cache: URL,
+	showLyrics?: boolean,
+): Promise<Metadata> {
 	try {
 		return JSON.parse(await readFile(cache, "utf8"));
 	} catch {
@@ -34,6 +40,19 @@ async function extract(file: string, cache: URL): Promise<Metadata> {
 			duration:
 				format.duration && format.duration > 0 ? format.duration : undefined,
 		};
+		if (showLyrics) {
+			const tags = common.lyrics ?? [];
+			const timed = tags.find(
+				(tag) => tag.timeStampFormat === 2 && tag.syncText?.length,
+			);
+			metadata.lyrics =
+				timed?.syncText
+					.map(({ timestamp, text }) => {
+						if (timestamp == null) return text;
+						return `[${Math.floor(timestamp / 60000)}:${String(Math.floor(timestamp / 1000) % 60).padStart(2, "0")}.${String(timestamp % 1000).padStart(3, "0")}]${text}`;
+					})
+					.join("\n") || tags.find((tag) => tag.text?.trim())?.text;
+		}
 		const picture = selectCover(common.picture);
 		if (picture) {
 			try {
@@ -80,12 +99,20 @@ export async function enrichTrack(
 		const info = await stat(file);
 		if (!info.isFile()) return track;
 		const key = createHash("sha256")
-			.update(JSON.stringify([file, info.size, info.mtimeMs, info.ctimeMs]))
+			.update(
+				JSON.stringify([
+					file,
+					info.size,
+					info.mtimeMs,
+					info.ctimeMs,
+					!!dirs.showLyrics,
+				]),
+			)
 			.digest("hex");
 		const cache = new URL(`music/${key}.json`, dirs.cacheDir);
 		let result = pending.get(cache.href);
 		if (!result) {
-			result = extract(file, cache);
+			result = extract(file, cache, dirs.showLyrics);
 			pending.set(cache.href, result);
 		}
 		const metadata = await result;
@@ -104,6 +131,7 @@ export async function enrichTrack(
 		}
 		return {
 			...track,
+			...(metadata.lyrics && { lyrics: metadata.lyrics }),
 			title: manualTitle?.trim() || metadata.title || track.title,
 			artist: track.artist ?? metadata.artist,
 			album: track.album ?? metadata.album,

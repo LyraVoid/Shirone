@@ -260,6 +260,8 @@ export const id: Translation = {
 	[Key.musicShowPlaylist]: "Tampilkan daftar putar",
 	[Key.musicHidePlaylist]: "Sembunyikan daftar putar",
 	[Key.musicUnknownArtist]: "Artis tidak dikenal",
+	[Key.musicLyrics]: "Lirik",
+	[Key.musicFollowLyrics]: "Ikuti pemutaran",
 	[Key.musicEmpty]: "Tidak ada lagu dalam daftar putar",
 	[Key.musicLoading]: "Memuat musik...",
 	[Key.musicNotRequested]: "Belum diminta",

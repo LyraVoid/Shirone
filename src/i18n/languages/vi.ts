@@ -258,6 +258,8 @@ export const vi: Translation = {
 	[Key.musicShowPlaylist]: "Hiện danh sách phát",
 	[Key.musicHidePlaylist]: "Ẩn danh sách phát",
 	[Key.musicUnknownArtist]: "Nghệ sĩ không xác định",
+	[Key.musicLyrics]: "Lời bài hát",
+	[Key.musicFollowLyrics]: "Theo dõi phát nhạc",
 	[Key.musicEmpty]: "Danh sách phát chưa có bài hát",
 	[Key.musicLoading]: "Đang tải nhạc...",
 	[Key.musicNotRequested]: "Chưa được yêu cầu",

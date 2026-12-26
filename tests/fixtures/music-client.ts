@@ -62,6 +62,7 @@ export const defaultTestOptions: ResolvedMusicOptions = {
 export async function mountMusicClient(
 	page: Page,
 	initialOptions: ResolvedMusicOptions = defaultTestOptions,
+	lyrics = false,
 ): Promise<void> {
 	await page.goto("/", { waitUntil: "domcontentloaded" });
 	await page.waitForFunction(() => {
@@ -74,7 +75,7 @@ export async function mountMusicClient(
 	await page.addStyleTag({ content: await musicSidebarStyles });
 
 	await page.evaluate(
-		async ({ options, labels }) => {
+		async ({ options, labels, lyrics }) => {
 			let audioCreations = 0;
 			class TestAudio extends EventTarget {
 				constructor() {
@@ -158,7 +159,15 @@ export async function mountMusicClient(
 
 			host.style.cssText =
 				"position: fixed; top: 80px; right: 16px; z-index: 2147483647; isolation: isolate; width: 320px; max-height: calc(100vh - 96px); overflow: auto; padding: 16px; background: var(--surface);";
-			document.body.prepend(host);
+			if (lyrics) {
+				const widget = document.createElement("widget-layout");
+				const button = document.createElement("button");
+				button.className = "music-lyrics-toggle";
+				button.textContent = "歌词";
+				host.prepend(button);
+				widget.append(host);
+				document.body.prepend(widget);
+			} else document.body.prepend(host);
 
 			audioCreations = 0;
 
@@ -180,7 +189,16 @@ export async function mountMusicClient(
 				}
 			).__musicAudioCreations = () => audioCreations;
 		},
-		{ options: initialOptions, labels: fixtureLabels },
+		{
+			options: initialOptions,
+			lyrics,
+			labels: {
+				...fixtureLabels,
+				...(lyrics && {
+					lyrics: { follow: "跟随播放", base: "/" },
+				}),
+			},
+		},
 	);
 
 	await page.locator("[data-music-player]").waitFor();

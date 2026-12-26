@@ -246,6 +246,8 @@ enum I18nKey {
 	musicShowPlaylist = "musicShowPlaylist",
 	musicHidePlaylist = "musicHidePlaylist",
 	musicUnknownArtist = "musicUnknownArtist",
+	musicLyrics = "musicLyrics",
+	musicFollowLyrics = "musicFollowLyrics",
 	musicEmpty = "musicEmpty",
 	musicLoading = "musicLoading",
 	musicNotRequested = "musicNotRequested",

@@ -247,6 +247,8 @@ export const th: Translation = {
 	[Key.musicShowPlaylist]: "แสดงรายการเพลง",
 	[Key.musicHidePlaylist]: "ซ่อนรายการเพลง",
 	[Key.musicUnknownArtist]: "ไม่ทราบศิลปิน",
+	[Key.musicLyrics]: "เนื้อเพลง",
+	[Key.musicFollowLyrics]: "ติดตามการเล่น",
 	[Key.musicEmpty]: "ไม่มีเพลงในรายการ",
 	[Key.musicLoading]: "กำลังโหลดเพลง...",
 	[Key.musicNotRequested]: "ยังไม่ได้ร้องขอ",

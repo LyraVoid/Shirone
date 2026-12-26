@@ -1,6 +1,7 @@
 ---
 import { getImage } from "astro:assets";
 import { base, cacheDir, outDir, publicDir } from "astro:config/server";
+import Icon from "@components/atoms/display/Icon.svelte";
 import WidgetLayout from "@components/molecules/WidgetLayout.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
@@ -21,6 +22,8 @@ interface Props {
 const className = Astro.props.class;
 const style = Astro.props.style;
 const options = resolveMusicOptions(musicConfig);
+const showLyrics = musicConfig.showLyrics === true;
+const lyrics = showLyrics ? await import("@utils/music/lyric-source") : null;
 const configuredTracks =
 	musicConfig.tracks ??
 	(options?.provider === "local" || options?.provider === "mixed"
@@ -49,15 +52,28 @@ const optimizedOptions = options
 					const parsed = local
 						? await metadata.enrichTrack(original, input?.title, {
 								publicDir,
+								showLyrics,
 								cacheDir,
 								outDir: import.meta.env.PROD ? outDir : undefined,
 								base,
 							})
 						: original;
-					const track =
+					let track =
 						local && !parsed.artist
 							? { ...parsed, artist: i18n(I18nKey.musicUnknownArtist) }
 							: parsed;
+					if (lyrics) {
+						const text =
+							input?.lyrics?.trim() ||
+							(await lyrics.sidecarLyrics(original.source, publicDir)) ||
+							parsed.lyrics;
+						if (text)
+							track = {
+								...track,
+								lyrics: text,
+								translation: input?.translation,
+							};
+					}
 					const configuredCover = input?.cover ?? original.cover;
 					if (!configuredCover) return track;
 					const asset = await resolveImageAsset(configuredCover);
@@ -92,7 +108,25 @@ const optimizedOptions = options
 const musicStylesheetHref = options
 	? await getShellStylesheetHref("music-sidebar")
 	: null;
+const initial = optimizedOptions?.playlist[0];
+const hasLyrics =
+	showLyrics &&
+	(optimizedOptions?.meting?.id ||
+		optimizedOptions?.playlist.some((track) => track.lyrics?.trim()) ||
+		Object.values(musicConfig.lyricsById ?? {}).some((item) =>
+			item.lyrics?.trim(),
+		));
+const initialLyrics =
+	initial &&
+	(musicConfig.lyricsById?.[initial.id]?.lyrics ?? initial.lyrics)?.trim();
 const labels = {
+	...(hasLyrics && {
+		lyrics: {
+			follow: i18n(I18nKey.musicFollowLyrics),
+			base,
+			byId: musicConfig.lyricsById,
+		},
+	}),
 	previous: i18n(I18nKey.musicPrevious),
 	play: i18n(I18nKey.musicPlay),
 	pause: i18n(I18nKey.musicPause),
@@ -129,6 +163,7 @@ const labels = {
 			class={className}
 			style={style}
 		>
+			{hasLyrics && <button hidden={!initialLyrics} slot="action" type="button" class="music-lyrics-toggle m3-state-layer" aria-label={i18n(I18nKey.musicLyrics)} title={i18n(I18nKey.musicLyrics)} aria-expanded="false" aria-controls="sidebar-music-lyrics"><Icon icon="material-symbols:lyrics-rounded" /></button>}
 			<MusicSidebarClient client:load options={optimizedOptions} {labels} />
 		</WidgetLayout>
 	</>

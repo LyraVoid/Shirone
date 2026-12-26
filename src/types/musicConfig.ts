@@ -25,6 +25,8 @@ export interface TrackDescriptor {
 	readonly title: string;
 	readonly artist?: string;
 	readonly album?: string;
+	readonly lyrics?: string;
+	readonly translation?: string;
 	readonly source: string;
 	readonly cover?: string;
 	/** 构建期生成的封面候选；远程 Meting 曲目保持为空。 */
@@ -52,8 +54,8 @@ export interface MetingMusicConfig {
 	/**
 	 * 是否在音乐组件进入视口时预取歌单元数据：
 	 * - "metadata"：进入视口即请求一次歌单，**仅取元信息**（曲名/歌手/封面，不预取音频流），
-	 *   返回后卡片直接显示第一首曲目；
-	 * - "none"（默认）：不预取，等用户播放/展开播放列表时才请求（卡片显示「尚未请求」占位）。
+	 *   纯在线模式通常显示第一首曲目（随机模式除外），混合模式保留已有本地曲目；
+	 * - "none"（默认）：不预取，等用户播放/展开播放列表时才请求（纯在线模式此前显示「尚未请求」占位）。
 	 */
 	readonly preload?: MetingPreloadMode;
 }
@@ -65,10 +67,16 @@ export interface MusicConfig {
 	readonly enable: boolean;
 	/** 音频数据源模式：local（本地曲目） | meting（Meting 远端歌单） | custom（显式传入 tracks） | mixed（本地与远端歌单合并） */
 	readonly provider?: MusicProvider;
-	/** 本地播放列表（provider 为 local, custom, mixed 时生效；未填时默认读取 src/data/music.ts） */
+	/** 本地播放列表（provider 为 local、custom、mixed 时生效；custom 必填，local / mixed 未填时默认读取 src/data/music.ts 中的 musicTracks）。 */
 	readonly tracks?: readonly MusicTrackInput[];
 	/** 从 public 下的音频补全缺失字段，默认关闭。 */
 	readonly parseMetadata?: boolean;
+	/** 有歌词来源时显示入口，省略时关闭。 */
+	readonly showLyrics?: boolean;
+	/** 按播放器曲目 ID 分别覆盖原文、译文。 */
+	readonly lyricsById?: Readonly<
+		Record<string, Pick<TrackDescriptor, "lyrics" | "translation">>
+	>;
 	/** Meting API 配置（provider 为 meting 或 mixed 时生效） */
 	readonly meting?: MetingMusicConfig;
 	/** 初始音量，范围 0–1 */

@@ -267,6 +267,18 @@ test.describe("music configuration and playlist helpers", () => {
 			duration: 185,
 		});
 
+		const song = {
+			name: "Sample",
+			url: "https://example.org/?type=url&id=52",
+			lrc: "https://example.org/?type=lrc&id=52",
+		};
+		expect(parseMetingSong(song, 0)).toMatchObject({
+			id: "meting-netease-52",
+			lyrics: song.lrc,
+		});
+		expect(
+			parseMetingSong({ ...song, lrc: "javascript:void(0)" }, 1)?.lyrics,
+		).toBeUndefined();
 		const invalid = parseMetingSong({ name: "", url: "" }, 0);
 		expect(invalid).toBeNull();
 	});

@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 import { resolveMusicOptions } from "../../src/config/musicConfig";
 import { enrichTrack } from "../../src/utils/music/local-metadata";
+import { sidecarLyrics } from "../../src/utils/music/lyric-source";
 
 const config = {
 	enable: true,
@@ -23,6 +24,7 @@ function taggedFile(cover: Buffer) {
 		tag("TIT2", Buffer.from("\x00Title")),
 		tag("TPE1", Buffer.from("\x00Artist")),
 		tag("TALB", Buffer.from("\x00Album")),
+		tag("USLT", Buffer.from("\x00eng\x00Sample text")),
 		tag(
 			"APIC",
 			Buffer.concat([Buffer.from("\x00image/png\x00\x03\x00"), cover]),
@@ -105,6 +107,18 @@ test("local tags, embedded thumbnail, overrides, cache invalidation and fallback
 	};
 	expect(await enrichTrack(manual, manual.title, dirs)).toEqual(manual);
 	expect(await readdir(new URL("music/", dirs.cacheDir))).toHaveLength(1);
+	expect(automatic.lyrics).toBeUndefined();
+	expect(
+		(await enrichTrack(track, undefined, { ...dirs, showLyrics: true })).lyrics,
+	).toBe("Sample text");
+	expect(await sidecarLyrics(track.source, dirs.publicDir)).toBeUndefined();
+	await writeFile(
+		new URL("songs/Test%20track.lrc", dirs.publicDir),
+		"[00:01]A",
+	);
+	expect(await sidecarLyrics(track.source, dirs.publicDir)).toBe(
+		"/songs/Test%20track.lrc",
+	);
 	for (const source of [
 		"//example.org/x.mp3",
 		"https://example.org/x.mp3",

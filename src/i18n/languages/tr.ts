@@ -258,6 +258,8 @@ export const tr: Translation = {
 	[Key.musicShowPlaylist]: "Çalma listesini göster",
 	[Key.musicHidePlaylist]: "Çalma listesini gizle",
 	[Key.musicUnknownArtist]: "Bilinmeyen sanatçı",
+	[Key.musicLyrics]: "Şarkı sözleri",
+	[Key.musicFollowLyrics]: "Oynatmayı takip et",
 	[Key.musicEmpty]: "Çalma listesinde parça yok",
 	[Key.musicLoading]: "Müzik yükleniyor...",
 	[Key.musicNotRequested]: "Henüz istenmedi",

@@ -16,6 +16,23 @@ function coverPath(valley: number): string {
 }
 
 export const musicSidebarStylus: string = `
+.music-lyrics-toggle
+	display: grid
+	place-items: center
+	width: 2.5rem
+	height: 2.5rem
+	border-radius: 50%
+	color: var(--on-surface-variant)
+	font-size: 1.25rem
+	transition: background-color var(--m3e-duration-short) var(--m3e-easing-standard), border-radius var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
+	&[hidden]
+		display: none
+
+.music-lyrics-toggle[aria-expanded="true"], .music-player__controls .music-player__playlist-toggle[aria-expanded="true"]
+	border-radius: var(--shape-corner-m)
+	background: var(--secondary-container)
+	color: var(--on-secondary-container)
+
 .music-player
 	min-width: 0
 	display: flex
@@ -309,12 +326,28 @@ export const musicSidebarStylus: string = `
 				&:hover:not(:disabled)
 					color: var(--on-primary)
 
-	&__playlist-panel
+	&__drawer
+		--music-drawer-height: 12rem
+		position: relative
+		height: 0
+		max-height: var(--music-drawer-height)
+		overflow: clip
+		transition: height var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
+		&[data-open="true"]
+			height: var(--music-drawer-height)
+
+	&__panel
+		position: absolute
+		inset: 0
 		overflow: hidden
+		transition: opacity var(--m3e-duration-short) var(--m3e-easing-standard)
+		&[aria-hidden="true"]
+			opacity: 0
+			pointer-events: none
 
 	&__playlist
 		list-style: none
-		max-height: 12rem
+		max-height: var(--music-drawer-height)
 		display: flex
 		flex-direction: column
 		gap: var(--m3e-space-1)

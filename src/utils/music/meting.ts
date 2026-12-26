@@ -50,17 +50,22 @@ export function parseMetingSong(
 ): TrackDescriptor | null {
 	if (!song || typeof song !== "object") return null;
 
-	const title = (song.name ?? song.title ?? "").trim();
-	const source = (song.url ?? "").trim();
-	if (!title || !source) return null;
+	const clean = (value: unknown) =>
+		typeof value === "string" ? value.trim() : "";
+	const title = clean(song.name) || clean(song.title);
+	const source = clean(song.url);
+	if (!title || !source || !URL.canParse(source, "https://localhost"))
+		return null;
 
-	const id =
-		song.id !== undefined && song.id !== null && String(song.id).trim() !== ""
-			? `meting-${server}-${String(song.id).trim()}`
-			: `meting-${server}-${index}-${Math.random().toString(36).slice(2, 8)}`;
-
-	const artist = (song.artist ?? song.author ?? "").trim() || undefined;
-	const cover = (song.pic ?? "").trim() || undefined;
+	const artist = clean(song.artist) || clean(song.author) || undefined;
+	const cover = clean(song.pic) || undefined;
+	const lrc = clean(song.lrc);
+	const lyrics =
+		URL.canParse(lrc) && new URL(lrc).protocol === "https:" ? lrc : undefined;
+	const songId =
+		(typeof song.id === "number" ? String(song.id) : clean(song.id)) ||
+		new URL(source, "https://localhost").searchParams.get("id")?.trim();
+	const id = `meting-${server}-${songId || `${index}-${title}`}`;
 
 	let duration: number | undefined;
 	if (typeof song.duration === "number" && Number.isFinite(song.duration)) {
@@ -84,6 +89,7 @@ export function parseMetingSong(
 		source,
 		artist,
 		cover,
+		...(lyrics && { lyrics }),
 		duration,
 	});
 }

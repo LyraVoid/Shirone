@@ -258,6 +258,8 @@ export const es: Translation = {
 	[Key.musicShowPlaylist]: "Mostrar lista de reproducción",
 	[Key.musicHidePlaylist]: "Ocultar lista de reproducción",
 	[Key.musicUnknownArtist]: "Artista desconocido",
+	[Key.musicLyrics]: "Letra",
+	[Key.musicFollowLyrics]: "Seguir la reproducción",
 	[Key.musicEmpty]: "No hay pistas en la lista de reproducción",
 	[Key.musicLoading]: "Cargando música...",
 	[Key.musicNotRequested]: "Aún no solicitado",
