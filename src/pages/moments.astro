@@ -7,7 +7,11 @@ import { resolveImageAsset } from "@utils/asset-utils";
 import { getSortedMoments } from "@utils/content-utils";
 import { resolveI18nText } from "@utils/i18n-utils";
 import { url } from "@utils/url-utils";
-import { momentsConfig, profileConfig } from "@/config";
+import {
+	momentsConfig,
+	profileConfig,
+	resolveMomentsMemosOptions,
+} from "@/config";
 
 if (!momentsConfig.enable) {
 	return Astro.redirect("/404/");
@@ -19,7 +23,11 @@ const pageDescription = resolveI18nText(
 	I18nKey.momentsBanner,
 );
 
-const moments = await getSortedMoments();
+const memosRemote = resolveMomentsMemosOptions(momentsConfig);
+const moments =
+	memosRemote && memosRemote.mode === "replace" && !memosRemote.fallbackToLocal
+		? []
+		: await getSortedMoments();
 const avatarAsset = await resolveImageAsset(profileConfig.avatar ?? "");
 let avatar = typeof avatarAsset === "string" ? avatarAsset : avatarAsset.src;
 let avatarSrcset: string | undefined;
@@ -55,5 +63,12 @@ const author = {
 ---
 
 <MainGridLayout title={pageTitle} description={pageDescription} page="moments">
-    <MomentSection {moments} {author} title={pageTitle} subtitle={pageDescription} client:visible></MomentSection>
+    <MomentSection
+        {moments}
+        {author}
+        title={pageTitle}
+        subtitle={pageDescription}
+        {...(memosRemote ? { remote: memosRemote } : {})}
+        client:visible
+    ></MomentSection>
 </MainGridLayout>
