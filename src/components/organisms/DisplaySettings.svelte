@@ -137,24 +137,27 @@ const panelTabs = $derived(
 		{
 			value: "color",
 			label: i18n(I18nKey.displayTabColor),
-			icon: "material-symbols:palette-outline-rounded",
 			enabled: true,
 		},
 		{
 			value: "background",
 			label: i18n(I18nKey.displayTabBackground),
-			icon: "material-symbols:wallpaper-rounded",
 			enabled: Boolean(displayConfig.wallpaperMode || displayConfig.texture),
 		},
 		{
 			value: "layout",
 			label: i18n(I18nKey.displayTabLayout),
-			icon: "material-symbols:view-agenda-outline-rounded",
 			enabled: Boolean(displayConfig.layoutMode || displayConfig.reduceMotion),
 		},
 	]
 		.filter((t) => t.enabled)
-		.map(({ value, label, icon }) => ({ value, label, icon })),
+		.map(({ value, label }) => ({ value, label })),
+);
+
+const resolvedActiveTab = $derived(
+	panelTabs.some((t) => t.value === activeTab)
+		? activeTab
+		: (panelTabs[0]?.value ?? ""),
 );
 
 function getPanel(): HTMLElement | null {
@@ -414,12 +417,6 @@ function styleColors(s: McStyle, h: number, d: boolean, sp: McSpec) {
 	};
 }
 
-/** 当前主色（标题右侧预览圆点） */
-const currentColor = $derived(
-	(panelOpened ? styleColors(style, hue, dark, spec)?.primary : null) ??
-		"var(--primary)",
-);
-
 /** 9 个风格的色卡预览（3×3 网格） */
 const stylePreviews = $derived(
 	MC_STYLES.map((s) => ({
@@ -490,16 +487,13 @@ const stylePreviews = $derived(
 >
     <div class="ds-handle" aria-hidden="true"></div>
     <div class="ds-header">
-        <span class="ds-header-title">{i18n(I18nKey.displaySettings)}</span>
-        <div class="ds-header-actions">
-            <span class="ds-header-dot" style={`background: ${currentColor}`} aria-hidden="true"></span>
-            <IconButton
-                icon="material-symbols:close-rounded"
-                label={i18n(I18nKey.close)}
-                size="small"
-                onclick={() => closePanel()}
-            />
-        </div>
+        <span id="display-settings-title" class="ds-header-title">{i18n(I18nKey.displaySettings)}</span>
+        <IconButton
+            icon="material-symbols:close-rounded"
+            label={i18n(I18nKey.close)}
+            size="small"
+            onclick={() => closePanel()}
+        />
     </div>
 
     {#if panelTabs.length > 1}
@@ -507,14 +501,25 @@ const stylePreviews = $derived(
             <Tabs
                 items={panelTabs}
                 bind:value={activeTab}
-                variant="primary"
+                variant="pill"
+                idPrefix="display-settings"
+                ariaLabelledby="display-settings-title"
                 onchange={() => bodyEl?.scrollTo({ top: 0 })}
             />
         </div>
     {/if}
 
     <div class="ds-body m3-scroll-contain" bind:this={bodyEl}>
-    {#if activeTab === "color"}
+    {#each panelTabs as tab (tab.value)}
+    <div
+        class="ds-tabpanel"
+        role={panelTabs.length > 1 ? "tabpanel" : undefined}
+        id={panelTabs.length > 1 ? `display-settings-panel-${tab.value}` : undefined}
+        aria-labelledby={panelTabs.length > 1 ? `display-settings-tab-${tab.value}` : undefined}
+        hidden={panelTabs.length > 1 && resolvedActiveTab !== tab.value}
+    >
+    {#if resolvedActiveTab === tab.value}
+    {#if tab.value === "color"}
     <div class="ds-group">
         <div class="ds-seg">
             <div class="ds-field">
@@ -581,7 +586,7 @@ const stylePreviews = $derived(
         {/if}
     </div>
 
-    {:else if activeTab === "background"}
+    {:else if tab.value === "background"}
     {#if displayConfig.wallpaperMode || displayConfig.texture}
         <div class="ds-group">
             {#if displayConfig.wallpaperMode}
@@ -667,7 +672,7 @@ const stylePreviews = $derived(
             {/if}
         </div>
     {/if}
-    {:else}
+    {:else if tab.value === "layout"}
     {#if displayConfig.layoutMode || displayConfig.reduceMotion}
         <div class="ds-group">
             {#if displayConfig.layoutMode}
@@ -699,6 +704,9 @@ const stylePreviews = $derived(
         </div>
     {/if}
     {/if}
+    {/if}
+    </div>
+    {/each}
     </div>
 
     <div class="ds-footer">
@@ -733,9 +741,9 @@ const stylePreviews = $derived(
     box-sizing: border-box
     background: var(--surface-container)
     color: var(--on-surface)
-    border-radius: var(--shape-corner-xl)
+    border-radius: var(--shape-corner-l)
     box-shadow: var(--m3e-elevation-2)
-    padding: var(--m3e-space-2)
+    padding: var(--m3e-space-2) var(--m3e-space-3) var(--m3e-space-3)
     overflow: hidden
     translate: 0 0
     transform: translateY(0)
@@ -768,27 +776,10 @@ const stylePreviews = $derived(
     justify-content: space-between
     flex-shrink: 0
     gap: var(--m3e-space-2)
-    padding: var(--m3e-space-1) var(--m3e-space-1) var(--m3e-space-1) var(--m3e-space-3)
     margin-bottom: var(--m3e-space-1)
-
-.ds-header-actions
-    display: flex
-    align-items: center
-    flex-shrink: 0
-    gap: var(--m3e-space-1)
 
 .ds-tabs
     flex-shrink: 0
-    margin-bottom: var(--m3e-space-1)
-
-    :global(.m3-tabs)
-        background: transparent
-
-    :global(.m3-tabs__tab)
-        padding: 0 var(--m3e-space-1)
-
-    :global(.m3-tabs__indicator)
-        border-radius: var(--shape-corner-full)
 
 .ds-body
     flex: 1
@@ -812,12 +803,6 @@ const stylePreviews = $derived(
 .ds-header-title
     font: var(--m3e-type-title-medium)
     color: var(--on-surface)
-
-.ds-header-dot
-    width: 1.25rem
-    height: 1.25rem
-    border-radius: var(--shape-corner-full)
-    box-shadow: inset 0 0 0 1px var(--outline-variant)
 
 /* M3E 连体分段列表：2dp 段缝、4dp 内圆角、组首尾 16dp 外圆角 */
 .ds-group
@@ -1027,7 +1012,7 @@ const stylePreviews = $derived(
         border-radius: var(--shape-corner-xl) var(--shape-corner-xl) 0 0
         background: var(--surface-container-low)
         box-shadow: var(--m3e-elevation-2)
-        padding: var(--m3e-space-2) var(--m3e-space-2) calc(var(--m3e-space-2) + env(safe-area-inset-bottom))
+        padding: var(--m3e-space-1) var(--m3e-space-4) calc(var(--m3e-space-3) + env(safe-area-inset-bottom))
 
         &.float-panel-closed
             transform: translateY(100%)
@@ -1048,7 +1033,17 @@ const stylePreviews = $derived(
         opacity: 0.4
 
     .ds-header
-        padding: var(--m3e-space-1) var(--m3e-space-1) var(--m3e-space-2) var(--m3e-space-3)
+        margin-bottom: var(--m3e-space-2)
+
+    .ds-header-title
+        font: var(--m3e-type-title-large)
+
+    .ds-body
+        padding-top: var(--m3e-space-3)
+
+@media (min-width: 640px)
+    .ds-header
+        padding-inline-start: var(--m3e-space-1)
 
 :global(html:has(#display-setting:not(.float-panel-closed)))
     @media (max-width: 639.98px)

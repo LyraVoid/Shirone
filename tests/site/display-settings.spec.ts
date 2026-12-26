@@ -171,6 +171,42 @@ test.describe("mobile display settings bottom sheet", () => {
 			(el) => el.scrollHeight > el.clientHeight,
 		);
 		expect(scrollable).toBe(true);
+		const tabs = panel.getByRole("tab");
+		for (const tab of await tabs.all()) {
+			const target = await tab.boundingBox();
+			expect(target?.height).toBeGreaterThanOrEqual(48);
+			expect(target?.width).toBeGreaterThanOrEqual(48);
+		}
+	});
+
+	test("keeps the focused tab visible when labels overflow", async ({
+		page,
+	}) => {
+		await openHome(page);
+		const panel = await openSettings(page);
+		await waitForPanelSettled(panel);
+		const tablist = panel.getByRole("tablist", { name: "Display Settings" });
+		await tablist.evaluate((el) => el.style.setProperty("width", "144px"));
+		const first = tablist.getByRole("tab").first();
+		const last = tablist.getByRole("tab").last();
+		await first.focus();
+		await first.press("End");
+		await expect(last).toBeFocused();
+		await expect(last).toHaveAttribute("aria-selected", "true");
+		await expect(last).toBeInViewport({ ratio: 1 });
+		const content = panel.getByRole("tabpanel", { name: "Layout" });
+		await expect(content).toBeVisible();
+		await expect(content).toHaveAttribute(
+			"id",
+			"display-settings-panel-layout",
+		);
+		await expect(last).toHaveAttribute(
+			"aria-controls",
+			"display-settings-panel-layout",
+		);
+		await last.press("Home");
+		await expect(first).toBeFocused();
+		await expect(first).toBeInViewport({ ratio: 1 });
 	});
 
 	test("does not request the color engine before first open", async ({
@@ -322,11 +358,17 @@ test.describe("desktop display settings popover", () => {
 				),
 			)
 			.toBe(true);
-		await page.evaluate(() => {
-			(
-				window as unknown as { swup: { navigate: (url: string) => void } }
-			).swup.navigate("/archive/");
-		});
+		await page.evaluate(
+			() =>
+				new Promise<void>((resolve) => {
+					document.addEventListener("swup:visit:end", () => resolve(), {
+						once: true,
+					});
+					(
+						window as unknown as { swup: { navigate: (url: string) => void } }
+					).swup.navigate("/archive/");
+				}),
+		);
 		await page.waitForFunction(
 			() =>
 				document.getElementById("swup-container")?.dataset.currentPage ===
