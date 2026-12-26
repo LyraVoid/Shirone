@@ -8,31 +8,39 @@ import { i18n } from "@i18n/translation";
 import { url } from "@utils/url-utils.ts";
 import { onMount } from "svelte";
 import type { SearchResult } from "@/global";
-
-type MobileSearchStatus = "idle" | "loading" | "results" | "empty" | "error";
+import type { SearchResultItem, SearchStatus } from "@/types/search";
 
 let keywordDesktop = "";
 let keywordMobile = "";
 let desktopResults: SearchResult[] = [];
 let mobileResults: SearchResult[] = [];
-let mobileStatus: MobileSearchStatus = "idle";
+let desktopStatus: SearchStatus = "idle";
+let mobileStatus: SearchStatus = "idle";
+let desktopOpen = false;
+let desktopExpanded = false;
 let mobileOpen = false;
 const searchTokens = { desktop: 0, mobile: 0 };
 let pagefindLoaded = false;
 let initialized = false;
 let pagefindError = false;
 
-$: panelResults = desktopResults.map((r) => ({
-	url: r.url,
-	title: r.meta.title,
-	excerpt: r.excerpt,
-}));
+$: panelResults = desktopResults.map(
+	(r): SearchResultItem => ({
+		url: r.url,
+		title: r.meta.title,
+		excerpt: r.excerpt,
+	}),
+);
 
-$: mobilePanelResults = mobileResults.map((r) => ({
-	url: r.url,
-	title: r.meta.title,
-	excerpt: r.excerpt,
-}));
+$: mobilePanelResults = mobileResults.map(
+	(r): SearchResultItem => ({
+		url: r.url,
+		title: r.meta.title,
+		excerpt: r.excerpt,
+	}),
+);
+
+$: panelClass = `float-panel absolute md:w-[30rem] top-20 left-4 md:left-[unset] right-4${desktopOpen ? "" : " float-panel-closed"}`;
 
 const fakeResult: SearchResult[] = [
 	{
@@ -52,12 +60,6 @@ const fakeResult: SearchResult[] = [
 	},
 ];
 
-const setPanelVisibility = (show: boolean): void => {
-	const panel = document.getElementById("search-panel");
-	if (!panel) return;
-	panel.classList.toggle("float-panel-closed", !show);
-};
-
 const openMobileSearch = (): void => {
 	mobileOpen = true;
 };
@@ -74,6 +76,32 @@ const closeMobileSearch = (restoreFocus = true): void => {
 	}
 };
 
+const clearDesktopSearch = (collapse: boolean): void => {
+	searchTokens.desktop++;
+	desktopOpen = false;
+	desktopResults = [];
+	desktopStatus = "idle";
+	keywordDesktop = "";
+	if (collapse) desktopExpanded = false;
+};
+
+const closeDesktopPanel = (): void => {
+	clearDesktopSearch(true);
+};
+
+const dismissDesktopSearch = (): void => {
+	clearDesktopSearch(false);
+	document.getElementById("search-input-desktop")?.focus();
+};
+
+const retryDesktopSearch = (): void => {
+	if (keywordDesktop) void search(keywordDesktop, true);
+};
+
+const handleDesktopResultClick = (): void => {
+	setTimeout(() => clearDesktopSearch(true), 0);
+};
+
 const retryMobileSearch = (): void => {
 	if (keywordMobile) void search(keywordMobile, false);
 };
@@ -83,8 +111,9 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 	const token = ++searchTokens[surface];
 	if (!keyword) {
 		if (isDesktop) {
-			setPanelVisibility(false);
 			desktopResults = [];
+			desktopStatus = "idle";
+			desktopOpen = false;
 		} else {
 			mobileResults = [];
 			mobileStatus = "idle";
@@ -92,7 +121,12 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 		return;
 	}
 
-	if (!isDesktop) mobileStatus = "loading";
+	if (isDesktop) {
+		desktopStatus = "loading";
+		desktopOpen = true;
+	} else {
+		mobileStatus = "loading";
+	}
 	if (!initialized) {
 		return;
 	}
@@ -113,7 +147,7 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 				).__loadPagefind();
 			}
 			if (token !== searchTokens[surface]) return;
-			if (pagefindError && !isDesktop) {
+			if (pagefindError) {
 				failed = true;
 			} else {
 				pagefindLoaded = typeof window.pagefind?.search === "function";
@@ -139,23 +173,26 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 		}
 
 		if (token !== searchTokens[surface]) return;
+		const nextStatus: SearchStatus = failed
+			? "error"
+			: searchResults.length > 0
+				? "results"
+				: "empty";
 		if (isDesktop) {
 			desktopResults = searchResults;
-			setPanelVisibility(searchResults.length > 0);
+			desktopStatus = nextStatus;
+			desktopOpen = true;
 		} else {
 			mobileResults = searchResults;
-			mobileStatus = failed
-				? "error"
-				: searchResults.length > 0
-					? "results"
-					: "empty";
+			mobileStatus = nextStatus;
 		}
 	} catch (error) {
 		if (token !== searchTokens[surface]) return;
 		console.error("Search error:", error);
 		if (isDesktop) {
 			desktopResults = [];
-			setPanelVisibility(false);
+			desktopStatus = "error";
+			desktopOpen = true;
 		} else {
 			mobileResults = [];
 			mobileStatus = "error";
@@ -165,12 +202,26 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 
 onMount(() => {
 	const dismiss = () => {
-		searchTokens.desktop++;
 		searchTokens.mobile++;
-		document
-			.getElementById("search-panel")
-			?.classList.add("float-panel-closed");
+		clearDesktopSearch(true);
 		if (mobileOpen) closeMobileSearch(true);
+	};
+	const handleDocumentClick = (event: MouseEvent) => {
+		if (!desktopOpen) return;
+		const inside = event
+			.composedPath()
+			.some(
+				(node) =>
+					node instanceof HTMLElement &&
+					(node.id === "search-panel" ||
+						node.classList.contains("top-app-bar__search-shell")),
+			);
+		if (!inside) closeDesktopPanel();
+	};
+	const handleKeydown = (event: KeyboardEvent) => {
+		if (event.key !== "Escape" || mobileOpen || !desktopOpen) return;
+		event.preventDefault();
+		dismissDesktopSearch();
 	};
 	const initializeSearch = () => {
 		initialized = true;
@@ -201,16 +252,17 @@ onMount(() => {
 		document.addEventListener("pagefindloaderror", handlePagefindError);
 		initializeSearch();
 	}
+	document.addEventListener("click", handleDocumentClick);
+	document.addEventListener("keydown", handleKeydown);
 	document.addEventListener("swup:visit:start", dismiss);
 	return () => {
 		document.removeEventListener("pagefindready", handlePagefindReady);
 		document.removeEventListener("pagefindloaderror", handlePagefindError);
+		document.removeEventListener("click", handleDocumentClick);
+		document.removeEventListener("keydown", handleKeydown);
 		document.removeEventListener("swup:visit:start", dismiss);
 		closeMobileSearch(false);
-		searchTokens.desktop++;
-		document
-			.getElementById("search-panel")
-			?.classList.add("float-panel-closed");
+		clearDesktopSearch(true);
 	};
 });
 
@@ -226,11 +278,12 @@ $: if (initialized) {
 <!-- 桌面搜索：SearchBar 分子（40px 图标按钮，hover/点击展开成胶囊搜索条） -->
 <SearchBar
     bind:value={keywordDesktop}
+    bind:expanded={desktopExpanded}
     id="search-input-desktop"
     name="search-desktop"
     placeholder={i18n(I18nKey.search)}
     onfocus={() => search(keywordDesktop, true)}
-    oncollapse={() => setPanelVisibility(false)}
+    oncollapse={closeDesktopPanel}
 />
 
 <!-- toggle btn for phone/tablet view -->
@@ -246,11 +299,15 @@ $: if (initialized) {
     class="search-switch lg:!hidden"
 />
 
-<!-- search panel（blog/SearchPanel 原子；仅桌面宽屏使用） -->
+<!-- search panel（仅桌面宽屏使用） -->
 <SearchPanel
     id="search-panel"
-    class="float-panel float-panel-closed absolute md:w-[30rem] top-20 left-4 md:left-[unset] right-4"
+    class={panelClass}
+    open={desktopOpen}
+    status={desktopStatus}
     results={panelResults}
+    onretry={retryDesktopSearch}
+    onresultclick={handleDesktopResultClick}
 />
 
 <MobileSearch

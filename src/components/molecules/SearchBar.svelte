@@ -26,6 +26,8 @@ let {
 } = $props();
 
 let blurTimer: ReturnType<typeof setTimeout>;
+let pointerX = -1;
+let pointerY = -1;
 
 const expand = (): void => {
 	expanded = true;
@@ -35,12 +37,65 @@ const expand = (): void => {
 	}, 0);
 };
 
-// 失焦后延迟折叠，允许搜索结果点击先执行
-const handleBlur = (): void => {
+const getSearchRects = (): {
+	shell: DOMRect;
+	panel?: DOMRect;
+} | null => {
+	const shell = document
+		.getElementById(id)
+		?.closest<HTMLElement>(".top-app-bar__search-shell");
+	if (!shell) return null;
+	const panel = document.getElementById("search-panel");
+	const panelOpen = panel && !panel.classList.contains("float-panel-closed");
+	return {
+		shell: shell.getBoundingClientRect(),
+		panel: panelOpen ? panel.getBoundingClientRect() : undefined,
+	};
+};
+
+const containsPoint = (rect: DOMRect): boolean =>
+	pointerX >= rect.left &&
+	pointerX <= rect.right &&
+	pointerY >= rect.top &&
+	pointerY <= rect.bottom;
+
+const isPointerOnSearchContent = (): boolean => {
+	const rects = getSearchRects();
+	if (!rects?.panel) return false;
+	const { shell, panel } = rects;
+	return (
+		containsPoint(panel) ||
+		(pointerX >= panel.left &&
+			pointerX <= panel.right &&
+			pointerY >= shell.bottom &&
+			pointerY <= panel.top)
+	);
+};
+
+const isPointerOverSearch = (): boolean => {
+	const rects = getSearchRects();
+	if (!rects) return false;
+	return containsPoint(rects.shell) || isPointerOnSearchContent();
+};
+
+const isFocusInPanel = (): boolean => {
+	const active = document.activeElement;
+	const panel = document.getElementById("search-panel");
+	return Boolean(panel && active instanceof Node && panel.contains(active));
+};
+
+const scheduleCollapse = (): void => {
+	clearTimeout(blurTimer);
 	blurTimer = setTimeout(() => {
+		if (isFocusInPanel() || isPointerOnSearchContent()) return;
 		expanded = false;
 		oncollapse();
 	}, 200);
+};
+
+// 失焦后延迟折叠，允许搜索结果点击先执行
+const handleBlur = (): void => {
+	scheduleCollapse();
 };
 
 const handleFocus = (): void => {
@@ -52,7 +107,9 @@ const focusInput = (): void => {
 	(document.getElementById(id) as HTMLInputElement | null)?.focus();
 };
 
-const handleMouseEnter = (): void => {
+const handleMouseEnter = (event: MouseEvent): void => {
+	pointerX = event.clientX;
+	pointerY = event.clientY;
 	clearTimeout(blurTimer);
 	if (!expanded) expand();
 	else focusInput();
@@ -62,6 +119,27 @@ const handleMouseLeave = (): void => {
 	if (!expanded) return;
 	(document.getElementById(id) as HTMLInputElement | null)?.blur();
 };
+
+$effect(() => {
+	if (!expanded) return;
+	const handlePointerMove = (event: PointerEvent): void => {
+		pointerX = event.clientX;
+		pointerY = event.clientY;
+		if (isPointerOverSearch()) {
+			clearTimeout(blurTimer);
+			return;
+		}
+		if (isFocusInPanel()) return;
+		scheduleCollapse();
+	};
+	document.addEventListener("pointermove", handlePointerMove, {
+		passive: true,
+	});
+	return () => {
+		document.removeEventListener("pointermove", handlePointerMove);
+		clearTimeout(blurTimer);
+	};
+});
 </script>
 
 <div class="hidden lg:block relative w-10 h-10 shrink-0">

@@ -156,9 +156,77 @@ for (const mode of modes) {
 			await scan("idle");
 			await dialog.locator(".mobile-search__input").fill("guide");
 			await expect(
-				dialog.locator(".mobile-search__result").first(),
+				dialog.locator(".search-results__result").first(),
 			).toBeVisible();
 			await scan("results");
+		});
+
+		test("桌面搜索浮层展开（结果、无结果、出错）", async ({ page }) => {
+			await openSitePage(page, "/", mode.theme);
+			await page.locator(".top-app-bar__search-shell").click();
+			const input = page.locator("#search-input-desktop");
+			await expect(input).toBeFocused();
+			await page.evaluate(() => {
+				window.pagefind = {
+					search: async (query: string) =>
+						query === "guide"
+							? {
+									results: [
+										{
+											data: async () => ({
+												url: "/posts/guide/",
+												meta: { title: "Guide" },
+												excerpt: "A <mark>guide</mark> excerpt",
+											}),
+										},
+									],
+								}
+							: { results: [] },
+				};
+			});
+			const panel = page.locator("#search-panel");
+			await input.fill("guide");
+			await expect(
+				panel.locator(".search-results__result").first(),
+			).toBeVisible();
+			await page.waitForFunction(() => {
+				const el = document.getElementById("search-panel");
+				return el && getComputedStyle(el).opacity === "1";
+			});
+			const scan = async (label: string) => {
+				const results = await new AxeBuilder({ page })
+					.include("#search-panel")
+					.disableRules(DISABLED_RULES)
+					.analyze();
+				const summary = results.violations.map((v) => ({
+					state: label,
+					id: v.id,
+					impact: v.impact,
+					nodes: v.nodes.map((n) => n.target.join(" ")),
+				}));
+				expect(
+					summary,
+					`desktop search ${label} has accessibility violations (${mode.name})`,
+				).toEqual([]);
+			};
+			await scan("results");
+			await input.fill("nothing");
+			await expect(panel.locator(".search-results__state-text")).toHaveText(
+				"No results found",
+			);
+			await scan("empty");
+			await page.evaluate(() => {
+				window.pagefind = {
+					search: async () => {
+						throw new Error("mock failure");
+					},
+				};
+			});
+			await input.fill("boom");
+			await expect(panel.locator(".search-results__state-text")).toHaveText(
+				"Search is unavailable right now",
+			);
+			await scan("error");
 		});
 
 		test("显示设置面板展开（全部标签页）", async ({ page }) => {

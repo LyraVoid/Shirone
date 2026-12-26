@@ -191,6 +191,44 @@ function isActive(link: (typeof links)[number]): boolean {
 			});
 			window.addEventListener("popstate", syncTopAppBarNavigation);
 		}
+		bindTopAppBarSearchOverlap();
+	}
+
+	function bindTopAppBarSearchOverlap() {
+		const navbar = document.getElementById("navbar");
+		if (!navbar || navbar.dataset.searchOverlapBound === "true") return;
+		navbar.dataset.searchOverlapBound = "true";
+		let shell: HTMLElement | null = null;
+		const syncOverlap = () => {
+			if (!shell) return;
+			const expanded = shell.classList.contains("top-app-bar__search-shell--expanded");
+			const shellRect = shell.getBoundingClientRect();
+			navbar.querySelectorAll<HTMLElement>(".top-app-bar__nav-group").forEach((group) => {
+				const rect = group.getBoundingClientRect();
+				const occluded =
+					expanded &&
+					rect.width > 0 &&
+					rect.height > 0 &&
+					rect.right > shellRect.left &&
+					rect.left < shellRect.right &&
+					rect.bottom > shellRect.top &&
+					rect.top < shellRect.bottom;
+				group.classList.toggle("top-app-bar__nav-group--occluded", occluded);
+				group.toggleAttribute("inert", occluded);
+			});
+		};
+		const resizeObserver = new ResizeObserver(syncOverlap);
+		const connectShell = () => {
+			const nextShell = navbar.querySelector<HTMLElement>(".top-app-bar__search-shell");
+			if (!nextShell || nextShell === shell) return;
+			if (shell) resizeObserver.unobserve(shell);
+			shell = nextShell;
+			resizeObserver.observe(shell);
+			syncOverlap();
+		};
+		connectShell();
+		new MutationObserver(connectShell).observe(navbar, { childList: true, subtree: true });
+		window.addEventListener("resize", syncOverlap);
 	}
 
 	loadTopAppBar();
@@ -344,6 +382,12 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 	.top-app-bar__nav-group {
 		position: relative;
 		flex-shrink: 0;
+		transition: opacity var(--m3e-duration-short) var(--m3e-easing-standard);
+	}
+
+	.top-app-bar__nav-group--occluded {
+		opacity: 0;
+		pointer-events: none;
 	}
 
 	.top-app-bar__submenu {

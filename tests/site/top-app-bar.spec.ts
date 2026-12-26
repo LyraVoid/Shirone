@@ -112,6 +112,10 @@ test.describe("top app bar content alignment", () => {
 			compactBrand.x + compactBrand.width + 60,
 		);
 		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.mouse.move(640, 600);
+		await expect(searchShell).not.toHaveClass(
+			/top-app-bar__search-shell--expanded/,
+		);
 
 		const categoryBar = page.locator("#category-bar");
 		await expect(categoryBar.locator('a[href="/"]')).toHaveCount(0);
@@ -133,6 +137,39 @@ test.describe("top app bar content alignment", () => {
 		expect(menuRadius).toBe("24px");
 		await page.keyboard.press("Escape");
 		await expect(moreTrigger).toHaveAttribute("aria-expanded", "false");
+	});
+
+	test("fades navigation groups overlapped by the expanded search shell", async ({
+		page,
+	}) => {
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		const shell = page.locator(".top-app-bar__search-shell");
+		await expect(shell).toBeVisible();
+		const navGroups = page.locator(".top-app-bar__nav [data-nav-group]");
+		const more = navGroups.last();
+		const albums = navGroups.nth(-2);
+
+		await expect(more).not.toHaveClass(/top-app-bar__nav-group--occluded/);
+		await shell.click();
+		await expect(shell).toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect(more).toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(more).toHaveAttribute("inert", "");
+		await expect(more).toHaveCSS("opacity", "0");
+		await expect(albums).not.toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(albums).toHaveCSS("opacity", "1");
+
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await expect(more).not.toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(more).not.toHaveAttribute("inert");
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await expect(more).toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(more).toHaveAttribute("inert", "");
+
+		await page.mouse.move(640, 600, { steps: 4 });
+		await expect(shell).not.toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect(more).not.toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(more).not.toHaveAttribute("inert");
+		await expect(more).toHaveCSS("opacity", "1");
 	});
 
 	test("adapts the collapsible search over the banner wallpaper", async ({

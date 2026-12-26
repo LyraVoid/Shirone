@@ -150,6 +150,15 @@
 			"landed": true
 		},
 		{
+			"name": "SearchResults",
+			"file": "blog/SearchResults.svelte",
+			"category": "blog",
+			"tier": "A",
+			"source": "原创",
+			"landed": true,
+			"note": "桌面搜索浮层与手机搜索共用的状态与结果列表"
+		},
+		{
 			"name": "TagList",
 			"file": "blog/TagList.astro",
 			"category": "blog",

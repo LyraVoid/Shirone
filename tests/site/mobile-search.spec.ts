@@ -160,7 +160,7 @@ test.describe("mobile search experience", () => {
 		const input = dialog.locator(".mobile-search__input");
 
 		await input.fill("guide");
-		await expect(dialog.locator(".mobile-search__loading-label")).toHaveText(
+		await expect(dialog.locator(".search-results__loading-label")).toHaveText(
 			"Searching…",
 		);
 		await expect(dialog.getByRole("link", { name: /Guide/ })).toBeVisible();
@@ -172,13 +172,13 @@ test.describe("mobile search experience", () => {
 
 		await setMockState(page, { delay: 0 });
 		await input.fill("no-such-post");
-		await expect(dialog.locator(".mobile-search__state-text")).toHaveText(
+		await expect(dialog.locator(".search-results__state-text")).toHaveText(
 			"No results found",
 		);
 
 		await setMockState(page, { mode: "error" });
 		await input.fill("guide");
-		await expect(dialog.locator(".mobile-search__state-text")).toHaveText(
+		await expect(dialog.locator(".search-results__state-text")).toHaveText(
 			"Search is unavailable right now",
 		);
 		await setMockState(page, { mode: "results" });
