@@ -104,8 +104,17 @@ src/utils/remote-data/
 
 ## 6. 验收与质量基准
 
-任何基于本规范新增或接入的远程数据模块，必须通过以下验收清单：
+任何基于本规范新增或接入的远程数据模块，必须通过以下验收清单。以下状态只记录仓库中真实存在、可复现的验证，已覆盖范围与剩余边界分开说明。
+
 - [ ] **开关短路测试**：当 `enable: false` 时，构建产物中 0 请求、0 相关 DOM、0 额外依赖。
-- [ ] **断网降级测试**：在完全无网络连接状态下运行 `pnpm build` 与启动站点，页面必须正常渲染且无未捕获异常。
-- [ ] **Swup 代际切换测试**：在弱网慢速请求未完成时快速点击站内导航，旧请求必须被成功中断，新页面不受旧请求影响。
-- [ ] **静态类型与代码质量**：通过 `npx.cmd astro check`、`pnpm.cmd exec biome ci ./src`。
+  - 已实测：Umami 默认关闭时不输出 analytics DOM、样式、脚本或请求（`tests/site/umami.spec.ts`）；评论默认关闭时 Twikoo、Giscus、Waline 均无 DOM、样式或外部请求，`resolveCommentOptions` 对未启用/缺配置返回 `null`（`tests/site/comments.spec.ts`、`tests/site/waline.spec.ts`）；音乐 `resolveMusicOptions` 在未启用或无有效曲目时返回 `null`，番剧 provider 关闭时 `getAnimeList` 返回空列表（`tests/site/music-core.spec.ts`、`tests/site/anime-source.spec.ts`）。
+  - 未覆盖边界：当前仓库配置启用了音乐侧栏，`tests/site/music-widget.spec.ts` 的“默认禁用零产物”用例会跳过；“构建产物 0 额外依赖”尚未针对关闭态构建产物做逐块审计，也未在 CI 中固定禁用配置做构建对比。
+- [x] **断网降级测试**：在完全无网络连接状态下运行 `pnpm build` 与启动站点，页面必须正常渲染且无未捕获异常。
+  - 构建：在无外部网络的 Linux 用户命名空间中执行 `unshare -rn bash -lc 'cd /home/youxi/project/Shirone && pnpm build'`，退出码 0，生成 47 页、Pagefind 索引 22 页并通过字体检查。
+  - 运行时：`tests/site/offline-fallback.spec.ts` 在 Playwright 中阻断全部非 localhost 请求，访问 `/about/`、`/posts/guide/`、`/`；GitHub 卡片降级为 SSR 链接且 `data-github-state="error"`，正文与顶栏搜索入口正常渲染，未捕获 `pageerror`。
+  - 环境限制：离线构建命令依赖 Linux 非特权用户命名空间，Windows 开发机与 CI 未接入该步骤；运行时用例是在浏览器层阻断外网（DEV 服务器），不是把生产预览服务器放入无网命名空间后再执行浏览器测试。
+- [x] **Swup 代际切换测试**：在弱网慢速请求未完成时快速点击站内导航，旧请求必须被成功中断，新页面不受旧请求影响。
+  - 已实测：`tests/site/markdown-runtime.spec.ts` 的 “aborts an in-flight GitHub request when Swup replaces the page” 用门控路由保持 `api.github.com` 请求未返回，`swup.navigate` 跳转后断言请求 `signal` 触发 abort，新页面无 GitHub 卡片，放行迟到响应后无 `pageerror`。
+  - 边界：Waline 运行时也在 `disconnectedCallback` 中递增 `generation` 并 abort 请求（`src/utils/waline-runtime.ts`），对应 `tests/site/waline.spec.ts` 的真实 Swup 重挂载与迟到 SDK 用例需要启用 Waline 配置才会运行，默认配置下自动跳过，本次未实测该 provider 的启用态路径。
+- [x] **静态类型与代码质量**：通过 `npx.cmd astro check`、`pnpm.cmd exec biome ci ./src`。
+  - 本地通过 `pnpm exec astro check`（0 errors，2 hints）、`pnpm exec biome ci ./src`（退出码 0，3 条既有 warning 均位于未改动文件）、`pnpm type-check`（仅保留文档中记录的 `src/content.config.ts` TS9013 例外）与 `pnpm check:manifest`。

@@ -637,6 +637,75 @@ test.describe("Markdown syntax runtime loading", () => {
 		await expect(card).toHaveAttribute("aria-busy", "false");
 	});
 
+	test("aborts an in-flight GitHub request when Swup replaces the page", async ({
+		page,
+	}) => {
+		await page.addInitScript(() => {
+			const aborted: string[] = [];
+			(
+				window as typeof window & { __abortedGithubRequests?: string[] }
+			).__abortedGithubRequests = aborted;
+			const originalFetch = window.fetch.bind(window);
+			window.fetch = (input, init) => {
+				const url =
+					typeof input === "string"
+						? input
+						: input instanceof URL
+							? input.href
+							: input.url;
+				if (url.includes("api.github.com")) {
+					init?.signal?.addEventListener("abort", () => aborted.push(url));
+				}
+				return originalFetch(input, init);
+			};
+		});
+		let release!: () => void;
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		await page.route(
+			"https://api.github.com/repos/LyraVoid/Shirone",
+			async (route) => {
+				await gate;
+				try {
+					await route.fulfill({
+						status: 200,
+						contentType: "application/json",
+						body: JSON.stringify(GITHUB_REPOSITORY_MOCK),
+					});
+				} catch {
+					// The aborted request no longer accepts a response.
+				}
+			},
+		);
+		const errors: string[] = [];
+		page.on("pageerror", (error) => errors.push(error.message));
+
+		await page.goto(GITHUB_CARD_PATH, { waitUntil: "domcontentloaded" });
+		const card = page.locator("#swup-container a.card-github");
+		await expect(card).toHaveAttribute("data-github-state", "loading");
+		await page.waitForFunction(() => Boolean(window.swup?.navigate));
+		await page.evaluate((path) => window.swup?.navigate(path), PLAIN_POST_PATH);
+		await page.waitForURL(`**${PLAIN_POST_PATH}`);
+
+		await expect
+			.poll(() =>
+				page.evaluate(
+					() =>
+						(window as typeof window & { __abortedGithubRequests?: string[] })
+							.__abortedGithubRequests ?? [],
+				),
+			)
+			.toEqual(["https://api.github.com/repos/LyraVoid/Shirone"]);
+		await expect(page.locator("#swup-container")).toBeVisible();
+		await expect(page.locator("#swup-container .card-github")).toHaveCount(0);
+
+		release();
+		await page.waitForTimeout(100);
+		expect(errors).toEqual([]);
+		await page.unrouteAll({ behavior: "ignoreErrors" });
+	});
+
 	test("keeps Mermaid styles page-scoped while deferring its runtime", async ({
 		page,
 	}) => {
