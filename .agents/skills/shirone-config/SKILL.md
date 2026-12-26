@@ -25,7 +25,7 @@ description: Configuring a Shirone blog site - site identity, theme colors, navi
 | `articleConfig.ts` | 相关文章、分享与海报 |
 | `commentConfig.ts` | 评论系统（默认关闭，可选 Twikoo / Giscus / Waline） |
 | `umamiConfig.ts` | Umami 数据统计：公开分享统计读取，以及可选的官方访问采集脚本 |
-| `musicConfig.ts` | 侧栏音乐(当前默认启用，可手动关闭；local/custom/meting/mixed 四种模式)。`parseMetadata: true` 可从 `public/` 下的本地音频补全标签，手填字段优先，默认关闭。 |
+| `musicConfig.ts` | 侧栏音乐(当前默认启用，可手动关闭；local/custom/meting/mixed 四种模式)。`showLyrics: true` 启用侧栏歌词，来源优先级见 `src/config/README.md`。`parseMetadata: true` 可从 `public/` 下的本地音频补全标签，手填字段优先，默认关闭。 |
 | `animeConfig.ts` | 追番页数据源:本地 / Bangumi 快照 / Bilibili 快照 |
 | `fontConfig.ts` | 字体(构建期 TTF→WOFF2 子集化) |
 | `llmsConfig.ts` | 生成 AI 友好的 `/llms.txt` 与 `/llms-full.txt` |
@@ -50,6 +50,15 @@ description: Configuring a Shirone blog site - site identity, theme colors, navi
 2. 部分功能需同时满足多条件,如侧栏音乐要求:`musicConfig.enable` + 数据源有有效曲目 + `sidebarConfig.components` 中 music 条目 `enable: true`;
 3. 侧栏 widget 的显隐/分栏/页面范围在 `sidebarConfig.ts` 编排;
 4. 页面级开关(如 skills/projects)关闭时导航入口同步隐藏;系列功能还提供 `LinkPresets.Series`(`/series/`)预设但不在默认导航列表中,需用户自行加入 `src/config/navBarConfig.ts`,其内容仓覆盖文件为 `config/series.yaml`(领域键 `series`)。
+
+## 音乐播放器配置
+
+先读 `src/config/README.md` 的「侧栏音乐启用契约与四种模式」及 `src/config/musicConfig.ts`。安装项目改 `shirones/config/` 下的同名配置，保留用户原有歌单和播放偏好。
+
+1. 同时核对音乐总开关、侧栏 `music` 条目和数据源。`local` 使用本地清单，`custom` 必须提供 `tracks`，`meting` 使用在线资源，`mixed` 将在线曲目追加到本地清单。`local` / `mixed` 的 `tracks` 会替代清单。
+2. 在线歌单填写 `meting.server`（网易云 `netease`、QQ 音乐 `tencent`）、`type: "playlist"` 和字符串 `id`。确认希望交互后请求（`preload: "none"`）还是进入视口时预取歌单信息（`"metadata"`）。本地录入交给 `shirone-data`。
+3. 歌词用 `showLyrics` 控制，在线检查 HTTPS `lrc` 地址，单曲覆盖使用 `lyricsById` 和播放器曲目 ID。不要把歌单 ID 当成歌曲 ID。
+4. 验证 `tests/site/music-core.spec.ts` 和 `tests/site/music-widget.spec.ts`，分别检查首屏请求、展开歌单及切歌。线上接口返回链接时仍需区分地址存在与资源可用。
 
 ## Umami 数据统计
 

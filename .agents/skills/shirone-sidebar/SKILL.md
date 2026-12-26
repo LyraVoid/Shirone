@@ -17,6 +17,12 @@ description: Working on the Shirone sidebar system, widgets, FAB floating contro
 6. **FAB 契约**:`src/config/fabConfig.ts` 的 item 支持 `devices` 设备矩阵(SSR 阶段直接输出响应式类,CLS=0)与 `pages` 过滤;评论按钮在评论系统关闭时 0 DOM;FAB 不集成音乐播放器。
 7. **新增 widget**:遵循 `docs/common-components.md` 的新增 checklist,并阅读 `docs/sidebar-widgets.md` 的同类 widget 文档;可选 widget 关闭时遵循零额外负担(见 `shirone-feature` 技能)。
 
+## 侧栏播放器
+
+按 `docs/sidebar-widgets.md` 第 8、9 节核对已有 `type: "music"` 条目的 `enable`、`slot`、`column` 和 `pages`，避免重复挂载。再检查 `src/config/musicConfig.ts` 的总开关和数据源，音源配置见 `shirone-config`，本地曲目见 `shirone-data`。
+
+验证 `tests/site/music-widget.spec.ts` 和 `tests/site/music-lyrics.spec.ts`：歌单与歌词共用最高 12rem 的滚动区，两个入口可直接切换和收起。无歌词时隐藏歌词入口，歌单仍可点击。直接加载和站内导航后都要确认按钮可用、播放位置保留，长歌词不会撑开侧栏。
+
 ## 必读文档
 
 - `docs/sidebar-system.md` — 编排模型、三标签、页面过滤、Swup 同步

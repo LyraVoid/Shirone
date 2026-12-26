@@ -18,6 +18,15 @@ description: Managing Shirone data-backed pages and albums - adding or editing a
 2. 只修改内容实体；筛选、排序、页面开关使用对应 `src/config/*Config.ts` 的 `categories`、`disabledKeys`、`order` 和 `enable`。
 3. 新增条目后运行 `npx.cmd astro check`、`pnpm.cmd check:manifest`，并执行对应页面测试，例如 `tests/site/friends.spec.ts`、`tests/site/anime.spec.ts`、`tests/site/projects.spec.ts`、`tests/site/devices.spec.ts`、`tests/site/games.spec.ts`、`tests/site/timeline.spec.ts`。
 
+## 本地音乐与歌词
+
+先读 `src/config/README.md` 的本地音乐与侧栏歌词示例、`src/types/musicConfig.ts` 和 `src/data/music.ts`。确认 `local` / `mixed` 没有被 `tracks` 覆盖；`custom` 直接编辑 `tracks`。
+
+1. 音频放在项目 `public/` 下，逐首登记到 `musicTracks`。例如 `public/assets/music/url/dazbee.mp3` 对应 `source: "/assets/music/url/dazbee.mp3"`。安装项目清单位于 `shirones/config/data/music.ts`。
+2. 开启 `parseMetadata` 后本地音频可只填 `source`，按需覆盖标签和封面。关闭解析或使用外链时填唯一 `id`、`title`、`source`。保留已有 ID，避免破坏歌词绑定。
+3. 开启 `showLyrics` 后，优先检查 `lyricsById`、曲目 `lyrics`、音频旁同名 `.lrc`、内嵌歌词。内嵌歌词需开启标签解析，独立译文填 `translation`。只添加获准公开的媒体。
+4. 用 `tests/site/music-metadata.spec.ts` 和 `tests/site/music-lyrics.spec.ts` 检查字段覆盖、同名文件、双语同步和无歌词曲目的表现。
+
 ## 相册工作流
 
 每个相册是 `public/images/albums/<id>/` 目录：
