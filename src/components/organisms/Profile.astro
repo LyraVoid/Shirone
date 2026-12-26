@@ -59,8 +59,11 @@ if (typeof avatarAsset !== "string") {
 <div class={className} style={style}>
 	<Card color="var(--card-bg)" radius="l" class="m3-profile p-3">
     <a aria-label={i18n(I18nKey.goToAboutPage)} href={url('/about/')}
-       class="m3-profile__avatar-link group">
-        <div class="m3-profile__avatar-overlay">
+       onpointerdown="if (event.pointerType === 'touch') this.dataset.pressed = ''"
+       onpointerup="delete this.dataset.pressed"
+       onpointercancel="delete this.dataset.pressed"
+       class="m3-profile__avatar-link">
+        <div class="m3-profile__avatar-overlay" aria-hidden="true">
             <Icon icon="fa7-solid:address-card"
                   class="m3-profile__avatar-icon" />
         </div>
@@ -72,17 +75,15 @@ if (typeof avatarAsset !== "string") {
 			height={avatarHeight}
 			loading={priority ? "eager" : "lazy"}
 			fetchPriority={priority ? "high" : undefined}
-            alt="Profile Image of the Author"
+            alt={config.name}
             size={176}
-            shape="rounded"
-            class="mx-auto lg:!w-full"
+            shape="square"
         />
     </a>
     <div class="m3-profile__info px-2">
         <div class="m3-profile__name">{config.name}</div>
-        <div class="m3-profile__accent"></div>
         <div class="m3-profile__bio">{config.bio}</div>
-        <div class="m3-profile__links flex flex-wrap gap-2 justify-center mb-1">
+        <div class="m3-profile__links flex flex-wrap justify-center mb-1">
             {config.links.length > 1 && config.links.map(item =>
                 <IconButton href={item.url} target="_blank" rel="me" label={item.name} title={item.name}>
                     <Icon icon={item.icon} class="text-[1.5rem]" />
@@ -104,13 +105,12 @@ if (typeof avatarAsset !== "string") {
 	&__avatar-link
 		display: block
 		position: relative
-		margin: var(--m3e-space-1) auto var(--m3e-space-3)
-		max-width: 12rem
+		margin: var(--m3e-space-1) auto var(--m3e-space-4)
+		max-width: 176px
 		border-radius: var(--shape-corner-m)
 		overflow: hidden
-		transition:
-			transform var(--m3e-duration-short) var(--m3e-easing-standard),
-			box-shadow var(--m3e-duration-short) var(--m3e-easing-standard)
+		:global(.m3-avatar)
+			width: 100%
 		&:focus-visible
 			outline: 2px solid var(--primary)
 			outline-offset: 2px
@@ -121,50 +121,63 @@ if (typeof avatarAsset !== "string") {
 	&__avatar-overlay
 		position: absolute
 		inset: 0
-		z-index: 10
-		display: flex
-		align-items: center
-		justify-content: center
+		z-index: 1
+		display: grid
+		place-items: center
 		pointer-events: none
-		transition: background-color var(--m3e-duration-medium) var(--m3e-easing-standard)
-		.group:hover &
-			background-color: rgba(0, 0, 0, 0.3)
-		.group:active &
-			background-color: rgba(0, 0, 0, 0.5)
+		background-color: rgba(0, 0, 0, 0.3)
+		opacity: var(--profile-feedback, 0)
+		transition: opacity var(--m3e-duration-medium) var(--m3e-easing-standard), background-color var(--m3e-duration-medium) var(--m3e-easing-standard)
 
 	&__avatar-icon
 		color: #fff
 		font-size: 3rem
-		opacity: 0
-		transform: scale(0.9)
-		transition:
-			opacity var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
-			transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
-		.group:hover &
-			opacity: 1
-			transform: scale(1)
+		transform: scale(calc(0.9 + var(--profile-feedback, 0) * 0.1))
+		transition: transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
+
+	&__avatar-link:is(:focus-visible, :active, [data-pressed])
+		--profile-feedback: 1
+
+	@media (hover: hover)
+		&__avatar-link:hover
+			--profile-feedback: 1
+
+	&__avatar-link:is(:active, [data-pressed]) .m3-profile__avatar-overlay
+		background-color: rgba(0, 0, 0, 0.5)
+
+	&__links
+		gap: 2px
+
+	&__links :global(.m3-icon-button)
+		width: 2.75rem
+		height: 2.75rem
+		background: var(--surface-container-highest)
+		--inner-corner: var(--shape-corner-s)
+		border-radius: var(--inner-corner)
+
+	&__links :global(.m3-icon-button:first-child)
+		border-radius: 50% var(--inner-corner) var(--inner-corner) 50%
+
+	&__links :global(.m3-icon-button:last-child)
+		border-radius: var(--inner-corner) 50% 50% var(--inner-corner)
+
+	&__links :global(.m3-icon-button:active)
+		--inner-corner: var(--shape-corner-xs)
 
 	&__name
 		font: var(--m3e-type-title-large)
 		font-weight: 700
 		text-align: center
-		margin: 0 0 var(--m3e-space-1)
+		margin: 0 0 0.375rem
 		color: var(--on-surface)
 		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
-
-	&__accent
-		width: 1.25rem
-		height: 0.25rem
-		background: var(--primary)
-		border-radius: var(--shape-corner-full)
-		margin: 0 auto var(--m3e-space-2)
-		transition: background-color var(--m3e-duration-short) var(--m3e-easing-standard)
 
 	&__bio
 		font: var(--m3e-type-body-medium)
 		color: var(--on-surface-variant)
 		text-align: center
-		margin: 0 0 var(--m3e-space-3)
+		text-wrap: balance
+		margin: 0 0 var(--m3e-space-4)
 		line-height: 1.5
 		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
 </style>
