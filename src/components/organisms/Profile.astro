@@ -59,9 +59,6 @@ if (typeof avatarAsset !== "string") {
 <div class={className} style={style}>
 	<Card color="var(--card-bg)" radius="l" class="m3-profile p-3">
     <a aria-label={i18n(I18nKey.goToAboutPage)} href={url('/about/')}
-       onpointerdown="if (event.pointerType === 'touch') this.dataset.pressed = ''"
-       onpointerup="delete this.dataset.pressed"
-       onpointercancel="delete this.dataset.pressed"
        class="m3-profile__avatar-link">
         <div class="m3-profile__avatar-overlay" aria-hidden="true">
             <Icon icon="fa7-solid:address-card"
@@ -99,6 +96,24 @@ if (typeof avatarAsset !== "string") {
     </div>
 	</Card>
 </div>
+
+<script>
+	const clearPressed = (): void => {
+		document
+			.querySelectorAll(".m3-profile__avatar-link[data-pressed]")
+			.forEach((element) => element.removeAttribute("data-pressed"));
+	};
+
+	document.addEventListener("pointerdown", (event) => {
+		if (event.pointerType !== "touch") return;
+		const link = (event.target as Element | null)?.closest(
+			".m3-profile__avatar-link",
+		);
+		if (link instanceof HTMLElement) link.dataset.pressed = "";
+	});
+	document.addEventListener("pointerup", clearPressed);
+	document.addEventListener("pointercancel", clearPressed);
+</script>
 
 <style lang="stylus">
 .m3-profile

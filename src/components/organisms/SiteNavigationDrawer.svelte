@@ -212,7 +212,7 @@ let drawerEl: HTMLElement | undefined = $state();
 			{/each}
 		</nav>
 		{#if visited && illustration}
-			<img class="site-drawer__illustration" src={illustration} alt="" loading="lazy" onerror={(event) => (event.currentTarget.hidden = true)} />
+			<img class="site-drawer__illustration" src={illustration} alt="" loading="lazy" onerror={(event) => ((event.currentTarget as HTMLElement).hidden = true)} />
 		{/if}
 	</div>
 </div>
