@@ -177,9 +177,28 @@ test("高清封面只加载当前曲目，失败或未配置时保留普通图",
 	const player = page.locator("dialog.music-full");
 	const items = player.locator("ol button");
 	const hd = player.locator(".hd");
+	async function seekWithoutReload(seconds: number) {
+		const image = await hd.elementHandle();
+		await player
+			.locator(".music-player__progress input")
+			.evaluate((el: HTMLInputElement, t) => {
+				el.value = String(t);
+				el.dispatchEvent(new Event("change", { bubbles: true }));
+			}, seconds);
+		await expect(player.locator(".music-player__time-display")).toContainText(
+			`0:${seconds}`,
+		);
+		expect(await image.evaluate((el) => el.isConnected)).toBe(true);
+	}
 	await expect(player.locator(".art img")).toHaveCount(1);
 	await items.nth(0).click();
 	await expect(hd).toHaveCSS("opacity", "1");
+	await expect(hd).toHaveCSS("position", "absolute");
+	expect(await hd.boundingBox()).toEqual(
+		await player.locator(".art .music-player__cover").boundingBox(),
+	);
+	await seekWithoutReload(15);
+	await expect(hd).toHaveClass(/ready/);
 	await expect(player.locator(".wash")).toHaveAttribute("src", cover);
 	expect(requests).toEqual(["/hd/one.webp"]);
 	await items.nth(1).click();
@@ -190,6 +209,7 @@ test("高清封面只加载当前曲目，失败或未配置时保留普通图",
 	);
 	await items.nth(3).click();
 	await expect.poll(() => requests.length).toBe(3);
+	await seekWithoutReload(30);
 	await items.nth(2).click();
 	resolve();
 	await expect(hd).toHaveCount(0);
@@ -231,6 +251,10 @@ test("在线缩略图仅在展开后切换高清尺寸", async ({ page }) => {
 	expect(requests.every((url) => url === pic)).toBe(true);
 	await page.locator(".music-expand").click();
 	await expect(page.locator("dialog.music-full .hd")).toHaveCSS("opacity", "1");
+	await expect(page.locator("dialog.music-full .hd")).toHaveCSS(
+		"position",
+		"absolute",
+	);
 	expect(requests.filter((url) => url !== pic)).toEqual([
 		pic.replace("90y90", "480y480"),
 	]);
@@ -345,4 +369,46 @@ test("mobile artwork times out and stays paused behind lyrics and queue", async 
 	} finally {
 		pending.resolve();
 	}
+});
+
+test("封面布局延迟时仍加载高清图，手机开关队列保留已解码图片", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await mountMusicClient(
+		page,
+		{
+			...defaultTestOptions,
+			playlist: [
+				{
+					...defaultTestOptions.playlist[0],
+					cover: "/assets/music/cover/cl.webp",
+					coverHD: "/assets/music/cover/xryx.webp",
+				},
+			],
+		},
+		true,
+	);
+	const style = await page.addStyleTag({
+		content: "dialog.music-full .art {display:none}",
+	});
+	await page.locator(".music-expand").click();
+	const player = page.locator("dialog.music-full");
+	const hd = player.locator(".hd");
+	await expect(hd).toHaveCount(1);
+	await hd.evaluate(
+		() =>
+			new Promise((resolve) =>
+				requestAnimationFrame(() => requestAnimationFrame(resolve)),
+			),
+	);
+	await style.evaluate((el) => el.remove());
+	await expect(hd).toHaveClass(/ready/, { timeout: 2500 });
+	const image = await hd.elementHandle();
+	await player.locator(".music-player__playlist-toggle").click();
+	await expect(player.locator(".sheet")).toBeVisible();
+	expect(await image.evaluate((el) => el.isConnected)).toBe(true);
+	await page.keyboard.press("Escape");
+	await expect(player.locator(".sheet")).toBeHidden();
+	expect(await image.evaluate((el) => el.isConnected)).toBe(true);
 });

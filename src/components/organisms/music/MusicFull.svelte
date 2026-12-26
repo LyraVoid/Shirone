@@ -97,6 +97,11 @@ $effect(() => {
 	});
 });
 
+let decodedTrackId = $state<string>();
+const showCover = $derived(
+	(open && !(mobile && showQueue)) || decodedTrackId === trackId,
+);
+
 function loadCover(node: HTMLImageElement, current: TrackDescriptor) {
 	const controller = new AbortController();
 	const { signal } = controller;
@@ -108,16 +113,8 @@ function loadCover(node: HTMLImageElement, current: TrackDescriptor) {
 		controller.abort();
 		clearSource();
 	};
-	const timeout = setTimeout(() => {
-		node.hidden = true;
-		cancel();
-	}, 8_000);
-
-	async function load() {
-		await new Promise(requestAnimationFrame);
-		if (signal.aborted) return;
-		const width = node.parentElement?.clientWidth;
-		if (!width) return;
+	let timeout: ReturnType<typeof setTimeout>;
+	async function load(width: number) {
 		const src =
 			current.coverHD ??
 			(current.metingCover && current.cover
@@ -134,17 +131,32 @@ function loadCover(node: HTMLImageElement, current: TrackDescriptor) {
 		}
 		node.src = src;
 		await node.decode();
-		if (!signal.aborted) node.classList.add("ready");
+		if (!signal.aborted) {
+			node.classList.add("ready");
+			decodedTrackId = current.id;
+		}
 	}
-	void load()
-		.catch(() => {
-			if (signal.aborted) return;
+	const observer = new ResizeObserver(() => {
+		const width = node.clientWidth;
+		if (!width || signal.aborted) return;
+		observer.disconnect();
+		timeout = setTimeout(() => {
 			node.hidden = true;
-			clearSource();
-		})
-		.finally(() => clearTimeout(timeout));
+			cancel();
+		}, 8_000);
+		void load(width)
+			.catch(() => {
+				if (signal.aborted) return;
+				node.hidden = true;
+				clearSource();
+			})
+			.finally(() => clearTimeout(timeout));
+	});
+	observer.observe(node);
 	return {
 		destroy() {
+			observer.disconnect();
+			if (decodedTrackId === current.id) decodedTrackId = undefined;
 			clearTimeout(timeout);
 			cancel();
 		},
@@ -197,8 +209,8 @@ function empty(retry: boolean) {
 </script>
 
 {#snippet highResolution()}
-	{#if open && !(mobile && showQueue) && (track?.coverHD || track?.metingCover)}
-		{#key track}
+	{#if showCover && (track?.coverHD || track?.metingCover)}
+		{#key trackId}
 			<img class="hd" alt="" use:loadCover={track} />
 		{/key}
 	{/if}
@@ -353,7 +365,7 @@ function empty(retry: boolean) {
 	width: 40%;
 	height: 40%;
 }
-.art .hd {
+.hd {
 	position: absolute;
 	inset: 0;
 	object-fit: contain;
