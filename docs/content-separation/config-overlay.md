@@ -40,7 +40,7 @@ themeColor:
 | 配置文件 | 覆盖的主题配置 | 配置文件 | 覆盖的主题配置 |
 | --- | --- | --- | --- |
 | `site.yaml` | `siteConfig` 站点基本信息 | `skills.yaml` | `skillsConfig` 技能清单 |
-| `profile.yaml` | `profileConfig` 个人资料与社交链接 | `projects.yaml` | `projectsConfig` 开源项目 |
+| `profile.yaml` | `profileConfig` 个人资料、社交链接与[手机抽屉插画](../../src/config/README.md#手机导航抽屉) | `projects.yaml` | `projectsConfig` 开源项目 |
 | `sidebar.yaml` | `sidebarConfig` 侧边栏组件与布局 | `timeline.yaml` | `timelineConfig` 时间轴 |
 | `nav-bar.yaml` | `navBarConfig` 顶部导航栏 | `devices.yaml` | `devicesConfig` 我的设备 |
 | `post-list.yaml` | `postListConfig` 文章列表样式 | `music.yaml` | `musicConfig` 音乐播放器 |

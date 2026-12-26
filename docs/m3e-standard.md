@@ -290,6 +290,21 @@ variables.styl  --mc-* → 语义令牌（--primary、--surface-container-low…
 2. 通用令牌放 `:root` 块（形状/动效/高度/字体）。
 3. 优先引用已有 `--mc-*` / 语义令牌，禁止硬编码色值。
 
+### 折叠内容：Collapse
+
+`src/components/atoms/display/Collapse.svelte` 包裹需要保留挂载状态的内容。`open` 控制展开，`animate` 默认开启，`class` 透传到裁切容器。默认插槽接收内容，内边距放在插槽内层，确保折叠高度能归零。
+
+```svelte
+<button type="button" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>
+  {label}
+</button>
+<Collapse open={expanded}>
+  <div class="group-content">{@render children()}</div>
+</Collapse>
+```
+
+原子复用 `src/utils/motion.ts` 的 `collapse`，响应减少动效偏好，收起时立即用 `inert` 隔离内容。调用方负责触发按钮、焦点回收和滚动；手动枚举可聚焦项时跳过 `inert` 后代。只需同步数据时可传 `animate={false}`。折叠不会卸载子树，有网络请求的可选内容仍应由调用方控制首次挂载。
+
 ### 新增原子
 1. 在 `src/components/atoms/` 创建组件（交互用 Svelte，静态用 Astro）。
 2. 根元素挂 `m3-state-layer`（若需交互反馈），引用 `--m3e-*` / 语义令牌。
