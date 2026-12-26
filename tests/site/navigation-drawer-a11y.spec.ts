@@ -17,6 +17,28 @@ test.describe("navigation drawer dialog semantics", () => {
 		await expect(dialog.locator("a[href], button").first()).toBeFocused();
 	});
 
+	test("reveals grouped links on short screens and closes from the header", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 320, height: 600 });
+		const trigger = page.locator("#nav-drawer-switch");
+		await trigger.click();
+		const group = page.locator(".site-drawer__group-head").first();
+		await group.click({ position: { x: 16, y: 24 } });
+		await expect(group).toHaveAttribute("aria-expanded", "true");
+		await expect(
+			page.locator(".site-drawer__item--child").first(),
+		).toBeInViewport({ ratio: 1 });
+		await group.click({ position: { x: 16, y: 24 } });
+		await expect(group).toHaveAttribute("aria-expanded", "false");
+		await expect(
+			page.locator(".site-drawer__group-head + div").first(),
+		).toHaveCSS("height", "0px");
+		await page.locator(".site-drawer__brand button").click();
+		await expect(page.locator(".site-drawer__panel")).toBeHidden();
+		await expect(trigger).toBeFocused();
+	});
+
 	test("returns focus to the trigger on Escape and scrim close", async ({
 		page,
 	}) => {
@@ -44,7 +66,9 @@ test.describe("navigation drawer dialog semantics", () => {
 		const dialog = page.locator(".site-drawer__panel");
 		await expect(dialog).toHaveAttribute("aria-modal", "true");
 
-		const focusables = dialog.locator("a[href], button:not([disabled])");
+		const focusables = dialog.locator(
+			"a[href]:not([inert] *), button:not([disabled])",
+		);
 		const count = await focusables.count();
 		expect(count).toBeGreaterThan(1);
 

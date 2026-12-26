@@ -225,6 +225,7 @@ function writeConfigStarters(outAbsolute) {
 		header("profile.yaml") +
 			stringifyYaml({
 				avatar: profileConfig.avatar,
+				drawerIllustration: profileConfig.drawerIllustration,
 				name: profileConfig.name,
 				bio: profileConfig.bio,
 				links: profileConfig.links,

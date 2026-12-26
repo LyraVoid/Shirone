@@ -281,7 +281,7 @@ test.describe("navigation feature gating", () => {
 	test("keeps the mobile drawer free of dead feature links", async ({
 		page,
 	}) => {
-		// 抽屉只在窄屏出现（`lg:!hidden`），分组子项展开后才进入 DOM。
+		// 抽屉只在窄屏出现，展开分组后检查可交互的导航入口。
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto("/", { waitUntil: "domcontentloaded" });
 		await page.locator("#nav-drawer-switch").click();
@@ -293,9 +293,14 @@ test.describe("navigation feature gating", () => {
 
 		for (const [feature, enabled, href] of featureRoutes) {
 			await expect(
-				page.locator(`.site-drawer a[href="${href}"]`),
+				page.locator(`.site-drawer__nav a[href="${href}"]`),
 				`drawer entry for ${feature}`,
 			).toHaveCount(enabled ? 1 : 0);
+			if (feature === "about") {
+				await expect(
+					page.locator(`.site-drawer__brand a[href="${href}"]`),
+				).toHaveCount(enabled ? 1 : 0);
+			}
 		}
 	});
 });

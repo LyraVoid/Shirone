@@ -252,6 +252,15 @@
 			"note": "企业感，无博客场景"
 		},
 		{
+			"name": "Collapse",
+			"file": "display/Collapse.svelte",
+			"category": "display",
+			"tier": "A",
+			"source": "原创",
+			"landed": true,
+			"note": "导航抽屉分组高度过渡与折叠焦点隔离"
+		},
+		{
 			"name": "Divider",
 			"file": "display/Divider.svelte",
 			"category": "display",
