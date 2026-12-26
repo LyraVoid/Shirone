@@ -16,6 +16,8 @@
 
 验证时同时覆盖直接进入子页和站内跳转。运行 `tests/site/navigation-drawer-a11y.spec.ts` 与 `tests/site/top-app-bar.spec.ts`，分开检查资料区和菜单里的关于页入口，避免将共用地址误判为重复导航。
 
+手机顶栏的搜索按钮 `#search-switch` 打开 `MobileSearch.svelte` 全屏对话框（挂到 `body`，不继承透明顶栏的白色前景）。打开后焦点进入输入框，Tab 在对话框内循环；返回、Escape、点击结果或 `swup:visit:start` 都会收起并把焦点还给 `#search-switch`。搜索状态由 `Search.svelte` 持有，Pagefind 仍由顶栏触发按需加载，空查询、加载、无结果、出错和结果列表分别渲染；桌面端继续使用 `SearchBar` 与 `SearchPanel`。回归见 `tests/site/mobile-search.spec.ts`。
+
 ## 1. 定位
 
 `SideBar.astro`（`src/components/organisms/`）是**纯编排容器**，不做任何业务：

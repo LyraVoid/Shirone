@@ -127,6 +127,40 @@ for (const mode of modes) {
 			});
 		}
 
+		test("手机搜索展开（空闲与结果状态）", async ({ page }) => {
+			await page.setViewportSize({ width: 390, height: 844 });
+			await openSitePage(page, "/", mode.theme);
+			await page.locator("#search-switch").click();
+			const dialog = page.locator("#mobile-search");
+			await expect(dialog).toHaveClass(/mobile-search--open/);
+			await page.waitForFunction(() => {
+				const el = document.getElementById("mobile-search");
+				return el && getComputedStyle(el).opacity === "1";
+			});
+			const scan = async (label: string) => {
+				const results = await new AxeBuilder({ page })
+					.include("#mobile-search")
+					.disableRules(DISABLED_RULES)
+					.analyze();
+				const summary = results.violations.map((v) => ({
+					state: label,
+					id: v.id,
+					impact: v.impact,
+					nodes: v.nodes.map((n) => n.target.join(" ")),
+				}));
+				expect(
+					summary,
+					`mobile search ${label} has accessibility violations (${mode.name})`,
+				).toEqual([]);
+			};
+			await scan("idle");
+			await dialog.locator(".mobile-search__input").fill("guide");
+			await expect(
+				dialog.locator(".mobile-search__result").first(),
+			).toBeVisible();
+			await scan("results");
+		});
+
 		test("显示设置面板展开（全部标签页）", async ({ page }) => {
 			await openSitePage(page, "/", mode.theme);
 			await page.locator("#display-settings-switch").click();
