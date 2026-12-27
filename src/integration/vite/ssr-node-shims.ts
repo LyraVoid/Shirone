@@ -17,11 +17,11 @@ import type { Plugin } from "vite";
  * to resolve from the emitted chunk under pnpm's strict layout), we simply
  * re-create the CJS globals at the top of any SSR chunk that references them.
  */
-export function shironesSsrNodeShims(): Plugin {
+export function shironeSsrNodeShims(): Plugin {
 	let isSsr = false;
 
 	return {
-		name: "shirones:ssr-node-shims",
+		name: "shirone:ssr-node-shims",
 		apply: "build",
 		enforce: "post",
 		/**
@@ -78,29 +78,29 @@ export function shironesSsrNodeShims(): Plugin {
 			const lines: string[] = [];
 			if (needsFilename || needsDirname) {
 				lines.push(
-					'import { fileURLToPath as __shironesFileURLToPath } from "node:url";',
+					'import { fileURLToPath as __shironeFileURLToPath } from "node:url";',
 				);
 			}
 			if (needsDirname) {
-				lines.push('import { dirname as __shironesDirname } from "node:path";');
+				lines.push('import { dirname as __shironeDirname } from "node:path";');
 			}
 			if (needsRequire) {
 				lines.push(
-					'import { createRequire as __shironesCreateRequire } from "node:module";',
+					'import { createRequire as __shironeCreateRequire } from "node:module";',
 				);
 			}
 			if (needsFilename) {
 				lines.push(
-					"const __filename = __shironesFileURLToPath(import.meta.url);",
+					"const __filename = __shironeFileURLToPath(import.meta.url);",
 				);
 			}
 			if (needsDirname) {
 				lines.push(
-					`const __dirname = __shironesDirname(${filenameDeclared ? "__filename" : needsFilename ? "__filename" : "__shironesFileURLToPath(import.meta.url)"});`,
+					`const __dirname = __shironeDirname(${filenameDeclared ? "__filename" : needsFilename ? "__filename" : "__shironeFileURLToPath(import.meta.url)"});`,
 				);
 			}
 			if (needsRequire) {
-				lines.push("const require = __shironesCreateRequire(import.meta.url);");
+				lines.push("const require = __shironeCreateRequire(import.meta.url);");
 			}
 
 			// `__filename` may be declared without being used when only

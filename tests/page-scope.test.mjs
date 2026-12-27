@@ -15,9 +15,9 @@ test("page-scope agent instructions are not an Astro route", () => {
 	assert.equal(existsSync(join(pagesDir, "_AGENTS.md")), true);
 });
 
-test("package footer has the Shirones package-mode branding contract", async () => {
+test("package footer has the Shirone package-mode branding contract", async () => {
 	const footer = await readFile(footerFile, "utf8");
-	assert.match(footer, /packageMetadata\.name === "shirones"/);
+	assert.match(footer, /packageMetadata\.repository\?\.url\?\.includes\("Shirone-NPM"\)/);
 	assert.match(footer, /https:\/\/github\.com\/LyraVoid\/Shirone-NPM/);
-	assert.match(footer, /https:\/\/www\.npmjs\.com\/package\/shirones/);
+	assert.match(footer, /https:\/\/www\.npmjs\.com\/package\/shirone/);
 });

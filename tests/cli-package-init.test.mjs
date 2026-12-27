@@ -57,13 +57,13 @@ function createFixture({
 	createPackageJson = true,
 	includeJsoncParser = true,
 } = {}) {
-	const root = mkdtempSync(join(tmpdir(), "shirones-cli-package-init-"));
-	const packageRoot = join(root, "node_modules", "shirones");
+	const root = mkdtempSync(join(tmpdir(), "shirone-cli-package-init-"));
+	const packageRoot = join(root, "node_modules", "shirone");
 	const project = join(root, "project");
 	const template = join(packageRoot, "template");
 	mkdirSync(join(packageRoot, "bin"), { recursive: true });
 	mkdirSync(join(packageRoot, "node_modules"), { recursive: true });
-	mkdirSync(join(template, "shirones/content/posts"), { recursive: true });
+	mkdirSync(join(template, "shirone/content/posts"), { recursive: true });
 	mkdirSync(join(template, "public"), { recursive: true });
 	mkdirSync(project, { recursive: true });
 
@@ -88,7 +88,7 @@ function createFixture({
 		join(packageRoot, "package.json"),
 		`${JSON.stringify(
 			{
-				name: "shirones",
+				name: "shirone",
 				version: "1.0.0",
 				type: "module",
 				packageManager: "pnpm@11.28.2",
@@ -101,11 +101,11 @@ function createFixture({
 	writeFileSync(
 		join(template, "astro.config.mjs"),
 		'import { defineConfig } from "astro/config";\n' +
-			'import shirones from "shirones";\n' +
-			"export default defineConfig({ integrations: [shirones()] });\n",
+			'import shirone from "shirone";\n' +
+			"export default defineConfig({ integrations: [shirone()] });\n",
 	);
 	writeFileSync(
-		join(template, "shirones/content/posts/example.md"),
+		join(template, "shirone/content/posts/example.md"),
 		"# Example\n",
 	);
 	writeFileSync(join(template, "public/favicon.svg"), "<svg/>\n");
@@ -117,7 +117,7 @@ function createFixture({
 			private: true,
 			...(type == null ? {} : { type }),
 			packageManager: "pnpm@11.28.2",
-			dependencies: { ...peers, shirones: "^1.0.0" },
+			dependencies: { ...peers, shirone: "^1.0.0" },
 		};
 		writeFileSync(
 			join(project, "package.json"),
@@ -189,7 +189,7 @@ test("init rejects invalid manifest fields before scaffolding or updating", (t) 
 		pkg[field] = "invalid";
 		const source = JSON.stringify(pkg);
 		writeFileSync(manifest, source);
-		if (args.length) mkdirSync(join(fixture.project, "shirones"));
+		if (args.length) mkdirSync(join(fixture.project, "shirone"));
 		const before = readdirSync(fixture.project, { recursive: true });
 		const result = fixture.runCli(["init", ...args]);
 		assert.equal(result.status, 1, result.stderr);
@@ -215,7 +215,7 @@ test("init leaves custom assets and starter-looking files outside the project al
 	assert.equal(result.status, 0, result.stderr);
 	assert.equal(readFileSync(custom, "utf8"), "<svg>custom</svg>");
 	assert.equal(readFileSync(join(shared, "index.astro"), "utf8"), "Welcome");
-	assert.ok(!existsSync(join(fixture.project, ".shirones-backup")));
+	assert.ok(!existsSync(join(fixture.project, ".shirone-backup")));
 });
 
 test("init creates a new ESM package manifest for an empty project", (t) => {
@@ -253,10 +253,10 @@ test("an existing tsconfig parser failure occurs before init mutates the project
 	const result = fixture.runInit();
 	assert.notEqual(result.status, 0);
 	assert.match(result.stderr, /missing its jsonc-parser runtime dependency/);
-	assert.equal(existsSync(join(fixture.project, "shirones")), false);
+	assert.equal(existsSync(join(fixture.project, "shirone")), false);
 	assert.equal(existsSync(join(fixture.project, "public")), false);
 	assert.equal(existsSync(join(fixture.project, "astro.config.mjs")), false);
-	assert.equal(existsSync(join(fixture.project, ".shirones-backup")), false);
+	assert.equal(existsSync(join(fixture.project, ".shirone-backup")), false);
 });
 
 test("init preserves an existing CommonJS package type", (t) => {
@@ -363,7 +363,7 @@ test("init --update does not re-add assets deleted from public", (t) => {
 
 test("init --public re-adds missing public assets and touches nothing else", (t) => {
 	const { fixture, asset, own } = createPrunedPublicFixture(t);
-	const example = join(fixture.project, "shirones/content/posts/example.md");
+	const example = join(fixture.project, "shirone/content/posts/example.md");
 	rmSync(example);
 
 	const restored = fixture.runCli(["init", "--public"]);
@@ -376,7 +376,7 @@ test("init --public re-adds missing public assets and touches nothing else", (t)
 	const repeated = fixture.runCli(["init", "--public"]);
 	assert.equal(repeated.status, 0, repeated.stderr);
 	assert.equal(readFileSync(asset, "utf8"), "<svg>edited</svg>\n");
-	assert.equal(existsSync(join(fixture.project, ".shirones-backup")), false);
+	assert.equal(existsSync(join(fixture.project, ".shirone-backup")), false);
 });
 
 test("init --update --public refreshes the scaffold and re-adds public assets", (t) => {
@@ -413,7 +413,7 @@ test("init adds aliases to JSONC tsconfig and preserves comments", (t) => {
 	assert.deepEqual(parseErrors, []);
 	assert.equal(parsed.compilerOptions.baseUrl, ".");
 	assert.deepEqual(parsed.compilerOptions.paths["@/*"], [
-		"./node_modules/shirones/src/*",
+		"./node_modules/shirone/src/*",
 	]);
 });
 
@@ -434,7 +434,7 @@ test("init preserves a tsconfig BOM and tab indentation", (t) => {
 	});
 	assert.deepEqual(parseErrors, []);
 	assert.deepEqual(parsed.compilerOptions.paths["@/*"], [
-		"./node_modules/shirones/src/*",
+		"./node_modules/shirone/src/*",
 	]);
 });
 
@@ -460,7 +460,7 @@ test("init resolves added paths relative to an existing baseUrl and keeps four-s
 	});
 	assert.deepEqual(parseErrors, []);
 	assert.deepEqual(parsed.compilerOptions.paths["@/*"], [
-		"../node_modules/shirones/src/*",
+		"../node_modules/shirone/src/*",
 	]);
 });
 
@@ -476,14 +476,14 @@ test("malformed tsconfig does not leave a partially initialized project", (t) =>
 	const result = fixture.runInit();
 	assert.notEqual(result.status, 0);
 	assert.match(result.stderr, /Could not parse tsconfig.json/);
-	assert.equal(existsSync(join(fixture.project, "shirones")), false);
+	assert.equal(existsSync(join(fixture.project, "shirone")), false);
 	assert.equal(existsSync(join(fixture.project, "public")), false);
 	assert.equal(existsSync(join(fixture.project, "astro.config.mjs")), false);
-	assert.equal(existsSync(join(fixture.project, ".shirones-backup")), false);
+	assert.equal(existsSync(join(fixture.project, ".shirone-backup")), false);
 });
 
 test("a comment mentioning the package does not make an unwired Astro config look wired", (t) => {
-	const original = "// planning to add shirones later\nexport default {};\n";
+	const original = "// planning to add shirone later\nexport default {};\n";
 	const fixture = createFixture({ astroConfig: original });
 	t.after(() => fixture.cleanup());
 
@@ -494,10 +494,10 @@ test("a comment mentioning the package does not make an unwired Astro config loo
 		join(fixture.project, "astro.config.mjs"),
 		"utf8",
 	);
-	assert.match(active, /integrations:\s*\[shirones\(\)\]/);
+	assert.match(active, /integrations:\s*\[shirone\(\)\]/);
 	assert.equal(
 		readFileSync(
-			join(fixture.project, ".shirones-backup/astro.config.mjs"),
+			join(fixture.project, ".shirone-backup/astro.config.mjs"),
 			"utf8",
 		),
 		original,
@@ -506,7 +506,7 @@ test("a comment mentioning the package does not make an unwired Astro config loo
 
 test("a string containing import-like text does not make an Astro config look wired", (t) => {
 	const original =
-		"const docs = 'import theme from \"shirones\"';\n" +
+		"const docs = 'import theme from \"shirone\"';\n" +
 		"const theme = () => ({});\n" +
 		"export default { integrations: [theme()] };\n";
 	const fixture = createFixture({ astroConfig: original });
@@ -517,14 +517,14 @@ test("a string containing import-like text does not make an Astro config look wi
 	assert.match(result.stdout, /did not register the theme/);
 	assert.match(
 		readFileSync(join(fixture.project, "astro.config.mjs"), "utf8"),
-		/integrations:\s*\[shirones\(\)\]/,
+		/integrations:\s*\[shirone\(\)\]/,
 	);
 });
 
 test("a statically imported integration call in the integrations array is preserved", (t) => {
 	const original =
 		"// Keep custom site settings.\n" +
-		'import theme from "shirones";\n' +
+		'import theme from "shirone";\n' +
 		"export default { integrations: [theme()] };\n";
 	const fixture = createFixture({ astroConfig: original });
 	t.after(() => fixture.cleanup());
@@ -541,7 +541,7 @@ test("a statically imported integration call in the integrations array is preser
 test("a string with an astral character before the import does not shift Astro config analysis", (t) => {
 	const original =
 		`const banner = "🌸\u{1F680}";\n` +
-		'import theme from "shirones";\n' +
+		'import theme from "shirone";\n' +
 		"export default { integrations: [theme()] };\n";
 	const fixture = createFixture({ astroConfig: original });
 	t.after(() => fixture.cleanup());
@@ -553,7 +553,7 @@ test("a string with an astral character before the import does not shift Astro c
 		readFileSync(join(fixture.project, "astro.config.mjs"), "utf8"),
 		original,
 	);
-	assert.equal(existsSync(join(fixture.project, ".shirones-backup")), false);
+	assert.equal(existsSync(join(fixture.project, ".shirone-backup")), false);
 });
 
 test("an Astro config with a locally imported integration is preserved as uncertain", (t) => {
@@ -565,12 +565,12 @@ test("an Astro config with a locally imported integration is preserved as uncert
 
 	const result = fixture.runInit();
 	assert.equal(result.status, 0, result.stderr);
-	assert.match(result.stdout, /may wire shirones indirectly/);
+	assert.match(result.stdout, /may wire shirone indirectly/);
 	assert.equal(
 		readFileSync(join(fixture.project, "astro.config.mjs"), "utf8"),
 		original,
 	);
-	assert.equal(existsSync(join(fixture.project, ".shirones-backup")), false);
+	assert.equal(existsSync(join(fixture.project, ".shirone-backup")), false);
 });
 
 test("an Astro config re-exporting a local base config is preserved as uncertain", (t) => {
@@ -580,32 +580,32 @@ test("an Astro config re-exporting a local base config is preserved as uncertain
 
 	const result = fixture.runInit();
 	assert.equal(result.status, 0, result.stderr);
-	assert.match(result.stdout, /may wire shirones indirectly/);
+	assert.match(result.stdout, /may wire shirone indirectly/);
 	assert.equal(
 		readFileSync(join(fixture.project, "astro.config.mjs"), "utf8"),
 		original,
 	);
-	assert.equal(existsSync(join(fixture.project, ".shirones-backup")), false);
+	assert.equal(existsSync(join(fixture.project, ".shirone-backup")), false);
 });
 
 test("a package re-export is preserved as uncertain", (t) => {
-	const original = 'export { default } from "shirones";\n';
+	const original = 'export { default } from "shirone";\n';
 	const fixture = createFixture({ astroConfig: original });
 	t.after(() => fixture.cleanup());
 
 	const result = fixture.runInit();
 	assert.equal(result.status, 0, result.stderr);
-	assert.match(result.stdout, /may wire shirones indirectly/);
+	assert.match(result.stdout, /may wire shirone indirectly/);
 	assert.equal(
 		readFileSync(join(fixture.project, "astro.config.mjs"), "utf8"),
 		original,
 	);
-	assert.equal(existsSync(join(fixture.project, ".shirones-backup")), false);
+	assert.equal(existsSync(join(fixture.project, ".shirone-backup")), false);
 });
 
 test("an inline CommonJS require call in astro.config.cjs is preserved", (t) => {
 	const original =
-		"module.exports = { integrations: [require('shirones').shirones()] };\n";
+		"module.exports = { integrations: [require('shirone').shirone()] };\n";
 	const fixture = createFixture({
 		astroConfig: original,
 		astroConfigFilename: "astro.config.cjs",

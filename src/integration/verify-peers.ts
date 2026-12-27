@@ -4,7 +4,7 @@ import { join } from "node:path";
 /**
  * Which dependencies the *user's project* must declare.
  *
- * `shirones` bundles everything it can, so this list is deliberately short: a
+ * `shirone` bundles everything it can, so this list is deliberately short: a
  * package appears here only when something resolves it from the project root
  * rather than from inside the installed package. There are three distinct
  * mechanisms, each verified rather than assumed:
@@ -124,7 +124,7 @@ function installCommand(
 	// `projectRoot`, not `process.cwd()`: the integration runs wherever the
 	// user's shell happens to be, and only the project root knows which
 	// package manager owns the lockfile. `-D` is deliberately absent —
-	// `shirones init` writes these into `dependencies`, and a `--omit=dev`
+	// `shirone init` writes these into `dependencies`, and a `--omit=dev`
 	// deploy would otherwise ship without `astro`.
 	const manager = existsSync(join(projectRoot, "pnpm-lock.yaml"))
 		? "pnpm add"
@@ -208,7 +208,7 @@ export function verifyPeerRequirements(
 	if (skip) return [];
 
 	const project = readPackageJson(join(projectRoot, "package.json"));
-	// No manifest yet means `shirones init` has not run here; the integration
+	// No manifest yet means `shirone init` has not run here; the integration
 	// already reports the missing configuration, so there is nothing to add.
 	if (!project) return [];
 
@@ -351,7 +351,7 @@ export function reportPeerViolations(
 				runtime.length === 1 ? "dependency is" : "dependencies are"
 			} unusable in this project:\n${lines.join("\n")}\n` +
 				"  pnpm prints an unmet peer warning for these, but it does not say that the\n" +
-				"  build will fail. Install them, or run `npx shirones init --update`:\n" +
+				"  build will fail. Install them, or run `npx shirone init --update`:\n" +
 				`    ${command}`,
 		);
 		return true;

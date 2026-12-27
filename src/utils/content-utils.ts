@@ -316,8 +316,8 @@ export async function getSortedMoments(): Promise<MomentItem[]> {
 	// This body is rendered here rather than by Astro, so make sure it gets the
 	// same plugin-script extensions (see markdown-extensions.mjs).
 	assertMarkdownExtensionsVisible(
-		typeof __SHIRONES_MARKDOWN_DIGEST__ === "string"
-			? __SHIRONES_MARKDOWN_DIGEST__
+		typeof __SHIRONE_MARKDOWN_DIGEST__ === "string"
+			? __SHIRONE_MARKDOWN_DIGEST__
 			: undefined,
 	);
 	momentsRendererPromise ??= siteMarkdownProcessor.createRenderer({});

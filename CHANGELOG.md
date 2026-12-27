@@ -184,12 +184,12 @@ Shirone 各版本的主要改动，中英双语。版本号以 `package.json` �
 ## 0.0.10 — 2026-08-29
 
 ### 中文
-- 合并 npm 包模式（`shirones`）支持：`init` CLI、包模式配置集成与打包契约
+- 合并 npm 包模式（`shirone`）支持：`init` CLI、包模式配置集成与打包契约
 - 修复包模式下 starter 配置替换、遮蔽文件处理、Tailwind 扫描 `node_modules` 源码、内联文章样式与内容根目录解析
 - 补充包模式文档与发布流程
 
 ### English
-- Merged npm package mode (`shirones`) support: `init` CLI, package-mode config integration, and the packaging contract
+- Merged npm package mode (`shirone`) support: `init` CLI, package-mode config integration, and the packaging contract
 - Fixed package-mode starter config replacement, shadowing files, Tailwind scanning `node_modules` source, inlined article styles, and content-root resolution
 - Documented package mode and the release workflow
 

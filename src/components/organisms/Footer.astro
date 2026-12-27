@@ -16,7 +16,8 @@ const links = [
 	{ label: "Atom", href: url("atom/") },
 	{ label: "Sitemap", href: url("sitemap-index.xml"), external: true },
 ];
-const isShironesPackage = packageMetadata.name === "shirones";
+const isShironePackage =
+	packageMetadata.repository?.url?.includes("Shirone-NPM") ?? false;
 const poweredBy = [
 	{ label: "Astro", href: "https://astro.build", external: true },
 	{
@@ -24,7 +25,7 @@ const poweredBy = [
 		href: "https://github.com/LyraVoid/Shirone",
 		external: true,
 	},
-	...(isShironesPackage
+	...(isShironePackage
 		? [
 				{
 					label: "Shirone-NPM",
@@ -41,7 +42,7 @@ if (footerConfig.enable) {
 		// Source mode keeps this next to the other config files in `src/config/`;
 		// as an npm package the user's copy lives in the content root instead.
 		const footerConfigPath = [
-			path.join(process.cwd(), "shirones", "config", "FooterConfig.html"),
+			path.join(process.cwd(), "shirone", "config", "FooterConfig.html"),
 			path.join(process.cwd(), "src", "config", "FooterConfig.html"),
 		].find((candidate) => fs.existsSync(candidate));
 		if (footerConfigPath) {
@@ -63,6 +64,6 @@ if (footerConfig.enable) {
 	links={links}
 	poweredBy={poweredBy}
 	version={packageMetadata.version}
-	versionHref={isShironesPackage ? "https://www.npmjs.com/package/shirones" : "https://github.com/LyraVoid/Shirone"}
+	versionHref={isShironePackage ? "https://www.npmjs.com/package/shirone" : "https://github.com/LyraVoid/Shirone"}
 	customHtml={customFooterHtml}
 />

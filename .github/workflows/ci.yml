@@ -378,8 +378,8 @@ jobs:
           fi
           echo "Style regression check passed (suite selected: $SHOULD_RUN)."
 
-  shirones-pipeline-tests:
-    name: Shirones full package validation
+  shirone-pipeline-tests:
+    name: Shirone full package validation
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -400,5 +400,5 @@ jobs:
         with:
           node-version: 26.13.0
 
-      - name: Run full Shirones package validation
-        run: node scripts/ci/test-shirones-pipeline.mjs
+      - name: Run full Shirone package validation
+        run: node scripts/ci/test-shirone-pipeline.mjs

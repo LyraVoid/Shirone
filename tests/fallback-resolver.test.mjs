@@ -5,12 +5,12 @@ import { dirname, join } from "node:path";
 import test, { after } from "node:test";
 import {
 	isGenuineResolution,
-	shironesFallbackResolver,
+	shironeFallbackResolver,
 } from "../src/integration/vite/fallback-resolver.ts";
 
 // A throwaway "theme package" whose own node_modules holds the dependency the
 // user's project cannot see (pnpm strict layout).
-const packageRoot = mkdtempSync(join(tmpdir(), "shirones-fallback-"));
+const packageRoot = mkdtempSync(join(tmpdir(), "shirone-fallback-"));
 const realDep = join(
 	packageRoot,
 	"node_modules",
@@ -42,7 +42,7 @@ function makeContext(routes) {
 	return { ctx, calls };
 }
 
-const plugin = () => shironesFallbackResolver({ packageRoot });
+const plugin = () => shironeFallbackResolver({ packageRoot });
 const resolveId = (ctx, source, importer, options = { custom: {} }) =>
 	plugin().resolveId.call(ctx, source, importer, options);
 
@@ -123,7 +123,7 @@ test("does not re-enter through its own custom flag", async () => {
 		"@swup/astro/serialise",
 		"astro:scripts/page.js",
 		{
-			custom: { "shirones:fallback": true },
+			custom: { "shirone:fallback": true },
 		},
 	);
 	assert.equal(resolved, null);

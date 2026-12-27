@@ -45,7 +45,7 @@
 
 ### 2.3 脚本插件的插入点
 
-`shirones/scripts/` 里的脚本可以向本链登记 remark 插件（见 [`plugin-scripts.md`](./plugin-scripts.md)）。它们不写进 `siteRemarkPlugins`，而是由 `extendMarkdownPlugins()` 在构造处理器时插入两个固定位置：
+`shirone/scripts/` 里的脚本可以向本链登记 remark 插件（见 [`plugin-scripts.md`](./plugin-scripts.md)）。它们不写进 `siteRemarkPlugins`，而是由 `extendMarkdownPlugins()` 在构造处理器时插入两个固定位置：
 
 | 插入点 | 位置 | 理由 |
 | --- | --- | --- |

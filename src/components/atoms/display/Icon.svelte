@@ -27,7 +27,7 @@ function warnAboutLegacyName(raw: unknown): void {
 	if (warnedNames.has(raw)) return;
 	warnedNames.add(raw);
 	console.warn(
-		`[shirones] <Icon name="${raw}"> is the removed astro-icon API; rename it to icon="${raw}" or the icon renders as an empty node.`,
+		`[shirone] <Icon name="${raw}"> is the removed astro-icon API; rename it to icon="${raw}" or the icon renders as an empty node.`,
 	);
 }
 </script>

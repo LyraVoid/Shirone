@@ -1,5 +1,5 @@
 /**
- * Plugin scripts: every file directly inside `shirones/scripts/` is loaded
+ * Plugin scripts: every file directly inside `shirone/scripts/` is loaded
  * when Astro starts and may extend the theme through a small API
  * (`src/types/plugin.ts`).
  *
@@ -20,11 +20,11 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
 import { basename, extname, join, resolve } from "node:path";
 import type {
-	ShironesBuildDoneContext,
-	ShironesPluginApi,
-	ShironesPluginLogger,
-	ShironesPluginModule,
-	ShironesPluginRoute,
+	ShironeBuildDoneContext,
+	ShironePluginApi,
+	ShironePluginLogger,
+	ShironePluginModule,
+	ShironePluginRoute,
 } from "../types/plugin.ts";
 import {
 	type MarkdownExtensions,
@@ -33,7 +33,7 @@ import {
 import { loadModuleFileFresh } from "./resolve/load-config.ts";
 import type { OverrideRegistryRef } from "./resolve/registry.ts";
 import type { ShironeRoute } from "./routes.ts";
-import type { ResolvedShironesPaths } from "./types.ts";
+import type { ResolvedShironePaths } from "./types.ts";
 
 const SCRIPT_EXTENSIONS: ReadonlySet<string> = new Set([
 	".ts",
@@ -52,7 +52,7 @@ const REHYPE_ANCHORS: readonly string[] = ["before-components", "end"];
 const DIRECTIVE_NAME = /^[a-z][a-z0-9-]*$/;
 
 type BuildDoneHandler = (
-	context: ShironesBuildDoneContext,
+	context: ShironeBuildDoneContext,
 ) => void | Promise<void>;
 
 /** A plugin as loaded from disk, before its `setup` has run. */
@@ -63,7 +63,7 @@ export interface LoadedPlugin {
 	file: string;
 	/** Digest of the script and everything it imports. */
 	digest: string;
-	setup: (api: ShironesPluginApi) => void | Promise<void>;
+	setup: (api: ShironePluginApi) => void | Promise<void>;
 }
 
 /** Everything the plugins registered, for the integration to apply. */
@@ -73,7 +73,7 @@ export interface PluginContributions {
 	markdown: MarkdownExtensions;
 	routes: {
 		/** Routes to add, entrypoints absolute. */
-		added: (ShironesPluginRoute & { plugin: string })[];
+		added: (ShironePluginRoute & { plugin: string })[];
 		/** Pattern to the plugin that removes it. */
 		removed: Map<string, string>;
 		/** Pattern to its new entrypoint (absolute). */
@@ -126,7 +126,7 @@ export function toLoadedPlugin(
 	exported: unknown,
 	digest: string,
 ): LoadedPlugin {
-	const module = exported as ShironesPluginModule | undefined;
+	const module = exported as ShironePluginModule | undefined;
 	const fallbackName = basename(file, extname(file));
 	if (typeof module === "function") {
 		return { name: fallbackName, file, digest, setup: module };
@@ -143,7 +143,7 @@ export function toLoadedPlugin(
 		return { name, file, digest, setup: (api) => module.setup(api) };
 	}
 	throw new Error(
-		`[shirones] ${file} is not a plugin: its default export must be ` +
+		`[shirone] ${file} is not a plugin: its default export must be ` +
 			"`{ name, setup(api) }` or a `setup(api)` function. " +
 			"A helper module belongs in a sub-directory, or in a file whose name starts with `_`.",
 	);
@@ -151,7 +151,7 @@ export function toLoadedPlugin(
 
 /** Bundle and import every script in `paths.scriptsDir`. */
 export async function loadPluginScripts(
-	paths: ResolvedShironesPaths,
+	paths: ResolvedShironePaths,
 	registryRef?: OverrideRegistryRef,
 ): Promise<LoadedPlugin[]> {
 	const plugins: LoadedPlugin[] = [];
@@ -174,9 +174,9 @@ export function normaliseRoutePattern(pattern: string): string {
 }
 
 export interface RunPluginsContext {
-	paths: ResolvedShironesPaths;
-	command: ShironesPluginApi["command"];
-	logger: ShironesPluginLogger;
+	paths: ResolvedShironePaths;
+	command: ShironePluginApi["command"];
+	logger: ShironePluginLogger;
 }
 
 /**
@@ -202,7 +202,7 @@ export async function runPlugins(
 		const earlier = seen.get(plugin.name);
 		if (earlier) {
 			throw new Error(
-				`[shirones] two plugins are named "${plugin.name}": ${earlier} and ${plugin.file}`,
+				`[shirone] two plugins are named "${plugin.name}": ${earlier} and ${plugin.file}`,
 			);
 		}
 		seen.set(plugin.name, plugin.file);
@@ -211,7 +211,7 @@ export async function runPlugins(
 	for (const plugin of plugins) {
 		const fail = (message: string): never => {
 			throw new Error(
-				`[shirones] plugin "${plugin.name}" (${plugin.file}): ${message}`,
+				`[shirone] plugin "${plugin.name}" (${plugin.file}): ${message}`,
 			);
 		};
 		// Registrations are read when `setup` returns. One made later, from a
@@ -267,7 +267,7 @@ export async function runPlugins(
 			return at as T;
 		};
 
-		const api: ShironesPluginApi = {
+		const api: ShironePluginApi = {
 			command,
 			packageMode: !paths.isThemeRepo,
 			paths: {
@@ -394,11 +394,11 @@ export async function runPlugins(
 		try {
 			await plugin.setup(api);
 		} catch (error) {
-			if (error instanceof Error && error.message.startsWith("[shirones]")) {
+			if (error instanceof Error && error.message.startsWith("[shirone]")) {
 				throw error;
 			}
 			throw new Error(
-				`[shirones] plugin "${plugin.name}" (${plugin.file}) threw in setup(): ${
+				`[shirone] plugin "${plugin.name}" (${plugin.file}) threw in setup(): ${
 					error instanceof Error ? error.message : String(error)
 				}`,
 				{ cause: error },
@@ -453,9 +453,9 @@ function kindOf(value: unknown): string {
 export function resolveInjectedRoutes(
 	themeRoutes: ShironeRoute[] | null,
 	routes: PluginContributions["routes"],
-	logger: ShironesPluginLogger,
+	logger: ShironePluginLogger,
 	why = "the theme's pages are files under src/pages/ here; edit them directly",
-): ShironesPluginRoute[] {
+): ShironePluginRoute[] {
 	const added = routes.added.map(({ pattern, entrypoint }) => ({
 		pattern,
 		entrypoint,
@@ -503,7 +503,7 @@ export function resolveInjectedRoutes(
 	for (const route of routes.added) {
 		if (keptPatterns.has(route.pattern)) {
 			throw new Error(
-				`[shirones] plugin "${route.plugin}": routes.add("${route.pattern}") collides with a route the theme injects; use routes.replace("${route.pattern}", …) instead`,
+				`[shirone] plugin "${route.plugin}": routes.add("${route.pattern}") collides with a route the theme injects; use routes.replace("${route.pattern}", …) instead`,
 			);
 		}
 	}

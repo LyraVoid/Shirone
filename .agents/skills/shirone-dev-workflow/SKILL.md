@@ -59,8 +59,8 @@ Shirone 是 Astro 7 + Svelte 5 + Tailwind 4 + Stylus + pnpm 的 M3E 博客主题
 
 ## npm 包模式与发布
 
-Shirone 同时支持源码 checkout 和已发布的 `shirones` npm 包。修改主题源码前先阅读 `docs/npm-package-mode.md`、`docs/packaging-contract.md`，并遵循 `rules/project-rules.md` 第 12 节，确保源码模式与包模式同步。包模式下禁止通过 `process.cwd()` 读取主题自有文件。
+Shirone 同时支持源码 checkout 和已发布的 `shirone` npm 包。修改主题源码前先阅读 `docs/npm-package-mode.md`、`docs/packaging-contract.md`，并遵循 `rules/project-rules.md` 第 12 节，确保源码模式与包模式同步。包模式下禁止通过 `process.cwd()` 读取主题自有文件。
 
-进行包模式冒烟测试时，在临时项目运行 `npx.cmd shirones init`，检查 `shirones/`、`public/`、项目根依赖和 pnpm 构建脚本许可配置。先运行 `pnpm.cmd check:manifest`、`npx.cmd astro check`、`pnpm.cmd type-check`、`pnpm.cmd build`，再在包模式临时项目运行 `astro build` 和开发服务器冒烟测试。
+进行包模式冒烟测试时，在临时项目运行 `npx.cmd shirone init`，检查 `shirone/`、`public/`、项目根依赖和 pnpm 构建脚本许可配置。先运行 `pnpm.cmd check:manifest`、`npx.cmd astro check`、`pnpm.cmd type-check`、`pnpm.cmd build`，再在包模式临时项目运行 `astro build` 和开发服务器冒烟测试。
 
 发布由独立的包发布流水线在 Actions 中手动触发；合并主题代码不会自动发布。合并前使用发布流水线的“Build and validate, but do not publish”模式预演。npm 版本以本仓库 `package.json` 的 `version` 为准；发布仓库与 ref 应由流水线配置提供，不要在主题文档中写死个人 fork。

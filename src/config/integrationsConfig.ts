@@ -14,7 +14,7 @@ import type expressiveCode from "astro-expressive-code";
  *
  * 主题只有一份 Astro 配置入口：`src/integration/index.ts` 在
  * `astro:config:setup` 阶段的 `updateConfig()`。源码模式（本仓 checkout）与
- * 包模式（npm 安装）都通过 `integrations: [shirones()]` 跑它——本仓的
+ * 包模式（npm 安装）都通过 `integrations: [shirone()]` 跑它——本仓的
  * `astro.config.mjs` 只剩这一行接线。源码模式由 in-repo 检测
  * （`paths.isThemeRepo`）把 config/data/content 指回 `src/` 自身，`src/` 下
  * 原生的 pages/组件照常被 Astro 拾取。
@@ -197,7 +197,7 @@ export const mdxOptions: NonNullable<Parameters<typeof mdx>[0]> = {
  *
  * 不含 `esbuild`（`drop` / `pure`）：那是源码模式独有的构建期优化，会连带剥掉
  * 用户自己代码里的 `console.log`，属于需要单独决策的行为差异，见
- * `shirones` 仓的 `docs/plans/single-source-config.md`。
+ * `shirone` 仓的 `docs/plans/single-source-config.md`。
  */
 export const viteBuildShared: NonNullable<
 	NonNullable<AstroUserConfig["vite"]>["build"]

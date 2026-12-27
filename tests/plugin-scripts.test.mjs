@@ -1,5 +1,5 @@
 /**
- * Plugin scripts (`shirones/scripts/`, docs/plugin-scripts.md).
+ * Plugin scripts (`shirone/scripts/`, docs/plugin-scripts.md).
  *
  * Three layers, each tested where it can fail on its own: finding and loading
  * the files, the API a script registers through, and what the registrations do
@@ -52,10 +52,10 @@ function write(file, content) {
 
 /** A project that installed the theme: package and site are separate trees. */
 function project() {
-	const themeRoot = mkdtempSync(join(tmpdir(), "shirones-plugin-theme-"));
-	const siteRoot = mkdtempSync(join(tmpdir(), "shirones-plugin-site-"));
+	const themeRoot = mkdtempSync(join(tmpdir(), "shirone-plugin-theme-"));
+	const siteRoot = mkdtempSync(join(tmpdir(), "shirone-plugin-site-"));
 	scratch.push(themeRoot, siteRoot);
-	write(join(themeRoot, "package.json"), '{"name":"shirones"}');
+	write(join(themeRoot, "package.json"), '{"name":"shirone"}');
 	write(
 		join(themeRoot, "src/config/siteConfig.ts"),
 		'export const siteConfig = { title: "theme default" };\n',
@@ -79,7 +79,7 @@ function recordingLogger() {
 
 /** A plugin as `loadPluginScripts` would hand it over. */
 function plugin(name, setup, digest = `digest-${name}`) {
-	return { name, file: `/project/shirones/scripts/${name}.ts`, digest, setup };
+	return { name, file: `/project/shirone/scripts/${name}.ts`, digest, setup };
 }
 
 function run(plugins, overrides = {}) {
@@ -132,11 +132,11 @@ test("the scripts directory is <root>/scripts in both modes, and can be moved", 
 	const entry = pathToFileURL(join(themeRoot, "index.js")).href;
 	const installed = resolvePaths({}, pathToFileURL(`${siteRoot}/`), entry);
 	assert.equal(installed.isThemeRepo, false);
-	assert.equal(installed.scriptsDir, join(siteRoot, "shirones", "scripts"));
+	assert.equal(installed.scriptsDir, join(siteRoot, "shirone", "scripts"));
 
 	const repo = resolvePaths({}, pathToFileURL(`${themeRoot}/`), entry);
 	assert.equal(repo.isThemeRepo, true);
-	assert.equal(repo.scriptsDir, join(themeRoot, "shirones", "scripts"));
+	assert.equal(repo.scriptsDir, join(themeRoot, "shirone", "scripts"));
 
 	assert.equal(
 		resolvePaths(
@@ -447,7 +447,7 @@ test("every unusable argument is an error naming the plugin and its file", async
 				assert.match(error.message, expected);
 				assert.match(
 					error.message,
-					/^\[shirones\] plugin "bad" \(\/project\/shirones\/scripts\/bad\.ts\): /,
+					/^\[shirone\] plugin "bad" \(\/project\/shirone\/scripts\/bad\.ts\): /,
 				);
 				return true;
 			},
@@ -484,7 +484,7 @@ test("an exception in setup() names the plugin and keeps the cause", async () =>
 		(error) => {
 			assert.equal(
 				error.message,
-				'[shirones] plugin "fragile" (/project/shirones/scripts/fragile.ts) threw in setup(): boom',
+				'[shirone] plugin "fragile" (/project/shirone/scripts/fragile.ts) threw in setup(): boom',
 			);
 			assert.equal(error.cause, cause);
 			return true;
@@ -982,7 +982,7 @@ test("published extensions are what the next processor is built from", async () 
 		assert.match(html, /replaced in a paragraph/);
 		// Any copy of the module sees it: the registry is a global symbol.
 		assert.equal(
-			globalThis[Symbol.for("shirones.markdown-extensions")],
+			globalThis[Symbol.for("shirone.markdown-extensions")],
 			extensions,
 		);
 	} finally {
@@ -1021,7 +1021,7 @@ test("scripts are bundled like config modules: TypeScript, helpers, theme aliase
 	write(
 		join(dir, "10-typed.ts"),
 		[
-			'import type { ShironesPlugin } from "@/types/plugin";',
+			'import type { ShironePlugin } from "@/types/plugin";',
 			'import { siteConfig } from "@/config/siteConfig";',
 			'import { suffix } from "./lib/suffix.ts";',
 			"const label: string = `${siteConfig.title}${suffix}`;",
@@ -1030,7 +1030,7 @@ test("scripts are bundled like config modules: TypeScript, helpers, theme aliase
 			"\tsetup(api) {",
 			"\t\tapi.fonts.keep(label);",
 			"\t},",
-			"} satisfies ShironesPlugin;",
+			"} satisfies ShironePlugin;",
 			"",
 		].join("\n"),
 	);

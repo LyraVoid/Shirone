@@ -4,7 +4,7 @@
  * A package-mode-only failure this catches: the theme imports a bare specifier
  * that is listed in `devDependencies` (or nowhere at all). Source mode works —
  * devDependencies are installed either way — so the theme builds and the tests
- * pass, while `shirones init` in a user's project dies mid-build because the
+ * pass, while `shirone init` in a user's project dies mid-build because the
  * package does not ship that dependency.
  *
  * `@iconify-json/simple-icons` was exactly this bug: a `devDependency` imported
@@ -90,14 +90,14 @@ const isBuiltin = (spec) =>
 //                          `virtual:shirone-music-sidebar`, declared as
 //                          MUSIC_SIDEBAR_VIRTUAL_ID in src/config/integrationsConfig.ts
 //   - `#*`                 Node subpath imports
-//   - `shirones`           self-reference inside src/integration, which is the
+//   - `shirone`           self-reference inside src/integration, which is the
 //                          package's own public name and only appears in doc
 //                          comments, never as a real import
 const isVirtual = (spec) =>
 	spec.startsWith("astro:") ||
 	spec.startsWith("virtual:") ||
 	spec.startsWith("#") ||
-	spec === "shirones";
+	spec === "shirone";
 
 const SCANNED = new Set([
 	".ts",
@@ -130,7 +130,7 @@ function walk(dir, acc = []) {
  * runs on every commit. Two consequences shape the implementation.
  *
  * Comments are stripped first. Prose routinely mentions specifiers in backticks
- * — `import shirones from 'shirones'` in a usage example — and a checker that
+ * — `import shirone from 'shirone'` in a usage example — and a checker that
  * reads documentation as code buries real findings under noise.
  *
  * Type-only imports are excluded, and the decision is made **per specifier, not

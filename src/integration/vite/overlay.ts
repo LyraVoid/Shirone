@@ -9,11 +9,11 @@ import {
 	overrideKey,
 	probe,
 } from "../resolve/registry.ts";
-import type { ResolvedShironesPaths } from "../types.ts";
+import type { ResolvedShironePaths } from "../types.ts";
 
 export interface OverlayPluginOptions {
-	paths: ResolvedShironesPaths;
-	/** Explicit component override map from `ShironesOptions.components`. */
+	paths: ResolvedShironePaths;
+	/** Explicit component override map from `ShironeOptions.components`. */
 	components?: Record<string, string>;
 	/** Compiled override registry (mutable; the integration rebuilds it in dev). */
 	registryRef: OverrideRegistryRef;
@@ -31,12 +31,12 @@ function splitQuery(id: string): [string, string] {
  * It deliberately resolves candidates itself instead of delegating to
  * `this.resolve()`. An earlier version round-tripped every specifier through
  * the resolver so it could inspect the final path; that also intercepted bare
- * package specifiers such as `shirones/collections` and broke them. Now the
+ * package specifiers such as `shirone/collections` and broke them. Now the
  * plugin only reacts to the two shapes that can possibly reference theme
  * internals — alias imports and relative imports from inside the package —
  * and returns `null` for everything else, leaving Vite's resolution untouched.
  */
-export function shironesOverlay(options: OverlayPluginOptions): Plugin {
+export function shironeOverlay(options: OverlayPluginOptions): Plugin {
 	const { paths, components = {}, registryRef } = options;
 	const targets = createOverlayTargets(paths);
 	const packageSrc = normalisePath(paths.packageSrc);
@@ -47,7 +47,7 @@ export function shironesOverlay(options: OverlayPluginOptions): Plugin {
 		const target = resolve(paths.projectRoot, value);
 		if (!existsSync(target)) {
 			throw new Error(
-				`[shirones] Component override "${key}" points at "${value}", which does not exist ` +
+				`[shirone] Component override "${key}" points at "${value}", which does not exist ` +
 					`(resolved to ${target}).`,
 			);
 		}
@@ -97,7 +97,7 @@ export function shironesOverlay(options: OverlayPluginOptions): Plugin {
 	}
 
 	return {
-		name: "shirones:overlay",
+		name: "shirone:overlay",
 		enforce: "pre",
 
 		resolveId(source, importer) {

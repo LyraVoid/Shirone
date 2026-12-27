@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { build, createServer } from "vite";
 import { ICON_COLLECTIONS_ID } from "../src/integration/vite/icon/collections.ts";
-import { shironesIconRegeneration } from "../src/integration/vite/icon/regeneration.ts";
+import { shironeIconRegeneration } from "../src/integration/vite/icon/regeneration.ts";
 
 // The icon collection is the virtual module `virtual:shirone-icons`. These
 // tests pin the two things that used to differ between a source checkout and a
@@ -17,17 +17,17 @@ const LEGACY_SPECIFIER = "@/generated/local-icon-collections";
 
 /**
  * A project on disk. `package` puts the theme under `node_modules` and the
- * user's config, data and content under `shirones/`, as `shirones init` does;
+ * user's config, data and content under `shirone/`, as `shirone init` does;
  * `source` is a checkout of the theme itself.
  */
 function createProject(t, mode = "package") {
-	const projectRoot = mkdtempSync(join(tmpdir(), "shirones-icons-"));
+	const projectRoot = mkdtempSync(join(tmpdir(), "shirone-icons-"));
 	t.after(() => rmSync(projectRoot, { recursive: true, force: true }));
 	const packageRoot =
 		mode === "package"
-			? join(projectRoot, "node_modules", "shirones")
+			? join(projectRoot, "node_modules", "shirone")
 			: projectRoot;
-	const base = join(projectRoot, mode === "package" ? "shirones" : "src");
+	const base = join(projectRoot, mode === "package" ? "shirone" : "src");
 	const paths = {
 		projectRoot,
 		packageRoot,
@@ -35,7 +35,7 @@ function createProject(t, mode = "package") {
 		configDir: join(base, "config"),
 		dataDir: join(base, mode === "package" ? "config/data" : "data"),
 		contentDir: join(base, "content"),
-		cacheDir: join(projectRoot, ".shirones"),
+		cacheDir: join(projectRoot, ".shirone"),
 		isThemeRepo: mode === "source",
 	};
 	mkdirSync(paths.packageSrc, { recursive: true });
@@ -53,7 +53,7 @@ function createProject(t, mode = "package") {
 /** The plugin plus everything it warned about. */
 function createPlugin(paths, { command = "serve", extraSources } = {}) {
 	const warnings = [];
-	const plugin = shironesIconRegeneration(
+	const plugin = shironeIconRegeneration(
 		paths,
 		{ warn: (message) => warnings.push(message) },
 		extraSources,
@@ -81,15 +81,15 @@ test("package mode scans everything the user writes, like a source checkout", (t
 	project.write("src/layouts/Shell.astro", icon("fa7-brands:gitlab"));
 	project.write("src/pages/index.astro", icon("fa7-brands:mastodon"));
 	project.write(
-		"shirones/config/profileConfig.ts",
+		"shirone/config/profileConfig.ts",
 		'export const links = [{ icon: "fa7-brands:bilibili" }];\n',
 	);
 	project.write(
-		"shirones/config/data/friends.ts",
+		"shirone/config/data/friends.ts",
 		'export const friends = [{ icon: "simple-icons:discord" }];\n',
 	);
 	project.write(
-		"shirones/content/posts/hello.md",
+		"shirone/content/posts/hello.md",
 		"---\nmood: material-symbols:lock-outline-rounded\n---\n",
 	);
 
@@ -186,7 +186,7 @@ test("the legacy specifier resolves to the virtual module in every form", () => 
 		LEGACY_SPECIFIER,
 		// What the `@/` alias turns it into, as Vite reports it on POSIX and
 		// on Windows.
-		"/p/node_modules/shirones/src/generated/local-icon-collections",
+		"/p/node_modules/shirone/src/generated/local-icon-collections",
 		"C:\\p\\src\\generated\\local-icon-collections",
 		"/p/src/generated/local-icon-collections.ts",
 	]) {
@@ -230,7 +230,7 @@ test("Vite serves the project's icons for the new and the legacy specifier", asy
 	const project = createProject(t);
 	project.write("src/pages/index.astro", icon("fa7-brands:steam"));
 	project.write(
-		"node_modules/shirones/src/generated/local-icon-collections.ts",
+		"node_modules/shirone/src/generated/local-icon-collections.ts",
 		'export const localIconCollections = ["stale-shipped-copy"];\n',
 	);
 	const importer = join(
@@ -261,7 +261,7 @@ for (const ssr of [false, true]) {
 		const project = createProject(t);
 		project.write("src/pages/index.astro", icon("fa7-brands:steam"));
 		const entry = project.write(
-			"node_modules/shirones/src/entry.ts",
+			"node_modules/shirone/src/entry.ts",
 			`import { localIconCollections } from "${ICON_COLLECTIONS_ID}";\n` +
 				"console.log(JSON.stringify(localIconCollections));\n",
 		);

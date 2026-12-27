@@ -125,7 +125,7 @@ svelte({
 
 **现象**：包模式项目 `astro dev` 的水合文案回落英文（`Search`、`1 friend`），同一页的 SSR 与 `astro build` 却是中文。
 
-**根因**：`@components/…`、`@/config/…` 在包模式解析到 `node_modules`，Vite 依赖扫描器把它们当第三方依赖预打包；预打包不走插件管道，`shirones:overlay` 从未生效，island 读到包内默认配置。`astro build` 不预打包，所以只有 dev 不一致。
+**根因**：`@components/…`、`@/config/…` 在包模式解析到 `node_modules`，Vite 依赖扫描器把它们当第三方依赖预打包；预打包不走插件管道，`shirone:overlay` 从未生效，island 读到包内默认配置。`astro build` 不预打包，所以只有 dev 不一致。
 
 **解法**：包模式下把 `ALIAS_NAMESPACES`（由 `src/integration/aliases.ts#THEME_ALIASES` 派生）写进 `optimizeDeps.exclude`；源码模式不需要。回归见 `tests/paths.test.mjs` 的 `prebundleExclude`。
 
@@ -623,7 +623,7 @@ snapshotPathTemplate: "{snapshotDir}/{testFileDir}/{testFileName}-snapshots/{arg
 
 ### 11.1 「能不能解析」和「会不会被发现」是两件事
 
-**现象**：想把 `@iconify-json/*` 从 peer 依赖下沉成 `shirones` 自己的依赖，这样用户 `package.json` 里就不用列图标集。把包从 `devDependencies` 挪进 `dependencies`、删掉 `package.manifest.json` 的 `extraDependencies` 条目，一切静态检查全绿，但真按包模式装出来，每个图标都抛 `Unable to locate the "material-symbols" icon set!`。
+**现象**：想把 `@iconify-json/*` 从 peer 依赖下沉成 `shirone` 自己的依赖，这样用户 `package.json` 里就不用列图标集。把包从 `devDependencies` 挪进 `dependencies`、删掉 `package.manifest.json` 的 `extraDependencies` 条目，一切静态检查全绿，但真按包模式装出来，每个图标都抛 `Unable to locate the "material-symbols" icon set!`。
 
 **根因**：`astro-icon` 有两个独立环节，容易被「依赖解析」的直觉混为一谈：
 
@@ -637,7 +637,7 @@ snapshotPathTemplate: "{snapshotDir}/{testFileDir}/{testFileName}-snapshots/{arg
 - **终局（已落地）**：彻底删掉 `astro-icon`，改由 `vite/icon/collections.ts` 用
   `createRequire(import.meta.url)` 在**包内部**解析并摇出小集合，`Icon.svelte` +
   `@shirone/iconify-offline` 消费。这条链路没有发现环节，所以四个图标集现在是
-  shirones 的普通 `dependencies`，用户 `package.json` 里一个都不用写。
+  shirone 的普通 `dependencies`，用户 `package.json` 里一个都不用写。
   `src/icons/*.svg` 的 `local` 集合也由同一模块接管（`collectLocalIcons`），
   `Icon.svelte` 对裸名回退 `local:` 前缀以保持 astro-icon 时代的调用写法。
   代价是放弃 astro-icon 的 symbol/use 复用——实测全站 HTML 只涨 0.65%
@@ -648,7 +648,7 @@ snapshotPathTemplate: "{snapshotDir}/{testFileDir}/{testFileName}-snapshots/{arg
 
 **教训（可迁移）**：pnpm 的严格布局下，「主题的依赖在主题内部能不能解析」和「消费方要不要在别处查它」是两个问题，且只有读消费方源码才能知道后者。any 依赖下沉前，先确认消费方是按文件系统走还是按清单查——按清单查的（`astro-icon` 查用户 `package.json`）永远下不去，除非把消费方换掉。
 
-**验证方式**：不要用「`astro check` 过了 + `check:package-manifest` 过了」当下沉的证据。必须真装一次：流水线 `pnpm templates && pnpm build` 产出 tarball → 临时目录 `pnpm add file:…` → `shirones init` → `pnpm build` → 数 `dist/` 里 svg 是否渲染、数据量是否符合预期。本仓库 `icons.spec.ts` 的 5 条用例中 4 条在干净 `work` 分支上也会因 `networkidle` 点击超时而失败，**不能**用它单独证明回归；要和未改动提交跑同一 spec 对比。
+**验证方式**：不要用「`astro check` 过了 + `check:package-manifest` 过了」当下沉的证据。必须真装一次：流水线 `pnpm templates && pnpm build` 产出 tarball → 临时目录 `pnpm add file:…` → `shirone init` → `pnpm build` → 数 `dist/` 里 svg 是否渲染、数据量是否符合预期。本仓库 `icons.spec.ts` 的 5 条用例中 4 条在干净 `work` 分支上也会因 `networkidle` 点击超时而失败，**不能**用它单独证明回归；要和未改动提交跑同一 spec 对比。
 
 ### 11.2 并发跑多个重型构建会把验证阶段打成假失败
 
@@ -708,12 +708,12 @@ snapshotPathTemplate: "{snapshotDir}/{testFileDir}/{testFileName}-snapshots/{arg
 而包验证实际使用的是所配置的仓库/ref，不一定是正在开发的那条分支。
 
 **解法**：先用 `workspace/.synced-sha` 确认本次包构建实际同步的提交。要验证尚未合并的
-改动时，显式设置发布流水线的 `SHIRONES_UPSTREAM_REPO` 和 `SHIRONES_UPSTREAM_REF`，再运行
+改动时，显式设置发布流水线的 `SHIRONE_UPSTREAM_REPO` 和 `SHIRONE_UPSTREAM_REF`，再运行
 模板、打包与验证；不要仅凭目录名或分支名推断产物来自哪里：
 
 ```bash
-SHIRONES_UPSTREAM_REPO=<repository-url> \
-SHIRONES_UPSTREAM_REF=<branch-or-commit> \
+SHIRONE_UPSTREAM_REPO=<repository-url> \
+SHIRONE_UPSTREAM_REF=<branch-or-commit> \
 pnpm templates && pnpm build && pnpm validate
 ```
 

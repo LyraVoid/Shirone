@@ -9,8 +9,8 @@ import {
 	verifyPeerRequirements,
 } from "../src/integration/verify-peers.ts";
 
-const packageRoot = mkdtempSync(join(tmpdir(), "shirones-peers-theme-"));
-const projectRoot = mkdtempSync(join(tmpdir(), "shirones-peers-project-"));
+const packageRoot = mkdtempSync(join(tmpdir(), "shirone-peers-theme-"));
+const projectRoot = mkdtempSync(join(tmpdir(), "shirone-peers-project-"));
 
 after(() => {
 	rmSync(packageRoot, { recursive: true, force: true });
@@ -252,8 +252,8 @@ test("the error names the package manager and avoids a doubled prefix", () => {
 	assert.equal(errors.length, 1);
 	// Astro prefixes every message with the integration name, so the message
 	// itself must not repeat it.
-	assert.doesNotMatch(errors[0], /^\[shirones\]/);
-	assert.doesNotMatch(errors[0], /\[shirones\].*\[shirones\]/);
+	assert.doesNotMatch(errors[0], /^\[shirone\]/);
+	assert.doesNotMatch(errors[0], /\[shirone\].*\[shirone\]/);
 	// Two missing packages is plural, and the sentence has to agree.
 	assert.match(errors[0], /2 required dependencies are unusable/);
 	assert.match(errors[0], /pnpm add @?\^?\d|npm install/);
@@ -329,7 +329,7 @@ test("the theme's own devDependencies answer for ranges in source shape", () => 
 
 test("a project with no package.json directory is not a crash", () => {
 	reset();
-	const empty = mkdtempSync(join(tmpdir(), "shirones-peers-empty-"));
+	const empty = mkdtempSync(join(tmpdir(), "shirone-peers-empty-"));
 	try {
 		assert.deepEqual(
 			verifyPeerRequirements({ packageRoot, projectRoot: empty }),
@@ -389,7 +389,7 @@ test("an installed version below the requirement is stale even when the range co
 });
 
 test("the runtime install command is a dependency, not a dev one", () => {
-	// `shirones init` writes these into `dependencies`; a `--omit=dev` deploy
+	// `shirone init` writes these into `dependencies`; a `--omit=dev` deploy
 	// would otherwise install without `astro`.
 	reset();
 	writeThemeManifest({ astro: "^7.3.5" });

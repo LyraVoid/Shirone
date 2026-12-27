@@ -81,7 +81,7 @@ Keyboard rules are part of the action contract: the first item receives focus, `
 - `enable: false` means no menu DOM, listener, hydration, or action-specific resource.
 - A Markdown syntax that is not present must not add an action-specific script, stylesheet, network request, or polling loop.
 - Third-party code is never imported into the base context-menu organism. Use on-demand loading owned by the Markdown feature when the manifest requires it.
-- Keep source-checkout and `shirones` package mode behavior aligned. New utilities and DOM contracts must use repository paths that survive the integration overlay.
+- Keep source-checkout and `shirone` package mode behavior aligned. New utilities and DOM contracts must use repository paths that survive the integration overlay.
 
 ## Verification Checklist
 

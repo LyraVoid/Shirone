@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath as nodeFileURLToPath } from "node:url";
-import type { ResolvedShironesPaths, ShironesOptions } from "../types.ts";
+import type { ResolvedShironePaths, ShironeOptions } from "../types.ts";
 
 /**
  * Convert a file URL to a native filesystem path.
@@ -21,10 +21,10 @@ export function fileSystemPathFromUrl(
  * Directory name used for user content/config. Intentionally identical to the
  * published package name so that documentation and the on-disk layout match.
  */
-export const DEFAULT_CONTENT_ROOT = "shirones";
+export const DEFAULT_CONTENT_ROOT = "shirone";
 
 /** Cache/scratch directory created inside the user's project. */
-export const CACHE_DIR_NAME = ".shirones";
+export const CACHE_DIR_NAME = ".shirone";
 
 /**
  * Locate the package root by walking up from this module until a `package.json`
@@ -57,7 +57,7 @@ export function findPackageRoot(fromUrl: string): string {
  * report the realpath, so the URL carries no `node_modules` segment and
  * neither flag came out true. That third state mixed package-mode directory
  * defaults with source-mode behaviour — no route injection, so a silently
- * empty site; no "run `npx shirones init`" hint to explain it; and a full
+ * empty site; no "run `npx shirone init`" hint to explain it; and a full
  * `optimizeDeps.include` list that Vite cannot resolve from the project root.
  *
  * Every branch in the integration only ever needs one question: is the theme
@@ -85,10 +85,10 @@ function toAbsolute(projectRoot: string, candidate: string): string {
  * Resolve every directory the integration needs, applying user overrides.
  */
 export function resolvePaths(
-	options: ShironesOptions,
+	options: ShironeOptions,
 	projectRootUrl: URL,
 	moduleUrl: string,
-): ResolvedShironesPaths {
+): ResolvedShironePaths {
 	const projectRoot = fileSystemPathFromUrl(projectRootUrl);
 	const packageRoot = findPackageRoot(moduleUrl);
 	const isThemeRepo = detectThemeRepo(projectRoot, packageRoot);
@@ -103,7 +103,7 @@ export function resolvePaths(
 
 	// Source mode points the "user" directories at the repository's own
 	// layout; an explicit `options.paths` entry always wins. Package mode
-	// keeps the `shirones/` content root.
+	// keeps the `shirone/` content root.
 	const configDir = options.paths?.config
 		? toAbsolute(projectRoot, options.paths.config)
 		: isThemeRepo
@@ -111,7 +111,7 @@ export function resolvePaths(
 			: join(contentRoot, "config");
 
 	// The two layouts are deliberately asymmetric: a scaffolded project nests
-	// its data modules under `shirones/config/data/`, while the repository keeps
+	// its data modules under `shirone/config/data/`, while the repository keeps
 	// them as a sibling of `src/config/`, in `src/data/`. Reading the
 	// package-mode shape here (`src/config/data`, which does not exist) made the
 	// font pipeline silently skip every `src/data/*.ts` module when subsetting,

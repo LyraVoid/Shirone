@@ -1,6 +1,6 @@
 /**
  * Markdown plugins contributed by a project's plugin scripts
- * (`shirones/scripts/`, see `docs/plugin-scripts.md`).
+ * (`shirone/scripts/`, see `docs/plugin-scripts.md`).
  *
  * The scripts run once, in the Astro process, when the integration starts. The
  * Markdown chain is built in two places: by the integration, for Astro's own
@@ -16,7 +16,7 @@
  * Plain `.mjs` with no imports, so `node --test` can load the processor.
  */
 
-const REGISTRY = Symbol.for("shirones.markdown-extensions");
+const REGISTRY = Symbol.for("shirone.markdown-extensions");
 
 /**
  * @typedef {object} MarkdownExtensions
@@ -72,7 +72,7 @@ export function assertMarkdownExtensionsVisible(expected) {
 	const visible = readMarkdownExtensions().digest;
 	if ((expected ?? "") === visible) return;
 	throw new Error(
-		"[shirones] the Markdown plugins registered by plugin scripts are not visible to the site's server code " +
+		"[shirone] the Markdown plugins registered by plugin scripts are not visible to the site's server code " +
 			`(expected "${expected ?? ""}", found "${visible}"). ` +
 			"Plugin scripts need the site to be rendered in the Astro process.",
 	);
@@ -99,7 +99,7 @@ function indexOfPlugin(chain, plugin, label) {
 	const index = chain.findIndex((entry) => pluginOf(entry) === plugin);
 	if (index === -1) {
 		throw new Error(
-			`[shirones] the Markdown chain no longer contains ${label}, which plugin scripts are anchored to`,
+			`[shirone] the Markdown chain no longer contains ${label}, which plugin scripts are anchored to`,
 		);
 	}
 	return index;

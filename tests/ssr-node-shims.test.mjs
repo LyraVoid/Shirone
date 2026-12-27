@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { shironesSsrNodeShims } from "../src/integration/vite/ssr-node-shims.ts";
+import { shironeSsrNodeShims } from "../src/integration/vite/ssr-node-shims.ts";
 
 // The plugin exists because package mode inlines CommonJS dependencies into
 // ESM prerender chunks, where `__dirname` / `__filename` / `require` do not
@@ -14,11 +14,11 @@ const NM_DIR = "/site/node_modules/.pnpm/stylus@0.64.0/node_modules/stylus/lib";
 
 /** Run `transform` the way Vite does for an SSR module. */
 const transform = (code, id = NM, options = { ssr: true }) =>
-	shironesSsrNodeShims().transform(code, id, options);
+	shironeSsrNodeShims().transform(code, id, options);
 
 /** Run `renderChunk` against a resolved config. */
 const renderChunk = (code, ssrBuild = true) => {
-	const plugin = shironesSsrNodeShims();
+	const plugin = shironeSsrNodeShims();
 	plugin.configResolved({ build: { ssr: ssrBuild } });
 	return plugin.renderChunk(code);
 };
@@ -57,7 +57,7 @@ test("only applies to SSR modules", () => {
 	assert.equal(transform("use(__dirname);", NM, {}), null);
 	// Calling the plugin with no options object at all — note this cannot go
 	// through the helper above, whose default parameter would fill one in.
-	assert.equal(shironesSsrNodeShims().transform("use(__dirname);", NM), null);
+	assert.equal(shironeSsrNodeShims().transform("use(__dirname);", NM), null);
 });
 
 test("only applies to JavaScript inside node_modules", () => {
@@ -88,23 +88,23 @@ test("renderChunk supplies require for an ESM chunk that calls it", () => {
 		'import x from "y";\nconst m = require("./lib/functions");\n',
 	);
 	assert.ok(out, "expected a renderChunk result");
-	assert.match(out.code, /createRequire as __shironesCreateRequire/);
+	assert.match(out.code, /createRequire as __shironeCreateRequire/);
 	assert.match(
 		out.code,
-		/const require = __shironesCreateRequire\(import\.meta\.url\);/,
+		/const require = __shironeCreateRequire\(import\.meta\.url\);/,
 	);
 });
 
 test("renderChunk derives __dirname inline when __filename is not referenced", () => {
 	const out = renderChunk("const here = __dirname;\n");
 	assert.ok(out);
-	assert.match(out.code, /fileURLToPath as __shironesFileURLToPath/);
-	assert.match(out.code, /dirname as __shironesDirname/);
+	assert.match(out.code, /fileURLToPath as __shironeFileURLToPath/);
+	assert.match(out.code, /dirname as __shironeDirname/);
 	// Nothing referenced `__filename`, so it is not declared separately.
 	assert.doesNotMatch(out.code, /const __filename = /);
 	assert.match(
 		out.code,
-		/const __dirname = __shironesDirname\(__shironesFileURLToPath\(import\.meta\.url\)\);/,
+		/const __dirname = __shironeDirname\(__shironeFileURLToPath\(import\.meta\.url\)\);/,
 	);
 });
 
@@ -113,7 +113,7 @@ test("renderChunk reuses an existing __filename declaration", () => {
 		"const __filename = '/x.js';\nconst here = __dirname;\n",
 	);
 	assert.ok(out);
-	assert.match(out.code, /const __dirname = __shironesDirname\(__filename\);/);
+	assert.match(out.code, /const __dirname = __shironeDirname\(__filename\);/);
 	// No duplicate declaration of __filename.
 	assert.equal(out.code.match(/const __filename/g)?.length, 1);
 });
@@ -123,9 +123,9 @@ test("renderChunk declares __filename when both globals are needed", () => {
 	assert.ok(out);
 	assert.match(
 		out.code,
-		/const __filename = __shironesFileURLToPath\(import\.meta\.url\);/,
+		/const __filename = __shironeFileURLToPath\(import\.meta\.url\);/,
 	);
-	assert.match(out.code, /const __dirname = __shironesDirname\(__filename\);/);
+	assert.match(out.code, /const __dirname = __shironeDirname\(__filename\);/);
 });
 
 test("renderChunk stays out of the way when nothing needs shimming", () => {

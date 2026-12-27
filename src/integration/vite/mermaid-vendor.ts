@@ -21,7 +21,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
 import { normalisePath } from "../resolve/paths.ts";
-import type { ResolvedShironesPaths } from "../types.ts";
+import type { ResolvedShironePaths } from "../types.ts";
 
 /** Entry file of Mermaid's browser build, relative to the package's `dist/`. */
 export const MERMAID_VENDOR_ENTRY = "mermaid.esm.min.mjs";
@@ -96,8 +96,8 @@ export function mermaidVendorUrl(
  * `getTarget` is called when the module is loaded, not when the plugin is
  * created, so it sees the final Astro config.
  */
-export function shironesMermaidVendor(
-	paths: ResolvedShironesPaths,
+export function shironeMermaidVendor(
+	paths: ResolvedShironePaths,
 	vendor: MermaidVendor | null,
 	getTarget: () => MermaidVendorTarget,
 ): Plugin {
@@ -106,7 +106,7 @@ export function shironesMermaidVendor(
 	);
 
 	return {
-		name: "shirones:mermaid-vendor",
+		name: "shirone:mermaid-vendor",
 		enforce: "pre",
 		apply: "build",
 		load(id) {

@@ -31,7 +31,7 @@ import { fileURLToPath } from "node:url";
  * Locate an installed `@iconify-json/<prefix>/icons.json`.
  *
  * Resolution starts from this module so the theme's own icon sets are found
- * whether the project runs from source or installs `shirones` from npm. Walks
+ * whether the project runs from source or installs `shirone` from npm. Walks
  * up the directory tree because pnpm's symlinked layout puts the real
  * directory outside any obvious `node_modules/<pkg>` prefix.
  */
@@ -219,7 +219,7 @@ const ICON_PATTERN = /\b(?<prefix>[a-z][a-z0-9-]*):(?<name>[a-z0-9-]+)\b/g;
  * List the scannable files under a root.
  *
  * A root is usually a directory, but may be a single file: an explicit
- * component override (`ShironesOptions.components`) can live anywhere in the
+ * component override (`ShironeOptions.components`) can live anywhere in the
  * project, and scanning its whole parent directory would pull in files the
  * theme never renders.
  */

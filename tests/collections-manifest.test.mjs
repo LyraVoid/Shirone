@@ -19,7 +19,7 @@ const contentConfig = readFileSync(
 
 /**
  * `collections.manifest.json` is the single list of content collections, read
- * by the shirones pipeline to generate a package-mode user's
+ * by the shirone pipeline to generate a package-mode user's
  * `src/content.config.ts`. Nothing in the theme imports it at runtime, so
  * these tests are what keep it from drifting away from the two files that
  * actually matter.

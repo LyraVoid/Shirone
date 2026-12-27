@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { zh_CN } from "../src/i18n/languages/zh_CN.ts";
 import { LOCALE_NAMES, resolveLocaleName } from "../src/i18n/locale-aliases.ts";
-import { shironesActiveLocale } from "../src/integration/vite/active-locale.ts";
+import { shironeActiveLocale } from "../src/integration/vite/active-locale.ts";
 
 const src = fileURLToPath(new URL("../src", import.meta.url));
 
@@ -39,8 +39,8 @@ describe("locale modules", () => {
 	});
 });
 
-describe("shironesActiveLocale", () => {
-	const plugin = shironesActiveLocale({ packageSrc: src }, "zh_cn");
+describe("shironeActiveLocale", () => {
+	const plugin = shironeActiveLocale({ packageSrc: src }, "zh_cn");
 	const target = join(src, "i18n", "active-locale.ts");
 
 	it("only applies to builds", () => {
@@ -65,7 +65,7 @@ describe("shironesActiveLocale", () => {
 		const home = zh_CN.home;
 		try {
 			delete zh_CN.home;
-			const code = shironesActiveLocale({ packageSrc: src }, "zh_CN").load(
+			const code = shironeActiveLocale({ packageSrc: src }, "zh_CN").load(
 				target,
 			);
 			assert.match(code, /const fallback = \{"home":"Home"\}/);
@@ -78,7 +78,7 @@ describe("shironesActiveLocale", () => {
 	it("falls back to English for an unknown language", () => {
 		for (const lang of ["fr", "constructor", "__proto__"]) {
 			assert.equal(resolveLocaleName(lang), "en");
-			const code = shironesActiveLocale({ packageSrc: src }, lang).load(target);
+			const code = shironeActiveLocale({ packageSrc: src }, lang).load(target);
 			assert.match(code, /import \{ en \} from "\.\/languages\/en\.ts";/);
 		}
 	});

@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
-import type { ResolvedShironesPaths } from "../types.ts";
+import type { ResolvedShironePaths } from "../types.ts";
 import { normalisePath } from "./paths.ts";
 
 /** Only files that can carry an import are worth opening. */
@@ -54,13 +54,13 @@ export interface OverlayTarget {
  *
  * | package             | user project                 |
  * |---------------------|------------------------------|
- * | `src/config/*`      | `shirones/config/*`          |
- * | `src/data/*`        | `shirones/config/data/*`     |
+ * | `src/config/*`      | `shirone/config/*`          |
+ * | `src/data/*`        | `shirone/config/data/*`     |
  * | `src/components/**` | `src/components/**`          |
  * | `src/layouts/**`    | `src/layouts/**`             |
  */
 export function createOverlayTargets(
-	paths: ResolvedShironesPaths,
+	paths: ResolvedShironePaths,
 ): OverlayTarget[] {
 	return [
 		{
@@ -166,7 +166,7 @@ export interface OverrideRegistry {
  * "what is overridden and what is not".
  */
 export function buildOverrideRegistry(
-	paths: ResolvedShironesPaths,
+	paths: ResolvedShironePaths,
 ): OverrideRegistry {
 	const targets = createOverlayTargets(paths);
 	const overrides = new Map<string, string>();
@@ -214,7 +214,7 @@ export function buildOverrideRegistry(
  * scanned: they are shared with the user's own components, so every legitimate
  * file of theirs would be reported as an orphan.
  */
-export function findOrphanUserFiles(paths: ResolvedShironesPaths): string[] {
+export function findOrphanUserFiles(paths: ResolvedShironePaths): string[] {
 	const targets = createOverlayTargets(paths).filter(
 		(t) => t.label === "config" || t.label === "data",
 	);

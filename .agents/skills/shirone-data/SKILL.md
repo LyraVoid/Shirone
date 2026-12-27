@@ -22,7 +22,7 @@ description: Managing Shirone data-backed pages and albums - adding or editing a
 
 先读 `src/config/README.md` 的本地音乐与侧栏歌词示例、`src/types/musicConfig.ts` 和 `src/data/music.ts`。确认 `local` / `mixed` 没有被 `tracks` 覆盖；`custom` 直接编辑 `tracks`。
 
-1. 音频放在项目 `public/` 下，逐首登记到 `musicTracks`。例如 `public/assets/music/url/dazbee.mp3` 对应 `source: "/assets/music/url/dazbee.mp3"`。安装项目清单位于 `shirones/config/data/music.ts`。
+1. 音频放在项目 `public/` 下，逐首登记到 `musicTracks`。例如 `public/assets/music/url/dazbee.mp3` 对应 `source: "/assets/music/url/dazbee.mp3"`。安装项目清单位于 `shirone/config/data/music.ts`。
 2. 开启 `parseMetadata` 后本地音频可只填 `source`，按需覆盖标签和封面。关闭解析或使用外链时填唯一 `id`、`title`、`source`。保留已有 ID，避免破坏歌词绑定。
 3. 普通封面用 `cover`；省略时可由 `parseMetadata` 补内嵌缩略图。获准再分发的高清原图放到 `src/assets/images/music/` 下的 `hd/` 子目录，逐曲填写 `coverHD: "assets/images/music/hd/demo.webp"`；未填时沿用普通图，不查询外部平台。用 `tests/site/music-full.spec.ts` 验证展开加载与切歌回退。
 4. 开启 `showLyrics` 后，优先检查 `lyricsById`、曲目 `lyrics`、音频旁同名 `.lrc`、内嵌歌词。内嵌歌词需开启标签解析，独立译文填 `translation`。只添加获准公开的媒体。
@@ -59,4 +59,4 @@ public/images/albums/summer/
 
 ## npm 包模式数据路径
 
-运行 `npx.cmd shirones init` 后，用户数据生成在 `shirones/config/data/` 和 `shirones/content/`，相册及其他静态媒体仍位于用户项目的 `public/`。不要编辑 `node_modules/shirones` 中的包文件；构建期消费数据路径时遵循 `docs/npm-package-mode.md` 和 `docs/packaging-contract.md`。
+运行 `npx.cmd shirone init` 后，用户数据生成在 `shirone/config/data/` 和 `shirone/content/`，相册及其他静态媒体仍位于用户项目的 `public/`。不要编辑 `node_modules/shirone` 中的包文件；构建期消费数据路径时遵循 `docs/npm-package-mode.md` 和 `docs/packaging-contract.md`。

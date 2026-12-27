@@ -13,7 +13,7 @@ import {
  * version with what the theme asks for. That decision is now a single call to
  * `rangesIntersect` in `cli.mjs`, so this table *is* the repair path's
  * behaviour: the same engine drives `verify-peers.ts`, which is what makes
- * "run `shirones init --update` to fix this" a true statement.
+ * "run `shirone init --update` to fix this" a true statement.
  */
 const BUMP_TABLE = [
 	// [declared, required, should the project be rewritten]

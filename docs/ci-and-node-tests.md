@@ -15,18 +15,18 @@ already generates the Astro types.
 - User-facing copy must still go through `i18n()` and the `I18nKey` registry. A runtime bridge changes loading only; it must not duplicate translations or bypass the ten locale modules.
 - The repository's supported Node floor is 26.13.0 (`package.json#engines.node`, README, and Contributing). CI pins Node 26.13.0 for diagnostics, unit tests, source builds, and Windows path regressions. Individual Astro packages may support earlier Node releases, but that is not the project's stated runtime floor.
 
-## Shirones full package validation job
+## Shirone full package validation job
 
-The independent `shirones-pipeline-tests` job in `.github/workflows/ci.yml`
+The independent `shirone-pipeline-tests` job in `.github/workflows/ci.yml`
 checks out the exact Shirone revision under test (including a PR merge commit),
 sets up Node 26.13.0 and the pnpm version pinned by `packageManager`, then runs
-`scripts/ci/test-shirones-pipeline.mjs`. The runner fetches the immutable
+`scripts/ci/test-shirone-pipeline.mjs`. The runner fetches the immutable
 `LyraVoid/Shirone-NPM` commit
-`40e3a68ead5e07e0ca00c4f1bf81cf77f9c122e9` (not the moving `work` ref), creates
+`7bf8da7bc002e3ede52599510ec55dcf0562b8a6` (not the moving `work` ref), creates
 a temporary local ref for the tested theme revision, installs the pipeline's
 locked dependencies, and runs `pnpm all` against it. That suite runs its
 JavaScript tests, syncs templates, builds the package, installs and exercises
-the packed tarball through `shirones init`, `init --force`, and `info`, performs
+the packed tarball through `shirone init`, `init --force`, and `info`, performs
 the scaffolded Astro production-build and dev-server smoke checks, then runs
 the override suite. The temporary clone/ref is removed afterward. It validates
 but never publishes an npm package. This job runs on every CI workflow run,
@@ -44,7 +44,7 @@ The main `ci.yml` runs quality checks, diagnostics, Node unit tests, a Node 26.1
 
 `pnpm test` discovers browser specs under `tests/site/`. Run `node --test "tests/**/*.test.mjs"` for the separate Node suite.
 
-- For a PR, changed paths are computed from the base SHA to the PR merge commit; for a push, from the event's `before` SHA to the current commit. Manual dispatches and new-branch pushes select both browser suites. The Shirones package-mode job is unconditional and runs on every workflow trigger.
+- For a PR, changed paths are computed from the base SHA to the PR merge commit; for a push, from the event's `before` SHA to the current commit. Manual dispatches and new-branch pushes select both browser suites. The Shirone package-mode job is unconditional and runs on every workflow trigger.
 - `tests/fixtures/**` selects the comment suite. Source, dependencies, runtime/build config, scripts, public assets, and workflow changes select both browser suites. Fast paths are limited to explicit documentation/Markdown patterns and the Node-test globs (`tests/*.test.mjs`, `tests/*/*.test.mjs`). Bash `*` can match `/`, so the second pattern also matches deeper paths such as `tests/plugins/markdown/katex-version.test.mjs`; these globs are not limited to one directory level. Unrecognized paths fail closed and select both browser suites; mixed changes take the most conservative selection.
 - Unknown paths select both browser suites; a failed diff or invalid output must fail the stable regression checks rather than silently skip browser tests. The classifier reads NUL-delimited Git paths, so spaces, Unicode, and newlines are not split or quoted incorrectly.
 - The workflow calls `scripts/ci/detect-browser-suites.sh`, which runs `scripts/ci/classifier-change-guard.sh` and `scripts/ci/classify-browser-suites.sh` into separate temporary output files. If the classifier or orchestrator changed, the guard's `comments=true` and `styles=true` values are authoritative; only the selected result is appended to `GITHUB_OUTPUT`, so a later classifier result cannot overwrite the guard. `git diff --quiet` status 1 means a protected script changed; statuses greater than 1 are Git errors and fail closed. `tests/ci-path-filter.test.mjs` runs the detector on temporary Git histories, including a classifier that reports false after changing, and asserts the final outputs; it also tests changed classifier, changed orchestrator, unchanged, and invalid-base guard cases.
@@ -52,7 +52,7 @@ The main `ci.yml` runs quality checks, diagnostics, Node unit tests, a Node 26.1
 
 The `Diagnostics and tests` job runs the package runtime manifest check (`pnpm check:package-manifest`) on every CI run, and the expensive cross-repository tarball validation also runs on every CI run. The Biome step in `ci.yml` currently has `continue-on-error: true`; a green required check does not itself make Biome blocking. Run `pnpm exec biome ci ./src` locally for source changes and review formatter edits rather than assuming CI status enforces them.
 
-The Node 26.13.0 production build exercises source mode. It restores `node_modules/.astro/assets` (optimised images, named by a hash of the source image and the transform) from the Actions cache after installing dependencies; the content-layer store in the same directory is deliberately not cached. The 30-minute Style regressions check is a stable aggregate over four parallel Playwright shards. `scripts/ci/list-style-regression-specs.mjs` selects every top-level `tests/site/*.spec.ts` except `comments.spec.ts` and `waline.spec.ts` (kept in the separate disabled/Waline/Twikoo mode matrix) and `visual.spec.ts` (its golden screenshots are ignored and local-only). `tests/style-regression-specs.test.mjs` checks this selection against the filesystem and the four-shard workflow matrix. The prior 14-spec focused suite took about 21.5 minutes in the 2-GiB local review sandbox (147 passed, 2 intentionally skipped); the expanded all-applicable suite is now divided across four shards. The cross-repository Shirones job now builds and validates the npm tarball, including its CLI lifecycle and Astro build/dev smoke checks. Changes under `src/integration/` or other package-mode wiring should still follow [npm package mode](./npm-package-mode.md) and the [packaging contract](./packaging-contract.md); source-mode checks alone are not package-mode evidence.
+The Node 26.13.0 production build exercises source mode. It restores `node_modules/.astro/assets` (optimised images, named by a hash of the source image and the transform) from the Actions cache after installing dependencies; the content-layer store in the same directory is deliberately not cached. The 30-minute Style regressions check is a stable aggregate over four parallel Playwright shards. `scripts/ci/list-style-regression-specs.mjs` selects every top-level `tests/site/*.spec.ts` except `comments.spec.ts` and `waline.spec.ts` (kept in the separate disabled/Waline/Twikoo mode matrix) and `visual.spec.ts` (its golden screenshots are ignored and local-only). `tests/style-regression-specs.test.mjs` checks this selection against the filesystem and the four-shard workflow matrix. The prior 14-spec focused suite took about 21.5 minutes in the 2-GiB local review sandbox (147 passed, 2 intentionally skipped); the expanded all-applicable suite is now divided across four shards. The cross-repository Shirone job now builds and validates the npm tarball, including its CLI lifecycle and Astro build/dev smoke checks. Changes under `src/integration/` or other package-mode wiring should still follow [npm package mode](./npm-package-mode.md) and the [packaging contract](./packaging-contract.md); source-mode checks alone are not package-mode evidence.
 
 ## Local validation order
 

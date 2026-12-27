@@ -19,7 +19,7 @@ import {
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 
-const dir = mkdtempSync(join(tmpdir(), "shirones-local-icons-"));
+const dir = mkdtempSync(join(tmpdir(), "shirone-local-icons-"));
 
 after(() => {
 	rmSync(dir, { recursive: true, force: true });

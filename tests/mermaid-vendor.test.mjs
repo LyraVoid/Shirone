@@ -17,7 +17,7 @@ import {
 	mermaidVendorDirName,
 	mermaidVendorUrl,
 	resolveMermaidVendor,
-	shironesMermaidVendor,
+	shironeMermaidVendor,
 } from "../src/integration/vite/mermaid-vendor.ts";
 
 const src = fileURLToPath(new URL("../src", import.meta.url));
@@ -40,7 +40,7 @@ describe("resolveMermaidVendor", () => {
 	});
 
 	it("returns null when the package cannot be resolved", () => {
-		const elsewhere = new URL("file:///shirones-no-such-root/index.mjs").href;
+		const elsewhere = new URL("file:///shirone-no-such-root/index.mjs").href;
 		assert.equal(resolveMermaidVendor(elsewhere), null);
 	});
 });
@@ -96,13 +96,13 @@ describe("mermaidVendorUrl", () => {
 	});
 });
 
-describe("shirones:mermaid-vendor", () => {
+describe("shirone:mermaid-vendor", () => {
 	const paths = { packageSrc: src };
 	const vendor = { version: "12.3.0", distDir: "/unused" };
 	const target = () => ({ base: "/blog/", assets: "_astro" });
 
 	it("replaces the loader with an import of the published copy", () => {
-		const plugin = shironesMermaidVendor(paths, vendor, target);
+		const plugin = shironeMermaidVendor(paths, vendor, target);
 		assert.equal(plugin.apply, "build");
 		const code = plugin.load(loaderPath);
 		assert.match(
@@ -114,14 +114,14 @@ describe("shirones:mermaid-vendor", () => {
 	});
 
 	it("matches the loader through a query suffix and Windows separators", () => {
-		const plugin = shironesMermaidVendor(paths, vendor, target);
+		const plugin = shironeMermaidVendor(paths, vendor, target);
 		assert.ok(plugin.load(`${loaderPath}?v=1`));
 		assert.ok(plugin.load(loaderPath.replaceAll("/", "\\")));
 	});
 
 	it("reads the target when the module is loaded, not before", () => {
 		let current = { base: "/", assets: "_astro" };
-		const plugin = shironesMermaidVendor(paths, vendor, () => current);
+		const plugin = shironeMermaidVendor(paths, vendor, () => current);
 		current = { base: "/late/", assets: "_astro" };
 		assert.match(
 			plugin.load(loaderPath),
@@ -130,9 +130,9 @@ describe("shirones:mermaid-vendor", () => {
 	});
 
 	it("leaves every other module, and a missing browser build, alone", () => {
-		const plugin = shironesMermaidVendor(paths, vendor, target);
+		const plugin = shironeMermaidVendor(paths, vendor, target);
 		assert.equal(plugin.load(join(src, "utils", "mermaid.ts")), null);
-		const without = shironesMermaidVendor(paths, null, target);
+		const without = shironeMermaidVendor(paths, null, target);
 		assert.equal(without.load(loaderPath), null);
 	});
 

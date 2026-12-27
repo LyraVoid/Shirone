@@ -18,12 +18,12 @@ import { resolvePaths } from "../src/integration/resolve/paths.ts";
 
 const roots = [];
 const world = () => {
-	const themeRoot = mkdtempSync(join(tmpdir(), "shirones-load-"));
-	const siteRoot = mkdtempSync(join(tmpdir(), "shirones-site-"));
+	const themeRoot = mkdtempSync(join(tmpdir(), "shirone-load-"));
+	const siteRoot = mkdtempSync(join(tmpdir(), "shirone-site-"));
 	roots.push(themeRoot, siteRoot);
 	mkdirSync(join(themeRoot, "src", "integration"), { recursive: true });
 	mkdirSync(join(themeRoot, "src", "config"), { recursive: true });
-	writeFileSync(join(themeRoot, "package.json"), '{ "name": "shirones" }\n');
+	writeFileSync(join(themeRoot, "package.json"), '{ "name": "shirone" }\n');
 	writeFileSync(join(siteRoot, "package.json"), '{ "name": "my-blog" }\n');
 	const paths = resolvePaths(
 		{},
@@ -106,7 +106,7 @@ test("names the module when the user's config does not parse", async () => {
 		(error) => {
 			assert.match(
 				error.message,
-				/\[shirones\] Failed to bundle "config:siteConfig"/,
+				/\[shirone\] Failed to bundle "config:siteConfig"/,
 			);
 			assert.match(error.message, /siteConfig\.ts:\d+:\d+/);
 			assert.ok(
@@ -122,14 +122,14 @@ test("explains where to look when a config module is missing entirely", async ()
 	const { paths } = world();
 	await assert.rejects(
 		() => loadConfigModule(paths, "noSuchConfig"),
-		/Could not find config module "noSuchConfig"[\s\S]*npx shirones init/,
+		/Could not find config module "noSuchConfig"[\s\S]*npx shirone init/,
 	);
 });
 
 test("falls back to the package copy for a sibling an override does not mirror", async () => {
 	const { themeRoot, siteRoot, paths } = world();
 	const themeConfig = join(themeRoot, "src", "config");
-	const userConfig = join(siteRoot, "shirones", "config");
+	const userConfig = join(siteRoot, "shirone", "config");
 	mkdirSync(userConfig, { recursive: true });
 
 	// The package ships both modules.
@@ -160,7 +160,7 @@ test("falls back to the package copy for a sibling an override does not mirror",
 test("a mirrored sibling still wins over the package copy", async () => {
 	const { themeRoot, siteRoot, paths } = world();
 	const themeConfig = join(themeRoot, "src", "config");
-	const userConfig = join(siteRoot, "shirones", "config");
+	const userConfig = join(siteRoot, "shirone", "config");
 	mkdirSync(userConfig, { recursive: true });
 
 	writeFileSync(

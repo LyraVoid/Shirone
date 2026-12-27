@@ -19,7 +19,7 @@
 3. **循环依赖规避**：`i18n/translation.ts` 依赖 `siteConfig`，而 `navBarConfig` 等又消费
    i18n——该类反向依赖模块只允许从具体文件导入（如 `@/config/siteConfig`），
    **禁止走 barrel**，否则形成 `index → navBar → translation → index` 环。
-4. `astro.config.mjs` 只做接线（`integrations: [shirones()]`），不直接读任何
+4. `astro.config.mjs` 只做接线（`integrations: [shirone()]`），不直接读任何
    `src/config/` 文件；配置的最终装载入口是 `src/integration/index.ts`。
 5. **`integrationsConfig.ts` 是上述规则的例外**：它被 `src/integration/index.ts`
    按相对路径导入，且**禁止走 barrel**。原因见该文件头部注释——barrel 不会
@@ -222,9 +222,9 @@ export const fabConfig: FabConfig = {
 
 | 要改什么 | 源码仓 | npm 安装、初始化后的用户项目 |
 | --- | --- | --- |
-| 播放器开关、音源、歌词 | `src/config/musicConfig.ts` | `shirones/config/musicConfig.ts` |
-| 侧栏位置、显示页面 | `src/config/sidebarConfig.ts` | `shirones/config/sidebarConfig.ts` |
-| 本地曲目清单 | `src/data/music.ts` | `shirones/config/data/music.ts` |
+| 播放器开关、音源、歌词 | `src/config/musicConfig.ts` | `shirone/config/musicConfig.ts` |
+| 侧栏位置、显示页面 | `src/config/sidebarConfig.ts` | `shirone/config/sidebarConfig.ts` |
+| 本地曲目清单 | `src/data/music.ts` | `shirone/config/data/music.ts` |
 | 音频、歌词和静态封面 | `public/` | 用户项目的 `public/` |
 
 1. 在 `sidebarConfig.components` 中找到 `{ type: "music", enable: true, slot: "top" }`。已有条目就修改它；若设置了 `pages`，确认包含目标页面。

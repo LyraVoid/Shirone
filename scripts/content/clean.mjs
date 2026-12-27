@@ -107,7 +107,7 @@ function cacheTargets() {
 			label: "Config validation cache and digest",
 		},
 		{
-			path: ".shirones",
+			path: ".shirone",
 			label: "Integration cache (loaded config modules, thumbnail digests)",
 		},
 		// 缩略图摘要缓存曾落在 public/ 下，会随构建产物发布；现在已移走，

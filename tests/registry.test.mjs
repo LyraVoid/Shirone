@@ -14,10 +14,10 @@ import {
 
 /** A package-mode layout: theme checkout + a user's site beside it. */
 function makeWorld() {
-	const themeRoot = mkdtempSync(join(tmpdir(), "shirones-pkg-"));
-	const siteRoot = mkdtempSync(join(tmpdir(), "shirones-site-"));
+	const themeRoot = mkdtempSync(join(tmpdir(), "shirone-pkg-"));
+	const siteRoot = mkdtempSync(join(tmpdir(), "shirone-site-"));
 	mkdirSync(join(themeRoot, "src", "integration"), { recursive: true });
-	writeFileSync(join(themeRoot, "package.json"), '{ "name": "shirones" }\n');
+	writeFileSync(join(themeRoot, "package.json"), '{ "name": "shirone" }\n');
 	writeFileSync(join(siteRoot, "package.json"), '{ "name": "my-blog" }\n');
 	const paths = resolvePaths(
 		{},
@@ -49,9 +49,9 @@ test("reports a config file that matches no module the package ships", () => {
 	const { themeRoot, siteRoot, paths } = world();
 	write(join(themeRoot, "src", "config", "site.ts"));
 	// The theme renamed siteConfig → site; the user's old file is now inert.
-	const stale = join(siteRoot, "shirones", "config", "siteConfig.ts");
+	const stale = join(siteRoot, "shirone", "config", "siteConfig.ts");
 	write(stale);
-	write(join(siteRoot, "shirones", "config", "site.ts"));
+	write(join(siteRoot, "shirone", "config", "site.ts"));
 
 	assert.deepEqual(findOrphanUserFiles(paths), [stale]);
 });
@@ -59,20 +59,20 @@ test("reports a config file that matches no module the package ships", () => {
 test("accepts a config override written with a different extension", () => {
 	const { themeRoot, siteRoot, paths } = world();
 	write(join(themeRoot, "src", "config", "siteConfig.ts"));
-	write(join(siteRoot, "shirones", "config", "siteConfig.mjs"));
+	write(join(siteRoot, "shirone", "config", "siteConfig.mjs"));
 
 	assert.deepEqual(findOrphanUserFiles(paths), []);
 });
 
 test("does not report data modules, even though dataDir sits inside configDir", () => {
-	// The trap: the config target maps `shirones/config/*` onto `src/config/*`,
+	// The trap: the config target maps `shirone/config/*` onto `src/config/*`,
 	// but data modules live in `src/data/*`. Scanning them under the config
 	// target would flag every single one as an orphan.
 	const { themeRoot, siteRoot, paths } = world();
 	write(join(themeRoot, "src", "config", "siteConfig.ts"));
 	write(join(themeRoot, "src", "data", "friends.ts"));
-	write(join(siteRoot, "shirones", "config", "siteConfig.ts"));
-	const dataFile = join(siteRoot, "shirones", "config", "data", "friends.ts");
+	write(join(siteRoot, "shirone", "config", "siteConfig.ts"));
+	const dataFile = join(siteRoot, "shirone", "config", "data", "friends.ts");
 	write(dataFile);
 
 	assert.deepEqual(findOrphanUserFiles(paths), []);
@@ -81,7 +81,7 @@ test("does not report data modules, even though dataDir sits inside configDir", 
 test("reports a data module the package does not ship", () => {
 	const { themeRoot, siteRoot, paths } = world();
 	write(join(themeRoot, "src", "data", "friends.ts"));
-	const stale = join(siteRoot, "shirones", "config", "data", "oldFriends.ts");
+	const stale = join(siteRoot, "shirone", "config", "data", "oldFriends.ts");
 	write(stale);
 
 	assert.deepEqual(findOrphanUserFiles(paths), [stale]);
@@ -100,10 +100,10 @@ test("never scans src/components or src/layouts, which hold the user's own files
 test("reports nothing inside the theme's own repository", () => {
 	// There the "user" directories *are* the package directories, so every file
 	// trivially matches and the warning must stay silent.
-	const themeRoot = mkdtempSync(join(tmpdir(), "shirones-repo-"));
+	const themeRoot = mkdtempSync(join(tmpdir(), "shirone-repo-"));
 	worlds.push({ themeRoot, siteRoot: themeRoot });
 	mkdirSync(join(themeRoot, "src", "integration"), { recursive: true });
-	writeFileSync(join(themeRoot, "package.json"), '{ "name": "shirones" }\n');
+	writeFileSync(join(themeRoot, "package.json"), '{ "name": "shirone" }\n');
 	write(join(themeRoot, "src", "config", "siteConfig.ts"));
 	// The repository keeps data modules beside `src/config/`, not under it.
 	write(join(themeRoot, "src", "data", "friends.ts"));

@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import type { Plugin } from "vite";
-import type { ResolvedShironesPaths } from "../types.ts";
+import type { ResolvedShironePaths } from "../types.ts";
 
 /**
  * Resolve bare specifiers that only exist inside the theme package.
@@ -26,14 +26,14 @@ import type { ResolvedShironesPaths } from "../types.ts";
  * own `node_modules`. Vite does the resolving, so `exports` maps and ESM-only
  * packages behave exactly as they should.
  */
-export function shironesFallbackResolver(paths: ResolvedShironesPaths): Plugin {
+export function shironeFallbackResolver(paths: ResolvedShironePaths): Plugin {
 	// Any real path inside the package works as a resolution anchor: Vite walks
 	// up from its directory looking for `node_modules`.
 	const anchor = join(paths.packageRoot, "package.json");
 	const rescued = new Map<string, string>();
 
 	return {
-		name: "shirones:fallback-resolver",
+		name: "shirone:fallback-resolver",
 		// Runs after Vite's own resolver so we only see genuine failures.
 		enforce: "post",
 
@@ -44,8 +44,8 @@ export function shironesFallbackResolver(paths: ResolvedShironesPaths): Plugin {
 			if (source.includes(":")) return null; // virtual:, astro:, node:, data:
 
 			// Guard against re-entering through our own `this.resolve` calls.
-			if (options?.custom?.["shirones:fallback"]) return null;
-			const custom = { ...options?.custom, "shirones:fallback": true };
+			if (options?.custom?.["shirone:fallback"]) return null;
+			const custom = { ...options?.custom, "shirone:fallback": true };
 
 			const direct = await this.resolve(source, importer, {
 				...options,

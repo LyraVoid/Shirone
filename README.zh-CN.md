@@ -24,7 +24,7 @@
 
 ## 从这里开始
 
-[在线文档](https://docs.shirone.mysqil.com/)是配置主题、管理内容和部署站点的主要入口。本仓库包含主题源码。如果不想跟着主题源码一起更新，可以直接安装 [`shirones` npm 包](#使用-npm-包)：博客只占一个小仓库，主题更新用 `pnpm add shirones@latest` 就能拿到。如果希望将个人内容独立管理，请使用 [Shirone-Content](https://github.com/LyraVoid/Shirone-Content)。
+[在线文档](https://docs.shirone.mysqil.com/)是配置主题、管理内容和部署站点的主要入口。本仓库包含主题源码。如果不想跟着主题源码一起更新，可以直接安装 [`shirone` npm 包](#使用-npm-包)：博客只占一个小仓库，主题更新用 `pnpm add shirone@latest` 就能拿到。如果希望将个人内容独立管理，请使用 [Shirone-Content](https://github.com/LyraVoid/Shirone-Content)。
 
 ## 实测表现
 
@@ -92,16 +92,16 @@ pnpm dev
 
 ### 使用 npm 包
 
-不想克隆主题仓库？可以直接把 Shirone 安装为 `shirones` npm 包，在空文件夹中初始化博客——无需 Astro 起步模板，也无需手动安装依赖：
+不想克隆主题仓库？可以直接把 Shirone 安装为 `shirone` npm 包，在空文件夹中初始化博客——无需 Astro 起步模板，也无需手动安装依赖：
 
 ```bash
 mkdir my-blog
 cd my-blog
-npx shirones init   # 写入 package.json，安装 astro、主题及其 peer 依赖
+npx shirone init   # 写入 package.json，安装 astro、主题及其 peer 依赖
 pnpm dev
 ```
 
-`init` 会生成 `astro.config.mjs`、`shirones/` 下的类型化配置、示例内容与静态资源；你依然可以通过 `src/components/` 和 `src/layouts/` 覆盖主题组件。随时重新运行 `npx shirones init` 检查漂移（只报告、不修改）；运行 `npx shirones init --update` 恢复缺失文件，或 `--force` 从模板重新初始化。`public/` 由你自行取舍：删掉的文件既不会被报告，也不会被恢复；需要找回模板资源时运行 `npx shirones init --public`。详见 [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki)、[npm 包模式](./docs/npm-package-mode.md) 与 [Shirone-NPM 仓库](https://github.com/LyraVoid/Shirone-NPM)。
+`init` 会生成 `astro.config.mjs`、`shirone/` 下的类型化配置、示例内容与静态资源；你依然可以通过 `src/components/` 和 `src/layouts/` 覆盖主题组件。随时重新运行 `npx shirone init` 检查漂移（只报告、不修改）；运行 `npx shirone init --update` 恢复缺失文件，或 `--force` 从模板重新初始化。`public/` 由你自行取舍：删掉的文件既不会被报告，也不会被恢复；需要找回模板资源时运行 `npx shirone init --public`。详见 [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki)、[npm 包模式](./docs/npm-package-mode.md) 与 [Shirone-NPM 仓库](https://github.com/LyraVoid/Shirone-NPM)。
 
 ### 定制站点
 
@@ -120,7 +120,7 @@ Shirone 将主题源码、个人站点内容和 npm 发布职责分离；以下�
 | 仓库 | 适用场景 | 包含内容 |
 | --- | --- | --- |
 | [Shirone-Content](https://github.com/LyraVoid/Shirone-Content) | 使用外部内容源的双仓博客 | 文章、说说、数据、媒体与 `config/*.yaml` 覆盖的内容模板。请 Fork 或克隆到自己的仓库（通常设为私有），再让本主题仓指向它。参阅[内容分离指南](./docs/content-separation/README.md)。 |
-| [Shirone-NPM](https://github.com/LyraVoid/Shirone-NPM) | 维护和发布 `shirones` npm 包 | 手动构建与发布流水线。它在构建时拉取本仓库，且刻意不保存主题源码；普通博客用户应安装 `shirones`，不需要直接使用此仓库。参阅 [npm 包模式](./docs/npm-package-mode.md)。 |
+| [Shirone-NPM](https://github.com/LyraVoid/Shirone-NPM) | 维护和发布 `shirone` npm 包 | 手动构建与发布流水线。它在构建时拉取本仓库，且刻意不保存主题源码；普通博客用户应安装 `shirone`，不需要直接使用此仓库。参阅 [npm 包模式](./docs/npm-package-mode.md)。 |
 
 ## 核心配置
 

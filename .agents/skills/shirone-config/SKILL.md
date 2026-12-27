@@ -1,6 +1,6 @@
 ---
 name: shirone-config
-description: Configuring a Shirone blog site - site identity, theme colors, navigation, sidebar, pages, comments, Umami analytics, music, anime sources, fonts, llms.txt, npm package initialization, and build/deploy. Use when enabling or tuning features, changing site behavior, preparing deployment, or configuring a project that consumes shirones.
+description: Configuring a Shirone blog site - site identity, theme colors, navigation, sidebar, pages, comments, Umami analytics, music, anime sources, fonts, llms.txt, npm package initialization, and build/deploy. Use when enabling or tuning features, changing site behavior, preparing deployment, or configuring a project that consumes shirone.
 ---
 
 # Shirone 站点配置
@@ -57,7 +57,7 @@ description: Configuring a Shirone blog site - site identity, theme colors, navi
 
 ## 音乐播放器配置
 
-先读 `src/config/README.md` 的「侧栏音乐启用契约与四种模式」及 `src/config/musicConfig.ts`。安装项目改 `shirones/config/` 下的同名配置，保留用户原有歌单和播放偏好。
+先读 `src/config/README.md` 的「侧栏音乐启用契约与四种模式」及 `src/config/musicConfig.ts`。安装项目改 `shirone/config/` 下的同名配置，保留用户原有歌单和播放偏好。
 
 1. 同时核对音乐总开关、侧栏 `music` 条目和数据源。`local` 使用本地清单，`custom` 必须提供 `tracks`，`meting` 使用在线资源，`mixed` 将在线曲目追加到本地清单。`local` / `mixed` 的 `tracks` 会替代清单。
 2. 在线歌单填写 `meting.server`（网易云 `netease`、QQ 音乐 `tencent`）、`type: "playlist"` 和字符串 `id`。确认希望交互后请求（`preload: "none"`）还是进入视口时预取歌单信息（`"metadata"`）。本地录入交给 `shirone-data`。
@@ -73,7 +73,7 @@ description: Configuring a Shirone blog site - site identity, theme colors, navi
 2. **官方访问采集**：只有在站点所有者明确要求上报访问数据时，才同时填写 `websiteId` 和 `scriptUrl`。任一字段为空，都不得加载官方 Umami 脚本。
 3. **安全默认**：新项目或未配置时保留 `enable: false`、`shareUrl: ""`、`websiteId: ""`、`scriptUrl: ""`。不要把临时服务器地址、share token、API key 或私密凭据写入 skill 或提交。
 4. **零额外负担与稳定 UI**：关闭或配置不完整时必须没有外部请求、统计 DOM、客户端运行时和功能样式；开启后统计 UI 先由 SSR 输出占位，异步数值只替换固定槽位内的文本，不得造成布局抖动。
-5. **开发服务器**：使用 `shirones()` 的项目修改 Umami 配置后要重启 Astro dev server。集成会在启动时读取配置，已经运行的进程不会因热更新重新创建集成。
+5. **开发服务器**：使用 `shirone()` 的项目修改 Umami 配置后要重启 Astro dev server。集成会在启动时读取配置，已经运行的进程不会因热更新重新创建集成。
 
 ## 构建与部署(摘要)
 
@@ -98,4 +98,4 @@ description: Configuring a Shirone blog site - site identity, theme colors, navi
 
 ## npm 包模式配置
 
-运行 `npx.cmd shirones init` 后，用户配置位于 `shirones/config/`，内容位于 `shirones/content/`。不要编辑 `node_modules/shirones/src/`；包模式的路径和覆盖规则以 `docs/npm-package-mode.md`、`docs/packaging-contract.md` 为准。修改主题默认值时遵循 `rules/project-rules.md` 第 12 节，并同时验证源码模式和包模式。
+运行 `npx.cmd shirone init` 后，用户配置位于 `shirone/config/`，内容位于 `shirone/content/`。不要编辑 `node_modules/shirone/src/`；包模式的路径和覆盖规则以 `docs/npm-package-mode.md`、`docs/packaging-contract.md` 为准。修改主题默认值时遵循 `rules/project-rules.md` 第 12 节，并同时验证源码模式和包模式。
