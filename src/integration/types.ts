@@ -5,7 +5,7 @@
  * IntelliSense inside `astro.config.mjs`:
  *
  * ```ts
- * import shirone from "shirone";
+ * import shirone from "@matsuzakayuki/shirone";
  * export default defineConfig({ integrations: [shirone({ ... })] });
  * ```
  */

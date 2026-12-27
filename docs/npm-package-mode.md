@@ -5,7 +5,7 @@ Shirone runs in two modes from a single source tree:
 | Mode | How you get it | Best for |
 | --- | --- | --- |
 | **Source template** | `git clone` this repository | deep customisation, theme development |
-| **npm package** | `pnpm add shirone` | spinning up a blog, easy upgrades |
+| **npm package** | `pnpm add @matsuzakayuki/shirone` | spinning up a blog, easy upgrades |
 
 Both modes execute the same `src/`. The npm mode is implemented by
 `src/integration/`, which is inert when you use the repository directly.
@@ -38,8 +38,7 @@ building itself? — and derives everything else from the answer:
   `isPluginMode` check on `import.meta.url` with the repository comparison, and
   a symlink resolves to its realpath, so the URL carried no `node_modules`
   segment and neither flag fired. That state combined package-mode directory
-  defaults with source-mode behaviour — no routes injected, no `npx shirone
-  init` hint — and produced a silently empty site.
+  defaults with source-mode behaviour — no routes injected, no `npx shirone init` hint — and produced a silently empty site.
 
 ## Architecture
 
@@ -87,7 +86,7 @@ protect these boundaries; those focused tests also run on `windows-latest` in CI
 > **Why not resolve everything and inspect the result?**
 > An earlier version routed every specifier through `this.resolve()` so it could
 > examine the final path. That also intercepted bare package specifiers such as
-> `shirone/collections` and broke them — content collection types failed to
+> `@matsuzakayuki/shirone/collections` and broke them — content collection types failed to
 > generate. Reacting only to shapes that can reference theme internals is both
 > correct and considerably faster.
 

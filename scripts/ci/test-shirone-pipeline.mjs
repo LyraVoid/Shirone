@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const THEME_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const PIPELINE_REPO = "https://github.com/LyraVoid/Shirone-NPM.git";
-const PIPELINE_COMMIT = "7bf8da7bc002e3ede52599510ec55dcf0562b8a6";
+const PIPELINE_COMMIT = "b11a1cdfc85ac0502a47dc5472f01e34d6eb03e3";
 const TEMP_BASE = process.env.RUNNER_TEMP || tmpdir();
 const TEMP_DIR = await mkdtemp(join(TEMP_BASE, "shirone-pipeline-tests-"));
 const PIPELINE_DIR = join(TEMP_DIR, "shirone");

@@ -31,7 +31,7 @@ function splitQuery(id: string): [string, string] {
  * It deliberately resolves candidates itself instead of delegating to
  * `this.resolve()`. An earlier version round-tripped every specifier through
  * the resolver so it could inspect the final path; that also intercepted bare
- * package specifiers such as `shirone/collections` and broke them. Now the
+ * package specifiers such as `@matsuzakayuki/shirone/collections` and broke them. Now the
  * plugin only reacts to the two shapes that can possibly reference theme
  * internals — alias imports and relative imports from inside the package —
  * and returns `null` for everything else, leaving Vite's resolution untouched.

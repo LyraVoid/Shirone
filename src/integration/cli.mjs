@@ -658,7 +658,7 @@ function runPinnedPnpm(args, packageManager) {
  * directory: writing the missing peer dependencies into package.json is only
  * half the job — they still have to actually be installed (astro included).
  * Reuses whatever is already in the store, so this is a fast no-op when the
- * user already ran `pnpm add shirone` beforehand.
+ * user already ran `pnpm add @matsuzakayuki/shirone` beforehand.
  */
 async function installDependencies() {
 	const pm = detectPackageManager();

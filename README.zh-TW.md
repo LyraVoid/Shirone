@@ -24,7 +24,7 @@
 
 ## 從這裡開始
 
-[線上文件](https://docs.shirone.mysqil.com/)是設定主題、管理內容和部署網站的主要入口。本儲存庫包含主題原始碼。如果不想跟著主題原始碼一起更新，可以直接安裝 [`shirone` npm 套件](#使用-npm-套件)：部落格只佔一個小儲存庫，主題更新用 `pnpm add shirone@latest` 就能取得。如果希望將個人內容獨立管理，請使用 [Shirone-Content](https://github.com/LyraVoid/Shirone-Content)。
+[線上文件](https://docs.shirone.mysqil.com/)是設定主題、管理內容和部署網站的主要入口。本儲存庫包含主題原始碼。如果不想跟著主題原始碼一起更新，可以直接安裝 [`@matsuzakayuki/shirone` npm 套件](#使用-npm-套件)：部落格只佔一個小儲存庫，主題更新用 `pnpm add @matsuzakayuki/shirone@latest` 就能取得。如果希望將個人內容獨立管理，請使用 [Shirone-Content](https://github.com/LyraVoid/Shirone-Content)。
 
 ## 實測表現
 
@@ -97,11 +97,11 @@ pnpm dev
 ```bash
 mkdir my-blog
 cd my-blog
-npx shirone init   # 寫入 package.json，安裝 astro、主題及其 peer 依賴
+npx @matsuzakayuki/shirone init   # 寫入 package.json，安裝 astro、主題及其 peer 依賴
 pnpm dev
 ```
 
-`init` 會建立 `astro.config.mjs`、`shirone/` 下的型別化設定、範例內容與靜態資源；你依然可以透過 `src/components/` 與 `src/layouts/` 覆寫主題元件。隨時重新執行 `npx shirone init` 檢查漂移（只報告、不修改）；執行 `npx shirone init --update` 還原缺失檔案，或 `--force` 從範本重新初始化。`public/` 由你自行取捨：刪掉的檔案既不會被報告，也不會被還原；需要找回範本資源時執行 `npx shirone init --public`。詳見 [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki)、[npm 套件模式](./docs/npm-package-mode.md) 與 [Shirone-NPM 儲存庫](https://github.com/LyraVoid/Shirone-NPM)。
+`init` 會建立 `astro.config.mjs`、`shirone/` 下的型別化設定、範例內容與靜態資源；你依然可以透過 `src/components/` 與 `src/layouts/` 覆寫主題元件。隨時重新執行 `npx @matsuzakayuki/shirone init` 檢查漂移（只報告、不修改）；執行 `npx @matsuzakayuki/shirone init --update` 還原缺失檔案，或 `--force` 從範本重新初始化。`public/` 由你自行取捨：刪掉的檔案既不會被報告，也不會被還原；需要找回範本資源時執行 `npx @matsuzakayuki/shirone init --public`。詳見 [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki)、[npm 套件模式](./docs/npm-package-mode.md) 與 [Shirone-NPM 儲存庫](https://github.com/LyraVoid/Shirone-NPM)。
 
 ### 自訂網站
 

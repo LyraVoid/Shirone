@@ -22,7 +22,7 @@ checks out the exact Shirone revision under test (including a PR merge commit),
 sets up Node 26.13.0 and the pnpm version pinned by `packageManager`, then runs
 `scripts/ci/test-shirone-pipeline.mjs`. The runner fetches the immutable
 `LyraVoid/Shirone-NPM` commit
-`7bf8da7bc002e3ede52599510ec55dcf0562b8a6` (not the moving `work` ref), creates
+`b11a1cdfc85ac0502a47dc5472f01e34d6eb03e3` (not the moving `work` ref), creates
 a temporary local ref for the tested theme revision, installs the pipeline's
 locked dependencies, and runs `pnpm all` against it. That suite runs its
 JavaScript tests, syncs templates, builds the package, installs and exercises

@@ -68,7 +68,7 @@ export type {
 
 // NOTE: `defineCollections` function is no longer exported. The schemas
 // (`postSchema`, `momentSchema`, `specSchema`) are exported from
-// `shirone/collections` for users to use inline in their
+// `@matsuzakayuki/shirone/collections` for users to use inline in their
 // `src/content.config.ts` with \`defineCollection\` from "astro:content".
 // This ensures Astro's typegen works correctly in both source and package modes.
 
@@ -171,7 +171,7 @@ function createMusicSidebarPlugin(
  * ```js
  * // astro.config.mjs
  * import { defineConfig } from "astro/config";
- * import shirone from "shirone";
+ * import shirone from "@matsuzakayuki/shirone";
  *
  * export default defineConfig({
  *   integrations: [shirone()],

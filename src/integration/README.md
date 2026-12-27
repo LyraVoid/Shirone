@@ -15,7 +15,7 @@ whether user overrides, Vite shims and route injection apply.
 
 ```
 index.ts                     the shirone() integration — the only public entry
-collections.ts               the collections entry, exported as shirone/collections
+collections.ts               the collections entry, exported as @matsuzakayuki/shirone/collections
 routes.ts                    route table consumed by injectRoute
 cli.mjs                      `shirone init`
 types.ts                     interfaces only; doubles as the package's .d.ts source

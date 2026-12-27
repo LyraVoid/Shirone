@@ -24,7 +24,7 @@
 
 ## 从这里开始
 
-[在线文档](https://docs.shirone.mysqil.com/)是配置主题、管理内容和部署站点的主要入口。本仓库包含主题源码。如果不想跟着主题源码一起更新，可以直接安装 [`shirone` npm 包](#使用-npm-包)：博客只占一个小仓库，主题更新用 `pnpm add shirone@latest` 就能拿到。如果希望将个人内容独立管理，请使用 [Shirone-Content](https://github.com/LyraVoid/Shirone-Content)。
+[在线文档](https://docs.shirone.mysqil.com/)是配置主题、管理内容和部署站点的主要入口。本仓库包含主题源码。如果不想跟着主题源码一起更新，可以直接安装 [`@matsuzakayuki/shirone` npm 包](#使用-npm-包)：博客只占一个小仓库，主题更新用 `pnpm add @matsuzakayuki/shirone@latest` 就能拿到。如果希望将个人内容独立管理，请使用 [Shirone-Content](https://github.com/LyraVoid/Shirone-Content)。
 
 ## 实测表现
 
@@ -97,11 +97,11 @@ pnpm dev
 ```bash
 mkdir my-blog
 cd my-blog
-npx shirone init   # 写入 package.json，安装 astro、主题及其 peer 依赖
+npx @matsuzakayuki/shirone init   # 写入 package.json，安装 astro、主题及其 peer 依赖
 pnpm dev
 ```
 
-`init` 会生成 `astro.config.mjs`、`shirone/` 下的类型化配置、示例内容与静态资源；你依然可以通过 `src/components/` 和 `src/layouts/` 覆盖主题组件。随时重新运行 `npx shirone init` 检查漂移（只报告、不修改）；运行 `npx shirone init --update` 恢复缺失文件，或 `--force` 从模板重新初始化。`public/` 由你自行取舍：删掉的文件既不会被报告，也不会被恢复；需要找回模板资源时运行 `npx shirone init --public`。详见 [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki)、[npm 包模式](./docs/npm-package-mode.md) 与 [Shirone-NPM 仓库](https://github.com/LyraVoid/Shirone-NPM)。
+`init` 会生成 `astro.config.mjs`、`shirone/` 下的类型化配置、示例内容与静态资源；你依然可以通过 `src/components/` 和 `src/layouts/` 覆盖主题组件。随时重新运行 `npx @matsuzakayuki/shirone init` 检查漂移（只报告、不修改）；运行 `npx @matsuzakayuki/shirone init --update` 恢复缺失文件，或 `--force` 从模板重新初始化。`public/` 由你自行取舍：删掉的文件既不会被报告，也不会被恢复；需要找回模板资源时运行 `npx @matsuzakayuki/shirone init --public`。详见 [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki)、[npm 包模式](./docs/npm-package-mode.md) 与 [Shirone-NPM 仓库](https://github.com/LyraVoid/Shirone-NPM)。
 
 ### 定制站点
 

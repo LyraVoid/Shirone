@@ -24,7 +24,7 @@
 
 ## ここから始める
 
-[オンラインドキュメント](https://docs.shirone.mysqil.com/)が、テーマ設定、コンテンツ管理、デプロイの入口です。このリポジトリにはテーマ本体が含まれています。テーマ本体を追いかける運用が負担になる場合は、[`shirone` npm パッケージ](#npm-パッケージを使う)を使う方法もあります。ブログは小さなリポジトリひとつで済み、テーマの更新は `pnpm add shirone@latest` で取り込めます。個人コンテンツを分離して管理する場合は [Shirone-Content](https://github.com/LyraVoid/Shirone-Content) を利用してください。
+[オンラインドキュメント](https://docs.shirone.mysqil.com/)が、テーマ設定、コンテンツ管理、デプロイの入口です。このリポジトリにはテーマ本体が含まれています。テーマ本体を追いかける運用が負担になる場合は、[`@matsuzakayuki/shirone` npm パッケージ](#npm-パッケージを使う)を使う方法もあります。ブログは小さなリポジトリひとつで済み、テーマの更新は `pnpm add @matsuzakayuki/shirone@latest` で取り込めます。個人コンテンツを分離して管理する場合は [Shirone-Content](https://github.com/LyraVoid/Shirone-Content) を利用してください。
 
 ## 実測パフォーマンス
 
@@ -97,11 +97,11 @@ Windows PowerShell の実行ポリシーでスクリプトがブロックされ�
 ```bash
 mkdir my-blog
 cd my-blog
-npx shirone init   # package.json を書き、astro・テーマ・peer 依存をインストール
+npx @matsuzakayuki/shirone init   # package.json を書き、astro・テーマ・peer 依存をインストール
 pnpm dev
 ```
 
-`init` は `astro.config.mjs`、`shirone/` 配下の型付き設定、サンプルコンテンツと静的アセットを生成します。`src/components/` と `src/layouts/` でテーマのコンポーネントを上書きすることもできます。いつでも `npx shirone init` を再実行して差分を確認できます（報告のみで何も変更しません）。`npx shirone init --update` で不足ファイルを復元し、`--force` でテンプレートから再初期化します。`public/` の中身は自由に整理できます。削除したファイルは報告も復元もされません。テンプレートのアセットを戻したいときは `npx shirone init --public` を実行してください。詳しくは [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki)、[npm パッケージモード](./docs/npm-package-mode.md) と [Shirone-NPM リポジトリ](https://github.com/LyraVoid/Shirone-NPM) を参照してください。
+`init` は `astro.config.mjs`、`shirone/` 配下の型付き設定、サンプルコンテンツと静的アセットを生成します。`src/components/` と `src/layouts/` でテーマのコンポーネントを上書きすることもできます。いつでも `npx @matsuzakayuki/shirone init` を再実行して差分を確認できます（報告のみで何も変更しません）。`npx @matsuzakayuki/shirone init --update` で不足ファイルを復元し、`--force` でテンプレートから再初期化します。`public/` の中身は自由に整理できます。削除したファイルは報告も復元もされません。テンプレートのアセットを戻したいときは `npx @matsuzakayuki/shirone init --public` を実行してください。詳しくは [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki)、[npm パッケージモード](./docs/npm-package-mode.md) と [Shirone-NPM リポジトリ](https://github.com/LyraVoid/Shirone-NPM) を参照してください。
 
 ### サイトをカスタマイズする
 

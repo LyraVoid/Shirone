@@ -14,7 +14,7 @@
  * ```
  *
  * Self-contained on purpose: this file ships in the package as
- * `shirone/types/plugin`, where `src/integration/` does not exist.
+ * `@matsuzakayuki/shirone/types/plugin`, where `src/integration/` does not exist.
  *
  * See `docs/plugin-scripts.md`.
  */
