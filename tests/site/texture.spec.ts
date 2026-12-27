@@ -158,12 +158,17 @@ test.describe("M3E Ambient Texture & Pattern System", () => {
 		expect(masks.preview).toContain("data:image/svg+xml");
 		expect(masks.canvas).toContain("data:image/svg+xml");
 
-		// 点击重置按钮
+		// 点击重置按钮并在确认对话框中确认
 		const resetBtn = page.locator(
 			'#display-setting button[aria-label="Reset to Default"]',
 		);
 		await expect(resetBtn).toBeVisible();
 		await resetBtn.click();
+		const dialog = page.getByRole("alertdialog", {
+			name: "Reset theme settings?",
+		});
+		await expect(dialog).toBeVisible();
+		await dialog.getByRole("button", { name: "Reset", exact: true }).click();
 
 		// 重置后回到默认 starlight
 		await expect(page.locator("html")).toHaveAttribute(
