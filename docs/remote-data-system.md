@@ -41,6 +41,7 @@ Shirone 将全站所有远程数据流严格划分为两个独立的物理平面
    - 当 Swup 触发 `content:replace` 或页面切换时，尚未返回的旧页面请求必须被自动 `abort()`；若请求已在链路中无法取消，返回时检测到代际过期必须丢弃响应，**严禁跨页面回写 DOM 或污染新页面状态**。
 3. **并发去重（In-flight Deduplication）**：
    - 同一 URL 与参数的并发请求必须共享同一个 `Promise`，防止短时间内高频触发多个相同请求。
+   - 多订阅方共享请求时应按消费者计数：单个订阅方中止只取消自身，全部订阅方中止时才中止底层共享请求；已全部中止但 Promise 清理尚未完成的 entry 不得被新订阅方复用，且注册 `abort` 监听后必须立即复查一次 `signal.aborted`。
 
 ### 2.2 响应校验与字段白名单
 1. **HTTP 状态与 Content-Type**：必须显式验证 `response.ok` 与符合预期的 `Content-Type`（如 `application/json`）。
@@ -53,6 +54,9 @@ Shirone 将全站所有远程数据流严格划分为两个独立的物理平面
    - 音乐：远端 API 失败时，无感降级为本地曲目（`src/data/music.ts`），绝不破版。
    - 番剧：抓取失败或返回空列表时，默认保留上一次成功的版本化快照（`snapshot.keepLastValid`；`anime:sync` 跳过覆盖、打印警告并以退出码 0 结束，设为 `false` 关闭保护）或显示友好空状态。
    - 评论：服务不可用时，优雅提示并提供重试入口，不得影响文章主体渲染与滚动。
+   - 动态（Memos 公开源，`momentsConfig.provider` 为 `memos` / `mixed` 且 `resolveMomentsMemosOptions()` 返回非空时启用）：
+     - **重试边界**：4xx、非 JSON `Content-Type`、JSON 解析失败、缺少 `memos` 数组的响应结构以及超过 512 KB 预算均不重试；网络错误、5xx 和内部超时（8s）允许退避重试最多 1 次；调用方主动 `abort()`（含 Swup 切页与组件卸载）绝不重试。
+     - **回退与降级**：`mixed` 或 `memos` 且 `fallbackToLocal: true`（默认）时，本地动态作为 SSR 初始内容与兜底——后台拉取期间不遮挡本地列表，失败时已有本地条目则静默保留本地；只有完全无可展示内容且拉取失败时才显示本地化错误空态与重试按钮（`fallbackToLocal: false` 时构建期不注入本地列表，直接等待远端或展示错误重试）。
 
 ---
 
@@ -81,6 +85,7 @@ Shirone 将全站所有远程数据流严格划分为两个独立的物理平面
 ## 4. 安全、隐私与脱敏规范
 
 1. **凭据安全**：API Key、Private Token、Webhook Secret 等必须通过服务端环境变量（`process.env.*`）传递，**严禁直接暴露在客户端代码、公开配置或 Git 提交中**。
+   - **浏览器端配置 props 序列化边界**：随 Astro island props 传入客户端的 URL（如 `momentsConfig.memos.apiUrl` / `assetBaseUrl`）会直接写入 SSR HTML。此类运行时公开读取配置只面向匿名公开端点，resolver 必须拒绝携带 basic auth（`user:pass@`）或凭据类查询参数（`token`、`access_token`、`api_key`、`secret`、`password` 等）的 URL，使其短路为 `null`，不得把 token 发给浏览器。
 2. **URL 脱敏**：请求日志、错误堆栈和控制台警告中，必须对包含 `access_token`、`secret`、`password` 等 Query 参数的 URL 统一执行正则表达式脱敏。
 3. **零追踪原则**：不引入未经用户许可的第三方重型追踪脚本。
 
@@ -118,5 +123,9 @@ src/utils/remote-data/
 - [x] **Swup 代际切换测试**：在弱网慢速请求未完成时快速点击站内导航，旧请求必须被成功中断，新页面不受旧请求影响。
   - 已实测：`tests/site/markdown-runtime.spec.ts` 的 “aborts an in-flight GitHub request when Swup replaces the page” 用门控路由保持 `api.github.com` 请求未返回，`swup.navigate` 跳转后断言请求 `signal` 触发 abort，新页面无 GitHub 卡片，放行迟到响应后无 `pageerror`。
   - 边界：Waline 运行时也在 `disconnectedCallback` 中递增 `generation` 并 abort 请求（`src/utils/waline-runtime.ts`），对应 `tests/site/waline.spec.ts` 的真实 Swup 重挂载与迟到 SDK 用例需要启用 Waline 配置才会运行，默认配置下自动跳过，本次未实测该 provider 的启用态路径。
+- [x] **Moments Memos 数据源短路、降级与竞态测试**：默认 `provider: "local"` 不传入 `remote` prop、不请求 Memos 也不加载适配器 chunk；启用态验证字段过滤与降级恢复。
+  - Node 单元测试 `tests/moments-memos.test.mjs`（由 `checks` job 的 `node --test "tests/**/*.test.mjs"` 执行）：覆盖 `local`/关闭/非法 URL/内嵌凭据短路、`pageSize` 归一与 `assetBaseUrl` 双版本推导、HTML 转义与 `http(s)` 链接白名单、日志脱敏、`PUBLIC`/`NORMAL`/顶层（非空 `parent` 过滤）过滤、新旧附件路由（`/file/attachments/` 与 `/o/r/`）、合并排序、并发去重与部分中止、全部中止后不复用已中止 entry、5xx/内部超时重试与 4xx/非法 JSON/结构异常不重试、流式与 `Content-Length` 双重 512 KB 预算。
+  - Playwright 启用态 `tests/site/moments-memos.spec.ts` + 内容覆盖 fixture `tests/fixtures/content/moments-memos`：CI 在浏览器回归矩阵的 `moments-memos` 模式（`.github/workflows/ci.yml`）中同步 fixture 并运行，用 `page.route` mock API 与图片路由，覆盖公开顶层过滤与 HTML 转义、新版附件图片真实加载、搜索联动、503 重试与 Retry 按钮恢复、Swup 切页中止底层请求且迟到响应不回写。该 spec 同时被默认样式分片自动发现，在默认 `local` 配置下运行其「本地零 Memos 请求与适配器加载」用例。
+  - 环境边界：浏览器用例使用 Playwright dev server 加网络 mock，不连接真实 Memos 实例；Mock 地址与版本路径契约以 Memos 官方 API 文档核对。
 - [x] **静态类型与代码质量**：通过 `npx.cmd astro check`、`pnpm.cmd exec biome ci ./src`。
   - 本地通过 `pnpm exec astro check`（0 errors，2 hints）、`pnpm exec biome ci ./src`（退出码 0，3 条既有 warning 均位于未改动文件）、`pnpm type-check`（仅保留文档中记录的 `src/content.config.ts` TS9013 例外）与 `pnpm check:manifest`。
