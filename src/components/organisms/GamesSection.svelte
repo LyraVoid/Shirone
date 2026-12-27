@@ -7,8 +7,8 @@
  * - 卡片为横屏封面主视觉的 GameCard。
  */
 import Card from "@components/atoms/display/Card.svelte";
-import Icon from "@components/atoms/display/Icon.svelte";
 import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
+import EmptyState from "@components/molecules/EmptyState.svelte";
 import GameCard from "@components/molecules/GameCard.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
@@ -121,10 +121,10 @@ onMount(() => {
 			</div>
 		{/key}
 	{:else}
-		<div class="games-section__empty" role="status">
-			<Icon icon="material-symbols:sports-esports-outline-rounded" aria-hidden="true" />
-			<span>{enabledItems.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.gamesNoResults)}</span>
-		</div>
+		<EmptyState
+			icon="material-symbols:sports-esports-outline-rounded"
+			label={enabledItems.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.gamesNoResults)}
+		/>
 	{/if}
 </Card>
 
@@ -132,22 +132,6 @@ onMount(() => {
 @import "../../styles/breakpoints.styl"
 
 .games-section
-	&__empty
-		display: flex
-		flex-direction: column
-		align-items: center
-		justify-content: center
-		gap: 0.875rem
-		min-height: 12rem
-		padding-top: 1.5rem
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-large)
-
-		> :global(svg)
-			width: 2.75rem
-			height: 2.75rem
-			color: var(--outline)
-
 	/* 横屏卡片网格：单列移动端起步，≥md 两列以上等高成行 */
 	&__grid
 		display: grid

@@ -9,9 +9,9 @@
  * 分组标题用站内 SectionTitle 语言（归档/日历同款），不引入额外装置。
  */
 import Card from "@components/atoms/display/Card.svelte";
-import Icon from "@components/atoms/display/Icon.svelte";
 import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
 import CompassTile from "@components/molecules/CompassTile.svelte";
+import EmptyState from "@components/molecules/EmptyState.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import SectionTitle from "@components/molecules/SectionTitle.svelte";
 import I18nKey from "@i18n/i18nKey";
@@ -135,10 +135,10 @@ onMount(() => {
 			{/each}
 		{/key}
 	{:else}
-		<div class="compass-section__empty" role="status">
-			<Icon icon="material-symbols:search-off-outline-rounded" aria-hidden="true" />
-			<span>{shelves.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.compassNoResults)}</span>
-		</div>
+		<EmptyState
+			icon="material-symbols:search-off-outline-rounded"
+			label={shelves.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.compassNoResults)}
+		/>
 	{/if}
 </Card>
 
@@ -146,20 +146,6 @@ onMount(() => {
 @import "../../styles/breakpoints.styl"
 
 .compass-section
-	&__empty
-		display: flex
-		flex-direction: column
-		align-items: center
-		justify-content: center
-		gap: var(--m3e-space-3)
-		min-height: 11rem
-		padding-top: var(--m3e-space-6)
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-large)
-		> :global(svg)
-			width: 2.5rem
-			height: 2.5rem
-
 /* 分组：间距 + 站内 SectionTitle 标题行（自带 margin-bottom） */
 .compass-shelf
 	margin-top: var(--m3e-space-6)

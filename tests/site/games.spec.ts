@@ -84,7 +84,7 @@ test.describe("游戏展示页", () => {
 		const searchInput = page.locator(".collection-filters__search input");
 		await searchInput.fill("Unknown9999");
 		await expect(page.locator(".game-card")).toHaveCount(0);
-		await expect(page.locator(".games-section__empty")).toContainText(
+		await expect(page.locator(".games-section .empty-state")).toContainText(
 			"No games matched your filters",
 		);
 	});

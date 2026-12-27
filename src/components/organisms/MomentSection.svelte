@@ -6,8 +6,8 @@
  */
 import Button from "@components/atoms/action/Button.svelte";
 import Card from "@components/atoms/display/Card.svelte";
-import Icon from "@components/atoms/display/Icon.svelte";
 import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
+import EmptyState from "@components/molecules/EmptyState.svelte";
 import MomentCard, {
 	type MomentAuthor,
 } from "@components/molecules/MomentCard.svelte";
@@ -150,10 +150,10 @@ onMount(() => {
 			</div>
 		{/if}
 	{:else}
-		<div class="moment-section__empty" role="status">
-			<Icon icon="material-symbols:search-off-outline-rounded" aria-hidden="true" />
-			<span>{moments.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.momentsNoResults)}</span>
-		</div>
+		<EmptyState
+			icon="material-symbols:search-off-outline-rounded"
+			label={moments.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.momentsNoResults)}
+		/>
 	{/if}
 </Card>
 
@@ -172,18 +172,4 @@ onMount(() => {
 		display: flex
 		justify-content: center
 		margin-top: 1.25rem
-
-	&__empty
-		display: flex
-		flex-direction: column
-		align-items: center
-		justify-content: center
-		gap: 0.75rem
-		min-height: 11rem
-		padding-top: 1.5rem
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-large)
-		> :global(svg)
-			width: 2.5rem
-			height: 2.5rem
 </style>

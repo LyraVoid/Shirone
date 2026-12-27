@@ -122,8 +122,8 @@ test.describe("站点罗盘页", () => {
 		);
 		// 未知分组值 → 空态文案
 		await page.goto("/compass/?group=nonsense");
-		await expect(page.locator(".compass-section__empty")).toBeVisible();
-		await expect(page.locator(".compass-section__empty")).toContainText(
+		await expect(page.locator(".compass-section .empty-state")).toBeVisible();
+		await expect(page.locator(".compass-section .empty-state")).toContainText(
 			"No sites matched your search",
 		);
 	});
@@ -186,8 +186,8 @@ test.describe("站点罗盘页", () => {
 			)
 			.fill("zzzzzz");
 		await expect(page.locator(".compass-tile")).toHaveCount(0);
-		await expect(page.locator(".compass-section__empty")).toBeVisible();
-		await expect(page.locator(".compass-section__empty")).toContainText(
+		await expect(page.locator(".compass-section .empty-state")).toBeVisible();
+		await expect(page.locator(".compass-section .empty-state")).toContainText(
 			"No sites matched your search",
 		);
 	});

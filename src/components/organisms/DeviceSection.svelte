@@ -5,9 +5,9 @@
  * - 瀑布流复用文章列表的最短列打包（utils/masonry.ts），ResizeObserver 处理换列。
  */
 import Card from "@components/atoms/display/Card.svelte";
-import Icon from "@components/atoms/display/Icon.svelte";
 import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
 import DeviceCard from "@components/molecules/DeviceCard.svelte";
+import EmptyState from "@components/molecules/EmptyState.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
@@ -137,10 +137,10 @@ $effect(() => {
 			</div>
 		{/key}
 	{:else}
-		<div class="devices-section__empty" role="status">
-			<Icon icon="material-symbols:devices-off-outline-rounded" aria-hidden="true" />
-			<span>{enabledItems.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.devicesNoResults)}</span>
-		</div>
+		<EmptyState
+			icon="material-symbols:devices-off-outline-rounded"
+			label={enabledItems.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.devicesNoResults)}
+		/>
 	{/if}
 </Card>
 
@@ -148,22 +148,6 @@ $effect(() => {
 @import "../../styles/breakpoints.styl"
 
 .devices-section
-	&__empty
-		display: flex
-		flex-direction: column
-		align-items: center
-		justify-content: center
-		gap: 0.875rem
-		min-height: 12rem
-		padding-top: 1.5rem
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-large)
-
-		> :global(svg)
-			width: 2.75rem
-			height: 2.75rem
-			color: var(--outline)
-
 	&__grid
 		display: grid
 		grid-template-columns: minmax(0, 1fr)

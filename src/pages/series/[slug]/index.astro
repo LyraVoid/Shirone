@@ -7,6 +7,7 @@
 import { render } from "astro:content";
 import Card from "@components/atoms/display/Card.svelte";
 import Markdown from "@components/content/Markdown.astro";
+import EmptyState from "@components/molecules/EmptyState.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
@@ -110,9 +111,7 @@ const subtitle = `${statusLabel} · ${ordered.length} ${i18n(I18nKey.postsCount)
 			</ol>
 		)}
 		{ordered.length === 0 && (
-			<div class="series-detail__empty">
-				<span>{i18n(I18nKey.noData)}</span>
-			</div>
+			<EmptyState label={i18n(I18nKey.noData)} />
 		)}
 	</Card>
 </MainGridLayout>
@@ -187,12 +186,4 @@ const subtitle = `${statusLabel} · ${ordered.length} ${i18n(I18nKey.postsCount)
 		font: var(--m3e-type-label-small)
 		color: var(--on-surface-variant)
 		white-space: nowrap
-
-	&__empty
-		display: flex
-		align-items: center
-		justify-content: center
-		min-height: 11rem
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-large)
 </style>

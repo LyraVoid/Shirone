@@ -67,6 +67,7 @@
 | 组件 | 用途 |
 |---|---|
 | `ButtonLink` / `ButtonTag` | 链接/标签形态的按钮（atoms 组合） |
+| `EmptyState` | 集合页空态 / 无结果态（可选图标 + 文案，`role="status"`；统一最小高度、间距与 `body-large` 文本，供各 `*Section` 与索引页复用） |
 | `PostMeta` | 文章元信息（日期/分类/标签） |
 | `FriendCard` | 友链卡片（头像 + 站名 + 描述 + 标签，整卡链接） |
 | `MomentCard` | 动态卡片（`<article>` 语义：头像/作者/时间/置顶/心情/正文/位置/标签）；受保护动态由上层通过 snippet 注入密码门控 |

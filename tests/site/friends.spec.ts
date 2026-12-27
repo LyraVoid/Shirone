@@ -85,7 +85,11 @@ test.describe("友链页", () => {
 		await page
 			.locator(".friend-section .collection-filters__search input")
 			.fill("no such site");
-		await expect(page.locator(".friend-section__empty")).toBeVisible();
+		await expect(page.locator(".friend-section .empty-state")).toBeVisible();
+		await expect(page.locator(".friend-section .empty-state")).toHaveAttribute(
+			"role",
+			"status",
+		);
 		await page
 			.locator(".friend-section .collection-filters__search button")
 			.click();

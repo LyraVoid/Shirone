@@ -1,7 +1,7 @@
 <script lang="ts">
 import Card from "@components/atoms/display/Card.svelte";
-import Icon from "@components/atoms/display/Icon.svelte";
 import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
+import EmptyState from "@components/molecules/EmptyState.svelte";
 import FriendCard from "@components/molecules/FriendCard.svelte";
 import ListPagination from "@components/molecules/ListPagination.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
@@ -146,10 +146,10 @@ onMount(() => {
 			</noscript>
 		{/if}
 	{:else}
-		<div class="friend-section__empty" role="status">
-			<Icon icon="material-symbols:search-off-outline-rounded" aria-hidden="true" />
-			<span>{friends.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.friendsNoResults)}</span>
-		</div>
+		<EmptyState
+			icon="material-symbols:search-off-outline-rounded"
+			label={friends.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.friendsNoResults)}
+		/>
 	{/if}
 	{#if totalPages > 1}
 		<div class="friend-section__pagination">
@@ -169,17 +169,4 @@ onMount(() => {
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr))
 		gap: var(--m3e-space-4)
 		padding-top: var(--m3e-space-5)
-
-	&__empty
-		display: flex
-		flex-direction: column
-		align-items: center
-		justify-content: center
-		gap: 0.75rem
-		min-height: 11rem
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-large)
-		> :global(svg)
-			width: 2.5rem
-			height: 2.5rem
 </style>

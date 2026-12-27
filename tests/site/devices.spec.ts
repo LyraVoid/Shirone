@@ -83,7 +83,7 @@ test.describe("设备展示页", () => {
 		const searchInput = page.locator(".collection-filters__search input");
 		await searchInput.fill("Unknown9999");
 		await expect(page.locator(".device-card")).toHaveCount(0);
-		await expect(page.locator(".devices-section__empty")).toContainText(
+		await expect(page.locator(".devices-section .empty-state")).toContainText(
 			"No devices matched your filters",
 		);
 	});

@@ -219,6 +219,12 @@ test.describe("动态页", () => {
 				};
 			});
 
+		await viewer.evaluate((element) =>
+			Promise.all(
+				element.getAnimations().map((animation) => animation.finished),
+			),
+		);
+
 		const before = await readLayout();
 		const expectStableLayout = (layout: typeof before) => {
 			expect(
@@ -363,8 +369,8 @@ test.describe("动态页", () => {
 		await page
 			.locator(".moment-section .collection-filters__search input")
 			.fill("no such moment");
-		await expect(page.locator(".moment-section__empty")).toBeVisible();
-		await expect(page.locator(".moment-section__empty")).toContainText(
+		await expect(page.locator(".moment-section .empty-state")).toBeVisible();
+		await expect(page.locator(".moment-section .empty-state")).toContainText(
 			"No moments matched your filters",
 		);
 	});

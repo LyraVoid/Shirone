@@ -2,10 +2,10 @@
 import Card from "@components/atoms/display/Card.svelte";
 import AlbumCard from "@components/molecules/AlbumCard.svelte";
 import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
+import EmptyState from "@components/molecules/EmptyState.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
 import { createListHistory } from "@utils/list-history";
 import { onMount } from "svelte";
 import type { AlbumIndexItem } from "@/types/album";
@@ -99,10 +99,10 @@ onMount(() => {
 			</div>
 		{/key}
 	{:else}
-		<div class="album-section__empty" role="status">
-			<Icon icon="material-symbols:search-off-rounded" aria-hidden="true" />
-			<span>{albums.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.albumsNoResults)}</span>
-		</div>
+		<EmptyState
+			icon="material-symbols:search-off-rounded"
+			label={albums.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.albumsNoResults)}
+		/>
 	{/if}
 </Card>
 
@@ -126,17 +126,6 @@ onMount(() => {
 		min-width: 0
 		animation: album-card-in var(--m3e-duration-long) var(--m3e-easing-emphasized-decelerate) both
 		animation-delay: var(--album-delay)
-	&__empty
-		display: grid
-		place-items: center
-		gap: 0.75rem
-		min-height: 12rem
-		padding-top: 1.5rem
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-medium)
-		> :global(svg)
-			width: 2rem
-			height: 2rem
 
 @keyframes album-card-in
 	from

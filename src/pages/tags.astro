@@ -7,6 +7,7 @@ import Chip from "@components/atoms/action/Chip.astro";
  * chip 点击进入归档页的对应标签过滤（/archive/?tag=x）。
  */
 import Card from "@components/atoms/display/Card.svelte";
+import EmptyState from "@components/molecules/EmptyState.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
@@ -40,9 +41,7 @@ const tagSummary = `${tags.length} ${i18n(tags.length === 1 ? I18nKey.tagCount :
 			</div>
 		)}
 		{tags.length === 0 && (
-			<div class="tag-index__empty">
-				<span>{i18n(I18nKey.noData)}</span>
-			</div>
+			<EmptyState label={i18n(I18nKey.noData)} />
 		)}
 	</Card>
 </MainGridLayout>
@@ -87,14 +86,6 @@ const tagSummary = `${tags.length} ${i18n(tags.length === 1 ? I18nKey.tagCount :
 		font: var(--m3e-type-label-small)
 		font-weight: 600
 		font-variant-numeric: tabular-nums
-
-	&__empty
-		display: flex
-		align-items: center
-		justify-content: center
-		min-height: 11rem
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-large)
 
 	@media (max-width: bp-sm - 1px)
 		padding: 1rem 0.75rem

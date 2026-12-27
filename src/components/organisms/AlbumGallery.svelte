@@ -1,7 +1,7 @@
 <script lang="ts">
+import EmptyState from "@components/molecules/EmptyState.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
 import { openFancyboxGallery } from "@utils/fancybox-handler";
 import { url } from "@utils/url-utils";
 import type { AlbumLayout, AlbumPhoto } from "@/types/album";
@@ -106,10 +106,10 @@ function ratio(photo: AlbumPhoto): string {
 		{/each}
 	</div>
 {:else}
-	<div class="album-gallery__empty">
-		<Icon icon="material-symbols:photo-library-outline-rounded" aria-hidden="true" />
-		<span>{i18n(I18nKey.noData)}</span>
-	</div>
+	<EmptyState
+		icon="material-symbols:photo-library-outline-rounded"
+		label={i18n(I18nKey.noData)}
+	/>
 {/if}
 
 <style lang="stylus">
@@ -164,17 +164,6 @@ function ratio(photo: AlbumPhoto): string {
 	&__item:hover > img
 		transform: scale(1.025)
 		filter: brightness(0.92)
-
-	&__empty
-		display: grid
-		place-items: center
-		gap: 0.5rem
-		min-height: 12rem
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-medium)
-		> :global(svg)
-			width: 2rem
-			height: 2rem
 
 @media (max-width: bp-md - 1px)
 	.album-gallery--masonry

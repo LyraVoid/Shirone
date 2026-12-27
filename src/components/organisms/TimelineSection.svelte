@@ -1,7 +1,7 @@
 <script lang="ts">
 import Chips from "@components/atoms/action/Chips.svelte";
 import Card from "@components/atoms/display/Card.svelte";
-import Icon from "@components/atoms/display/Icon.svelte";
+import EmptyState from "@components/molecules/EmptyState.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import TimelineCard from "@components/molecules/TimelineCard.svelte";
 import I18nKey from "@i18n/i18nKey";
@@ -87,10 +87,10 @@ const filteredItems = $derived(
 			{/each}
 		</div>
 	{:else}
-		<div class="timeline-section__empty">
-			<Icon icon="material-symbols:event-busy-outline-rounded" aria-hidden="true" />
-			<span>{enabledItems.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.timelineNoResults)}</span>
-		</div>
+		<EmptyState
+			icon="material-symbols:event-busy-outline-rounded"
+			label={enabledItems.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.timelineNoResults)}
+		/>
 	{/if}
 </Card>
 
@@ -114,18 +114,4 @@ const filteredItems = $derived(
 		container-type: inline-size
 		margin-top: var(--m3e-space-6)
 
-	&__empty
-		display: flex
-		flex-direction: column
-		align-items: center
-		justify-content: center
-		gap: var(--m3e-space-3)
-		min-height: 11rem
-		padding-top: var(--m3e-space-6)
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-large)
-
-		> :global(svg)
-			width: 2.5rem
-			height: 2.5rem
 </style>

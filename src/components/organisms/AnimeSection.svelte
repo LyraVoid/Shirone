@@ -1,9 +1,9 @@
 <script lang="ts">
 import ButtonGroup from "@components/atoms/action/ButtonGroup.svelte";
 import Card from "@components/atoms/display/Card.svelte";
-import Icon from "@components/atoms/display/Icon.svelte";
 import AnimeCard from "@components/molecules/AnimeCard.svelte";
 import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
+import EmptyState from "@components/molecules/EmptyState.svelte";
 import ListPagination from "@components/molecules/ListPagination.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
@@ -220,16 +220,12 @@ onMount(() => {
 			</noscript>
 		{/if}
 	{:else}
-		<div class="anime-section__empty" role="status">
-			<span class="anime-section__empty-icon" aria-hidden="true">
-				{#if animes.length === 0}
-					<Icon icon="material-symbols:tv-off-outline-rounded" aria-hidden="true" />
-				{:else}
-					<Icon icon="material-symbols:search-off-outline-rounded" aria-hidden="true" />
-				{/if}
-			</span>
-			<span>{animes.length === 0 ? i18n(I18nKey.animeSyncEmpty) : i18n(I18nKey.animeNoResults)}</span>
-		</div>
+		<EmptyState
+			icon={animes.length === 0
+				? "material-symbols:tv-off-outline-rounded"
+				: "material-symbols:search-off-outline-rounded"}
+			label={animes.length === 0 ? i18n(I18nKey.animeSyncEmpty) : i18n(I18nKey.animeNoResults)}
+		/>
 	{/if}
 	{#if totalPages > 1}
 		<div class="anime-section__pagination">
@@ -255,30 +251,6 @@ onMount(() => {
 	&__pagination
 		margin-top: var(--m3e-space-6)
 		min-height: 3rem
-
-	&__empty
-		display: flex
-		flex-direction: column
-		align-items: center
-		justify-content: center
-		gap: var(--m3e-space-4)
-		min-height: 12rem
-		padding-top: var(--m3e-space-6)
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-large)
-
-	&__empty-icon
-		display: inline-flex
-		align-items: center
-		justify-content: center
-		width: 4.5rem
-		height: 4.5rem
-		border-radius: var(--shape-corner-xl)
-		background: var(--surface-container-high)
-		color: var(--on-surface-variant)
-		> :global(svg)
-			width: 2.25rem
-			height: 2.25rem
 
 .anime-list--grid, .anime-list--list
 	padding-top: var(--m3e-space-5)

@@ -1,8 +1,8 @@
 <script lang="ts">
 /** 技能页主体（有机体）：配置数据筛选与技能卡片编排。 */
 import Card from "@components/atoms/display/Card.svelte";
-import Icon from "@components/atoms/display/Icon.svelte";
 import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
+import EmptyState from "@components/molecules/EmptyState.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import SkillCard from "@components/molecules/SkillCard.svelte";
 import I18nKey from "@i18n/i18nKey";
@@ -78,10 +78,7 @@ onMount(() => {
 	/>
 
 	{#if enabledItems.length === 0}
-		<div class="skills-section__empty" role="status">
-			<Icon icon="material-symbols:workspaces-outline-rounded" aria-hidden="true" />
-			<span>{i18n(I18nKey.noData)}</span>
-		</div>
+		<EmptyState icon="material-symbols:workspaces-outline-rounded" label={i18n(I18nKey.noData)} />
 	{:else}
 		<CollectionFilters
 			showSearch={false}
@@ -97,10 +94,10 @@ onMount(() => {
 				{/each}
 			</div>
 		{:else}
-			<div class="skills-section__empty" role="status">
-				<Icon icon="material-symbols:search-off-outline-rounded" aria-hidden="true" />
-				<span>{i18n(I18nKey.skillsNoResults)}</span>
-			</div>
+			<EmptyState
+				icon="material-symbols:search-off-outline-rounded"
+				label={i18n(I18nKey.skillsNoResults)}
+			/>
 		{/if}
 	{/if}
 </Card>
@@ -113,17 +110,4 @@ onMount(() => {
 		gap: var(--m3e-space-4)
 		padding-top: var(--m3e-space-5)
 
-	&__empty
-		display: flex
-		flex-direction: column
-		align-items: center
-		justify-content: center
-		gap: 0.875rem
-		min-height: 11rem
-		padding-top: 1.5rem
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-large)
-		> :global(svg)
-			width: 2.5rem
-			height: 2.5rem
 </style>
