@@ -13,6 +13,7 @@ import GameCard from "@components/molecules/GameCard.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
+import { createListHistory } from "@utils/list-history";
 import { onMount } from "svelte";
 import type { GameCategory, GameItem } from "@/types/gamesConfig";
 
@@ -30,7 +31,6 @@ let {
 
 let query = $state("");
 let selectedCategory = $state("");
-let initialized = false;
 
 const enabledItems = $derived(items.filter((item) => item.enable !== false));
 const activeCategories = $derived(
@@ -63,29 +63,34 @@ const filteredItems = $derived.by(() => {
 	});
 });
 
-// URL 参数同步（?category= / ?q=）
-$effect(() => {
-	const c = selectedCategory;
-	const q = query;
-	if (!initialized) return;
-	const params = new URLSearchParams(window.location.search);
-	params.delete("category");
-	params.delete("q");
-	if (c) params.set("category", c);
-	if (q.trim()) params.set("q", q.trim());
-	const qs = params.toString();
-	history.replaceState(
-		history.state,
-		"",
-		qs ? `?${qs}` : window.location.pathname,
-	);
+const listHistory = createListHistory({
+	read: (params) => {
+		query = params.get("q") || "";
+		selectedCategory = params.get("category") || "";
+	},
+	write: (params) => {
+		params.delete("q");
+		params.delete("category");
+		if (query.trim()) params.set("q", query.trim());
+		if (selectedCategory) params.set("category", selectedCategory);
+	},
+	element: () => document.querySelector<HTMLElement>(".games-section"),
 });
 
+function setQuery(value: string) {
+	query = value;
+	listHistory.replace();
+}
+
+function setCategory(value: string) {
+	selectedCategory = value;
+	listHistory.replace();
+}
+
 onMount(() => {
-	const params = new URLSearchParams(window.location.search);
-	selectedCategory = params.get("category") || "";
-	query = params.get("q") || "";
-	initialized = true;
+	const disconnect = listHistory.connect();
+	listHistory.replace();
+	return disconnect;
 });
 </script>
 
@@ -98,12 +103,12 @@ onMount(() => {
 
 	{#if enabledItems.length > 0}
 		<CollectionFilters
-			bind:query
-			bind:category={selectedCategory}
-			items={categoryChipItems}
+			bind:query={() => query, setQuery}
+			bind:category={() => selectedCategory, setCategory}
+			items={categoryChipItems.length > 1 ? categoryChipItems : []}
 			label={i18n(I18nKey.gamesCategoryLabel)}
 			searchPlaceholder={i18n(I18nKey.gamesSearchPlaceholder)}
-			count={`${filteredItems.length} ${i18n(I18nKey.gamesCounts)}`}
+			count={`${filteredItems.length} ${i18n(filteredItems.length === 1 ? I18nKey.gamesCount : I18nKey.gamesCounts)}`}
 		/>
 	{/if}
 
@@ -118,7 +123,7 @@ onMount(() => {
 	{:else}
 		<div class="games-section__empty" role="status">
 			<Icon icon="material-symbols:sports-esports-outline-rounded" aria-hidden="true" />
-			<span>{i18n(I18nKey.gamesNoResults)}</span>
+			<span>{enabledItems.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.gamesNoResults)}</span>
 		</div>
 	{/if}
 </Card>

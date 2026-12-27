@@ -14,6 +14,8 @@
  * 单选：value（$bindable）；多选：multiple + checkedValues（$bindable）。
  * 官方 weight 布局未实现（TODO）。
  */
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { onMount, tick, untrack } from "svelte";
 import Menu from "../navigation/Menu.svelte";
@@ -22,6 +24,8 @@ import ToggleButton from "./ToggleButton.svelte";
 export interface ButtonGroupItem {
 	value: string;
 	label?: string;
+	/** 图标按钮的无障碍名称；省略时回退 label/value */
+	ariaLabel?: string;
 	icon?: string;
 	/** weight：>0 时按比例分配剩余空间（flex-basis 0），无 weight 项按内容宽 */
 	weight?: number;
@@ -34,6 +38,7 @@ let {
 	multiple = false,
 	variant = "standard",
 	disabled = false,
+	label = "",
 	class: className = "",
 	onchange,
 }: {
@@ -43,6 +48,8 @@ let {
 	multiple?: boolean;
 	variant?: "standard" | "connected";
 	disabled?: boolean;
+	/** 分组无障碍名称 */
+	label?: string;
 	class?: string;
 	onchange?: (value: string | string[]) => void;
 } = $props();
@@ -189,6 +196,7 @@ function handleChange(item: ButtonGroupItem) {
 <div
     class="m3-button-group m3-button-group--{variant} {className}"
     role="group"
+    aria-label={label || undefined}
     bind:this={containerEl}
     onpointerup={onItemPointerUp}
     onpointercancel={onItemPointerUp}
@@ -202,7 +210,7 @@ function handleChange(item: ButtonGroupItem) {
             onclick={() => handleChange(item)}
             onpointerdown={() => onItemPointerDown(i)}
             label={item.label}
-            ariaLabel={item.label ?? item.value}
+            ariaLabel={item.ariaLabel ?? item.label ?? item.value}
             style={item.weight ? `flex-grow: ${item.weight}` : undefined}
             class={"m3-button-group__item m3-button-group__item--" + (i === 0 ? "first" : i === items.length - 1 ? "last" : "middle") + (i >= visibleCount ? " m3-button-group__item--hidden" : "") + (item.weight ? " m3-button-group__item--weight" : "")}
         >
@@ -216,14 +224,14 @@ function handleChange(item: ButtonGroupItem) {
             <button
                 type="button"
                 class="m3-button-group__more m3-state-layer"
-                aria-label="更多选项"
+                aria-label={i18n(I18nKey.moreOptions)}
                 aria-haspopup="menu"
                 aria-expanded={moreOpen}
                 onclick={() => (moreOpen = !moreOpen)}
             >
                 <Icon icon="material-symbols:more-vert"></Icon>
             </button>
-            <Menu bind:open={moreOpen} label="更多选项" class="m3-button-group__menu">
+            <Menu bind:open={moreOpen} label={i18n(I18nKey.moreOptions)} class="m3-button-group__menu">
                 <div class="m3-menu-group">
                     {#each items.slice(visibleCount) as item}
                         <button

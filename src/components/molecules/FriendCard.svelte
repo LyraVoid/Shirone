@@ -1,7 +1,7 @@
 <script lang="ts">
 import Avatar from "@components/atoms/display/Avatar.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
-import type { FriendItem } from "../../data/friends";
+import type { FriendItem } from "@/data/friends";
 
 let { friend }: { friend: FriendItem } = $props();
 

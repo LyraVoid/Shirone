@@ -41,6 +41,7 @@ let {
 		display: flex
 		align-items: center
 		gap: 0.5rem
+		min-width: 0
 
 	&__icon
 		display: inline-flex
@@ -51,7 +52,9 @@ let {
 			height: 1.25rem
 
 	&__title
+		min-width: 0
 		margin: 0
+		overflow-wrap: anywhere
 		color: var(--on-surface)
 		font: var(--m3e-type-title-large)
 		font-weight: 700

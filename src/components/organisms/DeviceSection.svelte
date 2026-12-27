@@ -11,6 +11,7 @@ import DeviceCard from "@components/molecules/DeviceCard.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
+import { createListHistory } from "@utils/list-history";
 import { packMasonry, setupMasonry } from "@utils/masonry";
 import { onMount } from "svelte";
 import type { DeviceCategory, DeviceItem } from "@/types/devicesConfig";
@@ -29,7 +30,6 @@ let {
 
 let query = $state("");
 let selectedCategory = $state("");
-let initialized = false;
 let gridEl: HTMLElement | undefined = $state();
 
 const enabledItems = $derived(items.filter((item) => item.enable !== false));
@@ -63,29 +63,34 @@ const filteredItems = $derived.by(() => {
 	});
 });
 
-// URL 参数同步（?category= / ?q=）
-$effect(() => {
-	const c = selectedCategory;
-	const q = query;
-	if (!initialized) return;
-	const params = new URLSearchParams(window.location.search);
-	params.delete("category");
-	params.delete("q");
-	if (c) params.set("category", c);
-	if (q.trim()) params.set("q", q.trim());
-	const qs = params.toString();
-	history.replaceState(
-		history.state,
-		"",
-		qs ? `?${qs}` : window.location.pathname,
-	);
+const listHistory = createListHistory({
+	read: (params) => {
+		query = params.get("q") || "";
+		selectedCategory = params.get("category") || "";
+	},
+	write: (params) => {
+		params.delete("q");
+		params.delete("category");
+		if (query.trim()) params.set("q", query.trim());
+		if (selectedCategory) params.set("category", selectedCategory);
+	},
+	element: () => document.querySelector<HTMLElement>(".devices-section"),
 });
 
+function setQuery(value: string) {
+	query = value;
+	listHistory.replace();
+}
+
+function setCategory(value: string) {
+	selectedCategory = value;
+	listHistory.replace();
+}
+
 onMount(() => {
-	const params = new URLSearchParams(window.location.search);
-	selectedCategory = params.get("category") || "";
-	query = params.get("q") || "";
-	initialized = true;
+	const disconnect = listHistory.connect();
+	listHistory.replace();
+	return disconnect;
 });
 
 $effect(() => {
@@ -114,12 +119,12 @@ $effect(() => {
 
 	{#if enabledItems.length > 0}
 		<CollectionFilters
-			bind:query
-			bind:category={selectedCategory}
-			items={categoryChipItems}
+			bind:query={() => query, setQuery}
+			bind:category={() => selectedCategory, setCategory}
+			items={categoryChipItems.length > 1 ? categoryChipItems : []}
 			label={i18n(I18nKey.devicesCategoryLabel)}
 			searchPlaceholder={i18n(I18nKey.devicesSearchPlaceholder)}
-			count={`${filteredItems.length} ${i18n(I18nKey.devicesCounts)}`}
+			count={`${filteredItems.length} ${i18n(filteredItems.length === 1 ? I18nKey.devicesCount : I18nKey.devicesCounts)}`}
 		/>
 	{/if}
 
@@ -134,7 +139,7 @@ $effect(() => {
 	{:else}
 		<div class="devices-section__empty" role="status">
 			<Icon icon="material-symbols:devices-off-outline-rounded" aria-hidden="true" />
-			<span>{i18n(I18nKey.devicesNoResults)}</span>
+			<span>{enabledItems.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.devicesNoResults)}</span>
 		</div>
 	{/if}
 </Card>

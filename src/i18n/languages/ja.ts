@@ -4,6 +4,7 @@ import type { Translation } from "../translation.ts";
 export const ja: Translation = {
 	[Key.home]: "Home",
 	[Key.about]: "About",
+	[Key.aboutDescription]: "作者とこのサイトについて",
 	[Key.archive]: "Archive",
 	[Key.archiveGroup]: "アーカイブのグループ化",
 	[Key.archiveGroupYear]: "年別",
@@ -20,6 +21,16 @@ export const ja: Translation = {
 	[Key.momentsFilterLabel]: "タグでモーメントを絞り込む",
 	[Key.compassFilterLabel]: "グループでサイトを絞り込む",
 	[Key.animeFilterLabel]: "状態でアニメを絞り込む",
+	[Key.moreOptions]: "その他のオプション",
+	[Key.ratingLabel]: "評価",
+	[Key.momentMood]: "気分",
+	[Key.photoFallback]: "写真 {index}",
+	[Key.projectsFeatured]: "注目",
+	[Key.skillsCount]: "スキル",
+	[Key.skillsNoResults]: "条件に合うスキルが見つかりません",
+	[Key.protectedContentError]: "保護されたコンテンツを読み込めません",
+	[Key.categoryCount]: "カテゴリ",
+	[Key.tagCount]: "タグ",
 
 	[Key.friends]: "フレンド",
 	[Key.friendsNoResults]: "条件に合うフレンドが見つかりません",
@@ -51,6 +62,7 @@ export const ja: Translation = {
 	[Key.animeBanner]:
 		"視聴リスト — 視聴中の作品、見終えた作品、そして次の予定。",
 	[Key.animeNoResults]: "条件に合うアニメがありません",
+	[Key.animeCount]: "作品",
 	[Key.animeCounts]: "作品",
 	[Key.animeStatusWatching]: "視聴中",
 	[Key.animeStatusCompleted]: "視聴済み",
@@ -70,6 +82,7 @@ export const ja: Translation = {
 	[Key.compassBanner]:
 		"よく使うサイト —— 開発ツール、ドキュメント、そして迷宮の奥へ。",
 	[Key.compassNoResults]: "検索条件に一致するサイトがありません",
+	[Key.compassCount]: "個のサイト",
 	[Key.compassCounts]: "個のサイト",
 
 	[Key.skills]: "スキル",
@@ -85,6 +98,7 @@ export const ja: Translation = {
 
 	[Key.projects]: "プロジェクト",
 	[Key.projectsBanner]: "長く使えるように作った作品、実験、システム。",
+	[Key.projectsCount]: "件のプロジェクト",
 	[Key.projectsCounts]: "件のプロジェクト",
 	[Key.projectCategories]: "プロジェクトカテゴリ",
 	[Key.projectPhaseShipped]: "リリース済み",
@@ -97,6 +111,7 @@ export const ja: Translation = {
 
 	[Key.devices]: "デバイス",
 	[Key.devicesBanner]: "日常的に使用しているデバイス・作業環境・愛用品。",
+	[Key.devicesCount]: "件のデバイス",
 	[Key.devicesCounts]: "件のデバイス",
 	[Key.devicesNoResults]: "一致するデバイスが見つかりません",
 	[Key.devicesSearchPlaceholder]: "名前・ブランド・スペックで検索...",
@@ -110,6 +125,7 @@ export const ja: Translation = {
 
 	[Key.games]: "ゲーム",
 	[Key.gamesBanner]: "プレイ中のゲーム——カプセル画像、評価、プレイ時間と短評。",
+	[Key.gamesCount]: "本",
 	[Key.gamesCounts]: "本",
 	[Key.gamesNoResults]: "条件に一致するゲームはありません",
 	[Key.gamesSearchPlaceholder]: "タイトル、開発元、ジャンルで検索...",
@@ -121,11 +137,11 @@ export const ja: Translation = {
 	[Key.gamesViewDetails]: "ストアページ",
 	[Key.gamesFeatured]: "おすすめ",
 	[Key.gamesHours]: "時間",
-	[Key.gamesRating]: "評価",
 
 	[Key.timeline]: "タイムライン",
 	[Key.timelineBanner]: "成長の軌跡、重要な経験、そしてマイルストーンの記録。",
 	[Key.timelineFeatured]: "注目の出来事",
+	[Key.timelineCount]: "件のマイルストーン",
 	[Key.timelineCounts]: "件のマイルストーン",
 	[Key.timelineCategories]: "タイムラインカテゴリ",
 	[Key.timelineNoResults]: "このカテゴリに一致するマイルストーンはありません",
@@ -133,6 +149,7 @@ export const ja: Translation = {
 	[Key.albums]: "アルバム",
 	[Key.albumsBanner]: "場所、人、過ぎゆく瞬間を集めたビジュアルアーカイブ。",
 	[Key.albumsNoResults]: "条件に合うアルバムがありません",
+	[Key.albumsCount]: "個のアルバム",
 	[Key.albumsCounts]: "個のアルバム",
 	[Key.albumsBack]: "アルバムに戻る",
 	[Key.albumsPhotos]: "枚",

@@ -27,15 +27,6 @@ const phaseMeta: Record<ProjectPhase, { key: I18nKey; icon: string }> = {
 
 const phase = $derived(phaseMeta[project.phase]);
 const showCover = $derived(Boolean(project.cover) && !coverFailed);
-
-// The page pre-lays out the grid before hydration and marks it with
-// data-ssr-shown (see pages/projects.astro). Those cards are already on screen,
-// so replaying the entrance animation would hide them and fade them in
-// again. Grids rebuilt by filtering or search are not marked and animate.
-function revealCard(node: HTMLElement, params: { delay: number }) {
-	if (node.parentElement?.hasAttribute("data-ssr-shown")) return;
-	return reveal(node, params);
-}
 </script>
 
 {#snippet coverImage()}
@@ -51,12 +42,13 @@ function revealCard(node: HTMLElement, params: { delay: number }) {
 <article
 	class={`collection-card project-card ${showCover ? "project-card--with-cover" : "project-card--without-cover"} ${project.featured ? "project-card--featured" : ""}`}
 	data-project={project.key}
-	use:revealCard={{ delay }}
+	data-ssr-shown={typeof document === "undefined" ? "" : undefined}
+	use:reveal={ delay }
 >
 	{#if showCover}
 		{#if project.website}
 			<a
-				class="project-card__cover collection-card__media"
+				class="project-card__cover collection-card__media m3-state-layer"
 				href={project.website}
 				target="_blank"
 				rel="noopener noreferrer"
@@ -92,9 +84,9 @@ function revealCard(node: HTMLElement, params: { delay: number }) {
 				</div>
 			</div>
 			{#if project.featured}
-				<span class="project-card__featured-badge collection-card__featured" title={i18n(I18nKey.pinned)}>
+				<span class="project-card__featured-badge collection-card__featured" title={i18n(I18nKey.projectsFeatured)}>
 					<Icon icon="material-symbols:star-rounded" aria-hidden="true" />
-					<span class="sr-only">{i18n(I18nKey.pinned)}</span>
+					<span class="sr-only">{i18n(I18nKey.projectsFeatured)}</span>
 				</span>
 			{/if}
 		</div>
@@ -145,8 +137,10 @@ function revealCard(node: HTMLElement, params: { delay: number }) {
 @import "../../styles/collection-card.styl"
 
 .project-card
-	&__cover img
-		object-fit: cover
+	&__cover
+		--m3e-state-color: var(--on-surface)
+		img
+			object-fit: cover
 	&__technologies
 		margin: 0
 		padding: 0
@@ -159,6 +153,7 @@ function revealCard(node: HTMLElement, params: { delay: number }) {
 		align-items: center
 		> :not(.project-card__technologies, .project-card__actions)
 			grid-column: 1 / -1
+		/* 440px 以下操作区换行阈值：卡片级专用 */
 		@media (max-width: 27.5rem)
 			grid-template-columns: minmax(0, 1fr)
 </style>

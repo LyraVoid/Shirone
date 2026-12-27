@@ -11,7 +11,7 @@ import { createListHistory } from "@utils/list-history";
 import { reveal } from "@utils/motion";
 import { normalizePage, normalizePageSize } from "@utils/pagination";
 import { onMount } from "svelte";
-import type { FriendItem } from "../../data/friends";
+import type { FriendItem } from "@/data/friends";
 
 let {
 	friends = [] as FriendItem[],
@@ -130,7 +130,7 @@ onMount(() => {
 
 	{#if visibleItems.length > 0}
 		{#key JSON.stringify([query, selectedTag, currentPage])}
-			<div class="friend-section__list" use:reveal>
+			<div class="friend-section__list" data-ssr-shown={typeof document === "undefined" ? "" : undefined} use:reveal>
 				{#each visibleItems as friend (friend.id)}
 					<FriendCard {friend} />
 				{/each}
@@ -148,7 +148,7 @@ onMount(() => {
 	{:else}
 		<div class="friend-section__empty" role="status">
 			<Icon icon="material-symbols:search-off-outline-rounded" aria-hidden="true" />
-			<span>{i18n(I18nKey.friendsNoResults)}</span>
+			<span>{friends.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.friendsNoResults)}</span>
 		</div>
 	{/if}
 	{#if totalPages > 1}

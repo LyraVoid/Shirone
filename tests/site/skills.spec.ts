@@ -16,9 +16,9 @@ test.describe("技能页", () => {
 			"skills",
 		);
 		await expect(page.locator(".page-header__title")).toHaveText("Skills");
-		await expect(page.locator(".skills-section__count")).toHaveText(
-			"21 skills",
-		);
+		await expect(
+			page.locator(".skills-section .collection-filters__count"),
+		).toHaveText("21 skills");
 
 		const typescript = page.locator(".skill-card", { hasText: "TypeScript" });
 		await expect(typescript).toContainText("Expert");
@@ -39,7 +39,9 @@ test.describe("技能页", () => {
 		await frontend.click();
 		await expect(frontend).toHaveAttribute("aria-pressed", "true");
 		await expect(page.locator(".skill-card")).toHaveCount(FRONTEND_COUNT);
-		await expect(page.locator(".skills-section__count")).toHaveText("8 skills");
+		await expect(
+			page.locator(".skills-section .collection-filters__count"),
+		).toHaveText("8 skills");
 
 		await frontend.click();
 		await expect(frontend).toHaveAttribute("aria-pressed", "false");

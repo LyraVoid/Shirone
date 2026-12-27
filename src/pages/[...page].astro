@@ -1,11 +1,11 @@
 ---
 import Pagination from "@components/molecules/Pagination.astro";
 import PostPage from "@components/organisms/PostPage.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getListedPosts } from "@utils/content-utils";
+import { normalizePageSize } from "@utils/pagination";
 import type { GetStaticPaths } from "astro";
 import { postListConfig } from "@/config/postListConfig";
-import MainGridLayout from "../layouts/MainGridLayout.astro";
-import { getListedPosts } from "../utils/content-utils";
-import { normalizePageSize } from "../utils/pagination";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const allBlogPosts = await getListedPosts();

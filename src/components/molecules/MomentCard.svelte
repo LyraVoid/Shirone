@@ -43,7 +43,7 @@ const publishedAt = $derived(new Date(moment.published));
 const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
 </script>
 
-<article class="moment-card {className}" class:moment-card--pinned={moment.pinned} id="moment-{moment.id}" use:reveal={{ delay }}>
+<article class="moment-card {className}" class:moment-card--pinned={moment.pinned} id="moment-{moment.id}" data-ssr-shown={typeof document === "undefined" ? "" : undefined} use:reveal={{ delay }}>
 	<header class="moment-card__header">
 		<div class="moment-card__identity">
 			<a class="moment-card__author" href={author.url}>
@@ -71,8 +71,9 @@ const timeText = $derived(formatDateToYYYYMMDDHHmm(publishedAt));
 				</span>
 			{/if}
 			{#if moment.mood}
-				<span class="moment-card__badge" aria-hidden="true">
-					<Icon icon={moment.mood} />
+				<span class="moment-card__badge">
+					<Icon icon={moment.mood} aria-hidden="true" />
+					<span class="sr-only">{i18n(I18nKey.momentMood)}</span>
 				</span>
 			{/if}
 			{#if moment.pinned}

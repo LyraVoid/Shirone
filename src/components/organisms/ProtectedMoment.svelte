@@ -4,6 +4,8 @@ import MomentCard, {
 	type MomentAuthor,
 } from "@components/molecules/MomentCard.svelte";
 import PasswordGate from "@components/organisms/PasswordGate.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import type {
 	MomentImage,
 	MomentProtectedContent,
@@ -25,6 +27,7 @@ let {
 } = $props();
 
 let unlockedMoment = $state<PublicMomentItem | null>(null);
+let parseError = $state(false);
 
 function isMomentImage(value: unknown): value is MomentImage {
 	if (!value || typeof value !== "object") return false;
@@ -67,6 +70,7 @@ async function unlock(serialized: string) {
 			passwordHint: "",
 			payload: null,
 		};
+		parseError = false;
 		await tick();
 		const container = document.getElementById(`moment-${moment.id}`);
 		if (container) {
@@ -75,6 +79,7 @@ async function unlock(serialized: string) {
 		}
 	} catch {
 		unlockedMoment = null;
+		parseError = true;
 	}
 }
 </script>
@@ -89,6 +94,7 @@ async function unlock(serialized: string) {
 			hint={moment.passwordHint}
 			variant="compact"
 			cacheSession={false}
+			error={parseError ? i18n(I18nKey.protectedContentError) : ""}
 			onunlocked={(content) => void unlock(content)}
 		/>
 	</MomentCard>

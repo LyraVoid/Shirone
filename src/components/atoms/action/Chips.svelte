@@ -162,6 +162,8 @@ function handleRemove(item: ChipItem) {
 	flex-shrink: 0
 	align-items: center
 	box-sizing: border-box
+	max-width: 100%
+	min-width: 0
 	height: 2rem /* 32px */
 	gap: 0.5rem
 	padding: 0 1rem
@@ -189,6 +191,11 @@ function handleRemove(item: ChipItem) {
 		> :global(svg)
 			width: 18px
 			height: 18px
+
+	&__label
+		min-width: 0
+		overflow: hidden
+		text-overflow: ellipsis
 
 	&__avatar
 		width: 1.5rem /* 24px */
@@ -237,6 +244,7 @@ function handleRemove(item: ChipItem) {
 		align-items: center
 		gap: 0.5rem
 		height: 100%
+		min-width: 0
 		padding: 0
 		border: none
 		background: transparent

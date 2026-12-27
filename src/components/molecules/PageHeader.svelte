@@ -14,17 +14,20 @@ let {
 	title = "",
 	subtitle = "",
 	icon = "",
+	align = "start",
 	class: className = "",
 }: {
 	title: string;
 	subtitle?: string;
 	/** 标题左侧装饰图标（Iconify 名） */
 	icon?: string;
+	/** 标题对齐：start（默认）/ center */
+	align?: "start" | "center";
 	class?: string;
 } = $props();
 </script>
 
-<div class="page-header {className}">
+<div class="page-header {className}" class:page-header--center={align === "center"}>
 	<div class="page-header__title-row">
 		{#if icon}
 			<span class="page-header__icon" aria-hidden="true">
@@ -46,6 +49,12 @@ let {
 		display: flex
 		align-items: center
 		gap: 0.75rem
+		min-width: 0
+
+	&--center
+		text-align: center
+		.page-header__title-row
+			justify-content: center
 
 	&__icon
 		display: inline-flex
@@ -56,7 +65,9 @@ let {
 			height: 2rem
 
 	&__title
+		min-width: 0
 		margin: 0
+		overflow-wrap: anywhere
 		color: var(--on-surface)
 		font: var(--m3e-type-headline-medium)
 		font-weight: 700

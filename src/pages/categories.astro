@@ -7,7 +7,7 @@
  */
 import Card from "@components/atoms/display/Card.svelte";
 import MetaIcon from "@components/atoms/display/MetaIcon.astro";
-import PageHeader from "@components/atoms/display/PageHeader.astro";
+import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
@@ -18,7 +18,7 @@ const totalPosts = categories.reduce(
 	(sum, category) => sum + category.count,
 	0,
 );
-const categorySummary = `${categories.length} ${i18n(I18nKey.categoriesCount)} · ${totalPosts} ${i18n(I18nKey.postsCount)}`;
+const categorySummary = `${categories.length} ${i18n(categories.length === 1 ? I18nKey.categoryCount : I18nKey.categoriesCount)} · ${totalPosts} ${i18n(totalPosts === 1 ? I18nKey.postCount : I18nKey.postsCount)}`;
 ---
 
 <MainGridLayout title={i18n(I18nKey.categories)} description={categorySummary} page="categories">
@@ -74,9 +74,6 @@ const categorySummary = `${categories.length} ${i18n(I18nKey.categoriesCount)} �
 		background: var(--surface-container-low)
 		text-decoration: none
 		--m3e-state-color: var(--on-surface)
-		transition: background-color var(--m3e-duration-short) var(--m3e-easing-standard)
-		&:hover
-			background: unquote("color-mix(in oklab, var(--on-surface) 6%, transparent)")
 
 	&__name
 		font: var(--m3e-type-body-large)

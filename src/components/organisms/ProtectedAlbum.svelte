@@ -1,6 +1,8 @@
 <script lang="ts">
 import AlbumGallery from "@components/organisms/AlbumGallery.svelte";
 import PasswordGate from "@components/organisms/PasswordGate.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import { parseProtectedPayload } from "@utils/password-protection";
 import type { AlbumLayout, AlbumPhoto } from "@/types/album";
 import type { ProtectedPayload } from "@/types/protectedContent";
@@ -37,8 +39,12 @@ function unlock(content: string) {
 
 {#if photos}
 	<AlbumGallery {photos} {layout} {columns} />
-{:else if parseError}
-	<PasswordGate {payload} {scope} {hint} onunlocked={unlock} />
 {:else}
-	<PasswordGate {payload} {scope} {hint} onunlocked={unlock} />
+	<PasswordGate
+		{payload}
+		{scope}
+		{hint}
+		error={parseError ? i18n(I18nKey.protectedContentError) : ""}
+		onunlocked={unlock}
+	/>
 {/if}

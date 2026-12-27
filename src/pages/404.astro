@@ -1,7 +1,7 @@
 ---
 import Button from "@components/atoms/action/Button.svelte";
 import Card from "@components/atoms/display/Card.svelte";
-import PageHeader from "@components/atoms/display/PageHeader.astro";
+import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
@@ -28,7 +28,8 @@ import { url } from "@utils/url-utils";
 			<PageHeader
 				title={i18n(I18nKey.notFoundTitle)}
 				subtitle={i18n(I18nKey.notFoundDescription)}
-				class="text-center mb-8 max-w-xl mx-auto"
+				align="center"
+				class="max-w-xl mx-auto"
 			/>
 
 			<div class="flex flex-wrap justify-center items-center gap-3">

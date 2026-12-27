@@ -69,14 +69,14 @@ const filteredItems = $derived(
 			{/if}
 
 			<p class="timeline-section__count" aria-live="polite">
-				{filteredItems.length} {i18n(I18nKey.timelineCounts)}
+				{filteredItems.length} {i18n(filteredItems.length === 1 ? I18nKey.timelineCount : I18nKey.timelineCounts)}
 			</p>
 		</div>
 	{/if}
 
 	{#if filteredItems.length > 0}
 		<div class="timeline-section__list">
-			{#each filteredItems as item, index (item)}
+			{#each filteredItems as item, index (`${item.date}|${item.title}|${index}`)}
 				{@const cat = item.category ? categoryMap.get(item.category) : undefined}
 				<TimelineCard
 					{item}
@@ -89,7 +89,7 @@ const filteredItems = $derived(
 	{:else}
 		<div class="timeline-section__empty">
 			<Icon icon="material-symbols:event-busy-outline-rounded" aria-hidden="true" />
-			<span>{i18n(I18nKey.timelineNoResults)}</span>
+			<span>{enabledItems.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.timelineNoResults)}</span>
 		</div>
 	{/if}
 </Card>

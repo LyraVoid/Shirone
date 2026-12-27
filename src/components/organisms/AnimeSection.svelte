@@ -1,5 +1,5 @@
 <script lang="ts">
-import ToggleButton from "@components/atoms/action/ToggleButton.svelte";
+import ButtonGroup from "@components/atoms/action/ButtonGroup.svelte";
 import Card from "@components/atoms/display/Card.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
 import AnimeCard from "@components/molecules/AnimeCard.svelte";
@@ -13,7 +13,7 @@ import { createListHistory } from "@utils/list-history";
 import { flipFromRect } from "@utils/motion";
 import { normalizePage, normalizePageSize } from "@utils/pagination";
 import { onMount } from "svelte";
-import type { AnimeItem } from "../../data/anime";
+import type { AnimeItem } from "@/data/anime";
 
 export type AnimeLayoutMode = "grid" | "list";
 
@@ -40,10 +40,32 @@ let toolsEl = $state<HTMLElement | null>(null);
 let listMode = $state<AnimeLayoutMode>("grid");
 let listEl = $state<HTMLElement | null>(null);
 
+function animeKey(anime: AnimeItem) {
+	return (
+		anime.identity?.subjectId ??
+		anime.identity?.seasonId ??
+		anime.identity?.sourceId ??
+		anime.title
+	);
+}
+
 const LIST_MODE_CLASS: Record<AnimeLayoutMode, string> = {
 	grid: "anime-list--grid",
 	list: "anime-list--list",
 };
+
+const layoutItems = $derived([
+	{
+		value: "grid",
+		icon: "material-symbols:grid-view-rounded",
+		ariaLabel: i18n(I18nKey.layoutGrid),
+	},
+	{
+		value: "list",
+		icon: "material-symbols:view-list-rounded",
+		ariaLabel: i18n(I18nKey.layoutList),
+	},
+]);
 
 const statusItems = $derived(
 	Array.from(new Set(animes.map((anime) => anime.status))).map((status) => ({
@@ -76,7 +98,7 @@ const visibleItems = $derived(
 );
 
 function countLabel(count: number) {
-	return `${count} ${i18n(I18nKey.animeCounts)}`;
+	return `${count} ${i18n(count === 1 ? I18nKey.animeCount : I18nKey.animeCounts)}`;
 }
 
 const listHistory = createListHistory({
@@ -121,6 +143,10 @@ function readStoredLayoutMode(): AnimeLayoutMode {
 	return "grid";
 }
 
+function setLayoutMode(value: string) {
+	switchLayoutMode(value as AnimeLayoutMode);
+}
+
 function switchLayoutMode(mode: AnimeLayoutMode) {
 	if (mode === listMode) return;
 	const cards = Array.from(
@@ -135,7 +161,7 @@ function switchLayoutMode(mode: AnimeLayoutMode) {
 	}
 	requestAnimationFrame(() => {
 		cards.forEach((card, index) => {
-			flipFromRect(card, before[index], 400);
+			flipFromRect(card, before[index]);
 		});
 	});
 }
@@ -165,26 +191,13 @@ onMount(() => {
 				label={i18n(I18nKey.animeFilterLabel)}
 				count={countLabel(filtered.length)}
 			>
-				<div class="anime-section__layout-switch" role="group" aria-label={i18n(I18nKey.layoutMode)}>
-					<ToggleButton
-						controlled
-						checked={listMode === "grid"}
-						ariaLabel={i18n(I18nKey.layoutGrid)}
-						class="anime-section__layout-btn anime-section__layout-btn--first"
-						onclick={() => switchLayoutMode("grid")}
-					>
-						<Icon icon="material-symbols:grid-view-rounded" aria-hidden="true" />
-					</ToggleButton>
-					<ToggleButton
-						controlled
-						checked={listMode === "list"}
-						ariaLabel={i18n(I18nKey.layoutList)}
-						class="anime-section__layout-btn anime-section__layout-btn--last"
-						onclick={() => switchLayoutMode("list")}
-					>
-						<Icon icon="material-symbols:view-list-rounded" aria-hidden="true" />
-					</ToggleButton>
-				</div>
+				<ButtonGroup
+					variant="connected"
+					items={layoutItems}
+					bind:value={() => listMode, setLayoutMode}
+					label={i18n(I18nKey.layoutMode)}
+					class="anime-section__layout-switch"
+				/>
 			</CollectionFilters>
 		</div>
 	{/if}
@@ -192,7 +205,7 @@ onMount(() => {
 	{#if visibleItems.length > 0}
 		{#key JSON.stringify([query, selectedStatus, currentPage])}
 			<div class="anime-list {LIST_MODE_CLASS[listMode]}" bind:this={listEl}>
-				{#each visibleItems as anime, i (anime.title)}
+				{#each visibleItems as anime, i (animeKey(anime))}
 					<AnimeCard {anime} delay={Math.min(i, 3) * 25} />
 				{/each}
 			</div>
@@ -200,7 +213,7 @@ onMount(() => {
 		{#if !mounted && filtered.length > size}
 			<noscript>
 				<div class="anime-list anime-list--grid">
-					{#each filtered.slice(size) as anime (anime.title)}
+					{#each filtered.slice(size) as anime (animeKey(anime))}
 						<AnimeCard {anime} />
 					{/each}
 				</div>
@@ -237,28 +250,7 @@ onMount(() => {
 		outline: none
 
 	&__layout-switch
-		display: inline-flex
 		flex-shrink: 0
-		align-items: center
-		gap: 2px
-
-		:global(.anime-section__layout-btn)
-			width: 2.75rem
-			min-height: 2.75rem
-			padding: 0
-			border-radius: 50%
-			background: var(--surface-container-highest)
-			color: var(--on-surface-variant)
-
-		:global(.anime-section__layout-btn.m3-toggle-button--checked)
-			background: var(--primary)
-			color: var(--on-primary)
-
-		:global(.anime-section__layout-btn--first:not(.m3-toggle-button--checked))
-			border-radius: 50% var(--shape-corner-s) var(--shape-corner-s) 50%
-
-		:global(.anime-section__layout-btn--last:not(.m3-toggle-button--checked))
-			border-radius: var(--shape-corner-s) 50% 50% var(--shape-corner-s)
 
 	&__pagination
 		margin-top: var(--m3e-space-6)
@@ -310,6 +302,7 @@ onMount(() => {
 	display: grid
 	grid-template-columns: 1fr
 
+	/* 1408px 双列列表阈值：设计专用，非 Tailwind 断点 */
 	@media (min-width: 88rem)
 		grid-template-columns: repeat(2, minmax(0, 1fr))
 
@@ -323,7 +316,7 @@ onMount(() => {
 		border-radius: var(--shape-corner-m)
 		margin: var(--m3e-space-2) 0 var(--m3e-space-2) var(--m3e-space-2)
 
-		@media (min-width: 48rem)
+		@media (min-width: bp-md)
 			width: 11rem
 
 	:global(.anime-card__body)

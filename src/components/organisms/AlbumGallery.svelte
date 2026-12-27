@@ -54,8 +54,21 @@ function rememberNaturalRatio(photo: AlbumPhoto, event: Event) {
 function openPhoto(event: MouseEvent, photo: AlbumPhoto) {
 	event.preventDefault();
 	event.stopPropagation();
-	const fullSrc = photo.src ? url(photo.src) : "";
-	void openFancyboxGallery([{ src: fullSrc }]);
+	const gallery = visiblePhotos
+		.filter((item) => item.src)
+		.map((item) => ({
+			id: item.id,
+			src: url(item.src ?? ""),
+			caption: item.alt || undefined,
+		}));
+	const startIndex = Math.max(
+		0,
+		gallery.findIndex((item) => item.id === photo.id),
+	);
+	void openFancyboxGallery(
+		gallery.map(({ src, caption }) => ({ src, caption })),
+		startIndex,
+	);
 }
 
 function ratio(photo: AlbumPhoto): string {
@@ -76,7 +89,7 @@ function ratio(photo: AlbumPhoto): string {
 				type="button"
 					class="album-gallery__item"
 					style={`--album-photo-ratio: ${ratio(photo)}`}
-					aria-label={`${i18n(I18nKey.openImage)} ${index + 1}: ${photo.alt}`}
+					aria-label={`${i18n(I18nKey.openImage)} ${index + 1}${photo.alt ? `: ${photo.alt}` : ""}`}
 						onclick={(event) => openPhoto(event, photo)}
 				>
 					<img
@@ -100,6 +113,8 @@ function ratio(photo: AlbumPhoto): string {
 {/if}
 
 <style lang="stylus">
+@import "../../styles/breakpoints.styl"
+
 .album-gallery
 	--album-gap: var(--m3e-space-3, 0.75rem)
 	width: 100%
@@ -161,10 +176,11 @@ function ratio(photo: AlbumPhoto): string {
 			width: 2rem
 			height: 2rem
 
-@media (max-width: 47.99rem)
+@media (max-width: bp-md - 1px)
 	.album-gallery--masonry
 		column-width: 180px
 
+/* 480px 以下专用窄栏阈值（非 Tailwind 断点） */
 @media (max-width: 29.99rem)
 	.album-gallery--masonry
 		column-width: 140px

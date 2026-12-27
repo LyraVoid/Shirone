@@ -357,10 +357,9 @@ test.describe("动态页", () => {
 			.locator(".moment-section .collection-filters__search input")
 			.fill("scenery");
 		await expect(page.locator(".moment-card")).toHaveCount(1);
-		// 单条结果不显示计数（结果不言自明）
 		await expect(
 			page.locator(".moment-section .collection-filters__count"),
-		).toHaveCount(0);
+		).toHaveText("1 moment");
 		await page
 			.locator(".moment-section .collection-filters__search input")
 			.fill("no such moment");

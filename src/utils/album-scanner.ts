@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import type {
 	AlbumGroup,
 	AlbumIndexItem,
@@ -143,7 +145,11 @@ function externalPhotos(albumId: string, rawPhotos: unknown): AlbumPhoto[] {
 				id: stringValue(raw.id, `${albumId}-external-photo-${index + 1}`),
 				src,
 				thumbnail: stringValue(raw.thumbnail) || undefined,
-				alt: stringValue(raw.alt, title || `Photo ${index + 1}`),
+				alt: stringValue(
+					raw.alt,
+					title ||
+						i18n(I18nKey.photoFallback).replace("{index}", String(index + 1)),
+				),
 				title: title || undefined,
 				description: stringValue(raw.description) || undefined,
 				tags: stringArray(raw.tags),

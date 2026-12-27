@@ -54,7 +54,7 @@ export function applyStoredLayoutMode(container: HTMLElement | null): void {
 }
 
 /**
- * 切换布局模式并播放 FLIP 重排（400ms = --m3e-duration-long）。
+ * 切换布局模式并播放 FLIP 重排（flipFromRect 默认 400ms = --m3e-duration-long）。
  * grid 模式切换后重新做最短列打包（span/列定位），卡片从旧位置平滑
  * 平移到新位置（位移播放走 motion.ts 的 flipFromRect 共享原语）；
  * reduced-motion 时不播放动画直接切换。
@@ -69,6 +69,6 @@ export function flipToMode(container: HTMLElement, mode: PostListMode): void {
 	packMasonry(container);
 	if (prefersReducedMotion()) return;
 	for (const [index, card] of cards.entries()) {
-		flipFromRect(card, before[index], 400);
+		flipFromRect(card, before[index]);
 	}
 }

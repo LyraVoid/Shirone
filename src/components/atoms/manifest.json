@@ -287,15 +287,6 @@
 			"note": "友链/动态，P1"
 		},
 		{
-			"name": "PageHeader",
-			"file": "display/PageHeader.astro",
-			"category": "display",
-			"tier": "A",
-			"source": "原创",
-			"landed": true,
-			"note": "SSR 静态页页内大标题（Icon 内联，区别于 molecules 版）"
-		},
-		{
 			"name": "PanelStack",
 			"file": "display/PanelStack.svelte",
 			"category": "display",

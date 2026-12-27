@@ -31,16 +31,12 @@ const statusMeta: Record<GameStatus, { key: I18nKey; icon: string }> = {
 
 const meta = $derived(statusMeta[game.status]);
 const showCover = $derived(Boolean(game.cover) && !coverFailed);
-const ratingLabel = $derived(
-	game.rating === undefined
-		? ""
-		: `${i18n(I18nKey.gamesRating)} ${game.rating.toFixed(1)}`,
-);
 </script>
 
 <article
 	class={`collection-card game-card ${showCover ? "game-card--with-cover" : "game-card--no-cover"} ${game.featured ? "game-card--featured" : ""}`}
 	data-game={game.id}
+	data-ssr-shown={typeof document === "undefined" ? "" : undefined}
 	use:reveal={{ delay }}
 >
 	<div class="game-card__banner collection-card__media">
@@ -81,9 +77,10 @@ const ratingLabel = $derived(
 		</div>
 		<div class="game-card__meta collection-card__row">
 			{#if game.rating !== undefined}
-				<span class="game-card__rating" aria-label={ratingLabel}>
+				<span class="game-card__rating">
+					<span class="sr-only">{i18n(I18nKey.ratingLabel)}</span>
 					<Icon icon="material-symbols:star-rounded" aria-hidden="true" />
-					{game.rating.toFixed(1)}
+					<span>{game.rating.toFixed(1)}</span>
 				</span>
 			{/if}
 			{#if game.hours !== undefined}
@@ -107,11 +104,11 @@ const ratingLabel = $derived(
 		<p class="game-card__description">{game.description}</p>
 
 		{#if game.tags && game.tags.length > 0}
-			<div class="game-card__tags collection-card__row">
+			<ul class="game-card__tags collection-card__row" aria-label={i18n(I18nKey.tags)}>
 				{#each game.tags as tag}
-					<span class="game-card__tag collection-card__tag">{tag}</span>
+					<li class="game-card__tag collection-card__tag">{tag}</li>
 				{/each}
-			</div>
+			</ul>
 		{/if}
 
 		{#if game.link}
@@ -147,4 +144,8 @@ const ratingLabel = $derived(
 			color: var(--primary)
 	&__year
 		margin-inline-start: auto
+	&__tags
+		margin: 0
+		padding: 0
+		list-style: none
 </style>

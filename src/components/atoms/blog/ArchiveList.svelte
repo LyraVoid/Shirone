@@ -259,6 +259,7 @@ function toggleGroup(id: string) {
 		flex-shrink: 0
 		max-width: 100%
 
+	/* 480px 以下归档行纵向堆叠阈值 */
 	@media (max-width: 30rem)
 		&__item
 			flex-direction: column

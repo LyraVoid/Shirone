@@ -129,7 +129,7 @@ const titleLabel =
 		)}
 	</div>
 	{hasCover ? (
-		<a class="m3-blog-postcard__cover" href={href} aria-label={title}>
+		<a class="m3-blog-postcard__cover" href={href} tabindex="-1" aria-hidden="true">
 			<span class="m3-blog-postcard__cover-glow" aria-hidden="true"></span>
 			<picture>
 				{imageAvifSrcset && <source type="image/avif" srcset={imageAvifSrcset} sizes={imageSizes} />}
@@ -146,7 +146,7 @@ const titleLabel =
 			</picture>
 		</a>
 	) : (
-		<a class="m3-blog-postcard__enter" href={href} aria-label={title}>
+		<a class="m3-blog-postcard__enter" href={href} tabindex="-1" aria-hidden="true">
 			<Icon icon="material-symbols:chevron-right-rounded" />
 		</a>
 	)}
@@ -162,6 +162,7 @@ const titleLabel =
 	box-sizing: border-box
 	width: 100%
 	overflow: hidden
+	overflow-wrap: anywhere
 	border-radius: var(--shape-corner-l)
 	/* 站点卡片色（浅色 = surface-container-lowest 近白），与侧栏等其它卡片一致 */
 	background: var(--card-bg)
@@ -176,7 +177,9 @@ const titleLabel =
 		display: flex
 		align-items: center
 		gap: 0.5rem
+		min-width: 0
 		margin: 0
+		text-wrap: balance
 		font: var(--m3e-type-title-large)
 		font-weight: 600
 		line-height: 1.35
@@ -386,14 +389,6 @@ const titleLabel =
 
 	&--cover
 		--cover-width: 38%
-		overflow-wrap: anywhere
-		.m3-blog-postcard__title
-			text-wrap: balance
-		:global(.m3-blog-tagbadge)
-			max-width: 100%
-			height: auto
-			min-height: 1.5rem
-			white-space: normal
 
 	@media (min-width: bp-md)
 		:global(.m3e-post-list--cover-left) &__cover

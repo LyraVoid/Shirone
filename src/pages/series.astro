@@ -6,7 +6,7 @@
  */
 import Card from "@components/atoms/display/Card.svelte";
 import MetaIcon from "@components/atoms/display/MetaIcon.astro";
-import PageHeader from "@components/atoms/display/PageHeader.astro";
+import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
@@ -59,7 +59,7 @@ for (const [slug, entity] of catalog) {
 items.sort((a, b) => (b.latest?.getTime() ?? 0) - (a.latest?.getTime() ?? 0));
 
 const totalPosts = items.reduce((sum, item) => sum + item.count, 0);
-const seriesSummary = `${items.length} ${i18n(items.length === 1 ? I18nKey.seriesCount : I18nKey.seriesCounts)} · ${totalPosts} ${i18n(I18nKey.postsCount)}`;
+const seriesSummary = `${items.length} ${i18n(items.length === 1 ? I18nKey.seriesCount : I18nKey.seriesCounts)} · ${totalPosts} ${i18n(totalPosts === 1 ? I18nKey.postCount : I18nKey.postsCount)}`;
 const pageTitle = resolveI18nText(seriesConfig.title, I18nKey.series);
 // 描述：未配置时退回动态汇总；配置了（$t: 或字面量）则整体替换
 const pageDescription = seriesConfig.description
@@ -95,7 +95,7 @@ const pageDescription = seriesConfig.description
 						</div>
 						<div class="series-index__meta">
 							<span>
-								{item.count} {i18n(I18nKey.postsCount)}
+								{item.count} {i18n(item.count === 1 ? I18nKey.postCount : I18nKey.postsCount)}
 							</span>
 							{item.latest && (
 								<span>
@@ -125,27 +125,25 @@ const pageDescription = seriesConfig.description
 </MainGridLayout>
 
 <style lang="stylus">
+@import "../styles/breakpoints.styl"
+
 .series-index
 	display: block
 
 	&__list
 		display: flex
 		flex-direction: column
-		gap: var(--m3e-space-4)
+		gap: var(--m3e-space-1)
 		margin-top: var(--m3e-space-4)
 
 	&__card
 		display: flex
 		flex-direction: column
 		gap: var(--m3e-space-2)
-		padding: var(--m3e-space-4) var(--m3e-space-5)
-		border-radius: var(--shape-corner-l)
-		background: var(--surface-container-low)
+		padding: var(--m3e-space-4) var(--m3e-space-3)
+		border-radius: var(--shape-corner-m)
 		text-decoration: none
 		--m3e-state-color: var(--on-surface)
-		transition: background-color var(--m3e-duration-short) var(--m3e-easing-standard)
-		&:hover
-			background: unquote("color-mix(in oklab, var(--on-surface) 6%, transparent)")
 
 	&__head
 		display: flex
@@ -208,4 +206,7 @@ const pageDescription = seriesConfig.description
 		min-height: 11rem
 		color: var(--on-surface-variant)
 		font: var(--m3e-type-body-large)
+
+	@media (max-width: bp-sm - 1px)
+		padding: 1rem 0.75rem
 </style>

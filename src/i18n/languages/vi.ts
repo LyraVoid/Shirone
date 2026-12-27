@@ -4,6 +4,7 @@ import type { Translation } from "../translation.ts";
 export const vi: Translation = {
 	[Key.home]: "Trang chủ",
 	[Key.about]: "Giới thiệu",
+	[Key.aboutDescription]: "Giới thiệu tác giả và trang web này",
 	[Key.archive]: "Kho bài",
 	[Key.archiveGroup]: "Nhóm kho bài",
 	[Key.archiveGroupYear]: "Theo năm",
@@ -20,6 +21,16 @@ export const vi: Translation = {
 	[Key.momentsFilterLabel]: "Lọc khoảnh khắc theo thẻ",
 	[Key.compassFilterLabel]: "Lọc trang theo nhóm",
 	[Key.animeFilterLabel]: "Lọc anime theo trạng thái",
+	[Key.moreOptions]: "Tùy chọn khác",
+	[Key.ratingLabel]: "Đánh giá",
+	[Key.momentMood]: "Tâm trạng",
+	[Key.photoFallback]: "Ảnh {index}",
+	[Key.projectsFeatured]: "Nổi bật",
+	[Key.skillsCount]: "kỹ năng",
+	[Key.skillsNoResults]: "Không có kỹ năng nào khớp bộ lọc",
+	[Key.protectedContentError]: "Không thể đọc nội dung được bảo vệ",
+	[Key.categoryCount]: "chuyên mục",
+	[Key.tagCount]: "thẻ",
 
 	[Key.friends]: "Bạn bè",
 	[Key.friendsNoResults]: "Không có bạn bè nào khớp bộ lọc",
@@ -51,6 +62,7 @@ export const vi: Translation = {
 	[Key.animeBanner]:
 		"Danh sách anime của tôi — đang xem, đã xem xong và dự định xem.",
 	[Key.animeNoResults]: "Không có anime nào khớp bộ lọc",
+	[Key.animeCount]: "bộ anime",
 	[Key.animeCounts]: "bộ anime",
 	[Key.animeStatusWatching]: "Đang xem",
 	[Key.animeStatusCompleted]: "Đã xem xong",
@@ -70,6 +82,7 @@ export const vi: Translation = {
 	[Key.compassBanner]:
 		"Các trang tôi hay ghé — công cụ lập trình, tài liệu và những hố thỏ.",
 	[Key.compassNoResults]: "Không có trang nào khớp với tìm kiếm",
+	[Key.compassCount]: "trang",
 	[Key.compassCounts]: "trang",
 
 	[Key.skills]: "Kỹ năng",
@@ -86,6 +99,7 @@ export const vi: Translation = {
 	[Key.projects]: "Dự án",
 	[Key.projectsBanner]:
 		"Những sản phẩm, thử nghiệm và hệ thống được chọn lọc để sử dụng bền lâu.",
+	[Key.projectsCount]: "dự án",
 	[Key.projectsCounts]: "dự án",
 	[Key.projectCategories]: "Danh mục dự án",
 	[Key.projectPhaseShipped]: "Đã phát hành",
@@ -99,6 +113,7 @@ export const vi: Translation = {
 	[Key.devices]: "Thiết bị của tôi",
 	[Key.devicesBanner]:
 		"Phần cứng, tiện ích và công cụ phục vụ công việc hằng ngày của tôi.",
+	[Key.devicesCount]: "thiết bị",
 	[Key.devicesCounts]: "thiết bị",
 	[Key.devicesNoResults]: "Không tìm thấy thiết bị phù hợp",
 	[Key.devicesSearchPlaceholder]: "Tìm theo tên, thương hiệu hoặc thông số...",
@@ -113,6 +128,7 @@ export const vi: Translation = {
 	[Key.games]: "Trò chơi",
 	[Key.gamesBanner]:
 		"Những trò chơi tôi chơi — ảnh bìa, điểm số, thời gian chơi và đánh giá ngắn.",
+	[Key.gamesCount]: "trò chơi",
 	[Key.gamesCounts]: "trò chơi",
 	[Key.gamesNoResults]: "Không có trò chơi phù hợp với bộ lọc",
 	[Key.gamesSearchPlaceholder]: "Tìm theo tên, nhà phát triển hoặc thể loại...",
@@ -124,12 +140,12 @@ export const vi: Translation = {
 	[Key.gamesViewDetails]: "Trang cửa hàng",
 	[Key.gamesFeatured]: "Nổi bật",
 	[Key.gamesHours]: "giờ",
-	[Key.gamesRating]: "Đánh giá",
 
 	[Key.timeline]: "Dòng thời gian",
 	[Key.timelineBanner]:
 		"Hành trình phát triển, các cột mốc và khoảnh khắc đáng nhớ.",
 	[Key.timelineFeatured]: "Nổi bật",
+	[Key.timelineCount]: "cột mốc",
 	[Key.timelineCounts]: "cột mốc",
 	[Key.timelineCategories]: "Danh mục dòng thời gian",
 	[Key.timelineNoResults]: "Không có sự kiện nào phù hợp với danh mục này",
@@ -138,6 +154,7 @@ export const vi: Translation = {
 	[Key.albumsBanner]:
 		"Kho lưu trữ hình ảnh về địa điểm, con người và những khoảnh khắc đã qua.",
 	[Key.albumsNoResults]: "Không có album nào khớp bộ lọc",
+	[Key.albumsCount]: "album",
 	[Key.albumsCounts]: "album",
 	[Key.albumsBack]: "Quay lại album",
 	[Key.albumsPhotos]: "ảnh",

@@ -24,6 +24,7 @@ const markerIcon = $derived(
 
 <article
 	class={`timeline-card ${item.featured ? "timeline-card--featured" : ""}`}
+	data-ssr-shown={typeof document === "undefined" ? "" : undefined}
 	use:reveal={{ delay }}
 >
 	<div class="timeline-card__meta">
@@ -104,6 +105,8 @@ const markerIcon = $derived(
 </article>
 
 <style lang="stylus">
+@import "../../styles/breakpoints.styl"
+
 .timeline-card
 	--marker: 2.75rem
 	--inset: var(--m3e-space-5)
@@ -240,7 +243,7 @@ const markerIcon = $derived(
 		color: var(--primary)
 		--m3e-state-color: var(--primary)
 
-	@media (max-width: 39.99rem)
+	@media (max-width: bp-sm - 1px)
 		--marker: 2rem
 		--inset: var(--m3e-space-4)
 		grid-template-columns: var(--marker) minmax(0, 1fr)

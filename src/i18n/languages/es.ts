@@ -4,6 +4,7 @@ import type { Translation } from "../translation.ts";
 export const es: Translation = {
 	[Key.home]: "Inicio",
 	[Key.about]: "Sobre mí",
+	[Key.aboutDescription]: "Acerca del autor y este sitio",
 	[Key.archive]: "Archivo",
 	[Key.archiveGroup]: "Agrupar archivo por",
 	[Key.archiveGroupYear]: "Por año",
@@ -21,6 +22,16 @@ export const es: Translation = {
 	[Key.momentsFilterLabel]: "Filtrar momentos por etiqueta",
 	[Key.compassFilterLabel]: "Filtrar sitios por grupo",
 	[Key.animeFilterLabel]: "Filtrar anime por estado",
+	[Key.moreOptions]: "Más opciones",
+	[Key.ratingLabel]: "Puntuación",
+	[Key.momentMood]: "Estado de ánimo",
+	[Key.photoFallback]: "Foto {index}",
+	[Key.projectsFeatured]: "Destacado",
+	[Key.skillsCount]: "habilidad",
+	[Key.skillsNoResults]: "Ninguna habilidad coincide con el filtro",
+	[Key.protectedContentError]: "No se pudo leer el contenido protegido",
+	[Key.categoryCount]: "categoría",
+	[Key.tagCount]: "etiqueta",
 
 	[Key.friends]: "Amigos",
 	[Key.friendsNoResults]: "Ningún amigo coincide con los filtros",
@@ -51,6 +62,7 @@ export const es: Translation = {
 	[Key.animeBanner]:
 		"Mi lista de anime: lo que veo, lo que terminé y lo que sigue en cola.",
 	[Key.animeNoResults]: "Ningún anime coincide con tu filtro",
+	[Key.animeCount]: "anime",
 	[Key.animeCounts]: "animes",
 	[Key.animeStatusWatching]: "Viendo",
 	[Key.animeStatusCompleted]: "Completado",
@@ -70,6 +82,7 @@ export const es: Translation = {
 	[Key.compassBanner]:
 		"Sitios a los que vuelvo a menudo — herramientas de desarrollo, documentación y madrigueras de conejo.",
 	[Key.compassNoResults]: "Ningún sitio coincide con tu búsqueda",
+	[Key.compassCount]: "sitio",
 	[Key.compassCounts]: "sitios",
 
 	[Key.skills]: "Habilidades",
@@ -86,6 +99,7 @@ export const es: Translation = {
 	[Key.projects]: "Proyectos",
 	[Key.projectsBanner]:
 		"Trabajos, experimentos y sistemas seleccionados para perdurar.",
+	[Key.projectsCount]: "proyecto",
 	[Key.projectsCounts]: "proyectos",
 	[Key.projectCategories]: "Categorías de proyectos",
 	[Key.projectPhaseShipped]: "Publicado",
@@ -99,6 +113,7 @@ export const es: Translation = {
 	[Key.devices]: "Mis Dispositivos",
 	[Key.devicesBanner]:
 		"Hardware, dispositivos y herramientas que impulsan mi flujo de trabajo diario.",
+	[Key.devicesCount]: "dispositivo",
 	[Key.devicesCounts]: "dispositivos",
 	[Key.devicesNoResults]: "Ningún dispositivo coincide con tus filtros",
 	[Key.devicesSearchPlaceholder]:
@@ -114,6 +129,7 @@ export const es: Translation = {
 	[Key.games]: "Juegos",
 	[Key.gamesBanner]:
 		"Los juegos que juego — arte de portada, valoraciones, horas y reseñas breves.",
+	[Key.gamesCount]: "juego",
 	[Key.gamesCounts]: "juegos",
 	[Key.gamesNoResults]: "Ningún juego coincide con tus filtros",
 	[Key.gamesSearchPlaceholder]: "Buscar por título, desarrollador o género...",
@@ -125,12 +141,12 @@ export const es: Translation = {
 	[Key.gamesViewDetails]: "Página de la tienda",
 	[Key.gamesFeatured]: "Destacado",
 	[Key.gamesHours]: "h",
-	[Key.gamesRating]: "Valoración",
 
 	[Key.timeline]: "Línea de tiempo",
 	[Key.timelineBanner]:
 		"Trayectoria de crecimiento, hitos y momentos memorables.",
 	[Key.timelineFeatured]: "Destacado",
+	[Key.timelineCount]: "hito",
 	[Key.timelineCounts]: "hitos",
 	[Key.timelineCategories]: "Categorías de la línea de tiempo",
 	[Key.timelineNoResults]: "Ningún evento coincide con esta categoría",
@@ -138,6 +154,7 @@ export const es: Translation = {
 	[Key.albums]: "Álbumes",
 	[Key.albumsBanner]: "Un archivo visual de lugares, personas y momentos.",
 	[Key.albumsNoResults]: "Ningún álbum coincide con tus filtros",
+	[Key.albumsCount]: "álbum",
 	[Key.albumsCounts]: "álbumes",
 	[Key.albumsBack]: "Volver a álbumes",
 	[Key.albumsPhotos]: "fotos",

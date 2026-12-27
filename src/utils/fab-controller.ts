@@ -3,6 +3,7 @@
  * 负责：滚动监测、Swup 导航同步、TOC 弹窗开闭与焦点捕获、页面过滤协同。
  */
 import {
+	DURATION_MEDIUM,
 	fadeOutThenHide,
 	flipFromRect,
 	prefersReducedMotion,
@@ -477,7 +478,7 @@ class FabController {
 			.filter((visible) => !exiters.some(({ slot }) => slot === visible))
 			.forEach((visible) => {
 				const rect = rects.get(visible);
-				if (rect) flipFromRect(visible, rect);
+				if (rect) flipFromRect(visible, rect, DURATION_MEDIUM);
 			});
 		enterers.forEach(({ slot }) => {
 			revealIn(slot);

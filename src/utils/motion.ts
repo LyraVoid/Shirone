@@ -124,6 +124,8 @@ export interface RevealParams {
 }
 
 const REVEAL_EASING = EASING_DECELERATE;
+export const DURATION_MEDIUM = 250;
+export const DURATION_LONG = 400;
 
 /**
  * 入场动画插件（列表 stagger / 区块淡入）：
@@ -134,6 +136,8 @@ const REVEAL_EASING = EASING_DECELERATE;
 export function reveal(node: HTMLElement, params: RevealParams = {}) {
 	let anim: Animation | null = null;
 	let currentParams = params;
+	const ssrShown = node.hasAttribute("data-ssr-shown");
+	if (ssrShown) node.removeAttribute("data-ssr-shown");
 
 	function play() {
 		anim?.cancel();
@@ -161,7 +165,7 @@ export function reveal(node: HTMLElement, params: RevealParams = {}) {
 		);
 	}
 
-	play();
+	if (!ssrShown) play();
 
 	return {
 		update(next: RevealParams): void {
@@ -244,13 +248,13 @@ export async function fadeOutThenHide(
 
 /**
  * 单元素 FLIP：从变更前记录的 getBoundingClientRect 平移回当前平面位置
- * （默认 250ms = --m3e-duration-medium，emphasized）。位移为零时跳过。
+ * （默认 400ms = --m3e-duration-long，emphasized）。位移为零时跳过。
  * 与 layout-mode 的卡片重排共用；调用方负责在 DOM 变更前记录 rect。
  */
 export function flipFromRect(
 	el: HTMLElement,
 	rect: DOMRect,
-	duration = 250,
+	duration = DURATION_LONG,
 ): void {
 	if (prefersReducedMotion()) return;
 	const dx = rect.left - el.getBoundingClientRect().left;

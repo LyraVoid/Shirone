@@ -2,12 +2,13 @@
 import Icon from "@components/atoms/display/Icon.svelte";
 import Skeleton from "@components/atoms/display/Skeleton.svelte";
 import ProgressIndicator from "@components/atoms/feedback/ProgressIndicator.svelte";
+import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { ANIME_STATUS_META } from "@utils/anime/status";
 import { imageFeedback } from "@utils/image-feedback";
 import { reveal } from "@utils/motion";
 import { url } from "@utils/url-utils";
-import type { AnimeItem } from "../../data/anime";
+import type { AnimeItem } from "@/data/anime";
 
 let { anime, delay = 0 }: { anime: AnimeItem; delay?: number } = $props();
 
@@ -28,6 +29,7 @@ const metaLine = $derived(
 <article
 	class="anime-card"
 	data-status={anime.status}
+	data-ssr-shown={typeof document === "undefined" ? "" : undefined}
 	style={`--anime-status-bg: ${statusMeta.containerColor}; --anime-status-fg: ${statusMeta.onContainerColor};`}
 	use:reveal={{ delay }}
 >
@@ -68,7 +70,7 @@ const metaLine = $derived(
 			href={anime.link}
 			target="_blank"
 			rel="noopener noreferrer"
-			aria-label={`${anime.title} ${anime.rating}`}
+			aria-label={`${anime.title} · ${i18n(I18nKey.ratingLabel)} ${anime.rating}`}
 		>
 			{#if !anime.cover}
 				<span class="sr-only">{anime.title}</span>
@@ -136,7 +138,7 @@ const metaLine = $derived(
 		box-shadow var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
 		transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
 
-	&:hover
+	&:has(a.anime-card__cover:hover)
 		background: unquote("color-mix(in oklab, var(--on-surface) 2%, var(--card-bg))")
 		box-shadow: var(--m3e-elevation-1)
 		transform: translateY(-2px)
@@ -166,7 +168,7 @@ const metaLine = $derived(
 		transition: transform var(--m3e-duration-long) var(--m3e-easing-emphasized-decelerate), opacity var(--m3e-duration-short) var(--m3e-easing-standard)
 		&:global([data-image-state="pending"]), &:global([data-image-state="error"])
 			opacity: 0
-		.anime-card:hover &
+		a.anime-card__cover:hover &
 			transform: scale(1.04)
 
 	&__scrim
@@ -204,11 +206,11 @@ const metaLine = $derived(
 			width: 1.75rem
 			height: 1.75rem
 
-	.anime-card:hover &__play,
+	a.anime-card__cover:hover &__play,
 	a.anime-card__cover:focus-visible &__play
 		opacity: 1
 
-	.anime-card:hover &__play-disc,
+	a.anime-card__cover:hover &__play-disc,
 	a.anime-card__cover:focus-visible &__play-disc
 		border-radius: var(--shape-corner-full)
 		transform: scale(1) rotate(0deg)
@@ -255,7 +257,7 @@ const metaLine = $derived(
 		> :global(svg)
 			width: 0.875rem
 			height: 0.875rem
-			color: #facc15
+			color: var(--tertiary)
 
 	&__body
 		display: flex
@@ -287,9 +289,6 @@ const metaLine = $derived(
 		-webkit-line-clamp: 2
 		-webkit-box-orient: vertical
 		overflow: hidden
-		transition: color var(--m3e-duration-short) var(--m3e-easing-standard)
-		.anime-card:hover &
-			color: var(--primary)
 
 	&__desc
 		margin: 0

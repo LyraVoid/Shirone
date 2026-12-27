@@ -30,11 +30,15 @@ const hasRandom = random.length > 0;
 
 		<div class={`article-discovery__lanes${hasRelated && hasRandom ? "" : " article-discovery__lanes--single"}`}>
 			{hasRelated && (
-				<section class="article-discovery__lane article-discovery__lane--related" data-discovery-related>
+				<section
+					class="article-discovery__lane article-discovery__lane--related"
+					data-discovery-related
+					aria-labelledby="article-discovery-related-title"
+				>
 					<div class="article-discovery__lane-heading">
 						<div class="article-discovery__lane-title">
 							<Icon icon="material-symbols:hub-outline-rounded" />
-							<h3>{i18n(I18nKey.relatedReading)}</h3>
+							<h3 id="article-discovery-related-title">{i18n(I18nKey.relatedReading)}</h3>
 						</div>
 						<p>{i18n(I18nKey.relatedReadingSubtitle)}</p>
 					</div>
@@ -53,11 +57,15 @@ const hasRandom = random.length > 0;
 			)}
 
 			{hasRandom && (
-				<section class="article-discovery__lane article-discovery__lane--random" data-discovery-random>
+				<section
+					class="article-discovery__lane article-discovery__lane--random"
+					data-discovery-random
+					aria-labelledby="article-discovery-random-title"
+				>
 					<div class="article-discovery__lane-heading">
 						<div class="article-discovery__lane-title">
 							<Icon icon="material-symbols:explore-outline-rounded" />
-							<h3>{i18n(I18nKey.randomReading)}</h3>
+							<h3 id="article-discovery-random-title">{i18n(I18nKey.randomReading)}</h3>
 						</div>
 						<p>{i18n(I18nKey.randomReadingSubtitle)}</p>
 					</div>

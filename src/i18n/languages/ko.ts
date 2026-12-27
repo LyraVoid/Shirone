@@ -4,6 +4,7 @@ import type { Translation } from "../translation.ts";
 export const ko: Translation = {
 	[Key.home]: "홈",
 	[Key.about]: "소개",
+	[Key.aboutDescription]: "작성자와 사이트 소개",
 	[Key.archive]: "아카이브",
 	[Key.archiveGroup]: "아카이브 그룹 기준",
 	[Key.archiveGroupYear]: "연도별",
@@ -20,6 +21,16 @@ export const ko: Translation = {
 	[Key.momentsFilterLabel]: "태그로 모먼트 필터",
 	[Key.compassFilterLabel]: "그룹으로 사이트 필터",
 	[Key.animeFilterLabel]: "상태로 애니메이션 필터",
+	[Key.moreOptions]: "추가 옵션",
+	[Key.ratingLabel]: "평점",
+	[Key.momentMood]: "기분",
+	[Key.photoFallback]: "사진 {index}",
+	[Key.projectsFeatured]: "추천",
+	[Key.skillsCount]: "기술",
+	[Key.skillsNoResults]: "조건에 맞는 기술이 없습니다",
+	[Key.protectedContentError]: "보호된 콘텐츠를 읽을 수 없습니다",
+	[Key.categoryCount]: "카테고리",
+	[Key.tagCount]: "태그",
 
 	[Key.friends]: "친구",
 	[Key.friendsNoResults]: "조건에 맞는 친구가 없습니다",
@@ -50,6 +61,7 @@ export const ko: Translation = {
 	[Key.animeBanner]:
 		"내 시청 목록 — 보고 있는 작품, 다 본 작품, 그리고 다음 예정.",
 	[Key.animeNoResults]: "조건에 맞는 애니메이션이 없습니다",
+	[Key.animeCount]: "편",
 	[Key.animeCounts]: "편",
 	[Key.animeStatusWatching]: "시청 중",
 	[Key.animeStatusCompleted]: "완료",
@@ -69,6 +81,7 @@ export const ko: Translation = {
 	[Key.compassBanner]:
 		"자주 찾는 사이트 — 개발 도구, 문서, 그리고 토끼굴 속으로.",
 	[Key.compassNoResults]: "검색어와 일치하는 사이트가 없습니다",
+	[Key.compassCount]: "개 사이트",
 	[Key.compassCounts]: "개 사이트",
 
 	[Key.skills]: "기술",
@@ -84,6 +97,7 @@ export const ko: Translation = {
 
 	[Key.projects]: "프로젝트",
 	[Key.projectsBanner]: "오래 사용할 수 있도록 만든 작업, 실험, 시스템입니다.",
+	[Key.projectsCount]: "개 프로젝트",
 	[Key.projectsCounts]: "개 프로젝트",
 	[Key.projectCategories]: "프로젝트 카테고리",
 	[Key.projectPhaseShipped]: "출시됨",
@@ -97,6 +111,7 @@ export const ko: Translation = {
 	[Key.devices]: "내 기기",
 	[Key.devicesBanner]:
 		"일상과 업무에서 사용하는 다양한 디지털 기기와 장비입니다.",
+	[Key.devicesCount]: "개의 기기",
 	[Key.devicesCounts]: "개의 기기",
 	[Key.devicesNoResults]: "일치하는 기기가 없습니다",
 	[Key.devicesSearchPlaceholder]: "이름, 브랜드, 사양으로 검색...",
@@ -111,6 +126,7 @@ export const ko: Translation = {
 	[Key.games]: "게임",
 	[Key.gamesBanner]:
 		"내가 플레이하는 게임 — 커버 아트, 평점, 플레이 시간과 한줄평.",
+	[Key.gamesCount]: "종",
 	[Key.gamesCounts]: "종",
 	[Key.gamesNoResults]: "조건에 맞는 게임이 없습니다",
 	[Key.gamesSearchPlaceholder]: "제목, 개발사, 장르로 검색...",
@@ -122,11 +138,11 @@ export const ko: Translation = {
 	[Key.gamesViewDetails]: "스토어 페이지",
 	[Key.gamesFeatured]: "추천",
 	[Key.gamesHours]: "시간",
-	[Key.gamesRating]: "평점",
 
 	[Key.timeline]: "타임라인",
 	[Key.timelineBanner]: "성장 궤적, 중요한 경험 및 이정표 기록.",
 	[Key.timelineFeatured]: "주요 기록",
+	[Key.timelineCount]: "개의 기록",
 	[Key.timelineCounts]: "개의 기록",
 	[Key.timelineCategories]: "타임라인 분류",
 	[Key.timelineNoResults]: "이 분류에 해당하는 타임라인 기록이 없습니다",
@@ -134,6 +150,7 @@ export const ko: Translation = {
 	[Key.albums]: "앨범",
 	[Key.albumsBanner]: "장소와 사람, 스쳐 가는 순간을 담은 시각 아카이브입니다.",
 	[Key.albumsNoResults]: "조건에 맞는 앨범이 없습니다",
+	[Key.albumsCount]: "개 앨범",
 	[Key.albumsCounts]: "개 앨범",
 	[Key.albumsBack]: "앨범으로 돌아가기",
 	[Key.albumsPhotos]: "개 사진",

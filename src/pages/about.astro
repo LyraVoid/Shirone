@@ -13,7 +13,10 @@ if (!aboutConfig.enable) {
 }
 
 const pageTitle = resolveI18nText(aboutConfig.title, I18nKey.about);
-const pageDescription = resolveI18nText(aboutConfig.description, I18nKey.about);
+const pageDescription = resolveI18nText(
+	aboutConfig.description,
+	I18nKey.aboutDescription,
+);
 
 const aboutPost = await getEntry("spec", "about");
 
@@ -28,11 +31,9 @@ const markdownStylesheetAssets = await getMarkdownStylesheetAssets(
 ---
 <MainGridLayout title={pageTitle} description={pageDescription} page="about">
     {markdownStylesheetAssets.map(({ pack, css }) => <style is:inline slot="head" data-swup-optional={pack} set:html={css}></style>)}
-    <div class="flex w-full rounded-[var(--shape-corner-l)] overflow-hidden relative min-h-32">
-        <Card color="var(--card-bg)" radius="l" class="z-10 p-6 lg:p-8 relative w-full">
-            <Markdown class="mt-2">
-                <Content />
-            </Markdown>
-        </Card>
-    </div>
+    <Card color="var(--card-bg)" radius="l" class="p-6 lg:p-8 relative w-full">
+        <Markdown class="mt-2">
+            <Content />
+        </Markdown>
+    </Card>
 </MainGridLayout>

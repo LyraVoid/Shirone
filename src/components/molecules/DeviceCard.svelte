@@ -31,21 +31,13 @@ const statusMeta: Record<DeviceStatus, { key: I18nKey; icon: string }> = {
 
 const meta = $derived(statusMeta[device.status]);
 const showImage = $derived(Boolean(device.image) && !coverFailed);
-
-// The page pre-lays out the grid before hydration and marks it with
-// data-ssr-shown (see pages/devices.astro). Those cards are already on screen,
-// so replaying the entrance animation would hide them and fade them in
-// again. Grids rebuilt by filtering or search are not marked and animate.
-function revealCard(node: HTMLElement, params: { delay: number }) {
-	if (node.parentElement?.hasAttribute("data-ssr-shown")) return;
-	return reveal(node, params);
-}
 </script>
 
 <article
 	class={`collection-card device-card ${showImage ? "device-card--with-image" : "device-card--without-image"} ${device.featured ? "device-card--featured" : ""}`}
 	data-device={device.id}
-	use:revealCard={{ delay }}
+	data-ssr-shown={typeof document === "undefined" ? "" : undefined}
+	use:reveal={ delay }
 >
 	{#if showImage}
 		<div class="device-card__media collection-card__media">

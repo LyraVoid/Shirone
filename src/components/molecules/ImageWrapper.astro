@@ -1,10 +1,10 @@
 ---
 import { Image, Picture } from "astro:assets";
 import path from "node:path";
+import { getBloomInlineVars } from "@utils/image-bloom";
+import { getProjectImageLoader } from "@utils/project-images";
+import { url } from "@utils/url-utils";
 import { imageBloomConfig } from "@/config";
-import { getBloomInlineVars } from "../../utils/image-bloom";
-import { getProjectImageLoader } from "../../utils/project-images";
-import { url } from "../../utils/url-utils";
 
 interface Props {
 	id?: string;

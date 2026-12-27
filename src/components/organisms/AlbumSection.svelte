@@ -6,6 +6,7 @@ import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
+import { createListHistory } from "@utils/list-history";
 import { onMount } from "svelte";
 import type { AlbumIndexItem } from "@/types/album";
 
@@ -20,7 +21,6 @@ let {
 } = $props();
 let query = $state("");
 let selectedTag = $state("");
-let initialized = false;
 
 const tagItems = $derived(
 	Array.from(new Set(albums.flatMap((album) => album.tags)))
@@ -40,26 +40,34 @@ const filtered = $derived.by(() => {
 	});
 });
 
-$effect(() => {
-	if (!initialized) return;
-	const params = new URLSearchParams(window.location.search);
-	params.delete("q");
-	params.delete("albumTag");
-	if (query.trim()) params.set("q", query.trim());
-	if (selectedTag) params.set("albumTag", selectedTag);
-	const search = params.toString();
-	history.replaceState(
-		history.state,
-		"",
-		search ? `?${search}` : window.location.pathname,
-	);
+const listHistory = createListHistory({
+	read: (params) => {
+		query = params.get("q") || "";
+		selectedTag = params.get("tag") || "";
+	},
+	write: (params) => {
+		params.delete("q");
+		params.delete("tag");
+		if (query.trim()) params.set("q", query.trim());
+		if (selectedTag) params.set("tag", selectedTag);
+	},
+	element: () => document.querySelector<HTMLElement>(".album-section"),
 });
 
+function setQuery(value: string) {
+	query = value;
+	listHistory.replace();
+}
+
+function setTag(value: string) {
+	selectedTag = value;
+	listHistory.replace();
+}
+
 onMount(() => {
-	const params = new URLSearchParams(window.location.search);
-	query = params.get("q") || "";
-	selectedTag = params.get("albumTag") || "";
-	initialized = true;
+	const disconnect = listHistory.connect();
+	listHistory.replace();
+	return disconnect;
 });
 </script>
 
@@ -72,11 +80,11 @@ onMount(() => {
 
 	{#if albums.length > 0}
 		<CollectionFilters
-			bind:query
-			bind:category={selectedTag}
+			bind:query={() => query, setQuery}
+			bind:category={() => selectedTag, setTag}
 			items={tagItems}
 			label={i18n(I18nKey.albumsFilterLabel)}
-			count={`${filtered.length} ${i18n(I18nKey.albumsCounts)}`}
+			count={`${filtered.length} ${i18n(filtered.length === 1 ? I18nKey.albumsCount : I18nKey.albumsCounts)}`}
 		/>
 	{/if}
 
@@ -93,12 +101,14 @@ onMount(() => {
 	{:else}
 		<div class="album-section__empty" role="status">
 			<Icon icon="material-symbols:search-off-rounded" aria-hidden="true" />
-			<span>{i18n(I18nKey.albumsNoResults)}</span>
+			<span>{albums.length === 0 ? i18n(I18nKey.noData) : i18n(I18nKey.albumsNoResults)}</span>
 		</div>
 	{/if}
 </Card>
 
 <style lang="stylus">
+@import "../../styles/breakpoints.styl"
+
 .album-section
 	display: block
 	&__grid
@@ -106,8 +116,9 @@ onMount(() => {
 		grid-template-columns: repeat(1, minmax(0, 1fr))
 		gap: var(--m3e-space-4)
 		padding-top: var(--m3e-space-5)
-		@media (min-width: 40rem)
+		@media (min-width: bp-sm)
 			grid-template-columns: repeat(2, minmax(0, 1fr))
+		/* 1200px 三列阈值：设计专用，非 Tailwind 断点 */
 		@media (min-width: 75rem)
 			grid-template-columns: repeat(3, minmax(0, 1fr))
 	&__item

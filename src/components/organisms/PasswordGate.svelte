@@ -24,6 +24,7 @@ let {
 	headingIcon = "",
 	variant = "default",
 	cacheSession = true,
+	error: externalError = "",
 	onunlocked,
 }: {
 	payload: ProtectedPayload;
@@ -35,12 +36,15 @@ let {
 	variant?: "default" | "compact";
 	/** 是否缓存当前标签页的解锁内容。 */
 	cacheSession?: boolean;
+	/** 外部错误提示（如解密后的载荷无法解析） */
+	error?: string;
 	onunlocked: (content: string) => void;
 } = $props();
 
 let password = $state("");
-let error = $state("");
+let fieldError = $state("");
 let loading = $state(false);
+const displayedError = $derived(fieldError || externalError);
 let passwordVisible = $state(false);
 
 const contentKind = scope.startsWith("post:")
@@ -111,15 +115,15 @@ onMount(() => {
 });
 
 function clearError() {
-	if (error) error = "";
+	if (fieldError) fieldError = "";
 }
 
 async function unlock() {
 	if (!password.trim()) {
-		error = i18n(copy.required);
+		fieldError = i18n(copy.required);
 		return;
 	}
-	error = "";
+	fieldError = "";
 	loading = true;
 	try {
 		if (payload.contentType !== expectedContentType) throw new Error();
@@ -127,7 +131,7 @@ async function unlock() {
 		if (cacheSession) writeProtectedSession(scope, payloadId, content);
 		onunlocked(content);
 	} catch {
-		error = i18n(copy.invalid);
+		fieldError = i18n(copy.invalid);
 	} finally {
 		loading = false;
 	}
@@ -189,7 +193,7 @@ async function unlock() {
 					variant="outlined"
 					autocomplete="current-password"
 					disabled={loading}
-					{error}
+					error={displayedError}
 					oninput={clearError}
 					class="password-gate__input"
 				>

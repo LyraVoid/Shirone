@@ -330,7 +330,7 @@ test("slow covers and avatars stay local, failed and cached images settle", asyn
 	await ready(page, "anime");
 	await expect(page.locator(".anime-card__placeholder").first()).toBeVisible();
 	await expect(page.locator(".anime-card__cover").first()).toHaveAccessibleName(
-		"Anime 001 8",
+		"Anime 001 · Rating 8",
 	);
 	await expect(page.locator(".anime-card__cover-img").nth(1)).toHaveAttribute(
 		"data-image-state",

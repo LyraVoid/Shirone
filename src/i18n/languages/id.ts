@@ -4,6 +4,7 @@ import type { Translation } from "../translation.ts";
 export const id: Translation = {
 	[Key.home]: "Beranda",
 	[Key.about]: "Tentang",
+	[Key.aboutDescription]: "Tentang penulis dan situs ini",
 	[Key.archive]: "Arsip",
 	[Key.archiveGroup]: "Kelompokkan arsip",
 	[Key.archiveGroupYear]: "Berdasarkan tahun",
@@ -20,6 +21,16 @@ export const id: Translation = {
 	[Key.momentsFilterLabel]: "Filter momen berdasarkan tag",
 	[Key.compassFilterLabel]: "Filter situs berdasarkan grup",
 	[Key.animeFilterLabel]: "Filter anime berdasarkan status",
+	[Key.moreOptions]: "Opsi lainnya",
+	[Key.ratingLabel]: "Peringkat",
+	[Key.momentMood]: "Suasana hati",
+	[Key.photoFallback]: "Foto {index}",
+	[Key.projectsFeatured]: "Unggulan",
+	[Key.skillsCount]: "keahlian",
+	[Key.skillsNoResults]: "Tidak ada keterampilan yang cocok dengan filter",
+	[Key.protectedContentError]: "Tidak dapat membaca konten yang dilindungi",
+	[Key.categoryCount]: "kategori",
+	[Key.tagCount]: "tag",
 
 	[Key.friends]: "Teman",
 	[Key.friendsNoResults]: "Tidak ada teman yang cocok dengan filter",
@@ -51,6 +62,7 @@ export const id: Translation = {
 	[Key.animeBanner]:
 		"Daftar tontonan saya — sedang ditonton, selesai, dan antrean berikutnya.",
 	[Key.animeNoResults]: "Tidak ada anime yang cocok dengan filter",
+	[Key.animeCount]: "anime",
 	[Key.animeCounts]: "anime",
 	[Key.animeStatusWatching]: "Menonton",
 	[Key.animeStatusCompleted]: "Selesai",
@@ -70,6 +82,7 @@ export const id: Translation = {
 	[Key.compassBanner]:
 		"Situs yang sering saya kunjungi — alat pengembangan, dokumentasi, dan lubang kelinci.",
 	[Key.compassNoResults]: "Tidak ada situs yang cocok dengan pencarian",
+	[Key.compassCount]: "situs",
 	[Key.compassCounts]: "situs",
 
 	[Key.skills]: "Keahlian",
@@ -86,6 +99,7 @@ export const id: Translation = {
 	[Key.projects]: "Proyek",
 	[Key.projectsBanner]:
 		"Karya pilihan, eksperimen, dan sistem yang dibangun untuk bertahan lama.",
+	[Key.projectsCount]: "proyek",
 	[Key.projectsCounts]: "proyek",
 	[Key.projectCategories]: "Kategori proyek",
 	[Key.projectPhaseShipped]: "Dirilis",
@@ -99,6 +113,7 @@ export const id: Translation = {
 	[Key.devices]: "Perangkat Saya",
 	[Key.devicesBanner]:
 		"Peralatan, gawai, dan alat yang menunjang alur kerja harian saya.",
+	[Key.devicesCount]: "perangkat",
 	[Key.devicesCounts]: "perangkat",
 	[Key.devicesNoResults]: "Tidak ada perangkat yang cocok dengan filter",
 	[Key.devicesSearchPlaceholder]:
@@ -114,6 +129,7 @@ export const id: Translation = {
 	[Key.games]: "Game",
 	[Key.gamesBanner]:
 		"Game yang saya mainkan — sampul, rating, jam main, dan ulasan singkat.",
+	[Key.gamesCount]: "game",
 	[Key.gamesCounts]: "game",
 	[Key.gamesNoResults]: "Tidak ada game yang cocok dengan filter",
 	[Key.gamesSearchPlaceholder]:
@@ -126,12 +142,12 @@ export const id: Translation = {
 	[Key.gamesViewDetails]: "Halaman toko",
 	[Key.gamesFeatured]: "Unggulan",
 	[Key.gamesHours]: "jam",
-	[Key.gamesRating]: "Rating",
 
 	[Key.timeline]: "Linimasa",
 	[Key.timelineBanner]:
 		"Jejak pertumbuhan, tonggak pencapaian, dan momen berharga.",
 	[Key.timelineFeatured]: "Unggulan",
+	[Key.timelineCount]: "peristiwa",
 	[Key.timelineCounts]: "peristiwa",
 	[Key.timelineCategories]: "Kategori linimasa",
 	[Key.timelineNoResults]: "Tidak ada peristiwa yang cocok dengan kategori ini",
@@ -139,6 +155,7 @@ export const id: Translation = {
 	[Key.albums]: "Album",
 	[Key.albumsBanner]: "Arsip visual tempat, orang, dan momen yang berlalu.",
 	[Key.albumsNoResults]: "Tidak ada album yang cocok dengan filter",
+	[Key.albumsCount]: "album",
 	[Key.albumsCounts]: "album",
 	[Key.albumsBack]: "Kembali ke album",
 	[Key.albumsPhotos]: "foto",

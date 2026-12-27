@@ -28,13 +28,16 @@ const { name, href, class: className } = Astro.props;
 .m3-blog-tagbadge
 	display: inline-flex
 	align-items: center
-	height: 1.5rem
-	padding: 0 0.5rem
+	max-width: 100%
+	min-height: 1.5rem
+	padding: 0.125rem 0.5rem
+	box-sizing: border-box
 	border-radius: var(--shape-corner-s)
 	background: var(--btn-regular-bg)
 	color: var(--btn-content)
 	text-decoration: none
-	white-space: nowrap
+	white-space: normal
+	overflow-wrap: anywhere
 	transition: background-color var(--m3e-duration-short) var(--m3e-easing-standard)
 	&:hover
 		background: var(--btn-regular-bg-hover)

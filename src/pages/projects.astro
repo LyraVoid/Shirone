@@ -43,13 +43,12 @@ const items = resolveProjectsData(projectsConfig);
 	     run before this page's stylesheet has loaded: the grid is then not
 	     yet `display: grid`, so wait until it is (a ResizeObserver fires
 	     before paint; stylesheet load events are a fallback).
-	     data-ssr-shown tells ProjectCard that the cards are already
-	     visible, so hydration does not replay their entrance animation. -->
+	     Cards rendered during SSR carry data-ssr-shown, so hydration does
+	     not replay their entrance animation. -->
 	<script is:inline>
 	(function () {
 		var grid = document.querySelector(".projects-section__grid");
 		if (!grid) return;
-		grid.setAttribute("data-ssr-shown", "");
 		var done = false;
 		function pack() {
 			var style = getComputedStyle(grid);

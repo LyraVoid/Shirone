@@ -216,10 +216,10 @@ test.describe("番剧页", () => {
 		page,
 	}) => {
 		const listBtn = page.locator(
-			'.anime-section__layout-btn[aria-label="List"]',
+			'.anime-section .m3-button-group__item[aria-label="List"]',
 		);
 		const gridBtn = page.locator(
-			'.anime-section__layout-btn[aria-label="Grid"]',
+			'.anime-section .m3-button-group__item[aria-label="Grid"]',
 		);
 
 		// 默认 grid 海报网格

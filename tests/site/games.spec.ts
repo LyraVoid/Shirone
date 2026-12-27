@@ -67,7 +67,7 @@ test.describe("游戏展示页", () => {
 		await page.getByRole("button", { name: "Open World", exact: true }).click();
 		await expect(page.locator(".game-card")).toHaveCount(1);
 		await expect(page.locator(".collection-filters__count")).toHaveText(
-			"1 games",
+			"1 game",
 		);
 		await expect(
 			page.locator('[data-game="nte-neverness-to-everness"]'),
