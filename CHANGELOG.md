@@ -3,6 +3,24 @@
 Shirone release history, in Chinese and English. Version numbers follow `package.json`.
 Shirone 各版本的主要改动，中英双语。版本号以 `package.json` 为准。
 
+## 2.2.1 — 2026-12-27
+
+### 中文
+- 改进：npm 包更名为 `@matsuzakayuki/shirone`，同步更新文档、导入示例、页脚链接与发布校验流程
+- 改进：统一内容页细节、共享内容原子与列表工具栏的 M3E 规范，扩大粗指针触控目标至 48px
+- 修复：归档页 SSR 状态与分页语义、完整音乐播放器弹层样式加载，以及桌面搜索面板右侧对齐
+- 新增：文章封面指针跟随光晕反馈
+- 性能：站点图标改用 192px WebP，字体仅裁剪当前语言字典的子集
+- 测试与文档：验证禁用可选功能后的构建产物并清理 provider 分块，补充远程音频使用本站歌词的说明与测试，校正原子清单落地状态
+
+### English
+- Improved: renamed the npm package to `@matsuzakayuki/shirone`, updating docs, import examples, footer links, and the release validation pipeline
+- Improved: aligned content page details, shared content atoms, and list toolbars with M3E conventions, expanding coarse-pointer touch targets to 48px
+- Fixed: archive SSR state and pagination semantics, full music player dialog style loading, and desktop search panel right alignment
+- Added: pointer-following glow feedback on article covers
+- Performance: switched the site icon to a 192px WebP and subset fonts to only the active locale dictionary
+- Tests and docs: verified disabled-feature build artifacts and pruned provider chunks, documented and tested local lyrics for remote audio, and corrected atom manifest landed flags
+
 ## 2.2.0 — 2026-12-27
 
 ### 中文
