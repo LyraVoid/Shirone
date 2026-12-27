@@ -265,9 +265,6 @@ function empty(retry: boolean) {
 </Dialog>
 
 <style>
-:global(html:has(dialog.music-full[open])) {
-	overflow: hidden;
-}
 :global(dialog.m3-dialog.music-full) {
 	width: min(62rem, 94vw);
 	max-width: 96vw;

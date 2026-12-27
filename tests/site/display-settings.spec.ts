@@ -72,11 +72,7 @@ test.describe("mobile display settings bottom sheet", () => {
 		await expect(scrim).toHaveClass(/ds-scrim--open/);
 		await expect(scrim).toBeVisible();
 		await expect
-			.poll(() =>
-				page.evaluate(
-					() => getComputedStyle(document.documentElement).overflow,
-				),
-			)
+			.poll(() => page.evaluate(() => getComputedStyle(document.body).overflow))
 			.toBe("hidden");
 
 		const box = await panel.boundingBox();
@@ -134,11 +130,7 @@ test.describe("mobile display settings bottom sheet", () => {
 		await expect(trigger).toBeFocused();
 		await expect(scrim).not.toHaveClass(/ds-scrim--open/);
 		await expect
-			.poll(() =>
-				page.evaluate(
-					() => getComputedStyle(document.documentElement).overflow,
-				),
-			)
+			.poll(() => page.evaluate(() => getComputedStyle(document.body).overflow))
 			.not.toBe("hidden");
 
 		await trigger.click();

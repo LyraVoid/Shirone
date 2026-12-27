@@ -44,6 +44,9 @@ test.describe("FAB Navigation System", () => {
 			await expect(panel).toHaveAttribute("aria-hidden", "false");
 			await expect(trigger).toHaveAttribute("aria-expanded", "true");
 			await expect(panel).toHaveCSS("animation-name", "none");
+			expect(
+				await page.evaluate(() => getComputedStyle(document.body).overflow),
+			).toBe("hidden");
 			await expect(close).toHaveCSS("width", "48px");
 			await expect(links.first()).toHaveCSS("min-height", "48px");
 			const box = await panel.boundingBox();
@@ -65,6 +68,9 @@ test.describe("FAB Navigation System", () => {
 			await expect(links.first()).toBeFocused();
 			await page.keyboard.press("Escape");
 			await expect(trigger).toBeFocused();
+			expect(
+				await page.evaluate(() => getComputedStyle(document.body).overflow),
+			).not.toBe("hidden");
 			await trigger.click();
 			await expect(close).toBeFocused();
 			await expect

@@ -133,6 +133,7 @@ test.describe("article share page integration", () => {
 
 		const dialog = page.locator("dialog.m3-dialog");
 		await expect(dialog).toBeVisible();
+		await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
 
 		// Wait for poster generation
 		const previewImg = dialog.locator(".share-poster-preview__img");
@@ -184,6 +185,7 @@ test.describe("article share page integration", () => {
 		await expect(closeBtn).toBeVisible();
 		await closeBtn.click();
 		await expect(dialog).toBeHidden();
+		await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
 	});
 
 	test("uses a compact no-cover layout without a fixed middle gap", async ({

@@ -140,9 +140,6 @@ const tocHeadings = headings.map((h) => ({
 	--toc-touch-size: calc(var(--m3e-space-10) + var(--m3e-space-2))
 	--toc-item-height: var(--toc-touch-size)
 
-:global(html:has(#floating-toc-panel[open]))
-	overflow: hidden
-
 @media (prefers-reduced-motion: no-preference)
 	.m3-floating-toc-panel[open]
 		animation: toc-enter var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)

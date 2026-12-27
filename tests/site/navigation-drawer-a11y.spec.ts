@@ -15,6 +15,9 @@ test.describe("navigation drawer dialog semantics", () => {
 		await expect(wrapper).toHaveClass(/site-drawer--open/);
 		await expect(dialog).toHaveAttribute("aria-modal", "true");
 		await expect(dialog.locator("a[href], button").first()).toBeFocused();
+		expect(
+			await page.evaluate(() => getComputedStyle(document.body).overflow),
+		).toBe("hidden");
 	});
 
 	test("reveals grouped links on short screens and closes from the header", async ({
@@ -51,6 +54,9 @@ test.describe("navigation drawer dialog semantics", () => {
 		await page.keyboard.press("Escape");
 		await expect(wrapper).not.toHaveClass(/site-drawer--open/);
 		await expect(trigger).toBeFocused();
+		expect(
+			await page.evaluate(() => getComputedStyle(document.body).overflow),
+		).not.toBe("hidden");
 
 		await trigger.click();
 		await expect(wrapper).toHaveClass(/site-drawer--open/);

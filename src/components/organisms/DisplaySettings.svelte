@@ -22,6 +22,7 @@ import {
 	type McSpec,
 	type McStyle,
 } from "@utils/mc-types";
+import { bindOverlay, lockPageScroll } from "@utils/overlay";
 import {
 	getDefaultHue,
 	getDefaultTextureOpacity,
@@ -190,54 +191,6 @@ function schedulePanelFocus() {
 	});
 }
 
-function getFocusableItems(): HTMLElement[] {
-	const panel = getPanel();
-	if (!panel) return [];
-	return Array.from(
-		panel.querySelectorAll<HTMLElement>(
-			'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-		),
-	).filter(
-		(el) =>
-			!el.closest("[inert]") &&
-			el.tabIndex >= 0 &&
-			el.getClientRects().length > 0 &&
-			getComputedStyle(el).visibility !== "hidden",
-	);
-}
-
-function handlePanelKeydown(event: KeyboardEvent) {
-	if (!panelOpen) return;
-	if (event.key === "Escape") {
-		event.preventDefault();
-		event.stopPropagation();
-		closePanel();
-		return;
-	}
-	if (event.key !== "Tab") return;
-	const panel = getPanel();
-	if (!panel) return;
-	const items = getFocusableItems();
-	if (!items.length) {
-		event.preventDefault();
-		panel.focus({ preventScroll: true });
-		return;
-	}
-	const first = items[0];
-	const last = items[items.length - 1];
-	const active = document.activeElement;
-	const inside = panel.contains(active);
-	if (event.shiftKey) {
-		if (!inside || active === panel || active === first) {
-			event.preventDefault();
-			last.focus();
-		}
-	} else if (!inside || active === panel || active === last) {
-		event.preventDefault();
-		first.focus();
-	}
-}
-
 function handleGridKeydown(event: KeyboardEvent) {
 	const deltas: Record<string, number> = {
 		ArrowRight: 1,
@@ -273,8 +226,20 @@ onMount(() => {
 	});
 	motionReduced = getMotionPreference();
 	const panel = getPanel();
+	const compactViewport = window.matchMedia("(max-width: 639.98px)");
+	let releasePanelOverlay: (() => void) | null = null;
+	let unlockScroll: (() => void) | null = null;
 	// 引擎到手之前一直观察：每次打开面板都会再请求一次，直到加载成功
 	let panelWasOpen = false;
+	const syncScrollLock = () => {
+		const shouldLock = panelOpen && compactViewport.matches;
+		if (shouldLock && !unlockScroll) {
+			unlockScroll = lockPageScroll();
+		} else if (!shouldLock && unlockScroll) {
+			unlockScroll();
+			unlockScroll = null;
+		}
+	};
 	const onPanelClassChange = () => {
 		const open = !panel?.classList.contains("float-panel-closed");
 		syncPanelOpen(open);
@@ -283,6 +248,18 @@ onMount(() => {
 			requestSchemeEngine();
 			schedulePanelFocus();
 		}
+		if (open && panel && !releasePanelOverlay) {
+			releasePanelOverlay = bindOverlay({
+				container: panel,
+				onEscape: () => closePanel(),
+				capture: true,
+				stopEscapePropagation: true,
+			});
+		} else if (!open && releasePanelOverlay) {
+			releasePanelOverlay();
+			releasePanelOverlay = null;
+		}
+		syncScrollLock();
 		if (!open && panelWasOpen) cancelAnimationFrame(focusFrame);
 		panelWasOpen = open;
 	};
@@ -303,13 +280,15 @@ onMount(() => {
 		);
 		closePanel(focusInside);
 	};
-	document.addEventListener("keydown", handlePanelKeydown, true);
+	compactViewport.addEventListener("change", syncScrollLock);
 	document.addEventListener("swup:visit:start", onSwupVisit);
 	return () => {
 		observer.disconnect();
 		panelObserver.disconnect();
+		compactViewport.removeEventListener("change", syncScrollLock);
+		releasePanelOverlay?.();
+		unlockScroll?.();
 		cancelAnimationFrame(focusFrame);
-		document.removeEventListener("keydown", handlePanelKeydown, true);
 		document.removeEventListener("swup:visit:start", onSwupVisit);
 	};
 });
@@ -983,6 +962,7 @@ const stylePreviews = $derived(
     .ds-scrim
         position: fixed
         inset: 0
+        width: 100vw
         z-index: 55
         display: block
         background: unquote("color-mix(in oklab, var(--mc-scrim, var(--mc-shadow)) 32%, transparent)")
@@ -1003,10 +983,10 @@ const stylePreviews = $derived(
         position: fixed
         top: auto
         left: 0
-        right: 0
+        right: auto
         bottom: 0
         z-index: 56
-        width: 100%
+        width: 100vw
         max-width: none
         max-height: unquote("min(85dvh, calc(100dvh - env(safe-area-inset-top) - var(--m3e-space-8)))")
         border-radius: var(--shape-corner-xl) var(--shape-corner-xl) 0 0
@@ -1044,11 +1024,6 @@ const stylePreviews = $derived(
 @media (min-width: 640px)
     .ds-header
         padding-inline-start: var(--m3e-space-1)
-
-:global(html:has(#display-setting:not(.float-panel-closed)))
-    @media (max-width: 639.98px)
-        overflow: hidden
-        scrollbar-gutter: auto
 
 @media (prefers-reduced-motion: reduce)
     .display-settings-panel, .ds-scrim

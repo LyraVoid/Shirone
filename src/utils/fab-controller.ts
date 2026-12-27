@@ -9,6 +9,7 @@ import {
 	prefersReducedMotion,
 	revealIn,
 } from "@utils/motion";
+import { bindOverlay } from "@utils/overlay";
 
 interface FabControllerState {
 	tocOpen: boolean;
@@ -23,6 +24,7 @@ class FabController {
 
 	private bound = false;
 	private animateVisibility = false;
+	private releaseTocOverlay: (() => void) | null = null;
 	private visibilityGeneration = 0;
 	private visibilitySync: Promise<void> = Promise.resolve();
 	private readonly mobileViewport = window.matchMedia("(max-width: 767.98px)");
@@ -181,16 +183,6 @@ class FabController {
 			if (panel?.open) this.positionToc(panel);
 		});
 
-		// ESC 键收起面板
-		document.addEventListener("keydown", (e) => {
-			if (e.key === "Escape" && this.state.tocOpen) {
-				e.preventDefault();
-				this.closeToc();
-			} else if (e.key === "Tab" && this.state.tocOpen && panel) {
-				this.trapFocus(e, panel);
-			}
-		});
-
 		// 解密协调器重建侧栏 TOC 后发出通知，刷新悬浮目录（覆盖面板已打开时解密完成的情况）
 		document.addEventListener("shirone:toc-synced", () => {
 			this.resetMobileVisibility();
@@ -285,6 +277,11 @@ class FabController {
 			.querySelector("#fab-toc-btn button")
 			?.setAttribute("aria-expanded", "true");
 		panel.showModal();
+		this.releaseTocOverlay = bindOverlay({
+			container: panel,
+			onEscape: () => this.closeToc(),
+			lockScroll: true,
+		});
 		panel
 			.querySelector(".m3-blog-toc__item--active")
 			?.scrollIntoView({ block: "nearest", behavior: "instant" });
@@ -302,6 +299,8 @@ class FabController {
 			panel.classList.remove("is-open");
 			panel.setAttribute("aria-hidden", "true");
 		}
+		this.releaseTocOverlay?.();
+		this.releaseTocOverlay = null;
 		const trigger = document.querySelector<HTMLButtonElement>(
 			"#fab-toc-btn button",
 		);
@@ -528,28 +527,6 @@ class FabController {
 			}
 		});
 		tree.replaceChildren(clone);
-	}
-
-	private trapFocus(event: KeyboardEvent, panel: HTMLElement): void {
-		const focusable = [
-			...panel.querySelectorAll<HTMLElement>(
-				"button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])",
-			),
-		];
-		if (!focusable.length) {
-			event.preventDefault();
-			panel.focus();
-			return;
-		}
-		const first = focusable[0];
-		const last = focusable[focusable.length - 1];
-		if (event.shiftKey && document.activeElement === first) {
-			event.preventDefault();
-			last.focus();
-		} else if (!event.shiftKey && document.activeElement === last) {
-			event.preventDefault();
-			first.focus();
-		}
 	}
 
 	private bindSwupHooks(): void {

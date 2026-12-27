@@ -4,6 +4,7 @@ import SearchResults from "@components/atoms/blog/SearchResults.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
+import { bindOverlay } from "@utils/overlay";
 import type { SearchResultItem, SearchStatus } from "@/types/search";
 
 let {
@@ -48,34 +49,20 @@ $effect(() => {
 	};
 });
 
-function handleKeydown(event: KeyboardEvent) {
-	if (!open) return;
-	if (event.key === "Escape") {
-		event.preventDefault();
-		onclose?.();
-		return;
-	}
-	if (event.key !== "Tab") return;
-	const focusables = rootEl?.querySelectorAll<HTMLElement>(
-		"a[href]:not([inert] *), button:not([disabled], [inert] *), input:not([disabled], [inert] *)",
-	);
-	if (!focusables?.length) return;
-	const first = focusables[0];
-	const last = focusables[focusables.length - 1];
-	const active = document.activeElement;
-	if (!rootEl?.contains(active) || active === (event.shiftKey ? first : last)) {
-		event.preventDefault();
-		(event.shiftKey ? last : first).focus();
-	}
-}
+$effect(() => {
+	if (!open || !rootEl) return;
+	return bindOverlay({
+		container: rootEl,
+		onEscape: () => onclose?.(),
+		lockScroll: true,
+	});
+});
 
 function clearQuery() {
 	query = "";
 	inputEl?.focus();
 }
 </script>
-
-<svelte:window onkeydown={handleKeydown} />
 
 <section
 	bind:this={rootEl}
@@ -206,10 +193,6 @@ function clearQuery() {
 		width: 100%
 		max-width: 48rem
 		margin: 0 auto
-
-:global(html:has(.mobile-search--open))
-	overflow: hidden
-	scrollbar-gutter: auto
 
 @media (prefers-reduced-motion: reduce)
 	.mobile-search

@@ -281,6 +281,25 @@ test.describe("Layout width stability", () => {
 		expect(await readTopRowGeometry(page)).toEqual(beforeTopRow);
 	});
 
+	test("keeps the page locked until every overlay releases its scroll lock", async ({
+		page,
+	}) => {
+		await openSolidPage(page, LONG_PAGE);
+		const states = await page.evaluate(async () => {
+			// @ts-expect-error 动态导入浏览器侧主题模块
+			const mod = await import("/src/utils/scroll-lock.ts");
+			const releaseFirst = mod.lockPageScroll();
+			const releaseSecond = mod.lockPageScroll();
+			releaseFirst();
+			const afterFirstRelease = getComputedStyle(document.body).overflow;
+			releaseSecond();
+			const afterSecondRelease = getComputedStyle(document.body).overflow;
+			return { afterFirstRelease, afterSecondRelease };
+		});
+		expect(states.afterFirstRelease).toBe("hidden");
+		expect(states.afterSecondRelease).not.toBe("hidden");
+	});
+
 	/**
 	 * 兼容路径：把槽位预留与滚动条一起退回浏览器默认（等价于不支持
 	 * `scrollbar-gutter` 的旧版 Safari），此时锁滚动会让布局真的变宽，

@@ -14,37 +14,44 @@
  * 2. 补偿只覆盖 `body` 内容盒内的常规流元素（例如 `#top-row` 顶部栏）。
  *    `#main-layout` 是相对初始包含块定位的绝对定位容器，`body` 内边距影响不到它，
  *    它的宽度只能靠上面的槽位预留保证。
- * 3. 解锁必须原样还原内联样式，避免与其它滚动锁调用点互相污染。
+ * 3. 多个弹层可同时持锁：首个锁记录原始内联样式，最后一个锁释放时才原样还原。
  */
 
 export type ScrollLockRelease = () => void;
 
+let activeLocks = 0;
+let previousOverflow = "";
+let previousPaddingInlineEnd = "";
+
 /**
  * 锁定页面滚动，返回解锁函数（幂等）。
- *
- * 只改内联样式，不引入持久状态：多次调用会以最后一次的原始值为基准，
- * 解锁函数只还原自己写入的内容。
+ * 多次调用共享同一把锁，直到所有解锁函数都调用后才恢复原始内联样式。
  */
 export function lockPageScroll(): ScrollLockRelease {
 	const body = document.body;
-	const previousOverflow = body.style.overflow;
-	const previousPaddingInlineEnd = body.style.paddingInlineEnd;
+	if (activeLocks === 0) {
+		previousOverflow = body.style.overflow;
+		previousPaddingInlineEnd = body.style.paddingInlineEnd;
 
-	const widthBefore = body.getBoundingClientRect().width;
-	body.style.overflow = "hidden";
-	const growth = Math.round(body.getBoundingClientRect().width - widthBefore);
+		const widthBefore = body.getBoundingClientRect().width;
+		body.style.overflow = "hidden";
+		const growth = Math.round(body.getBoundingClientRect().width - widthBefore);
 
-	// 只有布局真的变宽（滚动条确实消失且槽位未预留）才补偿
-	if (growth > 0) {
-		const currentPadding =
-			Number.parseFloat(getComputedStyle(body).paddingInlineEnd) || 0;
-		body.style.paddingInlineEnd = `${currentPadding + growth}px`;
+		// 只有布局真的变宽（滚动条确实消失且槽位未预留）才补偿
+		if (growth > 0) {
+			const currentPadding =
+				Number.parseFloat(getComputedStyle(body).paddingInlineEnd) || 0;
+			body.style.paddingInlineEnd = `${currentPadding + growth}px`;
+		}
 	}
+	activeLocks += 1;
 
 	let released = false;
 	return () => {
 		if (released) return;
 		released = true;
+		activeLocks -= 1;
+		if (activeLocks > 0) return;
 		body.style.overflow = previousOverflow;
 		body.style.paddingInlineEnd = previousPaddingInlineEnd;
 	};

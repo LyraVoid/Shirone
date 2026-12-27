@@ -11,6 +11,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { prefersReducedMotion } from "@utils/motion";
+import { lockPageScroll } from "@utils/overlay";
 import { tick } from "svelte";
 
 let {
@@ -87,6 +88,11 @@ $effect(() => {
 		if (prefersReducedMotion()) finishClose();
 		else closing = true;
 	}
+});
+
+$effect(() => {
+	if (!open) return;
+	return lockPageScroll();
 });
 
 $effect(() => {

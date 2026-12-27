@@ -10,6 +10,7 @@
  * 用法：<AlertDialog bind:open={open} title="删除确认" text="确定要删除吗？"
  *          confirmButton={confirmBtn} dismissButton={dismissBtn} />
  */
+import { bindOverlay } from "@utils/overlay";
 import { tick } from "svelte";
 
 let {
@@ -44,12 +45,6 @@ function close() {
 	open = false;
 }
 
-function onKeydown(e: KeyboardEvent) {
-	if (e.key === "Escape") {
-		close();
-	}
-}
-
 $effect(() => {
 	if (open) {
 		rendering = true;
@@ -62,42 +57,22 @@ $effect(() => {
 // 焦点陷阱 + 关闭后焦点返还触发元素（官方 Modal Dialog）
 let lastFocused: HTMLElement | null = null;
 
-function getFocusables(): HTMLElement[] {
-	const dialog = dialogEl;
-	if (!dialog) return [];
-	return [
-		...dialog.querySelectorAll<HTMLElement>(
-			'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-		),
-	].filter((el) => el.offsetParent !== null);
-}
-
 $effect(() => {
 	if (!open) return;
 	lastFocused = document.activeElement as HTMLElement | null;
-	function onKey(e: KeyboardEvent) {
-		if (e.key !== "Tab") return;
-		const items = getFocusables();
-		if (!items.length) return;
-		const first = items[0];
-		const last = items[items.length - 1];
-		const activeIdx = items.indexOf(document.activeElement as HTMLElement);
-		if (e.shiftKey && (activeIdx === 0 || activeIdx === -1)) {
-			e.preventDefault();
-			last.focus();
-		} else if (
-			!e.shiftKey &&
-			(activeIdx === items.length - 1 || activeIdx === -1)
-		) {
-			e.preventDefault();
-			first.focus();
-		}
-	}
-	window.addEventListener("keydown", onKey);
 	return () => {
-		window.removeEventListener("keydown", onKey);
 		lastFocused?.focus();
+		lastFocused = null;
 	};
+});
+
+$effect(() => {
+	if (!open || !dialogEl) return;
+	return bindOverlay({
+		container: dialogEl,
+		onEscape: close,
+		lockScroll: true,
+	});
 });
 
 function onAnimationEnd() {
@@ -123,7 +98,6 @@ function onAnimationEnd() {
         aria-modal="true"
         aria-label={typeof title === "string" ? title : undefined}
         tabindex="-1"
-        onkeydown={onKeydown}
         onanimationend={onAnimationEnd}
     >
         {#if icon}

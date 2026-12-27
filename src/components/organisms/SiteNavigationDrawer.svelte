@@ -13,6 +13,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { resolveNavBarLinks, resolvePageKey } from "@utils/nav-utils";
+import { bindOverlay } from "@utils/overlay";
 import { url } from "@utils/url-utils";
 import { onMount, tick } from "svelte";
 import { aboutConfig, navBarConfig, profileConfig, siteConfig } from "@/config";
@@ -23,6 +24,7 @@ let visited = $state(false);
 
 let open = $state(false);
 let trigger: HTMLElement | null = null;
+let drawerEl: HTMLElement | undefined = $state();
 let activePrimary = $state("");
 const openGroups = $state<Record<string, boolean>>({});
 
@@ -114,36 +116,22 @@ onMount(() => {
 					?.focus();
 		});
 	};
-	const onKey = (e: KeyboardEvent) => {
-		if (!open) return;
-		if (e.key === "Escape") {
-			closeDrawer();
-			return;
-		}
-		if (e.key !== "Tab") return;
-		const items = drawerEl?.querySelectorAll<HTMLElement>(
-			"a[href]:not([inert] *), button:not([disabled], [inert] *)",
-		);
-		if (!items?.length) return;
-		const first = items[0];
-		const last = items[items.length - 1];
-		const active = document.activeElement;
-		if (!drawerEl?.contains(active) || active === (e.shiftKey ? first : last)) {
-			e.preventDefault();
-			(e.shiftKey ? last : first).focus();
-		}
-	};
 	document.addEventListener("site-drawer:toggle", onToggle);
 	document.addEventListener("swup:content:replace", syncFromRoute);
-	window.addEventListener("keydown", onKey);
 	return () => {
 		document.removeEventListener("site-drawer:toggle", onToggle);
 		document.removeEventListener("swup:content:replace", syncFromRoute);
-		window.removeEventListener("keydown", onKey);
 	};
 });
 
-let drawerEl: HTMLElement | undefined = $state();
+$effect(() => {
+	if (!open || !drawerEl) return;
+	return bindOverlay({
+		container: drawerEl,
+		onEscape: closeDrawer,
+		lockScroll: true,
+	});
+});
 </script>
 
 <div
@@ -385,9 +373,6 @@ let drawerEl: HTMLElement | undefined = $state();
 
 	&__item--active &__item-label
 		font-weight: 700
-
-:global(html:has(.site-drawer--open))
-	overflow: hidden
 
 @media (prefers-reduced-motion: reduce)
 	.site-drawer, .site-drawer__panel, .site-drawer__scrim, .site-drawer__group-arrow, .site-drawer__item, .site-drawer__group-head

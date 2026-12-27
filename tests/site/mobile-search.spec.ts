@@ -100,9 +100,7 @@ test.describe("mobile search experience", () => {
 			dialog.getByText("Type to search posts", { exact: true }),
 		).toBeVisible();
 		expect(
-			await page.evaluate(
-				() => getComputedStyle(document.documentElement).overflow,
-			),
+			await page.evaluate(() => getComputedStyle(document.body).overflow),
 		).toBe("hidden");
 
 		const box = await dialog.boundingBox();
@@ -123,9 +121,7 @@ test.describe("mobile search experience", () => {
 		await expect(trigger).toBeFocused();
 		await expect(trigger).toHaveAttribute("aria-expanded", "false");
 		expect(
-			await page.evaluate(
-				() => getComputedStyle(document.documentElement).overflow,
-			),
+			await page.evaluate(() => getComputedStyle(document.body).overflow),
 		).not.toBe("hidden");
 	});
 
