@@ -40,6 +40,7 @@ export type RawMemo = {
 	visibility?: unknown;
 	tags?: unknown;
 	pinned?: unknown;
+	parent?: unknown;
 	attachments?: unknown;
 	resources?: unknown;
 	location?: unknown;
@@ -146,8 +147,12 @@ function toAttachments(raw: unknown): RawMemosAttachment[] {
 	);
 }
 
-/** 附件 -> 图片列表（优先使用合法 http(s) externalLink，否则拼接 `<assetBase>/o/r/<id>/<filename>`）。 */
-function toImages(memo: RawMemo, assetBaseUrl: string): MomentImage[] {
+/** 附件 -> 图片列表（优先合法 http(s) externalLink；否则 26.x 用 /file/attachments，旧版用 /o/r）。 */
+function toImages(
+	memo: RawMemo,
+	assetBaseUrl: string,
+	legacyApi: boolean,
+): MomentImage[] {
 	const attachments = [
 		...toAttachments(memo.attachments),
 		...toAttachments(memo.resources),
@@ -167,7 +172,8 @@ function toImages(memo: RawMemo, assetBaseUrl: string): MomentImage[] {
 				.trim()
 				.replace(/^(?:attachments|resources)\//, "");
 			if (!filename || !resourceId || !assetBaseUrl) continue;
-			src = `${assetBaseUrl}/o/r/${encodeURIComponent(resourceId)}/${encodeURIComponent(filename)}`;
+			const route = legacyApi ? "o/r" : "file/attachments";
+			src = `${assetBaseUrl}/${route}/${encodeURIComponent(resourceId)}/${encodeURIComponent(filename)}`;
 		}
 		if (seen.has(src)) continue;
 		seen.add(src);
@@ -179,13 +185,15 @@ function toImages(memo: RawMemo, assetBaseUrl: string): MomentImage[] {
 	return images;
 }
 
-/** 单条 memo -> PublicMomentItem；非公开、已归档或关键字段缺失时返回 null。 */
+/** 单条 memo -> PublicMomentItem；评论、非公开、已归档或关键字段缺失时返回 null。 */
 export function transformMemo(
 	memo: RawMemo,
 	assetBaseUrl: string,
+	legacyApi = false,
 ): PublicMomentItem | null {
 	if (asString(memo.state) !== "NORMAL") return null;
 	if (asString(memo.visibility) !== "PUBLIC") return null;
+	if (asString(memo.parent).trim()) return null;
 
 	const rawId = asString(memo.name)
 		.trim()
@@ -213,7 +221,7 @@ export function transformMemo(
 		mood: "",
 		filterTags: tags,
 		tags,
-		images: toImages(memo, assetBaseUrl),
+		images: toImages(memo, assetBaseUrl, legacyApi),
 		encrypted: false,
 		passwordHint: "",
 		payload: null,
@@ -241,6 +249,54 @@ export function mergeMoments(
 }
 
 class NonRetryableMemosError extends Error {}
+
+async function readBodyText(response: Response): Promise<string> {
+	const contentLength = Number(response.headers.get("content-length"));
+	if (Number.isFinite(contentLength) && contentLength > MAX_RESPONSE_BYTES) {
+		await response.body?.cancel();
+		throw new NonRetryableMemosError(
+			"Memos payload exceeds the 512 KB size budget",
+		);
+	}
+	if (!response.body) {
+		const text = await response.text();
+		if (new TextEncoder().encode(text).byteLength > MAX_RESPONSE_BYTES) {
+			throw new NonRetryableMemosError(
+				"Memos payload exceeds the 512 KB size budget",
+			);
+		}
+		return text;
+	}
+
+	const reader = response.body.getReader();
+	const chunks: Uint8Array[] = [];
+	let total = 0;
+	try {
+		while (true) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			if (value) {
+				total += value.byteLength;
+				if (total > MAX_RESPONSE_BYTES) {
+					await reader.cancel();
+					throw new NonRetryableMemosError(
+						"Memos payload exceeds the 512 KB size budget",
+					);
+				}
+				chunks.push(value);
+			}
+		}
+	} finally {
+		reader.releaseLock();
+	}
+	const bytes = new Uint8Array(total);
+	let offset = 0;
+	for (const chunk of chunks) {
+		bytes.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return new TextDecoder().decode(bytes);
+}
 
 async function fetchOnce(
 	endpoint: URL,
@@ -275,18 +331,30 @@ async function fetchOnce(
 				`Memos returned a non-JSON payload for ${sanitizeUrlForLog(endpoint.toString())}`,
 			);
 		}
-		const text = await response.text();
-		if (new TextEncoder().encode(text).byteLength > MAX_RESPONSE_BYTES) {
+		const text = await readBodyText(response);
+		let payload: unknown;
+		try {
+			payload = JSON.parse(text);
+		} catch {
 			throw new NonRetryableMemosError(
-				"Memos payload exceeds the 512 KB size budget",
+				`Memos returned invalid JSON for ${sanitizeUrlForLog(endpoint.toString())}`,
 			);
 		}
-		const payload = JSON.parse(text) as MemosResponse;
-		const rawMemos = Array.isArray(payload.memos) ? payload.memos : [];
+		if (
+			!payload ||
+			typeof payload !== "object" ||
+			!Array.isArray((payload as MemosResponse).memos)
+		) {
+			throw new NonRetryableMemosError(
+				`Memos response has no memos list for ${sanitizeUrlForLog(endpoint.toString())}`,
+			);
+		}
+		const rawMemos = (payload as { memos: unknown[] }).memos;
+		const legacyApi = /\/api\/v1\/memos\/?$/.test(endpoint.pathname);
 		const moments: PublicMomentItem[] = [];
 		for (const raw of rawMemos) {
 			if (!raw || typeof raw !== "object") continue;
-			const moment = transformMemo(raw as RawMemo, assetBaseUrl);
+			const moment = transformMemo(raw as RawMemo, assetBaseUrl, legacyApi);
 			if (moment) moments.push(moment);
 		}
 		return moments.sort(compareMoments);
@@ -325,11 +393,8 @@ async function requestMemosWithRetry(
 	try {
 		return await fetchOnce(endpoint, options.assetBaseUrl, signal);
 	} catch (error) {
-		if (
-			signal.aborted ||
-			error instanceof NonRetryableMemosError ||
-			(error instanceof DOMException && error.name === "AbortError")
-		) {
+		// 内部超时触发的 AbortError 在 signal 未中止时可重试；调用方主动取消不重试。
+		if (signal.aborted || error instanceof NonRetryableMemosError) {
 			throw error;
 		}
 		await waitForBackoff(RETRY_DELAY_MS, signal);
@@ -359,7 +424,7 @@ export function fetchMemosMoments(
 			options,
 			sharedController.signal,
 		).finally(() => {
-			inFlight.delete(key);
+			if (inFlight.get(key)?.promise === promise) inFlight.delete(key);
 		});
 		entry = {
 			promise,
@@ -377,6 +442,9 @@ export function fetchMemosMoments(
 		const releaseConsumer = () => {
 			activeEntry.consumers = Math.max(0, activeEntry.consumers - 1);
 			if (activeEntry.consumers === 0) {
+				if (inFlight.get(key)?.promise === activeEntry.promise) {
+					inFlight.delete(key);
+				}
 				activeEntry.abort();
 			}
 		};
@@ -387,6 +455,9 @@ export function fetchMemosMoments(
 			reject(new DOMException("The operation was aborted.", "AbortError"));
 		};
 		signal?.addEventListener("abort", onAbort, { once: true });
+		if (signal?.aborted) {
+			onAbort();
+		}
 
 		activeEntry.promise.then(
 			(value) => {

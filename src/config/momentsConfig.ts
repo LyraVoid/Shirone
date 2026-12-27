@@ -31,6 +31,8 @@ export const momentsConfig: MomentsConfig = withUserConfig("moments", {
 
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 200;
+const SENSITIVE_QUERY_KEY =
+	/^(?:access_?token|token|secret|password|passwd|api_?key|key)$/i;
 
 function parseHttpUrl(value: string | undefined): URL | null {
 	const trimmed = value?.trim();
@@ -46,9 +48,21 @@ function parseHttpUrl(value: string | undefined): URL | null {
 	}
 }
 
-/** 从 apiUrl 推导资源基地址：去掉末尾的 /api/v1/memos */
+/**
+ * 运行时拉取在浏览器执行，apiUrl 会随 island props 序列化进 HTML。
+ * 拒绝内嵌 basic auth 或凭据类查询参数，防止把私密 token 发布给所有访客。
+ */
+function hasEmbeddedCredentials(url: URL): boolean {
+	if (url.username || url.password) return true;
+	for (const key of url.searchParams.keys()) {
+		if (SENSITIVE_QUERY_KEY.test(key)) return true;
+	}
+	return false;
+}
+
+/** 从 apiUrl 推导资源基地址：同时剥离 26.x 的 /api/memos 与 0.30/0.31 的 /api/v1/memos */
 function deriveAssetBase(apiUrl: URL): string {
-	const path = apiUrl.pathname.replace(/\/api\/v1\/memos\/?$/, "");
+	const path = apiUrl.pathname.replace(/\/api(?:\/v1)?\/memos\/?$/, "");
 	return `${apiUrl.origin}${path}`.replace(/\/$/, "");
 }
 
@@ -66,26 +80,28 @@ export function resolveMomentsMemosOptions(
 
 	const memos = config.memos;
 	const parsedApi = parseHttpUrl(memos?.apiUrl);
-	if (!parsedApi) return null;
+	if (!parsedApi || hasEmbeddedCredentials(parsedApi)) return null;
 
 	const rawAssetBase = memos?.assetBaseUrl?.trim() ?? "";
 	let assetBaseUrl = "";
 	if (rawAssetBase) {
 		const parsedAssetBase = parseHttpUrl(rawAssetBase);
-		assetBaseUrl = parsedAssetBase
-			? `${parsedAssetBase.origin}${parsedAssetBase.pathname}`.replace(
-					/\/$/,
-					"",
-				)
-			: "";
+		assetBaseUrl =
+			parsedAssetBase && !hasEmbeddedCredentials(parsedAssetBase)
+				? `${parsedAssetBase.origin}${parsedAssetBase.pathname}`.replace(
+						/\/$/,
+						"",
+					)
+				: "";
 	} else {
 		assetBaseUrl = deriveAssetBase(parsedApi);
 	}
 
-	const rawPageSize = Number(memos?.pageSize);
-	const pageSize = Number.isFinite(rawPageSize)
-		? Math.min(MAX_PAGE_SIZE, Math.max(1, Math.trunc(rawPageSize)))
-		: DEFAULT_PAGE_SIZE;
+	const rawPageSize = memos?.pageSize;
+	const pageSize =
+		typeof rawPageSize === "number" && Number.isFinite(rawPageSize)
+			? Math.min(MAX_PAGE_SIZE, Math.max(1, Math.trunc(rawPageSize)))
+			: DEFAULT_PAGE_SIZE;
 
 	return Object.freeze({
 		mode: provider === "mixed" ? "mixed" : "replace",

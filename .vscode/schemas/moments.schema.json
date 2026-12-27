@@ -41,7 +41,7 @@
                   "type": "string"
                 }
               ],
-              "description": "Memos 公开 API 地址，例如 https://memo.example.com/api/v1/memos"
+              "description": "Memos 公开 API 地址：26.x 为 https://memo.example.com/api/memos，0.30/0.31 为 https://memo.example.com/api/v1/memos（仅公开读取，禁止携带 token 等凭据参数）"
             },
             "assetBaseUrl": {
               "anyOf": [
@@ -68,7 +68,7 @@
                   "type": "string"
                 }
               ],
-              "description": "附加的 Memos filter 表达式，留空则只按 PUBLIC / NORMAL 过滤"
+              "description": "附加的 Memos filter 表达式，留空则只按客户端 PUBLIC / NORMAL / 顶层过滤"
             },
             "fallbackToLocal": {
               "anyOf": [
