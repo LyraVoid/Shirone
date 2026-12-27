@@ -1,4 +1,5 @@
 import type { CollectionEntry } from "astro:content";
+import type { PostNavigation } from "@utils/post-visibility";
 
 export type SeriesEntity = CollectionEntry<"series">;
 
@@ -35,6 +36,22 @@ export interface SeriesPostContext extends SeriesContext {
 	index: number;
 	prev: SeriesPostRef | null;
 	next: SeriesPostRef | null;
+}
+
+export function toSeriesNavigation(
+	context: SeriesPostContext | null,
+	getUrl: (slug: string) => string,
+): PostNavigation | null {
+	if (!context) return null;
+	const toLink = (ref: SeriesPostRef) => ({
+		slug: ref.slug,
+		title: ref.title,
+		url: ref.url ?? getUrl(ref.slug),
+	});
+	return {
+		prev: context.prev ? toLink(context.prev) : null,
+		next: context.next ? toLink(context.next) : null,
+	};
 }
 
 /**

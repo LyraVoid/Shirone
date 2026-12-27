@@ -177,4 +177,21 @@ test.describe("Site post", () => {
 		const twitterImageUrl = await twitterImage.getAttribute("content");
 		expect(twitterImageUrl).toBe(ogImageUrl);
 	});
+
+	test("post navigation prefers series order and keeps older on the left", async ({
+		page,
+	}) => {
+		await page.goto("/posts/markdown-extended/", {
+			waitUntil: "domcontentloaded",
+		});
+
+		await expect(page.locator(".post-nav--prev")).toHaveAttribute(
+			"href",
+			"/posts/markdown/",
+		);
+		await expect(page.locator(".post-nav--next")).toHaveAttribute(
+			"href",
+			"/posts/markdown-enhancements/",
+		);
+	});
 });

@@ -6,6 +6,7 @@ import {
 	isHiddenPost,
 	isListedPost,
 	navigationForPost,
+	preferSeriesNavigation,
 	selectListedPosts,
 } from "../src/utils/post-visibility.ts";
 
@@ -86,5 +87,34 @@ describe("navigationForPost", () => {
 			navigationForPost({ id: "missing", data: {} }, navigation),
 			emptyNavigation,
 		);
+	});
+});
+
+describe("preferSeriesNavigation", () => {
+	const global = {
+		prev: { slug: "older", title: "Older", url: "/posts/older/" },
+		next: { slug: "newer", title: "Newer", url: "/posts/newer/" },
+	};
+
+	it("系列邻居优先，缺失的一侧回退到全站邻居", () => {
+		assert.deepEqual(
+			preferSeriesNavigation(global, {
+				prev: null,
+				next: {
+					slug: "series-next",
+					title: "Series next",
+					url: "/series-next/",
+				},
+			}),
+			{
+				prev: global.prev,
+				next: {
+					slug: "series-next",
+					title: "Series next",
+					url: "/series-next/",
+				},
+			},
+		);
+		assert.deepEqual(preferSeriesNavigation(global, null), global);
 	});
 });

@@ -50,6 +50,17 @@ export const emptyNavigation: PostNavigation = Object.freeze({
 	next: null,
 });
 
+/** 系列邻居优先；系列边界缺少一侧时回退到全站时间导航。 */
+export function preferSeriesNavigation(
+	global: PostNavigation,
+	series: PostNavigation | null,
+): PostNavigation {
+	return {
+		prev: series?.prev ?? global.prev,
+		next: series?.next ?? global.next,
+	};
+}
+
 /** 该文章是否设置了 `hidden: true`（未列出）。 */
 export function isHiddenPost(post: PostVisibilityShape): boolean {
 	return post.data.hidden === true;

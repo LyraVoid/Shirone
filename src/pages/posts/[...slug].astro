@@ -40,12 +40,19 @@ import {
 	isHiddenPost,
 	navigationForPost,
 	type PostNavigation,
+	preferSeriesNavigation,
 } from "@utils/post-visibility";
 import {
 	buildSeriesContexts,
 	type SeriesPostContext,
+	toSeriesNavigation,
 } from "@utils/series-utils";
-import { getDir, getPostUrl, removeFileExtension } from "@utils/url-utils";
+import {
+	getDir,
+	getPostUrl,
+	getPostUrlBySlug,
+	removeFileExtension,
+} from "@utils/url-utils";
 import katexStylesheet from "katex/dist/katex.css?url";
 import overlayScrollbarsStylesheet from "overlayscrollbars/overlayscrollbars.css?url";
 import {
@@ -79,7 +86,7 @@ export async function getStaticPaths() {
 					posts: source.map((entry) => ({
 						slug: entry.id,
 						title: entry.data.title,
-						published: entry.data.published,
+						published: getPublishedInstant(entry.data),
 						series: entry.data.series,
 						seriesOrder: entry.data.seriesOrder,
 						url: getPostUrl(entry),
@@ -122,12 +129,16 @@ export async function getStaticPaths() {
 			(isHiddenPost(entry) ? seriesContextsFull : seriesContextsListed).get(
 				entry.id,
 			) ?? null;
+		const resolvedNavigation = preferSeriesNavigation(
+			postNavigation,
+			toSeriesNavigation(series, getPostUrlBySlug),
+		);
 
 		paths.push({
 			params: { slug: defaultSlug },
 			props: {
 				entry,
-				navigation: postNavigation,
+				navigation: resolvedNavigation,
 				discovery,
 				series,
 			},
@@ -143,7 +154,7 @@ export async function getStaticPaths() {
 					params: { slug: alias },
 					props: {
 						entry,
-						navigation: postNavigation,
+						navigation: resolvedNavigation,
 						discovery,
 						series,
 					},
@@ -403,31 +414,31 @@ const jsonLd = {
     )}
 
     <div class="flex flex-col md:flex-row justify-between mb-4 gap-4 overflow-hidden w-full">
-        {navigation.next ? (
-            <Card
-                href={navigation.next.url}
+		{navigation.prev ? (
+			<Card
+				href={navigation.prev.url}
                 color="var(--card-bg)"
                 radius="l"
                 class="post-nav post-nav--prev w-full font-bold h-[3.75rem] max-w-full px-4 !flex items-center !justify-start gap-4"
             >
                 <Icon icon="material-symbols:chevron-left-rounded" class="post-nav__arrow text-[2rem] text-[var(--primary)]" />
                 <div class="post-nav__title overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)]">
-                    {navigation.next.title}
+					{navigation.prev.title}
                 </div>
             </Card>
         ) : (
             <div class="w-full"></div>
         )}
 
-        {navigation.prev ? (
-            <Card
-                href={navigation.prev.url}
+		{navigation.next ? (
+			<Card
+				href={navigation.next.url}
                 color="var(--card-bg)"
                 radius="l"
                 class="post-nav post-nav--next w-full font-bold h-[3.75rem] max-w-full px-4 !flex items-center !justify-end gap-4"
             >
                 <div class="post-nav__title overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)]">
-                    {navigation.prev.title}
+					{navigation.next.title}
                 </div>
                 <Icon icon="material-symbols:chevron-right-rounded" class="post-nav__arrow text-[2rem] text-[var(--primary)]" />
             </Card>
