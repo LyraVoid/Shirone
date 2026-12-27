@@ -195,6 +195,6 @@ function clearQuery() {
 		margin: 0 auto
 
 @media (prefers-reduced-motion: reduce)
-	.mobile-search
+	.mobile-search, .mobile-search *
 		transition: none
 </style>

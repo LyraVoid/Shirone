@@ -37,7 +37,7 @@ const host = $derived.by(() => {
 });
 </script>
 
-<article class="compass-tile" data-ssr-shown={typeof document === "undefined" ? "" : undefined} use:reveal={ delay }>
+<article class="compass-tile" data-ssr-shown={typeof document === "undefined" ? "" : undefined} use:reveal={{ delay }}>
 	<a
 		class="compass-tile__link m3-state-layer"
 		href={entry.href}

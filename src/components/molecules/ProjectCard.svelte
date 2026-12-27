@@ -43,7 +43,7 @@ const showCover = $derived(Boolean(project.cover) && !coverFailed);
 	class={`collection-card project-card ${showCover ? "project-card--with-cover" : "project-card--without-cover"} ${project.featured ? "project-card--featured" : ""}`}
 	data-project={project.key}
 	data-ssr-shown={typeof document === "undefined" ? "" : undefined}
-	use:reveal={ delay }
+	use:reveal={{ delay }}
 >
 	{#if showCover}
 		{#if project.website}

@@ -37,7 +37,7 @@ const showImage = $derived(Boolean(device.image) && !coverFailed);
 	class={`collection-card device-card ${showImage ? "device-card--with-image" : "device-card--without-image"} ${device.featured ? "device-card--featured" : ""}`}
 	data-device={device.id}
 	data-ssr-shown={typeof document === "undefined" ? "" : undefined}
-	use:reveal={ delay }
+	use:reveal={{ delay }}
 >
 	{#if showImage}
 		<div class="device-card__media collection-card__media">

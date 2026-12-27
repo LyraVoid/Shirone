@@ -21,7 +21,7 @@ const levelLabel = $derived(i18n(meta.key));
 const fallback = $derived((skill.name.charAt(0) || "?").toUpperCase());
 </script>
 
-<article class="skill-card" data-level={skill.level} data-ssr-shown={typeof document === "undefined" ? "" : undefined} use:reveal={ delay }>
+<article class="skill-card" data-level={skill.level} data-ssr-shown={typeof document === "undefined" ? "" : undefined} use:reveal={{ delay }}>
 	<div class="skill-card__header">
 		<span class="skill-card__icon" aria-hidden="true">
 			{#if skill.icon}
