@@ -18,6 +18,20 @@ test("歌词时间、偏移、多时间戳及双语合并", () => {
 	expect(parseLyrics("[00:00]あいう（测试）")).toEqual([
 		{ time: 0, text: "あいう", translation: "测试" },
 	]);
+	expect(
+		parseLyrics(
+			"[00:01.00]Hello (你好)\n[00:02.00]Hello (yeah)\n[00:03.00]你好（合唱）\n[00:04.00]なにもかもが　逆さまに映る (It’s another world) (一切都正相反（It's another world）)",
+		),
+	).toEqual([
+		{ time: 1, text: "Hello", translation: "你好" },
+		{ time: 2, text: "Hello (yeah)" },
+		{ time: 3, text: "你好（合唱）" },
+		{
+			time: 4,
+			text: "なにもかもが　逆さまに映る (It’s another world)",
+			translation: "一切都正相反（It's another world）",
+		},
+	]);
 	expect(lyricIndex(parseLyrics("line one\nline two"), 10)).toBe(-1);
 });
 
@@ -286,4 +300,139 @@ test("快速切歌取消旧请求，保留新歌词", async ({ page }) => {
 	await expect(page.locator("#sidebar-music-lyrics .line")).toHaveText(
 		"纯文本歌词",
 	);
+});
+
+test("在线歌单兼容常见平台的歌词响应格式", async ({ page }) => {
+	const b64 = (value: string) => Buffer.from(value, "utf8").toString("base64");
+	const responses: Record<
+		string,
+		{
+			contentType: string;
+			body: string;
+			count: number;
+			text: string;
+			translation: string;
+		}
+	> = {
+		netease: {
+			contentType: "application/json",
+			body: JSON.stringify({
+				lrc: { lyric: "[00:00.00]夜に駆ける" },
+				tlyric: { lyric: "[00:00.00]奔向夜晚" },
+			}),
+			count: 1,
+			text: "夜に駆ける",
+			translation: "奔向夜晚",
+		},
+		tencent: {
+			contentType: "text/plain",
+			body: `MusicJsonCallback(${JSON.stringify({
+				lyric: b64("[ti:Song]\r\n[kana:1]\r\n[00:00.00]I&apos;m here"),
+				trans: b64("[00:00.00]我在这里"),
+			})})`,
+			count: 1,
+			text: "I'm here",
+			translation: "我在这里",
+		},
+		kugou: {
+			contentType: "text/plain",
+			body: "[00:00.00]Hello (你好)\r\n[00:01.00]Hello (yeah)",
+			count: 2,
+			text: "Hello",
+			translation: "你好",
+		},
+		kuwo: {
+			contentType: "text/plain",
+			body: b64("[00:00.00]Kuwo line\n[00:00.00]第二行"),
+			count: 1,
+			text: "Kuwo line",
+			translation: "第二行",
+		},
+	};
+	const tracks = Object.keys(responses).map((server) => ({
+		name: server,
+		artist: "Artist",
+		url: `https://music.example.test/${server}.mp3`,
+		lrc: `https://music.example.test/${server}.lrc`,
+	}));
+	await page.route("**/meting/**", (route) => route.fulfill({ json: tracks }));
+	for (const [server, response] of Object.entries(responses)) {
+		await page.route(`https://music.example.test/${server}.lrc`, (route) =>
+			route.fulfill({
+				contentType: response.contentType,
+				body: response.body,
+			}),
+		);
+	}
+	await mountMusicClient(
+		page,
+		{
+			...defaultTestOptions,
+			provider: "meting",
+			playlist: [],
+			meting: { id: "123" },
+		},
+		true,
+	);
+	await page.locator(".music-player__playlist-toggle").click();
+	await expect(page.locator(".music-player__playlist-item")).toHaveCount(4);
+	const toggle = page.locator(".music-lyrics-toggle");
+	for (const [index, expected] of Object.values(responses).entries()) {
+		if (index > 0)
+			await page.getByRole("button", { name: "Next track" }).click();
+		await expect(toggle).toBeVisible();
+		await toggle.click();
+		await expect(page.locator("#sidebar-music-lyrics .line")).toHaveCount(
+			expected.count,
+		);
+		const current = page.locator('#sidebar-music-lyrics [aria-current="true"]');
+		await expect(current.locator("span")).toHaveText(expected.text);
+		await expect(current.locator("small")).toHaveText(expected.translation);
+		await toggle.click();
+	}
+});
+
+test("常见平台的纯音乐占位响应视为无歌词", async ({ page }) => {
+	const notices = [
+		"[00:00.00]此歌曲为没有填词的纯音乐，请您欣赏",
+		"[00:00.00]这似乎是一首纯音乐呢，请尽情欣赏它吧！",
+	];
+	await page.route("**/meting/**", (route) =>
+		route.fulfill({
+			json: notices.map((_, index) => ({
+				name: `Instrumental ${index}`,
+				url: `https://music.example.test/inst-${index}.mp3`,
+				lrc: `https://music.example.test/inst-${index}.lrc`,
+			})),
+		}),
+	);
+	for (const [index, notice] of notices.entries()) {
+		await page.route(`https://music.example.test/inst-${index}.lrc`, (route) =>
+			route.fulfill({ contentType: "text/plain", body: notice }),
+		);
+	}
+	await mountMusicClient(
+		page,
+		{
+			...defaultTestOptions,
+			provider: "meting",
+			playlist: [],
+			meting: { id: "123" },
+		},
+		true,
+	);
+	await page.locator(".music-player__playlist-toggle").click();
+	await expect(page.locator(".music-player__playlist-item")).toHaveCount(2);
+	const toggle = page.locator(".music-lyrics-toggle");
+	for (const [index] of notices.entries()) {
+		if (index > 0)
+			await page.getByRole("button", { name: "Next track" }).click();
+		await expect(toggle).toBeVisible();
+		await toggle.click();
+		await expect(toggle).toBeHidden();
+		await expect(page.locator("#sidebar-music-lyrics")).toHaveAttribute(
+			"aria-hidden",
+			"true",
+		);
+	}
 });
