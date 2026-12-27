@@ -1,6 +1,6 @@
 ---
 name: shirone-config
-description: Configuring a Shirone blog site - site identity, theme colors, navigation, sidebar, pages, comments, Umami analytics, music, anime sources, fonts, llms.txt, npm package initialization, and build/deploy. Use when enabling or tuning features, changing site behavior, preparing deployment, or configuring a project that consumes shirone.
+description: Configuring a Shirone blog site - site identity, theme colors, navigation, sidebar, pages, comments, Umami analytics, music, anime sources, moments Memos sources, fonts, llms.txt, npm package initialization, and build/deploy. Use when enabling or tuning features, changing site behavior, preparing deployment, or configuring a project that consumes shirone.
 ---
 
 # Shirone 站点配置
@@ -27,6 +27,7 @@ description: Configuring a Shirone blog site - site identity, theme colors, navi
 | `umamiConfig.ts` | Umami 数据统计：公开分享统计读取，以及可选的官方访问采集脚本 |
 | `musicConfig.ts` | 侧栏音乐(当前默认启用，可手动关闭；local/custom/meting/mixed 四种模式)。`fullPlayer: false` 仅关闭完整播放器（省略时开启），保留侧栏。`showLyrics: true` 启用侧栏歌词，来源优先级见 `src/config/README.md`。`parseMetadata: true` 可从 `public/` 下的本地音频补全标签，手填字段优先，默认关闭。 |
 | `animeConfig.ts` | 追番页数据源:本地 / Bangumi 快照 / Bilibili 快照 |
+| `momentsConfig.ts` | 动态页开关与数据源:`provider` 为 `local`（默认）/ `memos` / `mixed`，及 `memos` 公开 API 参数 |
 | `fontConfig.ts` | 字体(构建期 TTF→WOFF2 子集化) |
 | `llmsConfig.ts` | 生成 AI 友好的 `/llms.txt` 与 `/llms-full.txt` |
 | `skillsConfig.ts` 等页面配置 | 技能/项目/时间线/设备/游戏页开关与分类,内容在对应 `src/data/*.ts`；友链、罗盘、番剧和音乐数据也在该目录维护 |
@@ -74,6 +75,15 @@ description: Configuring a Shirone blog site - site identity, theme colors, navi
 3. **安全默认**：新项目或未配置时保留 `enable: false`、`shareUrl: ""`、`websiteId: ""`、`scriptUrl: ""`。不要把临时服务器地址、share token、API key 或私密凭据写入 skill 或提交。
 4. **零额外负担与稳定 UI**：关闭或配置不完整时必须没有外部请求、统计 DOM、客户端运行时和功能样式；开启后统计 UI 先由 SSR 输出占位，异步数值只替换固定槽位内的文本，不得造成布局抖动。
 5. **开发服务器**：使用 `shirone()` 的项目修改 Umami 配置后要重启 Astro dev server。集成会在启动时读取配置，已经运行的进程不会因热更新重新创建集成。
+
+## 动态 Memos 数据源
+
+先读 `src/config/README.md` 的 `momentsConfig.ts` 条目、`src/config/momentsConfig.ts` 与 `docs/remote-data-system.md`（重试、降级与凭据契约）。安装项目改 `shirone/config/momentsConfig.ts`，内容分离项目改 `config/moments.yaml`（领域键 `moments`）。
+
+1. **默认保持 `local`**：默认 `provider: "local"` 不请求远端也不加载适配器。用户明确要求接 Memos 时才改 `provider: "memos"` 或 `"mixed"`，不要擅自改变默认值。
+2. **只配公开只读端点**：`memos.apiUrl` 按实例版本填写（Memos 26.x 用 `https://.../api/memos`，0.30/0.31 用 `https://.../api/v1/memos`），`assetBaseUrl` 留空自动推导。客户端在浏览器拉取且 URL 会进 SSR props，**严禁**在 `apiUrl` / `assetBaseUrl` 中写 token 或 `?token=` 等凭据参数（会被 `resolveMomentsMemosOptions()` 拒绝并静默回本地）。需登录才能看的私密内容不要用此功能，改用本地动态。
+3. **降级与展示预期**：`memos` 默认 `fallbackToLocal: true`（有本地内容时后台拉取，失败静默保留本地；设 `false` 且无本地展示时失败才出重试按钮）；`mixed` 把本地与远端合并，评论和私密条目会被过滤。开启 `memos` 替换成功后页面不再展示本地（含本地加密）动态。
+4. **验证**：单测 `node --test tests/moments-memos.test.mjs`；默认模式跑 `npx.cmd playwright test tests/site/moments.spec.ts tests/site/moments-memos.spec.ts`。测启用态时先让 `CONTENT_DIR` 指向 `tests/fixtures/content/moments-memos` 执行 `content:sync`（PowerShell 用 `$env:CONTENT_DIR="tests/fixtures/content/moments-memos"; pnpm.cmd content:sync`），跑 `npx.cmd playwright test tests/site/moments-memos.spec.ts`；测完恢复 `src/user/user-config.ts`（PowerShell 用 `git checkout -- src/user/user-config.ts`），不要留下 fixture 配置。
 
 ## 构建与部署(摘要)
 

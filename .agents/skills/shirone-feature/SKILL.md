@@ -32,8 +32,10 @@ Shirone 的可选能力(评论、统计、音乐、追番、页脚注入等)遵�
 - `docs/performance-guidelines.md` — 性能架构指南
 - `src/config/README.md` — 配置契约、config/data 判别表、新增配置项流程
 - `docs/umami-guide.md` — Umami share URL、访问采集、客户端 API 与零负担说明
-- 参考实现:`src/config/commentConfig.ts`、`src/components/organisms/comment/CommentSection.astro`、`src/components/organisms/comment/Twikoo.astro`、`src/components/organisms/comment/Giscus.astro`(第二 Provider:一次性 IIFE 脚本注入与主题事件同步的例外模式)、`src/components/organisms/comment/Waline.astro`(第三 Provider:局部内联样式与 M3E token 适配)、`src/utils/waline-runtime.ts`(JS/CSS 按需加载、自定义元素生命周期与 Swup 实例清理)、`src/utils/emoji-tokens.ts` + `src/utils/emoji-input.ts`(表情统一处理 API:按第三方实际渲染规则解析/回写表情,并以其 `<textarea>` 为隐藏模型显示图标)、`src/utils/script-loader.ts`(SDK 去重与可选超时)
+- 参考实现:`src/config/commentConfig.ts`、`src/components/organisms/comment/CommentSection.astro`、`src/components/organisms/comment/Twikoo.astro`、`src/components/organisms/comment/Giscus.astro`(第二 Provider:一次性 IIFE 脚本注入与主题事件同步的例外模式)、`src/components/organisms/comment/Waline.astro`(第三 Provider:局部内联样式与 M3E token 适配)、`src/utils/waline-runtime.ts`(JS/CSS 按需加载、自定义元素生命周期与 Swup 实例清理)、`src/utils/emoji-tokens.ts` + `src/utils/emoji-input.ts`(表情统一处理 API:按第三方实际渲染规则解析/回写表情,并以其 `<textarea>` 为隐藏模型显示图标)、`src/utils/script-loader.ts`(SDK 去重与可选超时)；纯 JSON 运行时按需拉取(无需第三方 SDK)参考：`src/config/momentsConfig.ts` 的 `resolveMomentsMemosOptions()` + `src/utils/memos-utils.ts` + `src/components/organisms/MomentSection.svelte`(动态 `await import()` 加载适配器、代际与卸载中止、本地静默回退)
 
 ## 验证命令
 
 `npx.cmd astro check` → 关闭状态下 `pnpm.cmd build`,按 `docs/on-demand-loading.md` §4 检查页面引用、资源依赖与外部请求 → 开启状态跑对应 Playwright 分片(如 `tests/site/comments.spec.ts`、`tests/site/waline.spec.ts`)+ `tests/site/a11y.spec.ts` → 有页面级影响时运行 `pnpm.cmd perf:measure` 并记录 LCP/CLS；该脚本目前只测量和打印指标，不会自动执行阈值断言。
+
+纯 JSON 运行时远端源的启用态测试用内容覆盖 fixture（参考 `tests/fixtures/content/moments-memos/config/moments.yaml`）配合 Playwright `page.route` mock API（参考 `tests/site/moments-memos.spec.ts`），并把 spec 挂进 `.github/workflows/ci.yml` 现有浏览器回归矩阵（`comment-tests` 的 fixture `mode`），确保 CI 真正执行而不是只在本地手跑。

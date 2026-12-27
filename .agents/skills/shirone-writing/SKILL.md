@@ -76,6 +76,8 @@ hideHomeContent: true   # 加密内容在首页隐藏(默认 true)
 
 `published`(必填)、`pinned`、`location`、`mood`(Iconify 图标名,如 `material-symbols:sentiment-excited-outline-rounded`)、`tags: []`、`images: [{src, alt}]`、`draft`。动态也支持 `encrypted`、`password` 与 `passwordHint`:设置非空 `password` 即启用加密;显式写 `encrypted: true` 却没有有效密码会拒绝构建,避免正文意外明文发布。加密只覆盖正文、位置、心情与展示用标签:标签会以公开的 `filterTags` 参与筛选,图片文件本身仍是 `public/` 下的普通静态资源,敏感图片不要用加密动态承载。
 
+页面数据源由 `momentsConfig.provider` 决定(配置见 `shirone-config` 与 `docs/remote-data-system.md`)：默认 `local` 展示这里的本地文件；`memos` 模式在远端拉取成功后替换为远端公开动态，`mixed` 模式把本地与远端合并，回退本地时本地条目仍作兜底展示。
+
 ## 工作流
 
 1. 脚手架:`pnpm.cmd new-post <filename>` 生成 `src/content/posts/<filename>.md` 骨架(含按站点时区算好的 `published` + `publishedAt`,见「日期与排序」);
