@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
 	expressiveCodeShared,
 	IMAGE_ENDPOINT_ROUTE,
+	isDisabledCommentBundleFile,
 	isMusicBundleFile,
 	MUSIC_SIDEBAR_VIRTUAL_ID,
 	svelteCompilerOptions,
@@ -140,6 +141,37 @@ describe("shared integrations config", () => {
 
 		onwarn(other, warn);
 		assert.deepEqual(forwarded, [other], "every other warning is forwarded");
+	});
+
+	it("prunes comment provider chunks that the active provider cannot reach", () => {
+		assert.equal(
+			isDisabledCommentBundleFile("_astro/Twikoo.astro_x.js", null),
+			true,
+		);
+		assert.equal(
+			isDisabledCommentBundleFile("_astro/Twikoo.astro_x.js", "twikoo"),
+			false,
+		);
+		assert.equal(
+			isDisabledCommentBundleFile("_astro/Waline.astro_x.js", "twikoo"),
+			true,
+		);
+		assert.equal(
+			isDisabledCommentBundleFile("_astro/waline-emoji.x.js", "waline"),
+			false,
+		);
+		assert.equal(
+			isDisabledCommentBundleFile("_astro/waline-emoji.x.js", "giscus"),
+			true,
+		);
+		assert.equal(
+			isDisabledCommentBundleFile("_astro/Giscus.x.js", "giscus"),
+			false,
+		);
+		assert.equal(
+			isDisabledCommentBundleFile("_astro/header.x.js", null),
+			false,
+		);
 	});
 
 	it("matches the music bundle files both modes prune", () => {

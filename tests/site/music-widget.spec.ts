@@ -128,7 +128,8 @@ test.describe("music sidebar architecture", () => {
 		page.on("request", (request) => {
 			const url = request.url();
 			if (
-				/\.(?:mp3|m4a|ogg|wav)(?:\?|$)/i.test(url) ||
+				/\.(?:mp3|m4a|ogg|wav|lrc)(?:\?|$)/i.test(url) ||
+				/\/assets\/music\//i.test(url) ||
 				/MusicSidebar/i.test(url) ||
 				/music-player/i.test(url) ||
 				/music-sidebar/i.test(url) ||
@@ -142,6 +143,7 @@ test.describe("music sidebar architecture", () => {
 		await expect(page.locator('[data-id="sidebar-music-player"]')).toHaveCount(
 			0,
 		);
+		await expect(page.locator("#sidebar-music-player")).toHaveCount(0);
 		expect(requests).toEqual([]);
 
 		const hasMusicStyles = await page.evaluate(() => {
@@ -165,7 +167,7 @@ test.describe("music sidebar architecture", () => {
 		page,
 	}) => {
 		test.skip(
-			musicConfig.provider !== "mixed",
+			!resolveMusicOptions(musicConfig) || musicConfig.provider !== "mixed",
 			"Local configuration is not using the mixed provider",
 		);
 		let metingRequests = 0;
@@ -190,7 +192,8 @@ test.describe("music sidebar architecture", () => {
 		page,
 	}) => {
 		test.skip(
-			musicConfig.provider !== "local" && musicConfig.provider !== "mixed",
+			!resolveMusicOptions(musicConfig) ||
+				(musicConfig.provider !== "local" && musicConfig.provider !== "mixed"),
 			"Local configuration is not using local tracks",
 		);
 

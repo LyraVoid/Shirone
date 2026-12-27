@@ -267,7 +267,30 @@ export const MUSIC_SIDEBAR_VIRTUAL_ID = "virtual:shirone-music-sidebar";
 export function isMusicBundleFile(fileName: string): boolean {
 	return (
 		fileName.includes("MusicSidebarClient") ||
+		fileName.includes("MusicFull") ||
+		fileName.includes("MusicLyrics") ||
 		fileName.startsWith("_astro/music.") ||
 		fileName.includes("/music.")
 	);
+}
+
+export type CommentProvider = "twikoo" | "giscus" | "waline";
+
+/**
+ * 评论 provider 未启用时，`generateBundle` 阶段要从产物里剔除的文件。
+ * 各 provider 组件被 `CommentSection.astro` 动态引用，Rollup 即使拿到
+ * `resolveCommentOptions(...) === null` 也会为它们生成独立 chunk；
+ * 这里按当前生效的 provider 清掉其余 chunk，关闭态不留下任何评论运行时。
+ */
+export function isDisabledCommentBundleFile(
+	fileName: string,
+	activeProvider: CommentProvider | null,
+): boolean {
+	const base = fileName.split("/").pop() ?? "";
+	if (base.startsWith("Twikoo.")) return activeProvider !== "twikoo";
+	if (base.startsWith("Waline.") || base.startsWith("waline-emoji.")) {
+		return activeProvider !== "waline";
+	}
+	if (base.startsWith("Giscus.")) return activeProvider !== "giscus";
+	return false;
 }

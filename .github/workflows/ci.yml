@@ -211,6 +211,9 @@ jobs:
       - name: Build production site
         run: pnpm build
 
+      - name: Verify disabled remote-data build artifacts
+        run: pnpm check:remote-data-disabled
+
   comment-tests:
     name: Comment regression fixtures
     needs: changes
@@ -220,7 +223,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [disabled, waline, twikoo, no-toc]
+        mode: [disabled, waline, twikoo, no-toc, remote-disabled]
     env:
       CI: true
 
@@ -284,6 +287,10 @@ jobs:
       - name: Run swup container regressions with the TOC widget disabled
         if: matrix.mode == 'no-toc'
         run: pnpm exec playwright test tests/site/swup-navigation.spec.ts
+
+      - name: Run remote-data disabled regressions
+        if: matrix.mode == 'remote-disabled'
+        run: pnpm test:remote-data-disabled
 
   comments:
     # Keep the required check name stable for branch protection.

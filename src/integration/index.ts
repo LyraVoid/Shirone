@@ -4,8 +4,10 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { AstroIntegration } from "astro";
 import {
+	type CommentProvider,
 	expressiveCodeShared,
 	IMAGE_ENDPOINT_ROUTE,
+	isDisabledCommentBundleFile,
 	isMusicBundleFile,
 	MUSIC_SIDEBAR_VIRTUAL_ID,
 	mdxOptions,
@@ -158,6 +160,23 @@ function createMusicSidebarPlugin(
 			if (enabled) return;
 			for (const fileName of Object.keys(bundle)) {
 				if (isMusicBundleFile(fileName)) {
+					delete bundle[fileName];
+				}
+			}
+		},
+	};
+}
+
+/**
+ * Drops comment provider chunks that the active configuration cannot reach.
+ * See isDisabledCommentBundleFile for why Rollup emits them even when disabled.
+ */
+function createCommentProviderPlugin(activeProvider: CommentProvider | null) {
+	return {
+		name: "shirone:optional-comment-provider",
+		generateBundle(_options: unknown, bundle: Record<string, unknown>) {
+			for (const fileName of Object.keys(bundle)) {
+				if (isDisabledCommentBundleFile(fileName, activeProvider)) {
 					delete bundle[fileName];
 				}
 			}
@@ -341,6 +360,18 @@ export function shirone(options: ShironeOptions = {}): AstroIntegration {
 					musicWidgetEnabled && resolveMusicOptions(musicConfig) !== null;
 				const umamiShareUrl = resolveUmamiOptions(umamiConfig)?.shareUrl;
 
+				const commentModule = await loadConfigModule(
+					paths,
+					"commentConfig",
+					registryRef,
+				);
+				const commentConfig = commentModule.commentConfig as unknown;
+				const resolveCommentOptions = commentModule.resolveCommentOptions as (
+					c: unknown,
+				) => { provider?: CommentProvider } | null;
+				const commentProvider =
+					resolveCommentOptions(commentConfig)?.provider ?? null;
+
 				// ── 2. Watch config files so the dev server restarts on edits ───
 				if (command === "dev" && existsSync(paths.configDir)) {
 					addWatchFile(pathToFileURL(paths.configDir));
@@ -477,6 +508,7 @@ export function shirone(options: ShironeOptions = {}): AstroIntegration {
 								musicEnabled,
 								musicConfig?.fullPlayer !== false,
 							),
+							createCommentProviderPlugin(commentProvider),
 							(await import("@tailwindcss/vite")).default(),
 						] as never,
 						optimizeDeps: {

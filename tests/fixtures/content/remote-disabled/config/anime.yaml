@@ -1,0 +1,8 @@
+enable: true
+source:
+  kind: local
+providers:
+  bangumi:
+    enable: false
+  bilibili:
+    enable: false

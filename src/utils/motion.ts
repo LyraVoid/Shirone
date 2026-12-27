@@ -254,7 +254,7 @@ export async function fadeOutThenHide(
 export function flipFromRect(
 	el: HTMLElement,
 	rect: DOMRect,
-	duration = DURATION_LONG,
+	duration: number = DURATION_LONG,
 ): void {
 	if (prefersReducedMotion()) return;
 	const dx = rect.left - el.getBoundingClientRect().left;

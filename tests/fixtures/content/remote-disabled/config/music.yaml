@@ -1,0 +1,4 @@
+# Remote-data verification fixture: `CONTENT_DIR=tests/fixtures/content/remote-disabled pnpm content:sync`
+# turns every optional remote-data feature off while leaving the sidebar music widget enabled,
+# so the feature-level enable gate itself is exercised.
+enable: false
