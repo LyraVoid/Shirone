@@ -209,6 +209,44 @@ test("在线歌单按需载入歌词，临时错误可重试", async ({ page }) 
 	expect(calls).toBe(2);
 });
 
+test("外链音频按需加载部署子路径下的本站歌词", async ({ page }) => {
+	const source = "https://audio.example.test/music/demo.mp3";
+	const lyricsPath = "/blog/music/demo.lrc";
+	const requests: string[] = [];
+	await page.route("**/music/demo.lrc", (route) => {
+		requests.push(new URL(route.request().url()).pathname);
+		return route.fulfill({
+			body: "[00:00]First fixture line\n[00:01]Second fixture line",
+			contentType: "text/plain",
+		});
+	});
+	await mountMusicClient(
+		page,
+		{
+			...defaultTestOptions,
+			provider: "custom",
+			playlist: [
+				{
+					id: "remote",
+					title: "Remote fixture",
+					source,
+					lyrics: "/music/demo.lrc",
+				},
+			],
+		},
+		true,
+		"/blog/",
+	);
+	const toggle = page.locator(".music-lyrics-toggle");
+	await expect(toggle).toBeVisible();
+	expect(requests).toEqual([]);
+	await toggle.evaluate((el: HTMLElement) => el.click());
+	await expect(
+		page.locator('#sidebar-music-lyrics [aria-current="true"]'),
+	).toHaveText("First fixture line");
+	expect(requests).toEqual([lyricsPath]);
+});
+
 test("空歌词响应关闭面板并隐藏入口", async ({ page }) => {
 	await page.route("**/test.lrc", (route) =>
 		route.fulfill({ body: "[ar:Test]\n[00:00]", contentType: "text/plain" }),

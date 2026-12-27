@@ -80,6 +80,7 @@ export async function mountMusicClient(
 	page: Page,
 	initialOptions: ResolvedMusicOptions = defaultTestOptions,
 	lyrics = false,
+	lyricsBase = "/",
 ): Promise<void> {
 	await page.goto("/", { waitUntil: "domcontentloaded" });
 	await page.waitForFunction(() => {
@@ -215,7 +216,7 @@ export async function mountMusicClient(
 			labels: {
 				...fixtureLabels,
 				...(lyrics && {
-					lyrics: { follow: "跟随播放", base: "/" },
+					lyrics: { follow: "跟随播放", base: lyricsBase },
 				}),
 			},
 		},

@@ -351,6 +351,23 @@ lyricsById: {
 
 `lyrics` 和 `translation` 可填本站 `.lrc` 路径、带时间戳的文本或纯文本。同步歌词按相同时间戳合并双语行，点击可跳转；纯文本仅供阅读。歌词和歌单共用最高 12rem 的滚动区，点击另一入口切换，再点当前入口收起。手动浏览后可点方向箭头，或停留 4 秒恢复跟随。减少动效时直接定位。
 
+#### 音频放对象存储，歌词放本站
+
+在 `musicConfig.ts` 中开启 `showLyrics: true`，将歌词放到项目的 `public/music/demo.lrc`，然后在曲目清单中显式指定歌词。源码仓编辑 `src/data/music.ts`，npm 安装项目编辑 `shirone/config/data/music.ts`；若当前模式使用 `tracks`，就直接改 `tracks` 中对应的曲目。
+
+```ts
+{
+  id: "demo",
+  title: "示例曲目",
+  source: "https://audio.example.com/music/demo.mp3",
+  lyrics: "/music/demo.lrc",
+}
+```
+
+`lyrics` 路径相对于 `public/`，不用加 `public` 或部署子路径前缀。这种写法不需要 `parseMetadata`。外链音频不会自动查找同名 `.lrc`，也不会读取内嵌歌词；只有内嵌歌词时，可以先从原文件导出 `.lrc` 再填写。
+
+如果歌词也放在对象存储，可把 `lyrics` 填成直接返回歌词的 HTTPS 地址（不经过重定向）；歌词地址与博客不同源时，需要允许博客域名跨域读取。
+
 ### 常见问题
 
 - **没有播放器**：检查总开关、侧栏条目和 `pages`，再检查所选模式是否有有效曲目或非空资源 ID。
