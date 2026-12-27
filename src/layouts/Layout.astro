@@ -144,7 +144,7 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 ---
 
 <!DOCTYPE html>
-<html lang={siteLang} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]">
+<html lang={siteLang} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]" data-overlayscrollbars-initialize>
 	<head>
 		<style is:inline>@layer properties, theme, base, components, utilities;</style>
 
@@ -283,6 +283,7 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 	</head>
 	<body
 		class="min-h-screen transition"
+		data-overlayscrollbars-initialize
 		data-current-page={initialPage}
 		data-banner-visible="false"
 		data-banner-layout="compact"
@@ -346,6 +347,7 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 </style>
 
 <script>
+import { OverlayScrollbars } from "overlayscrollbars";
 import { initLastUpdatedNotices } from "../utils/last-updated-notice";
 import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
 import { WALLPAPER_MODE_CHANGE_EVENT, BANNER_HEIGHT, BANNER_HEIGHT_EXTEND } from "../constants/constants";
@@ -368,9 +370,26 @@ setClickOutsideToClose('display-setting', ['display-setting', 'display-settings-
 function loadTheme() { setTheme(getStoredTheme()); }
 function loadHue() { setHue(getHue()); }
 
+function initPageScrollbars() {
+	const body = document.body;
+	if (OverlayScrollbars(body)) return;
+	OverlayScrollbars(
+		{ target: body, cancel: { nativeScrollbarsOverlaid: true } },
+		{
+			scrollbars: {
+				theme: "scrollbar-base scrollbar-auto py-1",
+				autoHide: "move",
+				autoHideDelay: 500,
+				autoHideSuspend: false,
+			},
+		},
+	);
+}
+
 function init() {
 	loadHue();
 	loadTheme();
+	initPageScrollbars();
 }
 init();
 initLastUpdatedNotices();

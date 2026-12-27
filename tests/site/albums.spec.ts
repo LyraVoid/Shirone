@@ -67,13 +67,6 @@ test.describe("相册页响应式滚动", () => {
 		await expect
 			.poll(() => page.evaluate(() => window.scrollY))
 			.toBeGreaterThan(0);
-
-		await expect(page.locator("html")).not.toHaveAttribute(
-			"data-overlayscrollbars",
-		);
-		await expect(page.locator("body")).not.toHaveAttribute(
-			"data-overlayscrollbars",
-		);
 	});
 });
 

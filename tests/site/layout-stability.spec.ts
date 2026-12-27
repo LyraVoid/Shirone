@@ -2,19 +2,17 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 /**
- * 文档级布局宽度稳定性（滚动条槽位契约）。
+ * 文档级布局宽度稳定性与页面滚动条契约。
  *
- * `#main-layout` 是 `w-full` 的绝对定位容器，宽度等于初始包含块宽度，因此经典
- * 滚动条出现/消失会让整页横移一个滚动条宽度（Windows Chrome 15px）。Banner
- * 模式下文档恒高于视口、滚动条常驻，看不出问题；纯色背景（wallpaper-mode=none）
- * 模式下短页没有滚动条，Swup 切页时 `#page-height-extend` 又会临时开关滚动条，
- * 于是每次导航都抖动一次。契约由 `html { scrollbar-gutter: stable }`
- * （src/styles/main.css）保证：槽位常驻预留，滚动条只在真的有内容可滚动时出现，
- * 布局宽度因此与滚动条状态无关。`src/utils/scroll-lock.ts` 负责滚动锁场景。
+ * 文档滚动条由 OverlayScrollbars 接管（`src/layouts/Layout.astro`）：原生滚动条
+ * 槽位不再占据视口宽度，自定义滚动条以浮层形式贴在窗口右侧，因此长页与短页的
+ * 初始包含块宽度都等于视口宽度，Swup 切页不会横移。`scroll-lock.ts` 同时锁定
+ * OverlayScrollbars 视口和 `body` 内联样式，弹层期间滚轮与布局都必须保持不动。
  *
- * Playwright 默认注入 `--hide-scrollbars`，滚动条宽度被算成 0，本契约就完全
- * 观测不到；因此这里必须关掉该默认参数。这是本 spec 唯一偏离全局配置的地方，
- * 其余（channel、baseURL、dev server）继续沿用 `playwright.config.ts`。
+ * Playwright 默认注入 `--hide-scrollbars`，经典滚动条被隐藏时 OverlayScrollbars
+ * 会判定原生滚动条为覆盖式并取消初始化，本契约就观察不到；因此这里必须关掉该
+ * 默认参数。这是本 spec 唯一偏离全局配置的地方，其余（channel、baseURL、dev
+ * server）继续沿用 `playwright.config.ts`。
  */
 const CLASSIC_SCROLLBAR_LAUNCH = {
 	launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] },
@@ -55,10 +53,19 @@ async function readGridGeometry(page: Page): Promise<GridGeometry> {
 	});
 }
 
-async function hasVerticalScrollbar(page: Page): Promise<boolean> {
+async function hasNativeVerticalScrollbar(page: Page): Promise<boolean> {
 	return page.evaluate(
 		() => window.innerWidth - document.documentElement.clientWidth > 0,
 	);
+}
+
+async function hasUsablePageScrollbar(page: Page): Promise<boolean> {
+	return page.evaluate(() => {
+		const scrollbar = document.querySelector("body > .os-scrollbar-vertical");
+		return Boolean(
+			scrollbar && !scrollbar.classList.contains("os-scrollbar-unusable"),
+		);
+	});
 }
 
 /** 站内导航并等到新页面就位（Swup 生命周期与 onload 动效都收敛） */
@@ -68,7 +75,7 @@ async function navigateTo(page: Page, path: string) {
 	await page.waitForTimeout(600);
 }
 
-/** 页面内容是否装得下视口（装得下时浏览器默认不会给滚动条） */
+/** 页面内容是否装得下视口（装得下时 OverlayScrollbars 滚动条不可用） */
 async function fitsViewport(page: Page): Promise<boolean> {
 	return page.evaluate(
 		() =>
@@ -174,8 +181,12 @@ test.describe("Layout width stability", () => {
 		await expect(page.locator("html")).toHaveCSS("scrollbar-gutter", "stable");
 		const shortPage = await readGridGeometry(page);
 		expect(
-			await hasVerticalScrollbar(page),
-			`${SHORT_PAGE} 上出现了滚动条，缺少「短页不显示滚动条」这一前提`,
+			await hasNativeVerticalScrollbar(page),
+			`${SHORT_PAGE} 上残留了原生滚动条槽位`,
+		).toBe(false);
+		expect(
+			await hasUsablePageScrollbar(page),
+			`${SHORT_PAGE} 上出现了可用滚动条，缺少「短页不滚动」这一前提`,
 		).toBe(false);
 
 		await navigateTo(page, LONG_PAGE);
@@ -184,11 +195,11 @@ test.describe("Layout width stability", () => {
 			`${LONG_PAGE} 现在不比视口高，缺少「长页」这一前提`,
 		);
 		expect(
-			await hasVerticalScrollbar(page),
-			`${LONG_PAGE} 上没有滚动条，缺少「长页有滚动条」这一前提`,
+			await hasUsablePageScrollbar(page),
+			`${LONG_PAGE} 上没有可用的 OverlayScrollbars 滚动条`,
 		).toBe(true);
+		expect(await hasNativeVerticalScrollbar(page)).toBe(false);
 
-		// 槽位常驻的意义：有滚动条与没滚动条时布局宽度必须一致
 		expect(
 			await readGridGeometry(page),
 			`${SHORT_PAGE} 与 ${LONG_PAGE} 的布局宽度不一致，切页仍会横移`,
@@ -247,16 +258,16 @@ test.describe("Layout width stability", () => {
 	});
 
 	/**
-	 * 槽位预留生效时，锁 `body` 滚动不应改变任何几何（滚动条消失但槽位仍在）。
-	 * 这条同时锁住「不要多补内边距」——多补会把顶部栏压窄 15px。
+	 * 锁定页面滚动必须同时锁住 OverlayScrollbars 视口（滚轮不能滚动），
+	 * 且保持布局几何不变；释放后恢复滚动能力。
 	 */
-	test("keeps the layout width while the page scroll is locked", async ({
+	test("keeps the layout width and blocks wheel scrolling while the page is locked", async ({
 		page,
 	}) => {
 		await openSolidPage(page, LONG_PAGE);
 		test.skip(
-			!(await hasVerticalScrollbar(page)),
-			"当前浏览器没有可测量的经典滚动条",
+			!(await hasUsablePageScrollbar(page)),
+			"当前浏览器没有可用的页面滚动条",
 		);
 
 		const beforeGrid = await readGridGeometry(page);
@@ -268,8 +279,19 @@ test.describe("Layout width stability", () => {
 		});
 		await page.waitForTimeout(200);
 		await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+		expect(
+			await page
+				.locator("html")
+				.getAttribute("data-overlayscrollbars-viewport"),
+		).toContain("overflowYHidden");
 		expect(await readGridGeometry(page)).toEqual(beforeGrid);
 		expect(await readTopRowGeometry(page)).toEqual(beforeTopRow);
+
+		const scrollBefore = await page.evaluate(() => window.scrollY);
+		await page.mouse.move(640, 450);
+		await page.mouse.wheel(0, 600);
+		await page.waitForTimeout(150);
+		expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
 
 		await page.evaluate(() => {
 			window.__shironeScrollRelease?.();
@@ -277,8 +299,18 @@ test.describe("Layout width stability", () => {
 		});
 		await page.waitForTimeout(200);
 		await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+		expect(
+			await page
+				.locator("html")
+				.getAttribute("data-overlayscrollbars-viewport"),
+		).toContain("overflowYScroll");
 		expect(await readGridGeometry(page)).toEqual(beforeGrid);
 		expect(await readTopRowGeometry(page)).toEqual(beforeTopRow);
+
+		await page.mouse.wheel(0, 400);
+		await expect
+			.poll(() => page.evaluate(() => window.scrollY))
+			.toBeGreaterThan(scrollBefore);
 	});
 
 	test("keeps the page locked until every overlay releases its scroll lock", async ({
@@ -292,53 +324,86 @@ test.describe("Layout width stability", () => {
 			const releaseSecond = mod.lockPageScroll();
 			releaseFirst();
 			const afterFirstRelease = getComputedStyle(document.body).overflow;
+			const afterFirstOverlay = document.documentElement.getAttribute(
+				"data-overlayscrollbars-viewport",
+			);
 			releaseSecond();
 			const afterSecondRelease = getComputedStyle(document.body).overflow;
-			return { afterFirstRelease, afterSecondRelease };
+			const afterSecondOverlay = document.documentElement.getAttribute(
+				"data-overlayscrollbars-viewport",
+			);
+			return {
+				afterFirstRelease,
+				afterFirstOverlay,
+				afterSecondRelease,
+				afterSecondOverlay,
+			};
 		});
 		expect(states.afterFirstRelease).toBe("hidden");
+		expect(states.afterFirstOverlay).toContain("overflowYHidden");
 		expect(states.afterSecondRelease).not.toBe("hidden");
+		expect(states.afterSecondOverlay).toContain("overflowYScroll");
 	});
 
-	/**
-	 * 兼容路径：把槽位预留与滚动条一起退回浏览器默认（等价于不支持
-	 * `scrollbar-gutter` 的旧版 Safari），此时锁滚动会让布局真的变宽，
-	 * `scroll-lock.ts` 必须补等量内边距，保住 `body` 内容盒内常规流元素
-	 * （`#top-row`、顶部栏）的宽度。绝对定位的 `#main-layout` 在此路径下无法
-	 * 补偿，只能依赖槽位预留。
-	 */
-	test("compensates the scrollbar width when the root scrollbar is removed", async ({
+	test("renders the page scrollbar over a full-width top app bar", async ({
 		page,
 	}) => {
 		await openSolidPage(page, LONG_PAGE);
 		test.skip(
-			!(await hasVerticalScrollbar(page)),
-			"当前浏览器没有可测量的经典滚动条",
+			!(await hasUsablePageScrollbar(page)),
+			"当前浏览器没有可用的页面滚动条",
 		);
 
-		await page.addStyleTag({
-			content:
-				"html { scrollbar-gutter: auto !important; overflow-y: auto !important; }",
+		const layout = await page.evaluate(() => {
+			const navbar = document.getElementById("navbar");
+			const scrollbar = document.querySelector("body > .os-scrollbar-vertical");
+			const handle = scrollbar?.querySelector(".os-scrollbar-handle");
+			if (!navbar || !scrollbar || !handle) {
+				throw new Error("页面滚动条或顶栏缺失");
+			}
+			const scrollbarStyles = getComputedStyle(scrollbar);
+			const handleStyles = getComputedStyle(handle);
+			return {
+				innerWidth: window.innerWidth,
+				clientWidth: document.documentElement.clientWidth,
+				navbarWidth: navbar.getBoundingClientRect().width,
+				scrollbarWidth: scrollbar.getBoundingClientRect().width,
+				handleWidth: handle.getBoundingClientRect().width,
+				scrollbarZ: Number(scrollbarStyles.zIndex),
+				navbarZ: Number(getComputedStyle(navbar).zIndex),
+				handleBackground: handleStyles.backgroundColor,
+			};
 		});
-		await page.waitForTimeout(200);
-		expect(await hasVerticalScrollbar(page)).toBe(true);
+		expect(layout.clientWidth).toBe(layout.innerWidth);
+		expect(layout.navbarWidth).toBeCloseTo(layout.innerWidth, 0);
+		expect(layout.scrollbarWidth).toBe(16);
+		expect(layout.handleWidth).toBe(4);
+		expect(layout.scrollbarZ).toBeGreaterThan(layout.navbarZ);
+		expect(layout.handleBackground).not.toBe("rgba(0, 0, 0, 0)");
 
-		const before = await readTopRowGeometry(page);
-		await page.evaluate(async () => {
-			// @ts-expect-error 动态导入浏览器侧主题模块
-			const mod = await import("/src/utils/scroll-lock.ts");
-			window.__shironeScrollRelease = mod.lockPageScroll();
-		});
-		await page.waitForTimeout(200);
-		await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
-		expect(await readTopRowGeometry(page)).toEqual(before);
-
-		await page.evaluate(() => {
-			window.__shironeScrollRelease?.();
-			window.__shironeScrollRelease = undefined;
-		});
-		await page.waitForTimeout(200);
-		await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
-		expect(await readTopRowGeometry(page)).toEqual(before);
+		await page.mouse.move(1200, 100);
+		await page.mouse.move(1272, 100);
+		await expect
+			.poll(() =>
+				page
+					.locator("body > .os-scrollbar-vertical")
+					.evaluate((el) => el.classList.contains("os-scrollbar-visible")),
+			)
+			.toBe(true);
+		const handleBox = await page
+			.locator("body > .os-scrollbar-vertical .os-scrollbar-handle")
+			.boundingBox();
+		if (!handleBox) throw new Error("Expected a draggable scrollbar handle");
+		await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + 20);
+		await page.mouse.down();
+		await page.mouse.move(
+			handleBox.x + handleBox.width / 2,
+			handleBox.y + 120,
+			{ steps: 8 },
+		);
+		await page.mouse.up();
+		await expect
+			.poll(() => page.evaluate(() => window.scrollY))
+			.toBeGreaterThan(0);
 	});
 });
