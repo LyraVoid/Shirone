@@ -19,7 +19,7 @@ interface Props {
 	/** 当前页左右展开的页码数（窗口宽 = adjacent*2+1） */
 	adjacent?: number;
 	/** 上一页 / 下一页 / 第 N 页 / 跳转到页面（消费方传 i18n 结果） */
-	labels?: { prev: string; next: string; page: string; jump: string };
+	labels: { prev: string; next: string; page: string; jump: string };
 	class?: string;
 	style?: string;
 }
@@ -29,12 +29,7 @@ const {
 	totalPages,
 	buildUrl,
 	adjacent = 2,
-	labels = {
-		prev: "Previous",
-		next: "Next",
-		page: "Page {page}",
-		jump: "Jump",
-	},
+	labels,
 	class: className,
 	style,
 } = Astro.props as Props;

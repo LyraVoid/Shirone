@@ -1,4 +1,7 @@
 ---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+
 /**
  * M3E 博客原子 — TagBadge 文字型小标签。
  * `# 名称` 的 tonal 小盒标签（卡片底部标签行用）：24px 高、corner-s 圆角、
@@ -16,7 +19,7 @@ const { name, href, class: className } = Astro.props;
 <a
 	class:list={["m3-blog-tagbadge", className]}
 	href={href}
-	aria-label={`View all posts with the ${name} tag`}
+	aria-label={i18n(I18nKey.viewPostsByTag).replace("{tag}", name)}
 >
 	<span class="m3-blog-tagbadge__text">#&nbsp;{name}</span>
 </a>

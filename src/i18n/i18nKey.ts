@@ -12,6 +12,10 @@ enum I18nKey {
 	archiveGroupTag = "archiveGroupTag",
 	search = "search",
 	clear = "clear",
+	loadingLabel = "loadingLabel",
+	viewPostsByCategory = "viewPostsByCategory",
+	viewPostsByTag = "viewPostsByTag",
+	chipRemove = "chipRemove",
 
 	friends = "friends",
 	friendsNoResults = "friendsNoResults",

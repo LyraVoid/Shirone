@@ -11,6 +11,11 @@ export const tr: Translation = {
 	[Key.archiveGroupTag]: "Etikete göre",
 	[Key.search]: "Ara",
 	[Key.clear]: "Temizle",
+	[Key.loadingLabel]: "Yükleniyor",
+	[Key.viewPostsByCategory]:
+		"{category} kategorisindeki tüm gönderileri görüntüle",
+	[Key.viewPostsByTag]: "{tag} etiketli tüm gönderileri görüntüle",
+	[Key.chipRemove]: "{label} öğesini kaldır",
 
 	[Key.friends]: "Arkadaşlar",
 	[Key.friendsNoResults]: "Filtrelerle eşleşen arkadaş yok",

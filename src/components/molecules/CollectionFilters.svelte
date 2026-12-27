@@ -25,7 +25,7 @@ let {
 
 <div class="collection-filters">
 	<div class="collection-filters__search">
-		<TextField type="search" bind:value={query} placeholder={i18n(I18nKey.search)} label={i18n(I18nKey.search)} hideLabel variant="outlined" class="!rounded-(--shape-corner-l)">
+		<TextField type="search" bind:value={query} placeholder={i18n(I18nKey.search)} label={i18n(I18nKey.search)} hideLabel variant="outlined">
 			<Icon slot="leading" icon="material-symbols:search-rounded" aria-hidden="true" />
 			<svelte:fragment slot="trailing">
 				{#if query}

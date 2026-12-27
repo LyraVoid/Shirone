@@ -500,7 +500,7 @@ Depth is established primarily through **tonal surface elevation** and secondari
 - **Level 5 (12dp, +14% primary tint)**: Highest priority modal focus states.
 
 ### Shadow Layering
-Shadows are calculated dynamically against `--mc-shadow` with low-opacity multi-layer blur to ensure natural separation without muddy dark rings. Heavy drop shadows, decorative glows, and frosted glass (glassmorphism) effects are strictly avoided: readability of text remains paramount.
+Shadows are calculated dynamically against `--mc-shadow` with low-opacity multi-layer blur to ensure natural separation without muddy dark rings. Heavy drop shadows, decorative glows, and frosted glass (glassmorphism) effects are strictly avoided: readability of text remains paramount. The only exception is `backdrop-filter` blur on small badges/scrims over cover imagery (e.g., rating and count badges), where it protects legibility over arbitrary images; shell chrome and panels never use blur.
 
 ## Shapes
 
@@ -549,7 +549,7 @@ Components follow atomic design layering (`atoms/ → molecules/ → organisms/ 
 - **Search Bar & Search View**: Docked 56dp search bar with smooth animated expansion to docked or full-screen search view with history, suggestion keyboard navigation, and zero bundle impact when closed.
 
 ### Input & Feedback
-- **TextField**: Filled (`--field-filled-bg`: surface-container-high in light mode, surface-bright in dark mode, + bottom active indicator) and Outlined (1px outline-variant + 2px primary focus) variants with floating labels and assistive helper/error text.
+- **TextField**: Filled (`--field-filled-bg`: surface-container-high in light mode, surface-bright in dark mode, + bottom active indicator) and Outlined (1px outline + 2px primary focus) variants with floating labels and assistive helper/error text.
 - **Select & Autocomplete**: M3 compliant dropdowns with anchored elevation and typeahead navigation.
 - **Switch, Checkbox, Radio**: Fully accessible selection controls with animated glyph transitions.
 - **Chips**: Assist, filter, input, and suggestion chips in 32px height with full pill rounding.

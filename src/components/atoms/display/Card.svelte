@@ -4,7 +4,7 @@
  * variant: filled（默认，官方 FilledCardTokens：surface-container-highest、无阴影）/
  *          elevated（ElevatedCardTokens：surface-container-low、阴影 Level1，hover Level2）/
  *          outlined（OutlinedCardTokens：surface、outline-variant 1px 边框，hover outline）。
- * 形状：corner-medium（12px，官方 ContainerShape）。
+ * 形状：corner-large（16px，站内形状契约优先于官方 corner-medium 12px）。
  * href 传入时渲染为原生 <a>（卡片链接，可点击）；onClick 传入时渲染为原生
  * button（clickable card，enabled 控制禁用）；两者都不传则渲染为普通容器 div。
  * href 优先于 onClick。
@@ -39,7 +39,7 @@ let {
 	enabled?: boolean;
 	/** 覆盖容器背景色（默认按变体） */
 	color?: string;
-	/** 圆角覆盖：不传跟随官方 corner-medium 12px；token 名 m/l/xl/full 或任意 CSS 长度 */
+	/** 圆角覆盖：不传跟随站内契约 corner-large 16px；token 名 m/l/xl/full 或任意 CSS 长度 */
 	radius?: string;
 	/** 根元素 id 透传（供 CSS 选择器 / 锚点引用） */
 	id?: string;
@@ -100,7 +100,7 @@ const styleVars = [
     --m3-card-bg: var(--surface-container-highest)
     display: block
     box-sizing: border-box
-    border-radius: var(--m3-card-radius, var(--shape-corner-m))
+    border-radius: var(--m3-card-radius, var(--shape-corner-l))
     background: var(--m3-card-bg)
     color: var(--on-surface)
     /* 形状圆角跟随变体一致，内容溢出圆角裁剪 */

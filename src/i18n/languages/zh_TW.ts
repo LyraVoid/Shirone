@@ -11,6 +11,10 @@ export const zh_TW: Translation = {
 	[Key.archiveGroupTag]: "依標籤",
 	[Key.search]: "搜尋",
 	[Key.clear]: "清除",
+	[Key.loadingLabel]: "載入中",
+	[Key.viewPostsByCategory]: "查看 {category} 分類下的全部文章",
+	[Key.viewPostsByTag]: "查看 #{tag} 標籤下的全部文章",
+	[Key.chipRemove]: "移除 {label}",
 
 	[Key.friends]: "友鏈",
 	[Key.friendsNoResults]: "沒有符合條件的友鏈",

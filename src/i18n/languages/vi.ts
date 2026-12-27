@@ -11,6 +11,10 @@ export const vi: Translation = {
 	[Key.archiveGroupTag]: "Theo thẻ",
 	[Key.search]: "Tìm kiếm",
 	[Key.clear]: "Xóa",
+	[Key.loadingLabel]: "Đang tải",
+	[Key.viewPostsByCategory]: "Xem tất cả bài viết trong chuyên mục {category}",
+	[Key.viewPostsByTag]: "Xem tất cả bài viết có thẻ {tag}",
+	[Key.chipRemove]: "Xóa {label}",
 
 	[Key.friends]: "Bạn bè",
 	[Key.friendsNoResults]: "Không có bạn bè nào khớp bộ lọc",

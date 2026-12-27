@@ -16,6 +16,8 @@
  *      <LoadingIndicator progress={0.6} />      ← determinate
  *      <LoadingIndicator contained />           ← 带容器
  */
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import { onMount } from "svelte";
 import { loadingShapes, type MorphData } from "./loadingShapes";
 
@@ -25,6 +27,7 @@ let {
 	size = 48,
 	contained = false,
 	containerColor,
+	label = i18n(I18nKey.loadingLabel),
 	class: className = "",
 }: {
 	/** 0-1 定值；省略 = indeterminate（7 形状循环 morph） */
@@ -37,6 +40,8 @@ let {
 	contained?: boolean;
 	/** 容器背景覆盖（默认 primary-container） */
 	containerColor?: string;
+	/** 无障碍标签（默认 i18n loadingLabel） */
+	label?: string;
 	class?: string;
 } = $props();
 
@@ -177,7 +182,7 @@ const rotation = $derived(isIndeterminate ? indetRotation : detRotation);
 	class:m3-loading--contained={contained}
 	style={`--m3-loading-size: ${size}px; --m3-loading-bg: ${bgColor};`}
 	role="progressbar"
-	aria-label="加载中"
+	aria-label={label}
 	aria-valuenow={isIndeterminate ? undefined : detProgress}
 >
 	<svg

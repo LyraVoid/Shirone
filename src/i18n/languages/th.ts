@@ -11,6 +11,10 @@ export const th: Translation = {
 	[Key.archiveGroupTag]: "ตามแท็ก",
 	[Key.search]: "ค้นหา",
 	[Key.clear]: "ล้าง",
+	[Key.loadingLabel]: "กำลังโหลด",
+	[Key.viewPostsByCategory]: "ดูโพสต์ทั้งหมดในหมวดหมู่ {category}",
+	[Key.viewPostsByTag]: "ดูโพสต์ทั้งหมดที่มีแท็ก {tag}",
+	[Key.chipRemove]: "ลบ {label}",
 
 	[Key.friends]: "เพื่อน",
 	[Key.friendsNoResults]: "ไม่พบเพื่อนที่ตรงกับตัวกรอง",

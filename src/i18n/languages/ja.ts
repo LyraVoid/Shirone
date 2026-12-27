@@ -11,6 +11,10 @@ export const ja: Translation = {
 	[Key.archiveGroupTag]: "タグ別",
 	[Key.search]: "検索",
 	[Key.clear]: "クリア",
+	[Key.loadingLabel]: "読み込み中",
+	[Key.viewPostsByCategory]: "{category} カテゴリのすべての投稿を表示",
+	[Key.viewPostsByTag]: "タグ {tag} のすべての投稿を表示",
+	[Key.chipRemove]: "{label} を削除",
 
 	[Key.friends]: "フレンド",
 	[Key.friendsNoResults]: "条件に合うフレンドが見つかりません",

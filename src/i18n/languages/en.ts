@@ -11,6 +11,10 @@ export const en: Translation = {
 	[Key.archiveGroupTag]: "By Tag",
 	[Key.search]: "Search",
 	[Key.clear]: "Clear",
+	[Key.loadingLabel]: "Loading",
+	[Key.viewPostsByCategory]: "View all posts in the {category} category",
+	[Key.viewPostsByTag]: "View all posts with the {tag} tag",
+	[Key.chipRemove]: "Remove {label}",
 
 	[Key.friends]: "Friends",
 	[Key.friendsNoResults]: "No friends matched your filters",

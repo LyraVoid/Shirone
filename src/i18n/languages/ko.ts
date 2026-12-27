@@ -11,6 +11,10 @@ export const ko: Translation = {
 	[Key.archiveGroupTag]: "태그별",
 	[Key.search]: "검색",
 	[Key.clear]: "지우기",
+	[Key.loadingLabel]: "불러오는 중",
+	[Key.viewPostsByCategory]: "{category} 카테고리의 모든 게시물 보기",
+	[Key.viewPostsByTag]: "{tag} 태그가 있는 모든 게시물 보기",
+	[Key.chipRemove]: "{label} 제거",
 
 	[Key.friends]: "친구",
 	[Key.friendsNoResults]: "조건에 맞는 친구가 없습니다",

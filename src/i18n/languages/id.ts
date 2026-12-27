@@ -11,6 +11,10 @@ export const id: Translation = {
 	[Key.archiveGroupTag]: "Berdasarkan tag",
 	[Key.search]: "Cari",
 	[Key.clear]: "Hapus",
+	[Key.loadingLabel]: "Memuat",
+	[Key.viewPostsByCategory]: "Lihat semua postingan dalam kategori {category}",
+	[Key.viewPostsByTag]: "Lihat semua postingan dengan tag {tag}",
+	[Key.chipRemove]: "Hapus {label}",
 
 	[Key.friends]: "Teman",
 	[Key.friendsNoResults]: "Tidak ada teman yang cocok dengan filter",

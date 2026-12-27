@@ -1,11 +1,13 @@
 <script lang="ts">
 import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 
 /**
  * M3E Chips — M3 标签组原子（官方 Chip 移植，token 对齐 v0.192 md-comp-{assist,filter,input,suggestion}-chip）：
  * - 四种官方形态：assist（描边辅助，可带 primary 18px 前置图标）/ filter（筛选，选中 secondary-container + 勾选）/
  *   input（输入，可带 24px 头像或前置图标 + 尾部删除）/ suggestion（建议，描边 + primary 前置图标）；
- * - 容器 32px 高、corner-small（8px）、label-large；flex-wrap 自动换行，gap 8px（--m3e-chip-gap 可覆盖）；
+ * - 容器 32px 高、胶囊（--shape-corner-full）、label-large；flex-wrap 自动换行，gap 8px（--m3e-chip-gap 可覆盖）；
  * - filter 支持单选（value）/ 多选（multiple + values），均 $bindable；input 点击切换选中；
  * - 交互：原生 button + m3-state-layer（hover/focus/pressed），filter 用 aria-pressed；
  *   input 删除按钮独立触发 onremove（默认图标 material-symbols:cancel，可 trailingIcon 覆盖）；
@@ -119,7 +121,7 @@ function handleRemove(item: ChipItem) {
 					<button
 						type="button"
 						class="m3-chip__remove"
-						aria-label={"移除 " + item.label}
+						aria-label={i18n(I18nKey.chipRemove).replace("{label}", item.label)}
 						disabled={chipDisabled}
 						onclick={() => handleRemove(item)}
 					>
@@ -162,7 +164,7 @@ function handleRemove(item: ChipItem) {
 	gap: 0.5rem
 	padding: 0 1rem
 	border: 1px solid var(--outline)
-	border-radius: var(--shape-corner-s) /* corner-small 8px */
+	border-radius: var(--shape-corner-full)
 	background: transparent
 	color: var(--on-surface)
 	font: var(--m3e-type-label-large)

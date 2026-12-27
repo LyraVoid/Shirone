@@ -32,6 +32,8 @@
  *      <ProgressIndicator variant="linear" wavy progress={0.6} />   ← 官方 wavy 线性
  *      <ProgressIndicator variant="circular" wavy />                ← 官方 wavy 圆形
  */
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import {
 	buildCircularStarPath,
 	buildLinearWavePath,
@@ -43,7 +45,7 @@ import { untrack } from "svelte";
 let {
 	variant = "linear",
 	progress,
-	label = "加载中",
+	label = i18n(I18nKey.loadingLabel),
 	showStop = true,
 	showThumb = false,
 	containerWidth = undefined as number | undefined,

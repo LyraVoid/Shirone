@@ -291,7 +291,6 @@ onMount(() => {
 
 		:global(.anime-search-field)
 			width: 100%
-			border-radius: var(--shape-corner-l)
 
 		:global(.anime-search-field input[type="search"]::-webkit-search-cancel-button)
 			-webkit-appearance: none

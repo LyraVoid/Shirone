@@ -4,7 +4,7 @@ import type { FullAutoFill } from "svelte/elements";
 /**
  * M3E TextField — M3 文本输入原子（官方 TextField 移植）。
  * variant: filled（默认，--field-filled-bg 填充 + 底部下划线 focus 亮起）/
- *          outlined（surface + outline-variant 1px 边框 + focus primary 2px）。
+ *          outlined（surface + outline 1px 边框 + focus primary 2px）。
  * error：错误态（下划线/边框变 error 色 + 可选错误提示）。
  * label 浮动（focus/有值时上浮顶部），leading/trailing 图标或操作用命名插槽。
  * hideLabel：label 只作为 aria-label（无障碍名），不渲染可见浮动标签。
@@ -120,8 +120,8 @@ let focused = $state(false);
     /* ===== outlined：surface + 边框线 ===== */
     &--outlined
         padding: 0 1rem
-        border-radius: var(--shape-corner-xs)
-        border: 1px solid var(--outline-variant)
+        border-radius: var(--shape-corner-m)
+        border: 1px solid var(--outline)
         background: var(--surface)
         &:hover
             border-color: var(--outline)

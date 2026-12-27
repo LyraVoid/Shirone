@@ -11,6 +11,11 @@ export const es: Translation = {
 	[Key.archiveGroupTag]: "Por etiqueta",
 	[Key.search]: "Buscar",
 	[Key.clear]: "Borrar",
+	[Key.loadingLabel]: "Cargando",
+	[Key.viewPostsByCategory]:
+		"Ver todas las publicaciones de la categoría {category}",
+	[Key.viewPostsByTag]: "Ver todas las publicaciones con la etiqueta {tag}",
+	[Key.chipRemove]: "Quitar {label}",
 
 	[Key.friends]: "Amigos",
 	[Key.friendsNoResults]: "Ningún amigo coincide con los filtros",

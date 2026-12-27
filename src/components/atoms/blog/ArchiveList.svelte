@@ -1,5 +1,7 @@
 <script lang="ts">
 import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import { collapse } from "@utils/motion";
 
 export interface ArchiveItem {
@@ -20,8 +22,9 @@ export interface ArchiveGroup {
 
 let {
 	groups = [],
-	/** 单复数文案回调，如 (n) => `${n} 篇` */
-	countLabel = (count: number) => `${count} 篇`,
+	/** 单复数文案回调；默认按当前语言 postCount/postsCount 生成 */
+	countLabel = (count: number) =>
+		`${count} ${i18n(count === 1 ? I18nKey.postCount : I18nKey.postsCount)}`,
 	/** none 全部展开 / firstExpanded 多于一排时仅首年展开 */
 	collapsedByDefault = "firstExpanded" as "none" | "firstExpanded",
 	/** 由上层持久化后恢复的折叠状态 */
