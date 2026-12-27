@@ -292,7 +292,15 @@ export function attachEmojiInput(
 	const edit = (command: string, value?: string): boolean => {
 		busy = true;
 		try {
-			return document.execCommand(command, false, value);
+			return (
+				document as unknown as {
+					execCommand(
+						commandId: string,
+						showUI?: boolean,
+						value?: string,
+					): boolean;
+				}
+			).execCommand(command, false, value);
 		} finally {
 			busy = false;
 		}

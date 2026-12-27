@@ -1,11 +1,15 @@
 ---
 name: shirone-sidebar
-description: Working on the Shirone sidebar system, widgets, FAB floating controls, and Swup persistent-shell synchronization. Use when adding or configuring sidebar widgets, changing sidebar arrangement or page filters, adjusting FAB items, or building route-reactive shell behavior.
+description: Working on the Shirone mobile navigation drawer, sidebar widgets, FAB floating controls, and Swup persistent-shell synchronization. Use when changing drawer groups, selection or focus behavior, sidebar arrangement, widget page filters, FAB items, or route-reactive shell behavior.
 ---
 
 # Shirone 侧栏 / FAB / Swup 持久壳
 
 `src/components/organisms/SideBar.astro` 是纯编排容器:过滤(`enable`)→ 分栏(`column`)→ 分停靠位(`slot`)→ 经中央注册表 `componentMap` 透传配置给 widget。所有行为由 `src/config/sidebarConfig.ts` 驱动,类型在 `src/types/sidebarConfig.ts`。
+
+## 手机导航抽屉
+
+用户说「手机侧栏」时先核实入口。顶栏菜单对应 `src/components/organisms/SiteNavigationDrawer.svelte`，先读 `docs/sidebar-system.md` 的「手机导航抽屉与内容侧栏」。菜单改 `navBarConfig.links`，资料与插画改 `profileConfig`。修改分组时检查当前页胶囊、折叠后的焦点隔离、短屏滚动和减少动效；直达与站内跳转都要验证。运行 `tests/site/navigation-drawer-a11y.spec.ts`、`tests/site/top-app-bar.spec.ts` 和 `tests/site/a11y.spec.ts`。
 
 ## 核心红线
 
@@ -16,6 +20,18 @@ description: Working on the Shirone sidebar system, widgets, FAB floating contro
 5. **编排与宽度自动联动**:`arrangement: "single"`(默认,页框 85rem)/ `"dual"`(副栏接收 `column: "secondary"`,页框 96rem,≥1280px 生效,以下自动退化单栏);`side` 决定主栏物理侧。宽度由 `resolvePageWidth()` 自动解析,不提供手动覆盖。
 6. **FAB 契约**:`src/config/fabConfig.ts` 的 item 支持 `devices` 设备矩阵(SSR 阶段直接输出响应式类,CLS=0)与 `pages` 过滤;评论按钮在评论系统关闭时 0 DOM;FAB 不集成音乐播放器。
 7. **新增 widget**:遵循 `docs/common-components.md` 的新增 checklist,并阅读 `docs/sidebar-widgets.md` 的同类 widget 文档;可选 widget 关闭时遵循零额外负担(见 `shirone-feature` 技能)。
+
+## 文章目录与阅读模式
+
+修改悬浮目录或阅读工具栏前，读 `docs/fab-system.md` 的模态交互和阅读模式契约。用 `tests/site/fab-navigation.spec.ts` 验证焦点循环、背景隔离及切页清理；用 `tests/site/toc.spec.ts` 验证侧栏锚点跳转和当前项。
+
+## 侧栏播放器
+
+按 `docs/sidebar-widgets.md` 第 8、9 节核对已有 `type: "music"` 条目的 `enable`、`slot`、`column` 和 `pages`，避免重复挂载。再检查 `src/config/musicConfig.ts` 的总开关和数据源，音源配置见 `shirone-config`，本地曲目见 `shirone-data`。
+
+验证 `tests/site/music-widget.spec.ts` 和 `tests/site/music-lyrics.spec.ts`：歌单与歌词共用最高 12rem 的滚动区，两个入口可直接切换和收起。无歌词时隐藏歌词入口，歌单仍可点击。直接加载和站内导航后都要确认按钮可用、播放位置保留，长歌词不会撑开侧栏。
+
+用 `tests/site/music-full.spec.ts` 检查高清封面只在完整播放器显示当前封面时加载；切歌、手机歌词或队列切换会取消旧加载，背景仍用普通图。`fullPlayer: false` 时检查展开入口、高清候选和解析分包都不存在。
 
 ## 必读文档
 

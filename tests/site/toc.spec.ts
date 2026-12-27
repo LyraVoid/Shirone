@@ -46,12 +46,12 @@ test.describe("Site TOC", () => {
 				firstTop: first.getBoundingClientRect().top,
 			};
 		});
-		expect(initialBounds).not.toBeNull();
-		expect(initialBounds!.wrapperTop).toBeGreaterThanOrEqual(
-			initialBounds!.titleBottom,
+		if (!initialBounds) throw new Error("Missing sidebar TOC bounds");
+		expect(initialBounds.wrapperTop).toBeGreaterThanOrEqual(
+			initialBounds.titleBottom,
 		);
-		expect(initialBounds!.firstTop).toBeGreaterThanOrEqual(
-			initialBounds!.wrapperTop,
+		expect(initialBounds.firstTop).toBeGreaterThanOrEqual(
+			initialBounds.wrapperTop,
 		);
 
 		// 滚动到底部 → 高亮最后一个标题
@@ -59,6 +59,8 @@ test.describe("Site TOC", () => {
 			window.scrollTo(0, document.documentElement.scrollHeight),
 		);
 		await expect(active).toHaveText(/6\. Next Steps & Customization/);
+		await expect(active).toHaveAttribute("aria-current", "location");
+		await expect(page.locator('#toc [aria-current="location"]')).toHaveCount(1);
 
 		// 点击目录项 → 锚点定位 + 高亮切回
 		await page.click('#toc a[href="#1-creating-a-new-post"]');

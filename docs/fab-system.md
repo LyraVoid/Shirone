@@ -67,7 +67,7 @@ Shirone 对齐 Tailwind CSS 4 响应式标准断点：
 
 ### 沉浸式阅读 (`reading`)
 
-文章页的书本按钮将正文居中，收起横幅、顶栏、分类、侧栏和页脚。底部胶囊工具栏复用已启用的悬浮目录，桌面端也能打开它。视口宽于 48rem 时可在 48rem 和 64rem 的版心之间切换。工具栏在滚动时保持可用，点击关闭或按 Esc 退出；目录打开时 Esc 优先收起目录。站内连续切换文章会保留阅读模式和版心宽度，目录随文章更新。离开文章页或刷新后恢复常规布局。
+文章页的书本按钮将正文居中，收起横幅、顶栏、分类、侧栏和页脚。底部胶囊工具栏避开安全区，按钮触控区域为 48px，复用已启用的悬浮目录，桌面端也能打开它。视口宽于 48rem 时可在 48rem 和 64rem 的版心之间切换，按钮以 `aria-pressed` 标记宽版。进入时聚焦退出按钮；点击关闭或按 Esc 退出时将焦点归还阅读入口。切换布局时尽量保留当前段落的位置，目录打开时 Esc 优先收起目录。站内连续切换文章会保留阅读模式和版心宽度，目录随文章更新。离开文章页或刷新后恢复常规布局。
 
 ### 3.2 SSR 响应式类名编译 (`src/utils/fab-responsive.ts`)
 
@@ -87,29 +87,9 @@ resolveDeviceClasses(undefined)              => "flex"              // 全设备
 ## 4. 移动端悬浮目录面板（`FloatingTOCPanel.astro`）
 
 ### 4.1 视觉与交互规范
-- **容器材质**：M3 `Surface Container High` 令牌色（`var(--surface-container-high)`）+ 1px `var(--outline-variant)` 微边框；
-- **阴影与圆角**：`box-shadow: var(--m3e-elevation-3)`，圆角 `var(--shape-corner-xl)`（28px）；
-- **动效规格**：
-  - 展开：`transform: translateY(0) scale(1)`，持续时间 `--m3e-duration-medium`（350ms），缓动 `--m3e-easing-emphasized-decelerate`；
-  - 收起：`transform: translateY(0.75rem) scale(0.94)`，渐隐过渡；
-- **滚动条隐藏与顺畅触控**：
-  ```stylus
-  .m3-floating-toc-panel__content
-      overflow-y: auto
-      overscroll-behavior: contain
-      scrollbar-width: none
-      -ms-overflow-style: none
-      -webkit-overflow-scrolling: touch
-
-      &::-webkit-scrollbar
-          display: none
-          width: 0
-          height: 0
-  ```
-- **点击与键盘交互**：
-  - 点击大纲锚点平滑滚动至标题对应视口（预留 80px 顶部固定导航间距），跳转后自动收起面板；
-  - 支持快捷键 `Escape` 或点击面板外部区域无感关闭；
-  - 具备标准无障碍属性：`role="dialog"`、`aria-modal="true"`、`aria-label`。
+- 使用 `surface-container-high`、`shape-corner-xl`、`m3e-elevation-3` 和模态遮罩。面板定位在 FAB 上方，阅读模式下在工具栏上方居中。短屏只滚动目录列表，边缘避开视口安全区；关闭按钮和目录项至少 48px 高。
+- 原生模态 `dialog` 隔离背景交互，打开期间锁定页面滚动。焦点进入关闭按钮，Tab 和 Shift+Tab 在面板内循环。Escape、点击遮罩和关闭按钮都会将焦点归还 FAB；关态同步 `inert`、`aria-hidden` 和触发按钮的 `aria-expanded`。
+- 点击目录项锚定标题，默认关闭面板（可用既有 `closeOnSelect` 配置保留面板）。启用减少动效时跳过入场动画和锚点平滑滚动。
 
 ---
 
@@ -130,7 +110,7 @@ resolveDeviceClasses(undefined)              => "flex"              // 全设备
    - 重新读取新页面的 `data-current-page`；
    - 执行 `syncPageState()` 对带有 `data-fab-pages` 的按钮进行显隐过滤；
 2. **`swup:visit:start`**：
-   - 若悬浮目录面板处于展开状态，导航开始时自动收起面板；
+   - 导航开始时关闭悬浮目录并解除背景隔离，后续焦点由路由管理；
 3. **滚动阈值监听**：
    - 返回顶部按钮实时监听滚动高度，超过视口横幅高度阈值（`data-banner-height`）后平滑淡入。
 4. **移动端内容优先**：

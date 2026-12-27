@@ -301,6 +301,57 @@ test.describe("MDX Support and M3E Integration", () => {
 			.not.toBe("none");
 	});
 
+	test("does not render an expand action for a table that fits", async ({
+		page,
+	}) => {
+		await page.goto("/posts/mdx-showcase/", { waitUntil: "domcontentloaded" });
+		await expect(page.locator(".custom-md")).toBeVisible();
+
+		await page.evaluate(async () => {
+			const host = document.createElement("div");
+			host.id = "narrow-table-fixture";
+			host.innerHTML = `
+				<div class="markdown-table-scroll" tabindex="0">
+					<table>
+						<thead><tr><th>Key</th><th>Value</th></tr></thead>
+						<tbody><tr><td>theme</td><td>auto</td></tr></tbody>
+					</table>
+				</div>
+			`;
+			document.querySelector(".custom-md")?.append(host);
+			const { initMarkdownTablePreviews } = await import(
+				"/src/utils/markdown-table-preview.ts"
+			);
+			initMarkdownTablePreviews(document);
+		});
+
+		const fixture = page.locator("#narrow-table-fixture");
+		await expect(fixture.locator(".markdown-table-preview")).toHaveCount(1);
+		await page.waitForFunction(() => {
+			const scroller = document.querySelector<HTMLElement>(
+				"#narrow-table-fixture .markdown-table-scroll",
+			);
+			return (
+				scroller !== null &&
+				scroller.clientWidth > 0 &&
+				scroller.scrollWidth <= scroller.clientWidth
+			);
+		});
+		await page.evaluate(
+			() =>
+				new Promise((resolve) =>
+					requestAnimationFrame(() => requestAnimationFrame(resolve)),
+				),
+		);
+		await expect(
+			fixture.locator(".m3-markdown-table-viewer__action"),
+		).toHaveCount(0);
+		await fixture.hover();
+		await expect(
+			fixture.locator(".m3-markdown-table-viewer__action"),
+		).toHaveCount(0);
+	});
+
 	test("previews an overflowing table and restores it on close and Swup navigation", async ({
 		page,
 	}) => {

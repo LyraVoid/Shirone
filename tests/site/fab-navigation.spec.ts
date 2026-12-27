@@ -8,6 +8,84 @@ import { expect, test } from "@playwright/test";
  * - 零额外负担：评论系统未启用时，页面中不输出评论 FAB 按钮 (#fab-comment-btn)
  */
 test.describe("FAB Navigation System", () => {
+	for (const [width, height, theme] of [
+		[320, 600, "light"],
+		[390, 844, "dark"],
+	] as const) {
+		test(`目录隔离背景、循环焦点并在关闭后归还焦点 ${width} ${theme}`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width, height });
+			await page.emulateMedia({ reducedMotion: "reduce" });
+			await page.addInitScript(
+				(mode) => localStorage.setItem("theme", mode),
+				theme,
+			);
+			await page.goto("/posts/guide/", { waitUntil: "networkidle" });
+			await page.waitForFunction(
+				() =>
+					getComputedStyle(document.documentElement)
+						.getPropertyValue("--mc-primary")
+						.trim() &&
+					[
+						...document.querySelectorAll<HTMLElement>(".onload-animation"),
+					].every(
+						(el) => !el.offsetParent || getComputedStyle(el).opacity === "1",
+					),
+			);
+			const trigger = page.locator("#fab-toc-btn button");
+			const panel = page.locator("#floating-toc-panel");
+			const close = page.locator("#floating-toc-close-btn");
+			const links = panel.locator("a");
+			await expect(panel).toHaveAttribute("inert", "");
+			await trigger.press("Enter");
+			await expect(close).toBeFocused();
+			await expect(close).toHaveCSS("outline-style", "solid");
+			await expect(panel).toHaveAttribute("aria-hidden", "false");
+			await expect(trigger).toHaveAttribute("aria-expanded", "true");
+			await expect(panel).toHaveCSS("animation-name", "none");
+			await expect(close).toHaveCSS("width", "48px");
+			await expect(links.first()).toHaveCSS("min-height", "48px");
+			const box = await panel.boundingBox();
+			const triggerBox = await trigger.boundingBox();
+			if (!box || !triggerBox) throw new Error("Missing TOC or trigger bounds");
+			expect(
+				Math.min(box.x, box.y, width - box.x - box.width),
+			).toBeGreaterThanOrEqual(12);
+			expect(box.y + box.height).toBeLessThan(triggerBox.y);
+			await page
+				.locator("#fab-reading-btn button")
+				.evaluate((el) => el.focus());
+			await expect(close).toBeFocused();
+			await page.keyboard.press("Shift+Tab");
+			await expect(links.last()).toBeFocused();
+			await page.keyboard.press("Tab");
+			await expect(close).toBeFocused();
+			await page.keyboard.press("Tab");
+			await expect(links.first()).toBeFocused();
+			await page.keyboard.press("Escape");
+			await expect(trigger).toBeFocused();
+			await trigger.click();
+			await expect(close).toBeFocused();
+			await expect
+				.poll(() =>
+					close.evaluate((el) => getComputedStyle(el, "::before").opacity),
+				)
+				.toBe("0");
+			await close.click();
+			await expect(trigger).toBeFocused();
+			await trigger.click();
+			const home = await page.locator("#fab-home-btn button").boundingBox();
+			if (!home) throw new Error("Missing background FAB bounds");
+			await page.mouse.click(home.x + 10, home.y + 10);
+			await expect(page).toHaveURL(/\/posts\/guide\/$/);
+			await expect(trigger).toBeFocused();
+			await expect(trigger).toHaveAttribute("aria-expanded", "false");
+			await expect(panel).toHaveAttribute("aria-hidden", "true");
+			await expect(panel).toHaveAttribute("inert", "");
+		});
+	}
+
 	test("阅读模式保持段落位置，目录优先处理 Escape", async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await page.goto("/posts/guide/", { waitUntil: "networkidle" });
@@ -23,12 +101,20 @@ test.describe("FAB Navigation System", () => {
 		await expect(page.locator("#sidebar")).toBeHidden();
 		await expect(page.locator("#top-row")).toBeHidden();
 		await expect(page.locator("#main-grid")).toHaveCSS("max-width", "768px");
-		await page.locator("#reading-width").click();
+		await expect(page.locator("#reading-exit")).toBeFocused();
+		await page.keyboard.press("Shift+Tab");
+		await expect(page.locator("#reading-width")).toBeFocused();
+		await page.keyboard.press("Space");
+		await expect(page.locator("#reading-width")).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
 		await expect(page.locator("#main-grid")).toHaveCSS("max-width", "1024px");
 		await page.locator("#fab-toc-btn button").click();
 		await expect(page.locator("#floating-toc-tree a").first()).toBeVisible();
 		await page.keyboard.press("Escape");
 		await expect(page.locator("#floating-toc-panel")).toBeHidden();
+		await expect(page.locator("#fab-toc-btn button")).toBeFocused();
 		await expect(page.locator("#reading-exit")).toBeVisible();
 		await page.keyboard.press("Escape");
 		await expect(entry).toBeFocused();
@@ -41,7 +127,7 @@ test.describe("FAB Navigation System", () => {
 	test("手机连续阅读时保留模式并更新目录，离开文章后恢复布局", async ({
 		page,
 	}) => {
-		await page.setViewportSize({ width: 375, height: 812 });
+		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto("/", { waitUntil: "networkidle" });
 		const entry = page.locator("#fab-reading-btn button");
 		await expect(entry).toBeHidden();
@@ -51,8 +137,16 @@ test.describe("FAB Navigation System", () => {
 		await page.mouse.wheel(0, 700);
 		await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
 		await expect(page.locator("#reading-exit")).toBeVisible();
+		await expect(page.locator("#reading-exit")).toHaveCSS("width", "48px");
+		await page.locator("#fab-toc-btn button").click();
+		await expect(page.locator("#floating-toc-close-btn")).toBeFocused();
 		await page.evaluate(() => window.swup?.navigate("/posts/expressive-code/"));
 		await page.waitForURL("**/posts/expressive-code/");
+		await expect(page.locator("#floating-toc-panel")).toHaveAttribute(
+			"inert",
+			"",
+		);
+		await expect(page.locator("dialog:modal")).toHaveCount(0);
 		await expect(page.locator("#floating-toc-tree a").first()).toHaveAttribute(
 			"href",
 			"#expressive-code",

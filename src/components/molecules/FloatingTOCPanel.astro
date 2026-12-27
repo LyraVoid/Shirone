@@ -1,5 +1,7 @@
 ---
+import IconButton from "@components/atoms/action/IconButton.svelte";
 import TocList from "@components/atoms/blog/TocList.astro";
+import Icon from "@components/atoms/display/Icon.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 /**
@@ -7,7 +9,6 @@ import { i18n } from "@i18n/translation";
  * 专为移动端/平板设计的悬浮大纲目录面板卡片。
  * M3 Surface Container High 风格，支持平滑滚动跳转、当前大纲高亮与键盘无障碍退出。
  */
-import Icon from "@iconify/svelte";
 import type { MarkdownHeading } from "astro";
 import { siteConfig } from "@/config";
 
@@ -37,37 +38,29 @@ const tocHeadings = headings.map((h) => ({
 }));
 ---
 
-<div
+<dialog
 	id="floating-toc-panel"
 	class="m3-floating-toc-panel"
-	role="dialog"
 	aria-modal="true"
-	aria-label={i18n(I18nKey.tableOfContents)}
+	aria-labelledby="floating-toc-title"
 	aria-hidden="true"
-	tabindex="-1"
+	inert
 	data-toc-close-on-select={closeOnSelect ? "true" : "false"}
 	data-toc-max-depth={maxDepth}
 	data-empty-label={i18n(I18nKey.noData)}
 >
-	<!-- 头部栏 -->
 	<div class="m3-floating-toc-panel__header">
-		<div class="flex items-center gap-2">
-			<Icon icon="material-symbols:format-list-bulleted-rounded" class="text-xl text-[var(--primary)]" />
-			<h3 class="m3-floating-toc-panel__title">
-				{i18n(I18nKey.tableOfContents)}
-			</h3>
-		</div>
-		<button
+		<h2 id="floating-toc-title" class="m3-floating-toc-panel__title">
+			{i18n(I18nKey.tableOfContents)}
+		</h2>
+		<IconButton
 			id="floating-toc-close-btn"
-			type="button"
-			class="m3-floating-toc-close m3-state-layer"
-			aria-label={i18n(I18nKey.close)}
+			label={i18n(I18nKey.close)}
 		>
-			<Icon icon="material-symbols:close-rounded" class="text-lg" />
-		</button>
+			<Icon icon="material-symbols:close-rounded" />
+		</IconButton>
 	</div>
 
-	<!-- 目录内容区 -->
 	<div id="floating-toc-scroll-content" class="m3-floating-toc-panel__content">
 		<div id="floating-toc-tree" class="m3-floating-toc-tree">
 			{tocHeadings.length > 0 ? (
@@ -79,78 +72,83 @@ const tocHeadings = headings.map((h) => ({
 			)}
 		</div>
 	</div>
-</div>
+</dialog>
 
 <style lang="stylus">
 .m3-floating-toc-panel
-	position: absolute
-	bottom: calc(100% + var(--m3e-space-3))
-	right: 0
-	width: min(85vw, 20rem)
-	max-height: min(65vh, 28rem)
-	display: flex
+	position: fixed
+	inset: auto
+	bottom: var(--toc-bottom)
+	left: clamp(var(--toc-left-gutter), calc(var(--toc-anchor) - var(--toc-width) * var(--toc-align)), calc(100% - var(--toc-right-gutter) - var(--toc-width)))
+	--toc-left-gutter: unquote("max(var(--m3e-space-3), env(safe-area-inset-left))")
+	--toc-right-gutter: unquote("max(var(--m3e-space-3), env(safe-area-inset-right))")
+	--toc-width: unquote("min(20rem, calc(100% - var(--toc-left-gutter) - var(--toc-right-gutter)))")
+	width: var(--toc-width)
+	max-width: none
+	max-height: unquote("min(65dvh, 28rem, calc(100dvh - var(--toc-bottom) - max(var(--m3e-space-3), env(safe-area-inset-top))))")
+	margin: 0
+	padding: 0
 	flex-direction: column
 	background: var(--surface-container-high)
 	color: var(--on-surface)
-	border: 1px solid var(--outline-variant)
+	border: 0
 	border-radius: var(--shape-corner-xl)
 	box-shadow: var(--m3e-elevation-3)
 	overflow: hidden
-	opacity: 0
-	visibility: hidden
-	transform: translateY(var(--m3e-space-3)) scale(0.94)
-	transform-origin: bottom right
-	transition:
-		transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate),
-		opacity var(--m3e-duration-short) var(--m3e-easing-standard),
-		visibility var(--m3e-duration-short)
-	pointer-events: none
-	z-index: 60
+	pointer-events: auto
+	transform-origin: calc(100% * var(--toc-align)) bottom
 
-	&.is-open
-		opacity: 1
-		visibility: visible
-		transform: translateY(0) scale(1)
+	&[open]
+		display: flex
+
+	&::backdrop
 		pointer-events: auto
+		background: unquote("color-mix(in oklab, var(--mc-scrim, var(--mc-shadow)) 32%, transparent)")
 
 	&__header
 		display: flex
 		align-items: center
 		justify-content: space-between
-		padding: var(--m3e-space-3) var(--m3e-space-4)
-		border-bottom: 1px solid var(--outline-variant)
-		background: var(--surface-container-high)
+		gap: var(--m3e-space-2)
+		padding: var(--m3e-space-2) var(--m3e-space-2) var(--m3e-space-1) var(--m3e-space-4)
 
 	&__title
-		font: var(--m3e-type-title-small)
-		font-weight: 600
-		color: var(--on-surface)
+		font: var(--m3e-type-title-medium)
+		overflow-wrap: anywhere
 		margin: 0
 
 	&__content
-		padding: var(--m3e-space-2)
-		overflow-y: auto
+		padding: var(--m3e-space-1) var(--m3e-space-3) var(--m3e-space-3)
+		overflow: auto
 		overscroll-behavior: contain
-		scrollbar-width: none
-		-ms-overflow-style: none
-		-webkit-overflow-scrolling: touch
+		scrollbar-width: thin
+		scrollbar-color: var(--scrollbar-bg) transparent
+		scroll-padding-block: var(--m3e-space-1)
 
-		&::-webkit-scrollbar
-			display: none
-			width: 0
-			height: 0
-
-.m3-floating-toc-close
-	display: inline-flex
-	align-items: center
-	justify-content: center
-	width: 2rem
-	height: 2rem
-	border-radius: var(--shape-corner-full)
-	border: none
-	background: transparent
+#floating-toc-panel :global(#floating-toc-close-btn)
+	width: var(--toc-touch-size)
+	height: var(--toc-touch-size)
 	color: var(--on-surface-variant)
-	cursor: pointer
-	--m3e-state-color: var(--on-surface)
-	transition: background-color var(--m3e-duration-short)
+
+#floating-toc-panel :global(#floating-toc-close-btn::before)
+	inset: var(--m3e-space-2)
+
+#floating-toc-panel :global(#floating-toc-close-btn:not(:hover):not(:active)::before)
+	opacity: 0
+
+.m3-floating-toc-panel
+	--toc-touch-size: calc(var(--m3e-space-10) + var(--m3e-space-2))
+	--toc-item-height: var(--toc-touch-size)
+
+:global(html:has(#floating-toc-panel[open]))
+	overflow: hidden
+
+@media (prefers-reduced-motion: no-preference)
+	.m3-floating-toc-panel[open]
+		animation: toc-enter var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
+
+@keyframes toc-enter
+	from
+		opacity: 0
+		transform: translateY(var(--m3e-space-2)) scale(0.96)
 </style>

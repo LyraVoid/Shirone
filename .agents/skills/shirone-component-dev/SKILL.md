@@ -24,6 +24,8 @@ description: Creating or modifying UI components in the Shirone theme - atomic d
 
 ## 动效
 
+需要保留内容挂载的展开收起优先用 `src/components/atoms/display/Collapse.svelte`。先读 `docs/m3e-standard.md` 的「折叠内容：Collapse」，检查触发按钮的 `aria-expanded`、收起后的 Tab 顺序及减少动效。折叠内容仍挂载，按需加载另行控制。
+
 复用 `src/utils/motion.ts` 的 Svelte action(`fadeOutThenHide`、`flipFromRect`、`revealIn`、`collapse`),并遵守 `prefersReducedMotion()` 降级;新动效先读动效规范再动手。
 
 ## 必读文档

@@ -112,6 +112,10 @@ test.describe("top app bar content alignment", () => {
 			compactBrand.x + compactBrand.width + 60,
 		);
 		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.mouse.move(640, 600);
+		await expect(searchShell).not.toHaveClass(
+			/top-app-bar__search-shell--expanded/,
+		);
 
 		const categoryBar = page.locator("#category-bar");
 		await expect(categoryBar.locator('a[href="/"]')).toHaveCount(0);
@@ -133,6 +137,39 @@ test.describe("top app bar content alignment", () => {
 		expect(menuRadius).toBe("24px");
 		await page.keyboard.press("Escape");
 		await expect(moreTrigger).toHaveAttribute("aria-expanded", "false");
+	});
+
+	test("fades navigation groups overlapped by the expanded search shell", async ({
+		page,
+	}) => {
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		const shell = page.locator(".top-app-bar__search-shell");
+		await expect(shell).toBeVisible();
+		const navGroups = page.locator(".top-app-bar__nav [data-nav-group]");
+		const more = navGroups.last();
+		const albums = navGroups.nth(-2);
+
+		await expect(more).not.toHaveClass(/top-app-bar__nav-group--occluded/);
+		await shell.click();
+		await expect(shell).toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect(more).toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(more).toHaveAttribute("inert", "");
+		await expect(more).toHaveCSS("opacity", "0");
+		await expect(albums).not.toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(albums).toHaveCSS("opacity", "1");
+
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await expect(more).not.toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(more).not.toHaveAttribute("inert");
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await expect(more).toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(more).toHaveAttribute("inert", "");
+
+		await page.mouse.move(640, 600, { steps: 4 });
+		await expect(shell).not.toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect(more).not.toHaveClass(/top-app-bar__nav-group--occluded/);
+		await expect(more).not.toHaveAttribute("inert");
+		await expect(more).toHaveCSS("opacity", "1");
 	});
 
 	test("adapts the collapsible search over the banner wallpaper", async ({
@@ -281,7 +318,7 @@ test.describe("navigation feature gating", () => {
 	test("keeps the mobile drawer free of dead feature links", async ({
 		page,
 	}) => {
-		// 抽屉只在窄屏出现（`lg:!hidden`），分组子项展开后才进入 DOM。
+		// 抽屉只在窄屏出现，展开分组后检查可交互的导航入口。
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto("/", { waitUntil: "domcontentloaded" });
 		await page.locator("#nav-drawer-switch").click();
@@ -293,9 +330,14 @@ test.describe("navigation feature gating", () => {
 
 		for (const [feature, enabled, href] of featureRoutes) {
 			await expect(
-				page.locator(`.site-drawer a[href="${href}"]`),
+				page.locator(`.site-drawer__nav a[href="${href}"]`),
 				`drawer entry for ${feature}`,
 			).toHaveCount(enabled ? 1 : 0);
+			if (feature === "about") {
+				await expect(
+					page.locator(`.site-drawer__brand a[href="${href}"]`),
+				).toHaveCount(enabled ? 1 : 0);
+			}
 		}
 	});
 });

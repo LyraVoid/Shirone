@@ -242,7 +242,8 @@ variables.styl  --mc-* → 语义令牌（--primary、--surface-container-low…
 | TocList | `blog/TocList.astro` | 目录列表（静态 SSR 版）：`headings`（`{depth,text,slug}[]`）、`maxDepth`（默认 3）；顶级编号徽标（secondary-container）+ 子级小圆点按层级缩进，hover 状态层，锚点链接；激活态由调用方叠加 | secondary-container / on-secondary-container / on-surface-variant | 原创 |
 | PagePagination | `blog/PagePagination.astro` | 分页器（数据驱动）：`currentPage`/`totalPages`/`buildUrl(page)`/`adjacent`（默认 2）；页码窗口 + 首尾省略号折叠，M3E connected 分段（2px 段缝、箭头外端 `50%` 半圆、相邻侧 `--shape-corner-s`、按压收紧 `--shape-corner-xs`、未选中 surface-container-highest 实底、激活页变形为完整胶囊 primary 实底 + `aria-current`），前后箭头（首/尾页渲染为 `aria-hidden` span 禁用，避免无 href 的 a）。与 `molecules/ListPagination.svelte` 共用样式和窗口算法，触摸目标 48px，以容器宽度切换页码/跳转形态 | primary / on-primary / surface-container-highest / on-surface / on-surface-variant | 原创 |
 | ArchiveList | `blog/ArchiveList.svelte` | 归档列表：按年、分类或标签分组折叠；组卡片使用标准圆角和描边，日期与标题分栏，分类和标签位于标题下方，跨年分组显示完整日期。 | card-bg / outline-variant / primary / on-surface / on-surface-variant | 原创 |
-| SearchPanel | `blog/SearchPanel.svelte` | 搜索结果面板（Svelte，数据驱动）：`results`（{url,title,excerpt}[]，excerpt 可含 `<mark>` 高亮）、`query`（$bindable）、`placeholder`（传则渲染面板内胶囊搜索输入，`hideInputOnDesktop` 时 lg+ 隐藏）、`id`/`class` 透传；面板 float-panel 视觉（bg/圆角/阴影/滚动），开合由调用方 classList 控制（`float-panel-closed`，与 DisplaySettings 同款，Layout 点击外部关闭可复用）；结果项标题 hover primary + 箭头、摘要 on-surface-variant | `--float-panel-bg` / primary | 原创 |
+| SearchPanel | `blog/SearchPanel.svelte` | 桌面搜索结果浮层（Svelte，数据驱动）：`results`（{url,title,excerpt}[]，excerpt 可含 `<mark>` 高亮）、`status`（idle/loading/results/empty/error）、`open`（关闭时 inert）、`onretry`/`onresultclick`、`id`/`class` 透传；面板 float-panel 视觉（bg/圆角/阴影/滚动），内部复用 SearchResults | `--float-panel-bg` / primary | 原创 |
+| SearchResults | `blog/SearchResults.svelte` | 搜索状态与结果列表（Svelte，数据驱动）：`status`、`results`、`onretry`、`onresultclick`；渲染空闲/加载骨架/出错（警告图标本身可点击重试）/无结果/结果列表，结果项含标题、`<mark>` 高亮摘要与箭头，附 sr-only 状态播报；桌面 SearchPanel 与手机 MobileSearch 共用 | `--on-surface` / `--on-surface-variant` / `--primary` / `surface-container-high` | 原创 |
 | FooterBar | `blog/FooterBar.astro` | 页脚栏：`name`/`year`/`links`/`poweredBy`；顶部虚线分隔 + 居中文本（on-surface-variant），链接 primary；`external` 链接自动补 `target=_blank` + rel | on-surface-variant / primary | 原创 |
 
 约定：
@@ -290,6 +291,21 @@ variables.styl  --mc-* → 语义令牌（--primary、--surface-container-low…
 2. 通用令牌放 `:root` 块（形状/动效/高度/字体）。
 3. 优先引用已有 `--mc-*` / 语义令牌，禁止硬编码色值。
 
+### 折叠内容：Collapse
+
+`src/components/atoms/display/Collapse.svelte` 包裹需要保留挂载状态的内容。`open` 控制展开，`animate` 默认开启，`class` 透传到裁切容器。默认插槽接收内容，内边距放在插槽内层，确保折叠高度能归零。
+
+```svelte
+<button type="button" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>
+  {label}
+</button>
+<Collapse open={expanded}>
+  <div class="group-content">{@render children()}</div>
+</Collapse>
+```
+
+原子复用 `src/utils/motion.ts` 的 `collapse`，响应减少动效偏好，收起时立即用 `inert` 隔离内容。调用方负责触发按钮、焦点回收和滚动；手动枚举可聚焦项时跳过 `inert` 后代。只需同步数据时可传 `animate={false}`。折叠不会卸载子树，有网络请求的可选内容仍应由调用方控制首次挂载。
+
 ### 新增原子
 1. 在 `src/components/atoms/` 创建组件（交互用 Svelte，静态用 Astro）。
 2. 根元素挂 `m3-state-layer`（若需交互反馈），引用 `--m3e-*` / 语义令牌。
@@ -319,7 +335,7 @@ variables.styl  --mc-* → 语义令牌（--primary、--surface-container-low…
 | `src/styles/main.css` | Tailwind 层序、状态层、组件类 |
 | `src/components/atoms/*` | 63 个原子组件（清单单一真源见 `manifest.json`） |
 | `src/components/atoms/manifest.json` | 原子清单单一真源（tier / source / landed），由 `pnpm check:manifest` 校验 |
-| `src/components/organisms/DisplaySettings.svelte` | 色相/风格/规范控制面板 |
+| `src/components/organisms/DisplaySettings.svelte` | 色相/风格/规范控制面板；紧凑视口为底部弹层，桌面为顶栏下方弹层，共享焦点管理与按需配色引擎加载 |
 | `src/components/molecules/PageHeader.svelte` | 页面级标题（图标 + 标题 + 副标题），见 `docs/common-components.md` |
 | `src/components/molecules/SectionTitle.svelte` | 区块级标题（可选图标 + 标题 + 副标题），见 `docs/common-components.md` |
 | `src/components/molecules/Pagination.astro` / `ListPagination.svelte` | 静态文章链接 / 交互列表分页，共用 `styles/pagination.styl` 与 `utils/pagination.ts`，URL 与历史由页面编排层管理 |

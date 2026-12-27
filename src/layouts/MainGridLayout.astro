@@ -1,4 +1,5 @@
 ---
+import { getImage } from "astro:assets";
 import BannerStage from "@components/organisms/BannerStage.astro";
 import CategoryBar from "@components/organisms/CategoryBar.astro";
 import ContextMenu from "@components/organisms/ContextMenu.svelte";
@@ -8,6 +9,7 @@ import RouteProgress from "@components/organisms/RouteProgress.svelte";
 import SideBar from "@components/organisms/SideBar.astro";
 import SiteNavigationDrawer from "@components/organisms/SiteNavigationDrawer.svelte";
 import TopAppBar from "@components/organisms/TopAppBar.astro";
+import { resolveAsset, resolveImageAsset } from "@utils/asset-utils";
 import {
 	generateGridClasses,
 	generateMainContentClasses,
@@ -17,7 +19,7 @@ import {
 	isDualColumn,
 } from "@utils/responsive-utils";
 import type { MarkdownHeading } from "astro";
-import { contextMenuConfig, sidebarConfig } from "@/config";
+import { contextMenuConfig, profileConfig, sidebarConfig } from "@/config";
 import type { SidebarPage } from "@/types/sidebarConfig";
 import Layout from "./Layout.astro";
 
@@ -40,6 +42,17 @@ interface Props {
 	hasComments?: boolean;
 	canonical?: string;
 }
+
+const avatar = await resolveImageAsset(profileConfig.avatar ?? "");
+let drawerAvatar = typeof avatar === "string" ? avatar : avatar.src;
+if (typeof avatar !== "string" && avatar.width >= 256) {
+	drawerAvatar = (
+		await getImage({ src: avatar, width: 256, format: "webp", quality: 72 })
+	).src;
+}
+const drawerIllustration = await resolveAsset(
+	profileConfig.drawerIllustration ?? "",
+);
 
 const {
 	title,
@@ -148,7 +161,7 @@ const hasTocWidget =
     </div>
 </div>
 
-<SiteNavigationDrawer client:load />
+<SiteNavigationDrawer client:load avatar={drawerAvatar} illustration={drawerIllustration} />
 {contextMenuConfig.enable && (
 	<ContextMenu
 		actions={contextMenuConfig.actions}

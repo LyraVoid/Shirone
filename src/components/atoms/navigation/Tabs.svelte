@@ -1,34 +1,44 @@
 <script lang="ts">
-import Icon from "@iconify/svelte";
+import Icon from "@components/atoms/display/Icon.svelte";
 
 /**
- * M3E Tabs — 标签页（官方 M3 Tabs 移植，对齐 material-web 实测）：
+ * M3E Tabs — 标签页：
  * - primary（默认）：Surface 容器 + 底部 1dp divider，48dp（带图标 64dp、图标上置）；
  *   激活指示器 3dp、primary 色、圆角 3,3,0,0，宽度 = 标签内容宽（最小 24dp），切换时滑动；
  *   激活项 primary、未激活 on-surface-variant，state layer hover/focus/pressed。
  * - secondary：48dp 纯文字（inline 图标可用），指示器 2dp、primary 色、方角、整格全宽；
  *   激活项 on-surface，未激活 on-surface-variant。
- * - scrollable：内容宽 tab（最小 90dp）、起始边缘留白 52dp，溢出横向滚动（隐藏滚动条），
- *   选中 tab 自动滚动居中（对齐官方 ScrollableTabRow）。
+ * - pill：共享底色的胶囊标签，窄宽时允许换行与横向滚动。
+ * - scrollable（仅 primary / secondary）：内容宽 tab（最小 90dp）、起始边缘留白 52dp，溢出横向滚动。
  * 标签字体官方为 title-small（14px/20px/500）。
  * items: {value, label, icon?}[]（icon 为 Iconify 图标名），value $bindable，onchange 回调；
  * 支持方向键/Home/End 切换（ARIA tabs 模式）。
+ * 传 idPrefix 时输出 `${idPrefix}-tab-${value}` 与对应 `${idPrefix}-panel-${value}` 的 ARIA 关联。
  */
 let {
 	value = $bindable(""),
 	items = [] as { value: string; label: string; icon?: string }[],
 	variant = "primary",
 	scrollable = false,
+	idPrefix = "",
+	ariaLabel,
+	ariaLabelledby,
 	onchange,
 	class: className = "",
 }: {
 	/** 激活 tab 的 value（$bindable），空值或未命中时自动选中第一个 */
 	value?: string;
 	items: { value: string; label: string; icon?: string }[];
-	/** primary（默认）/ secondary */
-	variant?: "primary" | "secondary";
-	/** scrollable：内容宽 tab（最小 90dp）、边缘 52dp、选中居中滚动 */
+	/** primary（默认）/ secondary / pill */
+	variant?: "primary" | "secondary" | "pill";
+	/** scrollable：内容宽 tab（最小 90dp）、边缘 52dp、选中居中滚动（pill 不使用） */
 	scrollable?: boolean;
+	/** 可选 ID 前缀：生成 `${idPrefix}-tab-${value}` 与 `${idPrefix}-panel-${value}` */
+	idPrefix?: string;
+	/** tablist 可访问名称（与 ariaLabelledby 二选一） */
+	ariaLabel?: string;
+	/** tablist 可见标题元素 ID */
+	ariaLabelledby?: string;
 	onchange?: (value: string) => void;
 	class?: string;
 } = $props();
@@ -37,10 +47,25 @@ if ((!value || !items.some((t) => t.value === value)) && items.length) {
 	value = items[0].value;
 }
 
+// 动态 items / value 变化时也回退到首个可用分组，避免空面板或失效的 roving tabindex
+$effect(() => {
+	if (items.length && (!value || !items.some((t) => t.value === value))) {
+		value = items[0].value;
+	}
+});
+
 const hasIcon = $derived(items.some((t) => t.icon));
 
 let rootEl = $state<HTMLElement>();
 let indicator = $state({ left: 0, width: 0, ready: false });
+
+function tabDomId(tabValue: string) {
+	return idPrefix ? `${idPrefix}-tab-${tabValue}` : undefined;
+}
+
+function panelDomId(tabValue: string) {
+	return idPrefix ? `${idPrefix}-panel-${tabValue}` : undefined;
+}
 
 function select(v: string) {
 	if (v === value) return;
@@ -49,6 +74,7 @@ function select(v: string) {
 }
 
 function measureIndicator() {
+	if (variant === "pill") return;
 	const root = rootEl;
 	if (!root) return;
 	const idx = items.findIndex((t) => t.value === value);
@@ -80,6 +106,7 @@ function measureIndicator() {
 let scrolledOnce = false;
 let scrollTimer: ReturnType<typeof setTimeout> | undefined;
 $effect(() => {
+	if (variant === "pill") return;
 	const root = rootEl;
 	if (!root) return;
 	measureIndicator();
@@ -105,7 +132,7 @@ $effect(() => {
 
 function scrollActiveIntoView(behavior: ScrollBehavior = "smooth") {
 	const root = rootEl;
-	if (!root || !scrollable) return;
+	if (!root || !scrollable || variant === "pill") return;
 	const idx = items.findIndex((t) => t.value === value);
 	if (idx < 0) return;
 	const tab = root.querySelectorAll<HTMLElement>(".m3-tabs__tab")[idx];
@@ -141,29 +168,42 @@ function onKeydown(e: KeyboardEvent, idx: number) {
 	bind:this={rootEl}
 	class="m3-tabs m3-tabs--{variant} {className}"
 	class:m3-tabs--icon={variant === "primary" && hasIcon}
-	class:m3-tabs--scrollable={scrollable}
+	class:m3-tabs--scrollable={variant !== "pill" && scrollable}
 	role="tablist"
+	aria-label={ariaLabel}
+	aria-labelledby={ariaLabelledby}
 >
-	<span
-		class="m3-tabs__indicator"
-		class:m3-tabs__indicator--ready={indicator.ready}
-		style={`left: ${indicator.left}px; width: ${indicator.width}px`}
-		aria-hidden="true"
-	></span>
+	{#if variant !== "pill"}
+		<span
+			class="m3-tabs__indicator"
+			class:m3-tabs__indicator--ready={indicator.ready}
+			style={`left: ${indicator.left}px; width: ${indicator.width}px`}
+			aria-hidden="true"
+		></span>
+	{/if}
 	{#each items as tab, i (tab.value)}
 		<button
 			type="button"
-			class="m3-tabs__tab m3-state-layer"
-			class:m3-tabs__tab--active={value === tab.value}
+			id={tabDomId(tab.value)}
+			class={`m3-tabs__tab m3-state-layer${value === tab.value ? " m3-tabs__tab--active" : ""}`}
 			role="tab"
 			aria-selected={value === tab.value}
+			aria-controls={panelDomId(tab.value)}
 			tabindex={value === tab.value ? 0 : -1}
-			onclick={() => select(tab.value)}
+			onclick={(event) => {
+				select(tab.value);
+				if (variant === "pill") {
+					event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+				}
+			}}
+			onfocus={variant === "pill" ? (event) => {
+				event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+			} : undefined}
 			onkeydown={(e) => onKeydown(e, i)}
 		>
 			<span class="m3-tabs__tab-content">
 				{#if tab.icon}
-					<span class="m3-tabs__tab-icon"><Icon icon={tab.icon} /></span>
+					<span class="m3-tabs__tab-icon" aria-hidden="true"><Icon icon={tab.icon} /></span>
 				{/if}
 				<span class="m3-tabs__tab-label">{tab.label}</span>
 			</span>
@@ -172,6 +212,8 @@ function onKeydown(e: KeyboardEvent, idx: number) {
 </div>
 
 <style lang="stylus">
+@import "../../../styles/breakpoints.styl"
+
 .m3-tabs
 	position: relative
 	display: flex
@@ -270,4 +312,62 @@ function onKeydown(e: KeyboardEvent, idx: number) {
 		.m3-tabs__indicator
 			height: 2px
 			border-radius: 0
+
+	&--pill
+		display: grid
+		grid-auto-flow: column
+		grid-auto-columns: minmax(48px, 1fr)
+		gap: var(--m3e-space-1)
+		height: auto
+		padding-inline: var(--m3e-space-1)
+		overflow-x: auto
+		overflow-y: hidden
+		background: var(--surface-container-high)
+		border-radius: var(--shape-corner-l)
+		box-shadow: none
+		scrollbar-width: thin
+
+		.m3-tabs__tab
+			--pill-inset: var(--m3e-space-1)
+			min-block-size: 2.5rem
+			padding: var(--pill-inset) var(--m3e-space-1)
+			border-radius: var(--shape-corner-m)
+			--m3e-state-color: currentColor
+
+			&:focus-visible
+				outline-offset: -2px
+
+			&::before, &::after
+				inset-block: var(--pill-inset)
+
+			&::after
+				content: ""
+				position: absolute
+				inset-inline: 0
+				z-index: -2
+				pointer-events: none
+				border-radius: inherit
+				background: transparent
+				transition: background-color var(--m3e-duration-short) var(--m3e-easing-standard)
+
+			&--active
+				color: var(--on-secondary-container)
+
+				&::after
+					background-color: var(--secondary-container)
+
+		.m3-tabs__tab-content
+			gap: var(--m3e-space-1)
+
+		.m3-tabs__tab-label
+			white-space: normal
+			overflow-wrap: anywhere
+
+	@media (max-width: bp-sm - 1px), (pointer: coarse)
+		&--pill .m3-tabs__tab
+			--pill-inset: var(--m3e-space-2)
+			min-block-size: 48px
+
+.m3-tabs--pill .m3-tabs__tab:focus-within:not(:focus-visible):not(:hover):not(:active)::before
+	opacity: 0
 </style>

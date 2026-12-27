@@ -127,6 +127,7 @@ function createAliases(paths: ResolvedShironesPaths) {
 function createMusicSidebarPlugin(
 	paths: ResolvedShironesPaths,
 	enabled: boolean,
+	fullPlayer: boolean,
 ) {
 	const sidebarPath = join(
 		paths.packageSrc,
@@ -137,11 +138,17 @@ function createMusicSidebarPlugin(
 		name: "shirones:optional-music-sidebar",
 		enforce: "pre" as const,
 		resolveId(source: string) {
+			if (source === "virtual:shirone-full-player") return `\0${source}`;
 			return source === MUSIC_SIDEBAR_VIRTUAL_ID
 				? RESOLVED_MUSIC_VIRTUAL_ID
 				: null;
 		},
-		load(id: string) {
+		load(id: string, options?: { ssr?: boolean }) {
+			if (id === "\0virtual:shirone-full-player") {
+				return fullPlayer && !options?.ssr
+					? 'export default () => import("@components/organisms/music/MusicFull.svelte");'
+					: "export default null;";
+			}
 			if (id !== RESOLVED_MUSIC_VIRTUAL_ID) return null;
 			return enabled
 				? `export { default } from ${JSON.stringify(sidebarPath)};`
@@ -309,7 +316,7 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 					"musicConfig",
 					registryRef,
 				);
-				const musicConfig = musicModule.musicConfig;
+				const musicConfig = musicModule.musicConfig as { fullPlayer?: boolean };
 				const resolveMusicOptions = musicModule.resolveMusicOptions as (
 					c: unknown,
 				) => unknown;
@@ -465,7 +472,11 @@ export function shirones(options: ShironesOptions = {}): AstroIntegration {
 							]),
 							shironesThumbnailsRegeneration(paths),
 							shironesSsrNodeShims(),
-							createMusicSidebarPlugin(paths, musicEnabled),
+							createMusicSidebarPlugin(
+								paths,
+								musicEnabled,
+								musicConfig?.fullPlayer !== false,
+							),
 							(await import("@tailwindcss/vite")).default(),
 						] as never,
 						optimizeDeps: {

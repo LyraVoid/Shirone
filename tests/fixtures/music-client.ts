@@ -11,6 +11,14 @@ const musicSidebarStyles = new Promise<string>((resolve, reject) => {
 });
 
 export const fixtureLabels = {
+	full: {
+		viewError: "Could not load this view.",
+		playerTitle: "Music player",
+		lyricsTitle: "Lyrics",
+		queueTitle: "Queue",
+		coverTitle: "Album cover",
+		close: "Close",
+	},
 	previous: "Previous track",
 	play: "Play",
 	pause: "Pause",
@@ -23,6 +31,15 @@ export const fixtureLabels = {
 	modeShuffle: "Shuffle",
 	progress: "Progress: {current} of {duration}",
 	volume: "Volume: {volume}%",
+	coverEffect: "Switch cover effect (current: {effect})",
+	coverEffectNames: {
+		"rotating-cookie": "Rotating cookie",
+		"swaying-square": "Swaying square",
+		circle: "Circle",
+		"rounded-square": "Rounded square",
+		disc: "Spinning record",
+		slanted: "Slanted",
+	},
 	showPlaylist: "Show playlist",
 	hidePlaylist: "Hide playlist",
 	empty: "No tracks available",
@@ -62,6 +79,7 @@ export const defaultTestOptions: ResolvedMusicOptions = {
 export async function mountMusicClient(
 	page: Page,
 	initialOptions: ResolvedMusicOptions = defaultTestOptions,
+	lyrics = false,
 ): Promise<void> {
 	await page.goto("/", { waitUntil: "domcontentloaded" });
 	await page.waitForFunction(() => {
@@ -74,7 +92,7 @@ export async function mountMusicClient(
 	await page.addStyleTag({ content: await musicSidebarStyles });
 
 	await page.evaluate(
-		async ({ options, labels }) => {
+		async ({ options, labels, lyrics }) => {
 			let audioCreations = 0;
 			class TestAudio extends EventTarget {
 				constructor() {
@@ -158,7 +176,18 @@ export async function mountMusicClient(
 
 			host.style.cssText =
 				"position: fixed; top: 80px; right: 16px; z-index: 2147483647; isolation: isolate; width: 320px; max-height: calc(100vh - 96px); overflow: auto; padding: 16px; background: var(--surface);";
-			document.body.prepend(host);
+			if (lyrics) {
+				const widget = document.createElement("widget-layout");
+				const button = document.createElement("button");
+				button.className = "music-lyrics-toggle music-header-action";
+				button.textContent = "歌词";
+				const expand = document.createElement("button");
+				expand.className = "music-expand music-header-action";
+				expand.textContent = "Expand player";
+				host.prepend(button, expand);
+				widget.append(host);
+				document.body.prepend(widget);
+			} else document.body.prepend(host);
 
 			audioCreations = 0;
 
@@ -180,7 +209,16 @@ export async function mountMusicClient(
 				}
 			).__musicAudioCreations = () => audioCreations;
 		},
-		{ options: initialOptions, labels: fixtureLabels },
+		{
+			options: initialOptions,
+			lyrics,
+			labels: {
+				...fixtureLabels,
+				...(lyrics && {
+					lyrics: { follow: "跟随播放", base: "/" },
+				}),
+			},
+		},
 	);
 
 	await page.locator("[data-music-player]").waitFor();

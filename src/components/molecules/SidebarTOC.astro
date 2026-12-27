@@ -46,14 +46,17 @@ const tocHeadings = headings.map((heading) => ({
 </WidgetLayout>
 
 <style lang="stylus">
+.sidebar-toc
+	--card-bg: var(--surface-container-low)
+
 .sidebar-toc__content
 	max-height: calc(100dvh - 15rem)
 	overflow-y: auto
 	overflow-x: hidden
 	overscroll-behavior: contain
-	padding-block: 0.25rem
-	padding-right: 0.125rem
-	scroll-padding-block: 0.25rem
+	padding-block: var(--m3e-space-1)
+	padding-inline-end: var(--m3e-space-1)
+	scroll-padding-block: var(--m3e-space-1)
 	scrollbar-width: thin
 	scrollbar-color: var(--scrollbar-bg) transparent
 
@@ -75,6 +78,8 @@ const tocHeadings = headings.map((heading) => ({
 </style>
 
 <script>
+import { prefersReducedMotion } from "@utils/motion";
+
 class TableOfContents extends HTMLElement {
 	tocEl: HTMLElement | null = null;
 	visibleClass = "visible";
@@ -147,23 +152,13 @@ class TableOfContents extends HTMLElement {
 			}
 		}
 
-		if (best === this.lastActiveIdx) {
-			if (this.anchorNavIdx !== null) {
-				this.tocEntries.forEach((entry) =>
-					entry.classList.toggle(
-						"m3-blog-toc__item--active",
-						this.tocEntries.indexOf(entry) === best,
-					),
-				);
-				this.scrollToActiveHeading(this.tocEntries[best], true);
-			}
-			return;
-		}
+		if (best === this.lastActiveIdx && this.anchorNavIdx === null) return;
 		this.lastActiveIdx = best;
-		this.tocEntries.forEach((entry) =>
-			entry.classList.remove("m3-blog-toc__item--active"),
-		);
-		this.tocEntries[best]?.classList.add("m3-blog-toc__item--active");
+		this.tocEntries.forEach((entry, index) => {
+			entry.classList.toggle("m3-blog-toc__item--active", index === best);
+			if (index === best) entry.setAttribute("aria-current", "location");
+			else entry.removeAttribute("aria-current");
+		});
 		this.scrollToActiveHeading(this.tocEntries[best], this.anchorNavIdx !== null);
 	};
 
@@ -195,7 +190,7 @@ class TableOfContents extends HTMLElement {
 		this.tocEl.scrollTo({
 			top,
 			left: 0,
-			behavior: "smooth",
+			behavior: prefersReducedMotion() ? "instant" : "smooth",
 		});
 	};
 
@@ -261,7 +256,10 @@ class TableOfContents extends HTMLElement {
 				this.updateActiveHighlight();
 
 				history.pushState(history.state, "", anchor.hash);
-				window.scrollTo({ top: this.anchorNavScrollTop, behavior: "smooth" });
+				window.scrollTo({
+					top: this.anchorNavScrollTop,
+					behavior: prefersReducedMotion() ? "instant" : "smooth",
+				});
 			} else {
 				this.anchorNavTarget = null;
 				this.anchorNavIdx = null;

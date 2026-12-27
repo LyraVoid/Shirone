@@ -150,6 +150,15 @@
 			"landed": true
 		},
 		{
+			"name": "SearchResults",
+			"file": "blog/SearchResults.svelte",
+			"category": "blog",
+			"tier": "A",
+			"source": "原创",
+			"landed": true,
+			"note": "桌面搜索浮层与手机搜索共用的状态与结果列表"
+		},
+		{
 			"name": "TagList",
 			"file": "blog/TagList.astro",
 			"category": "blog",
@@ -250,6 +259,15 @@
 			"source": "移植",
 			"landed": false,
 			"note": "企业感，无博客场景"
+		},
+		{
+			"name": "Collapse",
+			"file": "display/Collapse.svelte",
+			"category": "display",
+			"tier": "A",
+			"source": "原创",
+			"landed": true,
+			"note": "导航抽屉分组高度过渡与折叠焦点隔离"
 		},
 		{
 			"name": "Divider",

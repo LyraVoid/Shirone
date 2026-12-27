@@ -10,17 +10,41 @@
         {
           "type": "string",
           "enum": [
+            "rotating-cookie"
+          ]
+        },
+        {
+          "type": "string",
+          "enum": [
             "swaying-square"
           ]
         },
         {
           "type": "string",
           "enum": [
-            "rotating-cookie"
+            "circle"
+          ]
+        },
+        {
+          "type": "string",
+          "enum": [
+            "rounded-square"
+          ]
+        },
+        {
+          "type": "string",
+          "enum": [
+            "disc"
+          ]
+        },
+        {
+          "type": "string",
+          "enum": [
+            "slanted"
           ]
         }
       ],
-      "description": "封面动效：rotating-cookie（默认，曲奇形旋转）或 swaying-square（圆角方形轻摆）。"
+      "description": "初始封面特效（默认 rotating-cookie）：rotating-cookie（曲奇轮廓旋转）、\nswaying-square（圆角方形轻摆）、circle（静态正圆）、rounded-square（静态圆角方形）、\ndisc（唱片自转与轴心孔）、slanted（静态斜切圆角轮廓）。\n用户可点击封面循环切换所有特效；省略或传入未知值时回退 rotating-cookie。"
     },
     "enable": {
       "type": "boolean",

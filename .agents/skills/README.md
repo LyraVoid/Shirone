@@ -32,7 +32,7 @@
 | [shirone-markdown-dev](shirone-markdown-dev/SKILL.md) | 开发自定义 Markdown 语法与 remark/rehype 插件 |
 | [shirone-i18n](shirone-i18n/SKILL.md) | 新增/修改 UI 文案与语言包 |
 | [shirone-feature](shirone-feature/SKILL.md) | 新增可选功能/第三方集成(零额外负担) |
-| [shirone-sidebar](shirone-sidebar/SKILL.md) | 侧栏系统、widget、FAB 与 Swup 持久壳同步 |
+| [shirone-sidebar](shirone-sidebar/SKILL.md) | 手机导航抽屉、侧栏 widget、FAB 与 Swup 持久壳同步 |
 
 ### 用户向(写内容、配站点)
 

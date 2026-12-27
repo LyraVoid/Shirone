@@ -21,7 +21,6 @@ class FabController {
 	};
 
 	private bound = false;
-	private previousFocus: HTMLElement | null = null;
 	private animateVisibility = false;
 	private visibilityGeneration = 0;
 	private visibilitySync: Promise<void> = Promise.resolve();
@@ -155,7 +154,13 @@ class FabController {
 	private bindEvents(): void {
 		const tocBtn = document.getElementById("fab-toc-btn");
 		const closeBtn = document.getElementById("floating-toc-close-btn");
-		const panel = document.getElementById("floating-toc-panel");
+		const panel = document.querySelector<HTMLDialogElement>(
+			"#floating-toc-panel",
+		);
+		const trigger = tocBtn?.querySelector("button");
+		trigger?.setAttribute("aria-controls", "floating-toc-panel");
+		trigger?.setAttribute("aria-haspopup", "dialog");
+		trigger?.setAttribute("aria-expanded", "false");
 
 		tocBtn?.addEventListener("click", (e) => {
 			e.stopPropagation();
@@ -167,11 +172,12 @@ class FabController {
 			this.closeToc();
 		});
 
-		// 点击面板外部区域自动收起
-		document.addEventListener("click", (e) => {
-			if (this.state.tocOpen && panel && !panel.contains(e.target as Node)) {
-				this.closeToc();
-			}
+		panel?.addEventListener("cancel", (event) => {
+			event.preventDefault();
+			this.closeToc();
+		});
+		window.addEventListener("resize", () => {
+			if (panel?.open) this.positionToc(panel);
 		});
 
 		// ESC 键收起面板
@@ -192,6 +198,17 @@ class FabController {
 
 		// 目录项点击平滑跳转并自动收起
 		panel?.addEventListener("click", (e) => {
+			if (e.target === panel) {
+				const rect = panel.getBoundingClientRect();
+				if (
+					e.clientX < rect.left ||
+					e.clientX > rect.right ||
+					e.clientY < rect.top ||
+					e.clientY > rect.bottom
+				)
+					this.closeToc();
+				return;
+			}
 			const target = e.target as HTMLElement;
 			const anchor = target.closest<HTMLAnchorElement>("a[href^='#']");
 			if (anchor) {
@@ -206,7 +223,10 @@ class FabController {
 							headingEl.getBoundingClientRect().top + window.scrollY - 80,
 						);
 						history.pushState(history.state, "", hash);
-						window.scrollTo({ top: offsetTop, behavior: "smooth" });
+						window.scrollTo({
+							top: offsetTop,
+							behavior: prefersReducedMotion() ? "instant" : "smooth",
+						});
 					}
 				}
 				if (panel?.dataset.tocCloseOnSelect !== "false") {
@@ -220,39 +240,72 @@ class FabController {
 		this.state.tocOpen ? this.closeToc() : this.openToc();
 	}
 
+	private positionToc(panel: HTMLDialogElement): void {
+		const controls = document.getElementById("floating-controls");
+		const trigger = document.querySelector("#fab-toc-btn button");
+		if (!controls || !trigger?.getClientRects().length) {
+			this.closeToc();
+			return;
+		}
+		const rect = controls.getBoundingClientRect();
+		const align = document.body.dataset.reading
+			? 0.5
+			: controls.classList.contains("m3-floating-controls-container--start")
+				? 0
+				: 1;
+		panel.style.setProperty("--toc-align", String(align));
+		panel.style.setProperty(
+			"--toc-anchor",
+			`${rect.left + rect.width * align}px`,
+		);
+		panel.style.setProperty(
+			"--toc-bottom",
+			`calc(${innerHeight - rect.top}px + var(--m3e-space-3))`,
+		);
+	}
+
 	public openToc(): void {
+		const panel = document.querySelector<HTMLDialogElement>(
+			"#floating-toc-panel",
+		);
+		if (!panel || this.state.tocOpen) return;
 		// 打开前总是从侧栏源（#toc nav.m3-blog-toc）刷新目录内容：
 		// 加密文章解锁后侧栏 TOC 由 post-decryption 客户端重建，
 		// 悬浮面板需还原实时状态而非残留 SSR 空态。
 		this.syncFloatingToc();
-		const panel = document.getElementById("floating-toc-panel");
-		if (!panel) return;
 		this.resetMobileVisibility();
-		this.previousFocus =
-			document.activeElement instanceof HTMLElement
-				? document.activeElement
-				: null;
 		this.state.tocOpen = true;
+		this.positionToc(panel);
+		if (!this.state.tocOpen) return;
+		panel.inert = false;
 		panel.classList.add("is-open");
 		panel.setAttribute("aria-hidden", "false");
 		document
 			.querySelector("#fab-toc-btn button")
 			?.setAttribute("aria-expanded", "true");
-		panel.focus();
+		panel.showModal();
+		panel
+			.querySelector(".m3-blog-toc__item--active")
+			?.scrollIntoView({ block: "nearest", behavior: "instant" });
 	}
 
-	public closeToc(): void {
-		const panel = document.getElementById("floating-toc-panel");
+	public closeToc(restoreFocus = true): void {
+		if (!this.state.tocOpen) return;
+		const panel = document.querySelector<HTMLDialogElement>(
+			"#floating-toc-panel",
+		);
 		this.state.tocOpen = false;
 		if (panel) {
+			panel.close();
+			panel.inert = true;
 			panel.classList.remove("is-open");
 			panel.setAttribute("aria-hidden", "true");
 		}
-		document
-			.querySelector("#fab-toc-btn button")
-			?.setAttribute("aria-expanded", "false");
-		if (this.previousFocus?.isConnected) this.previousFocus.focus();
-		this.previousFocus = null;
+		const trigger = document.querySelector<HTMLButtonElement>(
+			"#fab-toc-btn button",
+		);
+		trigger?.setAttribute("aria-expanded", "false");
+		if (restoreFocus) trigger?.focus({ preventScroll: true });
 	}
 
 	public scrollToTop(): void {
@@ -294,7 +347,12 @@ class FabController {
 		this.resetMobileVisibility();
 		const container = document.getElementById("swup-container");
 		const currentPage = container?.dataset.currentPage;
-		if (currentPage !== "post") delete document.body.dataset.reading;
+		if (currentPage !== "post") {
+			delete document.body.dataset.reading;
+			document
+				.getElementById("reading-width")
+				?.setAttribute("aria-pressed", "false");
+		}
 		const hasCommentsAttr = container?.dataset.hasComments;
 		const items = document.querySelectorAll<HTMLElement>("[data-fab-item]");
 
@@ -332,8 +390,8 @@ class FabController {
 		});
 		if (visibilityChanged) this.scheduleVisibilitySync();
 
+		this.closeToc(false);
 		this.syncFloatingToc();
-		this.closeToc();
 	}
 
 	private getFabSlot(item: HTMLElement): HTMLElement {
@@ -440,6 +498,11 @@ class FabController {
 		const source = document.querySelector("#toc nav.m3-blog-toc");
 		const panel = document.getElementById("floating-toc-panel");
 		if (!tree || !panel) return;
+		if (tree.contains(document.activeElement)) {
+			document
+				.getElementById("floating-toc-close-btn")
+				?.focus({ preventScroll: true });
+		}
 		if (!source) {
 			const empty = document.createElement("div");
 			empty.className =
@@ -498,7 +561,7 @@ class FabController {
 		}
 		swup.hooks.on("content:replace", () => this.syncPageState());
 		swup.hooks.on("page:view", () => this.syncPageState());
-		swup.hooks.on("visit:start", () => this.closeToc());
+		swup.hooks.on("visit:start", () => this.closeToc(false));
 	}
 }
 

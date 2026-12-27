@@ -6,6 +6,20 @@
 
 ---
 
+## 手机导航抽屉与内容侧栏
+
+手机顶栏菜单打开的是 `SiteNavigationDrawer.svelte`。它与 `SideBar.astro` 分别挂在 `MainGridLayout.astro` 的持久壳中。导航沿用顶栏的 `navBarConfig.links`，不经过 widget 的 `slot`、`column` 或 `pages` 过滤。资料与底部插画的设置见[手机导航抽屉](../src/config/README.md#手机导航抽屉)。
+
+- `TopAppBar.astro` 派发 `site-drawer:toggle`。打开时焦点进入抽屉，Tab 在可用控件间循环；关闭按钮、遮罩和 Escape 都会关闭并将焦点还给触发控件。
+- 首次加载及 `swup:content:replace` 后按路由同步当前页，自动展开命中子页的分组。当前链接使用 `aria-current="page"` 和整行选中胶囊；手动收起后由组头代为显示胶囊，展开后恢复到子项。
+- 分组按钮维护 `aria-expanded`，子项由 `Collapse` 保持挂载。折叠时跳过 `inert` 子树；展开完成后按需滚动，让短屏用户看见子项。抽屉关闭时的路由同步不播放折叠动画。
+
+验证时同时覆盖直接进入子页和站内跳转。运行 `tests/site/navigation-drawer-a11y.spec.ts` 与 `tests/site/top-app-bar.spec.ts`，分开检查资料区和菜单里的关于页入口，避免将共用地址误判为重复导航。
+
+手机顶栏的搜索按钮 `#search-switch` 打开 `MobileSearch.svelte` 全屏对话框（挂到 `body`，不继承透明顶栏的白色前景）。打开后焦点进入输入框，Tab 在对话框内循环；返回、Escape、点击结果或 `swup:visit:start` 都会收起并把焦点还给 `#search-switch`。搜索状态由 `Search.svelte` 持有，Pagefind 仍由顶栏触发按需加载；桌面端继续使用 `SearchBar` 与 `SearchPanel` 浮层，浮层位于顶栏下方，输入后显示与手机端一致的加载、无结果、出错重试和结果列表；鼠标停留在结果浮层或经过搜索条与浮层之间时保持展开，离开后收起并清空查询（再次展开不会恢复旧搜索）；展开时与搜索条重叠的顶栏导航项自动渐隐并禁用交互。Escape 关闭浮层并把焦点还给桌面搜索输入框，点击结果、点击外部或 Swup 切换会收起并清理状态。两类界面共用 `SearchResults.svelte` 展示状态与结果。回归见 `tests/site/mobile-search.spec.ts`、`tests/site/desktop-search.spec.ts` 与 `tests/site/top-app-bar.spec.ts`。
+
+顶栏的显示设置按钮 `#display-settings-switch` 控制 `DisplaySettings.svelte`，面板与遮罩挂到 `body`，避免顶栏进场动画的 `transform` 改变固定定位的包含块。紧凑视口（`< 640px`）使用带遮罩的 M3E 底部面板：顶部大圆角、底部安全区、内容区独立滚动并锁定页面滚动；桌面端保留锚定在顶栏下方右侧的弹层。两端打开后焦点进入对话框、Tab 在面板内循环，Escape、关闭按钮、遮罩/点击外部、再次点击触发按钮或 `swup:visit:start` 都会关闭；显式关闭会把焦点还给触发按钮。配色引擎仍在首次打开面板时才按需加载，面板关闭时保持 `inert` 且有 `float-panel-closed` 标记。回归见 `tests/site/display-settings.spec.ts` 与 `tests/site/theme-scheme.spec.ts`。
+
 ## 1. 定位
 
 `SideBar.astro`（`src/components/organisms/`）是**纯编排容器**，不做任何业务：
@@ -128,6 +142,7 @@ widget 的专属配置（如分类的折叠阈值 `collapseAfter`）只存在于
 
 ## 4. 页框与 TOC 联动
 
+- **目录选中态**：侧栏与悬浮目录共享 `TocList` 的胶囊选中态；侧栏同步当前标题的 `aria-current="location"`，长目录仍在卡片内独立滚动。悬浮目录沿用侧栏数据，按导航和文章解锁状态刷新；模态焦点、遮罩和阅读工具栏见 [FAB 系统规范](fab-system.md)。
 - **页框宽度自动解析**：`--page-width` 由 `resolvePageWidth()`（`src/utils/responsive-utils.ts`）按编排注入——`single` → 85rem，`dual`（三列生效时）→ 96rem。导航栏 / 主面板 / TOC 容器的 `max-w-[var(--page-width)]` 全部自动跟随，无需手改。
 - **TOC 让位**：三列生效时右侧悬浮目录轨（`min-[1700px]` rail）自动隐藏，避免与副栏抢右侧视口余量；空的 `#toc` 元素保留（它是 swup 的替换容器，删除会破坏切页）。
 - 调整默认宽度：`src/constants/constants.ts` 的 `PAGE_WIDTH` / `PAGE_WIDTH_DUAL`。
