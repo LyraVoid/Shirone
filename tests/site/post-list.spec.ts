@@ -73,6 +73,66 @@ test.describe("文章列表布局模式", () => {
 		}
 	});
 
+	test("带封面卡片的色调光斑跟随指针并在触摸按压时下沉", async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto("/");
+		const cover = page
+			.locator(".m3-blog-postcard--cover .m3-blog-postcard__cover")
+			.first();
+		const glow = cover.locator(".m3-blog-postcard__cover-glow");
+		const image = cover.locator("img");
+		await expect(glow).toHaveCSS("opacity", "0");
+		const box = await cover.boundingBox();
+		if (!box) throw new Error("Expected cover geometry");
+		const targetX = box.x + box.width * 0.25;
+		const targetY = box.y + box.height * 0.3;
+		await page.mouse.move(targetX, targetY);
+		await expect(glow).toHaveCSS("opacity", "1");
+		await expect
+			.poll(() =>
+				cover.evaluate((element) =>
+					Number.parseFloat(
+						(element as HTMLElement).style.getPropertyValue("--cover-glow-x"),
+					),
+				),
+			)
+			.toBeCloseTo(25, 0);
+		await expect
+			.poll(() =>
+				cover.evaluate((element) =>
+					Number.parseFloat(
+						(element as HTMLElement).style.getPropertyValue("--cover-glow-y"),
+					),
+				),
+			)
+			.toBeCloseTo(30, 0);
+		await page.mouse.move(0, 0);
+		await expect(glow).toHaveCSS("opacity", "0");
+		await cover.dispatchEvent("pointerdown", {
+			pointerType: "touch",
+			bubbles: true,
+			clientX: targetX,
+			clientY: targetY,
+		});
+		await expect(cover).toHaveAttribute("data-pressed", "");
+		await expect(glow).toHaveCSS("opacity", "1");
+		await expect
+			.poll(() =>
+				image.evaluate((element) => {
+					const transform = getComputedStyle(element).transform;
+					return transform === "none" ? 1 : new DOMMatrixReadOnly(transform).a;
+				}),
+			)
+			.toBeCloseTo(0.985, 2);
+		await page.evaluate(() =>
+			document.dispatchEvent(
+				new PointerEvent("pointerup", { pointerType: "touch", bubbles: true }),
+			),
+		);
+		expect(await cover.getAttribute("data-pressed")).toBeNull();
+		await expect(glow).toHaveCSS("opacity", "0");
+	});
+
 	test("SSR 输出站点默认 list 容器类", async ({ page }) => {
 		await page.goto("/");
 		await expect(page.locator("#post-list")).toHaveClass(/m3e-post-list--list/);

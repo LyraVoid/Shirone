@@ -130,6 +130,7 @@ const titleLabel =
 	</div>
 	{hasCover ? (
 		<a class="m3-blog-postcard__cover" href={href} aria-label={title}>
+			<span class="m3-blog-postcard__cover-glow" aria-hidden="true"></span>
 			<picture>
 				{imageAvifSrcset && <source type="image/avif" srcset={imageAvifSrcset} sizes={imageSizes} />}
 				<img
@@ -270,6 +271,9 @@ const titleLabel =
 		flex-shrink: 0
 		display: block
 		overflow: hidden
+		isolation: isolate
+		--cover-glow-x: 68%
+		--cover-glow-y: 42%
 		text-decoration: none
 		> picture,
 		> picture > img
@@ -282,16 +286,45 @@ const titleLabel =
 			transition: transform var(--m3e-duration-medium) var(--m3e-easing-emphasized-decelerate)
 
 		aspect-ratio: 2 / 1
+		> .m3-blog-postcard__cover-glow
+			position: absolute
+			inset: 0
+			z-index: 1
+			pointer-events: none
+			opacity: 0
+			background-image: unquote("radial-gradient(circle at var(--cover-glow-x) var(--cover-glow-y), color-mix(in oklab, var(--primary) 36%, transparent) 0%, transparent 58%)")
+			mask-image: unquote("linear-gradient(var(--cover-fade, to bottom), currentColor 78%, color-mix(in srgb, currentColor 85%, transparent) 84%, transparent)")
+			transition: opacity var(--m3e-duration-short) var(--m3e-easing-standard)
 		> picture
 			background: var(--surface-container-low)
 			mask-image: unquote("linear-gradient(var(--cover-fade, to bottom), currentColor 78%, color-mix(in srgb, currentColor 85%, transparent) 84%, transparent)")
 		&:focus-visible
 			outline: 2px solid var(--primary)
 			outline-offset: -4px
+		&:focus-visible > .m3-blog-postcard__cover-glow
+			opacity: 1
+
+		@media (hover: hover) and (pointer: fine)
+			&:hover > .m3-blog-postcard__cover-glow
+				opacity: 1
 
 		@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)
 			:global(html:not(.motion-reduced)) &:hover img
 				transform: scale(1.035)
+
+		&:active > .m3-blog-postcard__cover-glow
+			opacity: 1
+			background-image: unquote("radial-gradient(circle at var(--cover-glow-x) var(--cover-glow-y), color-mix(in oklab, var(--primary) 46%, transparent) 0%, transparent 62%)")
+
+		&[data-pressed] > .m3-blog-postcard__cover-glow
+			opacity: 1
+			background-image: unquote("radial-gradient(circle at var(--cover-glow-x) var(--cover-glow-y), color-mix(in oklab, var(--primary) 46%, transparent) 0%, transparent 62%)")
+
+		:global(html:not(.motion-reduced)) &:active img
+			transform: scale(0.985)
+
+		:global(html:not(.motion-reduced)) &[data-pressed] img
+			transform: scale(0.985)
 
 		@media (min-width: bp-md)
 			position: absolute
@@ -412,3 +445,51 @@ const titleLabel =
 			grid-card-layout('.m3e-post-list-shell--relaxed')
 
 </style>
+
+<script>
+	const root = document.documentElement;
+
+	const updateCoverGlow = (
+		cover: HTMLElement,
+		clientX: number,
+		clientY: number,
+	): void => {
+		const rect = cover.getBoundingClientRect();
+		if (!rect.width || !rect.height) return;
+		const x = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+		const y = Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100));
+		cover.style.setProperty("--cover-glow-x", `${x.toFixed(1)}%`);
+		cover.style.setProperty("--cover-glow-y", `${y.toFixed(1)}%`);
+	};
+
+	const findCover = (target: EventTarget | null): HTMLElement | null =>
+		target instanceof Element
+			? target.closest<HTMLElement>(".m3-blog-postcard__cover")
+			: null;
+
+	const clearPressed = (): void => {
+		document
+			.querySelectorAll<HTMLElement>(".m3-blog-postcard__cover[data-pressed]")
+			.forEach((cover) => cover.removeAttribute("data-pressed"));
+	};
+
+	if (root.dataset.postCardCoverBound !== "true") {
+		root.dataset.postCardCoverBound = "true";
+		document.addEventListener("pointermove", (event) => {
+			if (event.pointerType === "touch") return;
+			const cover = findCover(event.target);
+			if (cover) updateCoverGlow(cover, event.clientX, event.clientY);
+		});
+		document.addEventListener("pointerdown", (event) => {
+			const cover = findCover(event.target);
+			if (!cover) return;
+			updateCoverGlow(cover, event.clientX, event.clientY);
+			if (event.pointerType === "touch") {
+				clearPressed();
+				cover.dataset.pressed = "";
+			}
+		});
+		document.addEventListener("pointerup", clearPressed);
+		document.addEventListener("pointercancel", clearPressed);
+	}
+</script>
