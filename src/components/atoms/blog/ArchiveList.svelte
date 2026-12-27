@@ -72,6 +72,10 @@ $effect(() => {
 	collapsed = createCollapsedState(groups);
 });
 
+function groupDomId(prefix: string, id: string) {
+	return `${prefix}-${id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+}
+
 function toggleGroup(id: string) {
 	animatedGroupId = id;
 	collapsed[id] = !collapsed[id];
@@ -81,25 +85,35 @@ function toggleGroup(id: string) {
 
 <div class="m3-blog-archive {className}">
 	{#each groups as g (g.id)}
-		<section class="m3-blog-archive__group">
-			<button
-				type="button"
-				class="m3-blog-archive__header m3-state-layer"
-				aria-expanded={!collapsed[g.id]}
-				onclick={() => toggleGroup(g.id)}
-			>
-				<span class="m3-blog-archive__group-title">{g.title}</span>
-				<span class="m3-blog-archive__count">{countLabel(g.items.length)}</span>
-				<span
-					class="m3-blog-archive__chevron"
-					class:m3-blog-archive__chevron--open={!collapsed[g.id]}
-					aria-hidden="true"
+		<section
+			class="m3-blog-archive__group"
+			aria-labelledby={groupDomId("archive-group", g.id)}
+		>
+			<h2 class="m3-blog-archive__heading">
+				<button
+					id={groupDomId("archive-group", g.id)}
+					type="button"
+					class="m3-blog-archive__header m3-state-layer"
+					aria-expanded={!collapsed[g.id]}
+					aria-controls={groupDomId("archive-body", g.id)}
+					onclick={() => toggleGroup(g.id)}
 				>
-					<Icon icon="material-symbols:keyboard-arrow-down" />
-				</span>
-			</button>
+					<span class="m3-blog-archive__group-title">{g.title}</span>
+					<span class="m3-blog-archive__count">{countLabel(g.items.length)}</span>
+					<span
+						class="m3-blog-archive__chevron"
+						class:m3-blog-archive__chevron--open={!collapsed[g.id]}
+						aria-hidden="true"
+					>
+						<Icon icon="material-symbols:keyboard-arrow-down" />
+					</span>
+				</button>
+			</h2>
 			<div
+				id={groupDomId("archive-body", g.id)}
 				class="m3-blog-archive__body"
+				class:m3-blog-archive__body--collapsed={collapsed[g.id]}
+				inert={collapsed[g.id]}
 				use:collapse={{
 					open: !collapsed[g.id],
 					animate: animatedGroupId === g.id,
@@ -141,6 +155,15 @@ function toggleGroup(id: string) {
 		border-radius: var(--shape-corner-l)
 		& + &
 			margin-top: var(--m3e-space-4)
+
+	&__heading
+		margin: 0
+		font: inherit
+
+	&__body
+		overflow: hidden
+		&--collapsed
+			height: 0
 
 	&__header, &__item
 		display: flex

@@ -453,7 +453,7 @@ test("static blog pager keeps links and mobile jump working", async ({
 	await page.setViewportSize({ width: 1800, height: 1000 });
 	// This pager uses a deferred delegated script rather than a hydrated island.
 	await page.goto("/", { waitUntil: "load" });
-	const staticPager = page.locator(".m3-blog-pagination");
+	const staticPager = page.getByRole("navigation", { name: "Pagination" });
 	await expect(staticPager.locator('[aria-current="page"]')).toHaveText("1");
 	await staticPager
 		.getByRole("link", { name: "Next page", exact: true })
@@ -471,6 +471,15 @@ test("static blog pager keeps links and mobile jump working", async ({
 	await input.press("Enter");
 	await expect(input).toHaveCount(0);
 	await expect(page).toHaveURL(/\/2\/$/);
+	await expect(
+		staticPager.getByRole("button", { name: "Jump to page" }),
+	).toBeFocused();
+	await staticPager.getByRole("button", { name: "Jump to page" }).click();
+	await input.press("Escape");
+	await expect(input).toHaveCount(0);
+	await expect(
+		staticPager.getByRole("button", { name: "Jump to page" }),
+	).toBeFocused();
 	await staticPager.getByRole("button", { name: "Jump to page" }).click();
 	await input.fill("1");
 	await input.press("Enter");

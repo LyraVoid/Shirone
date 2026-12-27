@@ -27,6 +27,7 @@ const labels = {
 	next: i18n(I18nKey.paginationNext),
 	page: i18n(I18nKey.paginationPage),
 	jump: i18n(I18nKey.paginationJump),
+	nav: i18n(I18nKey.paginationLabel),
 };
 ---
 
@@ -38,3 +39,67 @@ const labels = {
 	buildUrl={buildUrl}
 	{labels}
 />
+
+<script>
+	// 移动端页码跳转：点击「当前 / 总页」徽标原地变输入框，
+	// Enter 跳转（第 1 页用 data-href-first，其余替换模板占位符）、
+	// Esc / 非法输入还原并归还焦点、失焦还原不抢焦点。
+	// 事件委托挂在 document 上：分页器在 Swup 容器内，导航替换 DOM 后委托依然有效。
+	document.addEventListener("click", (event) => {
+		const btn = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+			".m3-blog-pagination__jump[data-static-page-jump]",
+		);
+		if (!btn) return;
+
+		const current = btn.dataset.current || "1";
+		const total = Number(btn.dataset.total || "1");
+		const template = btn.dataset.hrefTemplate || "";
+		const first = btn.dataset.hrefFirst || "/";
+		const btnLabel = btn.getAttribute("aria-label") || "";
+
+		const input = document.createElement("input");
+		input.type = "text";
+		input.inputMode = "numeric";
+		input.maxLength = String(total).length;
+		input.value = current;
+		input.className = "m3-blog-pagination__jump-input";
+		input.setAttribute("aria-label", btnLabel);
+
+		const restore = (focusBack = false) => {
+			// Replacing a focused input fires blur; detach before mutating its DOM.
+			input.removeEventListener("blur", onBlur);
+			if (input.parentElement) {
+				input.replaceWith(btn);
+			}
+			if (focusBack) btn.focus();
+		};
+		const onBlur = () => restore(false);
+
+		btn.replaceWith(input);
+		input.focus();
+		input.select();
+
+		const commit = () => {
+			const n = Number.parseInt(input.value, 10);
+			if (!Number.isInteger(n) || n < 1 || n > total) {
+				restore(true);
+				return;
+			}
+			const target = n === 1 ? first : template.replace("{page}", String(n));
+			if (window.swup) window.swup.navigate(target);
+			else window.location.href = target;
+		};
+
+		input.addEventListener("keydown", (event) => {
+			if (event.key === "Enter") {
+				event.preventDefault();
+				commit();
+			}
+			if (event.key === "Escape") {
+				event.preventDefault();
+				restore(true);
+			}
+		});
+		input.addEventListener("blur", onBlur);
+	});
+</script>

@@ -172,4 +172,33 @@ test.describe("archive grouping switch", () => {
 			page.getByRole("group", { name: "Group archive by" }),
 		).toBeVisible();
 	});
+
+	test("collapsed groups stay inert and hidden without JavaScript", async ({
+		browser,
+	}) => {
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		try {
+			const page = await context.newPage();
+			await page.goto("/archive/");
+			const groups = page.locator(".m3-blog-archive__group");
+			await expect(groups.first()).toHaveCount(1);
+			const firstHeader = groups.first().locator(".m3-blog-archive__header");
+			await expect(firstHeader).toHaveAttribute("aria-expanded", "true");
+			const second = groups.nth(1);
+			const secondHeader = second.locator(".m3-blog-archive__header");
+			await expect(secondHeader).toHaveAttribute("aria-expanded", "false");
+			const body = second.locator(".m3-blog-archive__body");
+			await expect(body).toHaveAttribute("inert", "");
+			expect(await body.evaluate((el) => getComputedStyle(el).height)).toBe(
+				"0px",
+			);
+			// Group section is labelled by its heading button.
+			await expect(second.getByRole("heading", { level: 2 })).toHaveCount(1);
+			await expect(
+				page.locator(".m3-blog-archive__group").first(),
+			).toHaveAccessibleName(/\d{4}/);
+		} finally {
+			await context.close();
+		}
+	});
 });
