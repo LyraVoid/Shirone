@@ -17,8 +17,8 @@
 			"category": "action",
 			"tier": "C",
 			"source": "移植",
-			"landed": false,
-			"note": "无博客落地场景"
+			"landed": true,
+			"note": "AnimeSection 列表/网格布局切换（connected 变体）"
 		},
 		{
 			"name": "Chip",
@@ -62,8 +62,8 @@
 			"category": "action",
 			"tier": "C",
 			"source": "移植",
-			"landed": false,
-			"note": "无博客落地场景"
+			"landed": true,
+			"note": "Mermaid 图表查看器内联与全屏工具栏"
 		},
 		{
 			"name": "IconButton",
@@ -223,7 +223,7 @@
 			"tier": "B",
 			"source": "移植",
 			"landed": false,
-			"note": "评论/通知徽标，P2"
+			"note": "仅 mdx-showcase 示例文章使用，未接入生产组件；评论/通知徽标，P2"
 		},
 		{
 			"name": "BadgedBox",
@@ -275,7 +275,8 @@
 			"category": "display",
 			"tier": "B",
 			"source": "移植",
-			"landed": false
+			"landed": false,
+			"note": "仅 mdx-showcase 示例文章使用，未接入生产组件"
 		},
 		{
 			"name": "ListItem",
@@ -409,8 +410,8 @@
 			"category": "input",
 			"tier": "B",
 			"source": "移植",
-			"landed": false,
-			"note": "留言板/表单，P1"
+			"landed": true,
+			"note": "CollectionFilters 搜索框与 PasswordGate 密码输入（填充/描边变体）"
 		},
 		{
 			"name": "TimePicker",
@@ -509,8 +510,8 @@
 			"category": "overlay",
 			"tier": "B",
 			"source": "移植",
-			"landed": false,
-			"note": "留言板/设置/lightbox"
+			"landed": true,
+			"note": "文章分享海报、音乐全屏、Mermaid 与表格查看器弹层"
 		},
 		{
 			"name": "SheetSide",
@@ -546,7 +547,7 @@
 			"tier": "B",
 			"source": "移植",
 			"landed": false,
-			"note": "设置面板扩展"
+			"note": "仅 mdx-showcase 示例文章使用，未接入生产组件；设置面板扩展"
 		},
 		{
 			"name": "RadioButton",
