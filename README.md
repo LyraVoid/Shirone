@@ -152,6 +152,7 @@ Shirone keeps theme source, personal site content, and npm publishing responsibi
 | `src/config/commentConfig.ts` | Optional comments via Twikoo/Giscus/Waline |
 | `src/config/musicConfig.ts` | Optional local, custom, Meting, or mixed music source |
 | `src/config/animeConfig.ts` | Anime page and local/Bangumi/Bilibili snapshot source |
+| `src/config/momentsConfig.ts` | Local moments by default, or optional Memos public / mixed source |
 
 ## Writing a Post
 
