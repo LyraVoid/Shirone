@@ -105,6 +105,8 @@ test.describe("desktop search panel", () => {
 		const navBox = await page.locator("#navbar > div").first().boundingBox();
 		if (!panelBox || !navBox) throw new Error("Expected search panel geometry");
 		expect(panelBox.y).toBeGreaterThanOrEqual(navBox.y + navBox.height);
+		expect(panelBox.x).toBeGreaterThanOrEqual(0);
+		expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(1280);
 		expect(panelBox.width).toBeLessThan(1280);
 		expect(panelBox.height).toBeLessThan(900);
 

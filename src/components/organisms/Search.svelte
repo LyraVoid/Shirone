@@ -40,7 +40,7 @@ $: mobilePanelResults = mobileResults.map(
 	}),
 );
 
-$: panelClass = `float-panel absolute md:w-[30rem] top-20 left-4 md:left-[unset] right-4${desktopOpen ? "" : " float-panel-closed"}`;
+$: panelClass = `float-panel absolute md:w-[30rem] top-20 left-4 md:left-[unset] right-4 ${desktopOpen ? "" : "float-panel-closed"}`;
 
 const fakeResult: SearchResult[] = [
 	{
