@@ -140,7 +140,7 @@ function runWorkflowDetector(cwd, detector, base, head, outputFile) {
 test("cross-repository package validation fetches the pinned Shirone commit", () => {
 	const source = readFileSync(PIPELINE_SCRIPT, "utf8");
 	const pin = /const PIPELINE_COMMIT = "([0-9a-f]{40})"/.exec(source)?.[1];
-	assert.equal(pin, "b11a1cdfc85ac0502a47dc5472f01e34d6eb03e3");
+	assert.equal(pin, "71b579860631797872467d536a98c4f4af11cd92");
 	assert.match(source, /"fetch", "--depth=1", "origin", PIPELINE_COMMIT/);
 	assert.doesNotMatch(source, /PIPELINE_REF|"--branch"/);
 });
