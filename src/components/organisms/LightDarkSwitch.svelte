@@ -86,7 +86,7 @@ function onMainButtonClick() {
         </div>
     </button>
 
-    <Menu bind:open={menuOpen} label="Light/Dark Mode" class="absolute top-11 right-0 hidden lg:block">
+    <Menu bind:open={menuOpen} label={i18n(I18nKey.lightDarkMode)} class="absolute top-11 right-0 hidden lg:block">
         <button type="button" role="menuitemradio" aria-checked={mode === LIGHT_MODE}
                 class="m3-menu-item m3-state-layer" class:selected={mode === LIGHT_MODE}
                 onclick={() => switchScheme(LIGHT_MODE)}>

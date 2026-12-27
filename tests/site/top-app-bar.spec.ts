@@ -125,18 +125,33 @@ test.describe("top app bar content alignment", () => {
 		).toBeGreaterThan(0);
 
 		const moreTrigger = page.locator(
-			'#navbar nav button[aria-haspopup="menu"]',
+			"#navbar nav [data-nav-group] > button[aria-controls]",
 		);
+		await expect(moreTrigger).not.toHaveAttribute("aria-haspopup", "menu");
 		await moreTrigger.click();
 		await expect(moreTrigger).toHaveAttribute("aria-expanded", "true");
-		const submenu = page.locator("#navbar .top-app-bar__submenu").first();
+		const submenuId = await moreTrigger.getAttribute("aria-controls");
+		expect(submenuId).toBeTruthy();
+		const submenu = page.locator(`#${submenuId}`);
 		await expect(submenu).toBeVisible();
+		await expect(submenu).not.toHaveAttribute("role", "menu");
+		await expect(submenu.locator('[role="menuitem"]')).toHaveCount(0);
 		const menuRadius = await submenu.evaluate(
 			(el) => getComputedStyle(el).borderTopLeftRadius,
 		);
 		expect(menuRadius).toBe("24px");
+		await submenu.locator("a").first().focus();
 		await page.keyboard.press("Escape");
 		await expect(moreTrigger).toHaveAttribute("aria-expanded", "false");
+		await expect(submenu).toBeHidden();
+		await expect(moreTrigger).toBeFocused();
+
+		await moreTrigger.click();
+		await expect(moreTrigger).toHaveAttribute("aria-expanded", "true");
+		await expect(submenu).toBeVisible();
+		await moreTrigger.click();
+		await expect(moreTrigger).toHaveAttribute("aria-expanded", "false");
+		await expect(submenu).toBeHidden();
 	});
 
 	test("fades navigation groups overlapped by the expanded search shell", async ({
@@ -295,6 +310,20 @@ test.describe("top app bar content alignment", () => {
 		expect(styles?.role).toBe("menuitemradio");
 		expect(styles?.checked).toBe("true");
 
+		const items = menu.getByRole("menuitemradio");
+		await expect(items.first()).toBeFocused();
+		await page.keyboard.press("ArrowDown");
+		await expect(items.nth(1)).toBeFocused();
+		await page.keyboard.press("End");
+		await expect(items.last()).toBeFocused();
+		await page.keyboard.press("Home");
+		await expect(items.first()).toBeFocused();
+		await page.keyboard.press("Escape");
+		await expect(menu).toBeHidden();
+		await expect(trigger).toBeFocused();
+
+		await trigger.click();
+		await expect(menu).toBeVisible();
 		await menu.getByRole("menuitemradio", { name: "Light" }).click();
 		await expect(page.locator("html")).not.toHaveClass(/dark/);
 		await expect(menu).toBeHidden();

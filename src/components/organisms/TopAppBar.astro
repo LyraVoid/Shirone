@@ -58,9 +58,10 @@ function isActive(link: (typeof links)[number]): boolean {
 			]}
 			aria-label={i18n(I18nKey.mainNavigation)}
 		>
-			{links.map((link) => {
+			{links.map((link, linkIndex) => {
 				const href = link.external ? link.url : hrefFor(link.url);
 				const active = isActive(link);
+				const submenuId = `top-app-bar-submenu-${linkIndex}`;
 				return (
 					<div class="top-app-bar__nav-group" data-nav-group>
 						{link.children ? (
@@ -71,7 +72,7 @@ function isActive(link: (typeof links)[number]): boolean {
 									active && "top-app-bar__nav-link--active",
 								]}
 								aria-expanded="false"
-								aria-haspopup="menu"
+								aria-controls={submenuId}
 							>
 								{link.icon && <Icon icon={link.icon} class="size-5 shrink-0"></Icon>}
 								<span>{link.name}</span>
@@ -85,10 +86,10 @@ function isActive(link: (typeof links)[number]): boolean {
 								{link.external && <Icon icon="material-symbols:arrow-outward-rounded" class="size-4 shrink-0"></Icon>}
 							</a>
 						)}
-						{link.children && <div class="top-app-bar__submenu" role="menu">
+						{link.children && <div id={submenuId} class="top-app-bar__submenu">
 							{link.children.map((child) => {
 								const childHref = child.external ? child.url : hrefFor(child.url);
-							return <a href={childHref} target={child.external ? "_blank" : undefined} rel={child.external ? "noopener noreferrer" : undefined} role="menuitem" data-nav-key={child.pageKey ?? ""} class="top-app-bar__submenu-item m3-state-layer">
+							return <a href={childHref} target={child.external ? "_blank" : undefined} rel={child.external ? "noopener noreferrer" : undefined} data-nav-key={child.pageKey ?? ""} class="top-app-bar__submenu-item m3-state-layer">
 									{child.icon && <Icon icon={child.icon} class="size-5 shrink-0"></Icon>}<span>{child.name}</span>{child.external && <Icon icon="material-symbols:arrow-outward-rounded" class="size-4 shrink-0 ml-auto"></Icon>}
 								</a>;
 							})}
@@ -134,10 +135,17 @@ function isActive(link: (typeof links)[number]): boolean {
 		});
 	}
 
-	function closeTopAppBarMenus() {
-		document.querySelectorAll<HTMLElement>("[data-nav-group].top-app-bar__nav-group--open").forEach((group) => {
+	function closeTopAppBarMenus(restoreFocus = false) {
+		const active = document.activeElement;
+		document.querySelectorAll<HTMLElement>("[data-nav-group]").forEach((group) => {
+			const openGroup = group.classList.contains("top-app-bar__nav-group--open");
+			const focusInside = active instanceof Node && group.contains(active);
+			if (!openGroup && !(restoreFocus && focusInside)) return;
 			group.classList.remove("top-app-bar__nav-group--open");
-			group.querySelector(":scope > button")?.setAttribute("aria-expanded", "false");
+			if (focusInside) group.classList.add("top-app-bar__nav-group--dismissed");
+			const trigger = group.querySelector<HTMLButtonElement>(":scope > button.top-app-bar__nav-link");
+			trigger?.setAttribute("aria-expanded", "false");
+			if (restoreFocus && focusInside) trigger?.focus({ preventScroll: true });
 		});
 	}
 
@@ -170,9 +178,26 @@ function isActive(link: (typeof links)[number]): boolean {
 			const trigger = group.querySelector<HTMLButtonElement>(":scope > button");
 			if (!trigger) return;
 			trigger.onclick = () => {
-				const open = group.classList.toggle("top-app-bar__nav-group--open");
-				trigger.setAttribute("aria-expanded", String(open));
+				const wasOpen = group.classList.contains("top-app-bar__nav-group--open");
+				group.classList.remove("top-app-bar__nav-group--dismissed");
+				group.classList.toggle("top-app-bar__nav-group--open", !wasOpen);
+				if (wasOpen) group.classList.add("top-app-bar__nav-group--dismissed");
+				trigger.setAttribute("aria-expanded", String(!wasOpen));
 			};
+			group.addEventListener("focusin", () => {
+				if (!group.classList.contains("top-app-bar__nav-group--dismissed")) {
+					trigger.setAttribute("aria-expanded", "true");
+				}
+			});
+			group.addEventListener("focusout", (event) => {
+				const next = event.relatedTarget;
+				if (!(next instanceof Node) || !group.contains(next)) {
+					group.classList.remove("top-app-bar__nav-group--dismissed");
+					if (!group.classList.contains("top-app-bar__nav-group--open")) {
+						trigger.setAttribute("aria-expanded", "false");
+					}
+				}
+			});
 		});
 		if (!document.documentElement.dataset.topAppBarNavBound) {
 			document.documentElement.dataset.topAppBarNavBound = "true";
@@ -187,7 +212,7 @@ function isActive(link: (typeof links)[number]): boolean {
 				}
 			});
 			document.addEventListener("keydown", (event) => {
-				if (event.key === "Escape") closeTopAppBarMenus();
+				if (event.key === "Escape") closeTopAppBarMenus(true);
 			});
 			window.addEventListener("popstate", syncTopAppBarNavigation);
 		}
@@ -413,8 +438,8 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 			visibility var(--m3e-duration-short);
 	}
 
-	.top-app-bar__nav-group:hover > .top-app-bar__submenu,
-	.top-app-bar__nav-group:focus-within > .top-app-bar__submenu,
+	.top-app-bar__nav-group:not(.top-app-bar__nav-group--dismissed):hover > .top-app-bar__submenu,
+	.top-app-bar__nav-group:not(.top-app-bar__nav-group--dismissed):focus-within > .top-app-bar__submenu,
 	.top-app-bar__nav-group--open > .top-app-bar__submenu {
 		opacity: 1;
 		visibility: visible;

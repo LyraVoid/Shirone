@@ -111,7 +111,6 @@ async function show(event: MouseEvent) {
 		x = Math.max(8, Math.min(x, window.innerWidth - bounds.width - 8));
 		y = Math.max(8, Math.min(y, window.innerHeight - bounds.height - 8));
 	}
-	menuRoot?.querySelector<HTMLButtonElement>(".m3-menu-item")?.focus();
 }
 
 function close() {
@@ -152,30 +151,14 @@ async function run(action: ContextMenuAction) {
 	await copyPageLink();
 }
 
-function menuItemsFor(target: EventTarget | null): HTMLButtonElement[] {
-	const currentMenu =
-		target instanceof Element
-			? target.closest<HTMLElement>('[role="menu"]')
-			: null;
-	if (!currentMenu) return [];
-	return Array.from(
-		currentMenu.querySelectorAll<HTMLButtonElement>(":scope > .m3-menu-item"),
-	);
-}
-
-function onMenuKeydown(event: KeyboardEvent) {
-	if (!openedFromKeyboard) openedFromKeyboard = true;
-	const active = document.activeElement as HTMLButtonElement;
-	const items = Array.from(menuItemsFor(event.target));
-	const index = items.indexOf(active);
-	if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-		event.preventDefault();
-		const direction = event.key === "ArrowDown" ? 1 : -1;
-		items[(index + direction + items.length) % items.length]?.focus();
-	}
-	if (event.key === "Home" || event.key === "End") {
-		event.preventDefault();
-		items[event.key === "Home" ? 0 : items.length - 1]?.focus();
+function markKeyboardFocus(event: KeyboardEvent) {
+	if (
+		event.key === "ArrowDown" ||
+		event.key === "ArrowUp" ||
+		event.key === "Home" ||
+		event.key === "End"
+	) {
+		openedFromKeyboard = true;
 	}
 }
 
@@ -198,7 +181,7 @@ $effect(() => {
 		class:context-menu--keyboard-focus={openedFromKeyboard}
 		data-context-menu
 		style={`--context-menu-x: ${x}px; --context-menu-y: ${y}px`}
-		onkeydown={onMenuKeydown}
+		onkeydown={markKeyboardFocus}
 	>
 		<Menu bind:open label={i18n(I18nKey.more)} class="context-menu">
 			{#each visibleActions as action}

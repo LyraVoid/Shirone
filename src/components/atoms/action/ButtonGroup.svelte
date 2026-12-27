@@ -238,6 +238,8 @@ function handleChange(item: ButtonGroupItem) {
                             type="button"
                             class="m3-menu-item"
                             class:checked={isChecked(item)}
+                            role={multiple ? "menuitemcheckbox" : "menuitemradio"}
+                            aria-checked={isChecked(item)}
                             onclick={() => {
                                 handleChange(item);
                                 moreOpen = false;

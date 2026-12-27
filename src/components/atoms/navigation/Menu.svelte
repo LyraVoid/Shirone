@@ -2,7 +2,7 @@
 /**
  * M3E Menu — M3E 菜单原子（受控容器）。
  * 父级持有触发器与定位（渲染时可用 class 控制位置/显隐）；
- * 本组件负责容器样式、role="menu"、ESC 关闭与点击外部关闭。
+ * 本组件负责容器样式、role="menu"、键盘导航、ESC 关闭与点击外部关闭。
  * 插槽内放 <button class="m3-menu-item"> 项（样式由本组件 :global 提供）。
  * variant: standard（surface 基，默认）/ vibrant（tertiary 基，高强调，慎用）。
  * 菜单项状态：.selected（单选高亮）/ .checked（勾选）；分组用 .m3-menu-group（组间距 2px）。
@@ -13,7 +13,7 @@ import {
 	MENU_EXCLUSIVE_EVENT,
 	nextMenuInstanceId,
 } from "@utils/menu-bus";
-import { onMount } from "svelte";
+import { onMount, tick } from "svelte";
 
 let {
 	open = $bindable(false),
@@ -49,14 +49,95 @@ onMount(() => {
 });
 
 let menuEl = $state<HTMLDivElement | undefined>();
+let previousFocus: HTMLElement | null = null;
 
-// open 为 true 时挂 ESC + 外部点击关闭。
-// 延迟一个宏任务再挂载：触发按钮本次点击（导致 open=true 的事件）会冒泡到
+const MENU_ITEM_SELECTOR = [
+	".m3-menu-item",
+	'[role="menuitem"]',
+	'[role="menuitemradio"]',
+	'[role="menuitemcheckbox"]',
+].join(", ");
+
+function getMenuItems(): HTMLElement[] {
+	if (!menuEl) return [];
+	return Array.from(
+		menuEl.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR),
+	).filter(
+		(item) =>
+			!item.hasAttribute("disabled") &&
+			item.getAttribute("aria-disabled") !== "true" &&
+			!item.hidden &&
+			item.tabIndex >= 0,
+	);
+}
+
+function focusMenuItem(position: "first" | "last" = "first") {
+	const items = getMenuItems();
+	const target = position === "first" ? items[0] : items.at(-1);
+	target?.focus({ preventScroll: true });
+}
+
+function onMenuKeydown(event: KeyboardEvent) {
+	const items = getMenuItems();
+	if (!items.length) return;
+	const active = document.activeElement;
+	const currentIndex =
+		active instanceof HTMLElement ? items.indexOf(active) : -1;
+	let nextIndex = -1;
+	if (event.key === "ArrowDown") {
+		nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % items.length;
+	} else if (event.key === "ArrowUp") {
+		nextIndex =
+			currentIndex < 0
+				? items.length - 1
+				: (currentIndex - 1 + items.length) % items.length;
+	} else if (event.key === "Home") {
+		nextIndex = 0;
+	} else if (event.key === "End") {
+		nextIndex = items.length - 1;
+	}
+	if (nextIndex < 0) return;
+	event.preventDefault();
+	items[nextIndex]?.focus();
+}
+
+function closeMenu(restoreFocus = false) {
+	if (!open) return;
+	open = false;
+	if (!restoreFocus) return;
+	const target = previousFocus;
+	previousFocus = null;
+	if (target?.isConnected && target !== document.body) {
+		target.focus({ preventScroll: true });
+	}
+}
+
+// open 为 true 时挂 ESC + 外部点击关闭，并聚焦首项。
+// 延迟一个宏任务再挂载文档监听：触发按钮本次点击（导致 open=true 的事件）会冒泡到
 // document，若不延迟会被误判为「菜单外部点击」而立即关闭（真实点击下复现）。
 $effect(() => {
 	if (!open) return;
+	previousFocus =
+		document.activeElement instanceof HTMLElement
+			? document.activeElement
+			: null;
+	let cancelled = false;
+	let focusFrame = 0;
+	let focusAttempts = 0;
+	const focusFirstWhenVisible = () => {
+		if (cancelled || !open || !menuEl) return;
+		if (
+			getComputedStyle(menuEl).visibility === "hidden" &&
+			focusAttempts++ < 10
+		) {
+			focusFrame = requestAnimationFrame(focusFirstWhenVisible);
+			return;
+		}
+		focusMenuItem("first");
+	};
+	void tick().then(focusFirstWhenVisible);
 	const onKeydown = (e: KeyboardEvent) => {
-		if (e.key === "Escape") open = false;
+		if (e.key === "Escape") closeMenu(true);
 	};
 	const onClick = (e: MouseEvent) => {
 		const target = e.target;
@@ -72,6 +153,8 @@ $effect(() => {
 		document.addEventListener("click", onClick);
 	}, 0);
 	return () => {
+		cancelled = true;
+		cancelAnimationFrame(focusFrame);
 		clearTimeout(timer);
 		document.removeEventListener("keydown", onKeydown);
 		document.removeEventListener("click", onClick);
@@ -85,6 +168,7 @@ $effect(() => {
     role="menu"
     aria-label={label}
     bind:this={menuEl}
+    onkeydown={onMenuKeydown}
 >
     <slot />
 </div>
