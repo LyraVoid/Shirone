@@ -1,14 +1,17 @@
 <script lang="ts">
 import Icon from "@components/atoms/display/Icon.svelte";
+import type { Snippet } from "svelte";
 
 let {
 	icon = "",
 	label,
 	class: className = "",
+	children,
 }: {
 	icon?: string;
 	label: string;
 	class?: string;
+	children?: Snippet;
 } = $props();
 </script>
 
@@ -19,6 +22,7 @@ let {
 		</span>
 	{/if}
 	<span class="empty-state__label">{label}</span>
+	{@render children?.()}
 </div>
 
 <style lang="stylus">

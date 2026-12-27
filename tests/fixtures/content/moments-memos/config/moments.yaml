@@ -1,0 +1,7 @@
+# Memos browser-test fixture. `CONTENT_DIR=tests/fixtures/content/moments-memos pnpm content:sync`
+# compiles it into src/user/user-config.ts, the same path a content repository takes.
+# The specs mock the API and attachment routes, so this address is never contacted.
+provider: memos
+memos:
+  apiUrl: https://memos.example.com/api/memos
+  fallbackToLocal: false

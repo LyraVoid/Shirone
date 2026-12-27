@@ -3,13 +3,13 @@ import type { PageMeta } from "./pageMeta.ts";
 export type MomentsProvider = "local" | "memos" | "mixed";
 
 export interface MemosMomentsConfig {
-	/** Memos 公开 API 地址，例如 https://memo.example.com/api/v1/memos */
+	/** Memos 公开 API 地址：26.x 为 https://memo.example.com/api/memos，0.30/0.31 为 https://memo.example.com/api/v1/memos（仅公开读取，禁止携带 token 等凭据参数） */
 	readonly apiUrl?: string;
 	/** 资源基地址，用于拼接附件图片；留空则从 apiUrl 自动推导 */
 	readonly assetBaseUrl?: string;
 	/** 单次拉取条数（1–200，默认 50） */
 	readonly pageSize?: number;
-	/** 附加的 Memos filter 表达式，留空则只按 PUBLIC / NORMAL 过滤 */
+	/** 附加的 Memos filter 表达式，留空则只按客户端 PUBLIC / NORMAL / 顶层过滤 */
 	readonly filter?: string;
 	/** 拉取失败时是否回退展示本地动态（仅 provider 为 memos 时生效，默认 true） */
 	readonly fallbackToLocal?: boolean;

@@ -223,7 +223,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [disabled, waline, twikoo, no-toc, remote-disabled]
+        mode: [disabled, waline, twikoo, no-toc, remote-disabled, moments-memos]
     env:
       CI: true
 
@@ -291,6 +291,18 @@ jobs:
       - name: Run remote-data disabled regressions
         if: matrix.mode == 'remote-disabled'
         run: pnpm test:remote-data-disabled
+
+      # The fixture enables Memos through the content-repository config overlay;
+      # the spec mocks the Memos API and attachment routes.
+      - name: Enable the Memos fixture
+        if: matrix.mode == 'moments-memos'
+        run: pnpm content:sync
+        env:
+          CONTENT_DIR: tests/fixtures/content/moments-memos
+
+      - name: Run Memos moments regressions with Memos enabled
+        if: matrix.mode == 'moments-memos'
+        run: pnpm exec playwright test tests/site/moments-memos.spec.ts
 
   comments:
     # Keep the required check name stable for branch protection.

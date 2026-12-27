@@ -1,12 +1,12 @@
 <script lang="ts">
 /**
  * 动态页主体（有机体）：页头 + 搜索/标签筛选 + 动态流 + 加载更多。
- * 默认由页面层构建期渲染后以 props 传入；配置 Memos 远端源后按需加载远端适配器。
+ * 默认由页面层构建期渲染后以 props 传入（零运行时请求）；
+ * 配置 Memos 远端源时按需动态加载适配器并在后台拉取，失败回退本地列表。
  * 筛选状态同步 URL（?q= / ?tag=），与友链页同一交互语言。
  */
 import Button from "@components/atoms/action/Button.svelte";
 import Card from "@components/atoms/display/Card.svelte";
-import Icon from "@components/atoms/display/Icon.svelte";
 import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
 import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
 import EmptyState from "@components/molecules/EmptyState.svelte";
@@ -179,7 +179,7 @@ onMount(() => {
 		{subtitle}
 	/>
 
-	{#if items.length > 0 && !(remoteLoading && remote?.mode === "replace" && remoteMoments === null)}
+	{#if items.length > 0}
 		<CollectionFilters
 			bind:query={() => query, setQuery}
 			bind:category={() => selectedTag, setTag}
@@ -189,7 +189,7 @@ onMount(() => {
 		/>
 	{/if}
 
-	{#if remoteLoading && (items.length === 0 || (remote?.mode === "replace" && remoteMoments === null))}
+	{#if remoteLoading && items.length === 0}
 		<div class="moment-section__loading">
 			<LoadingIndicator contained size={64} />
 		</div>
@@ -216,16 +216,17 @@ onMount(() => {
 			</div>
 		{/if}
 	{:else if remoteError && items.length === 0}
-		<div class="moment-section__empty" role="alert">
-			<Icon icon="material-symbols:cloud-off-outline-rounded" aria-hidden="true" />
-			<span>{i18n(I18nKey.momentsLoadFailed)}</span>
+		<EmptyState
+			icon="material-symbols:cloud-off-outline-rounded"
+			label={i18n(I18nKey.momentsLoadFailed)}
+		>
 			<Button
 				variant="tonal"
 				icon="material-symbols:refresh-rounded"
 				label={i18n(I18nKey.retry)}
 				onclick={() => void loadRemoteMoments()}
 			/>
-		</div>
+		</EmptyState>
 	{:else}
 		<EmptyState
 			icon="material-symbols:search-off-outline-rounded"
@@ -256,20 +257,4 @@ onMount(() => {
 		display: flex
 		justify-content: center
 		margin-top: 1.25rem
-
-	&__empty
-		display: flex
-		flex-direction: column
-		align-items: center
-		justify-content: center
-		gap: var(--m3e-space-3)
-		min-height: 11rem
-		padding-top: var(--m3e-space-6)
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-large)
-		text-align: center
-
-		> :global(svg)
-			width: 2.5rem
-			height: 2.5rem
 </style>
