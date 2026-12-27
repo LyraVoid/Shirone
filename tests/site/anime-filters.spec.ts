@@ -6,7 +6,9 @@ test("anime filters wrap whole chips and move the count below on narrow columns"
 	await page.addInitScript(() => localStorage.setItem("theme", "dark"));
 	await page.goto("/anime/?status=completed");
 	await expect(
-		page.locator(".anime-section__chips [aria-pressed='true']"),
+		page.locator(
+			".anime-section .collection-filters__chips [aria-pressed='true']",
+		),
 	).toHaveText("Completed");
 	await page.waitForFunction(() =>
 		getComputedStyle(document.documentElement)
@@ -18,10 +20,12 @@ test("anime filters wrap whole chips and move the count below on narrow columns"
 	for (const width of [1800, 1280, 768, 640, 390, 320]) {
 		await page.setViewportSize({ width, height: 900 });
 		const geometry = await page
-			.locator(".anime-section__filter-row")
+			.locator(".anime-section .collection-filters__bottom")
 			.evaluate((row) => {
-				const group = row.querySelector<HTMLElement>(".anime-section__chips");
-				const count = row.querySelector(".anime-section__count");
+				const group = row.querySelector<HTMLElement>(
+					".collection-filters__chips",
+				);
+				const count = row.querySelector(".collection-filters__count");
 				if (!group || !count) throw new Error("Missing anime filters");
 				const bounds = (element: Element) => {
 					const rect = element.getBoundingClientRect();
@@ -70,7 +74,9 @@ test("anime filter icons render in SSR without JavaScript", async ({
 	try {
 		const page = await context.newPage();
 		await page.goto("/anime/");
-		const chips = page.locator(".anime-section__chips button");
+		const chips = page.locator(
+			".anime-section .collection-filters__chips button",
+		);
 		await expect(chips).toHaveCount(3);
 		for (const chip of await chips.all()) {
 			await expect(chip.locator(".m3-chip__icon svg")).toBeVisible();
@@ -91,7 +97,9 @@ test("anime filter selection keeps button widths and focus stable after Swup nav
 	await page.goto("/");
 	await page.locator('#top-row a[href="/anime/"]').click();
 	await expect(page).toHaveURL(/\/anime\/$/);
-	const chips = page.locator(".anime-section__chips button");
+	const chips = page.locator(
+		".anime-section .collection-filters__chips button",
+	);
 	await expect(chips).toHaveCount(3);
 	await expect(
 		page.locator("astro-island[ssr]").filter({ has: chips }),

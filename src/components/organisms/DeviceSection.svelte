@@ -1,13 +1,11 @@
 <script lang="ts">
 /**
- * 设备展示主体（有机体）：实时搜索 + 场景分类筛选
- * （带 LoadingIndicator 过渡）+ 瀑布流柔性网格。
+ * 设备展示主体（有机体）：实时搜索 + 场景分类筛选 + 瀑布流柔性网格。
  * - 筛选状态与搜索词同步 URL（?category= / ?q=），刷新/分享/回退保留；
  * - 瀑布流复用文章列表的最短列打包（utils/masonry.ts），ResizeObserver 处理换列。
  */
 import Card from "@components/atoms/display/Card.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
-import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
 import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
 import DeviceCard from "@components/molecules/DeviceCard.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
@@ -33,11 +31,6 @@ let query = $state("");
 let selectedCategory = $state("");
 let initialized = false;
 let gridEl: HTMLElement | undefined = $state();
-
-/** 筛选过渡三段态：loading 展示指示器 → out 指示器淡出 → idle 列表 stagger 揭幕 */
-type FilterPhase = "idle" | "loading" | "out";
-let phase = $state<FilterPhase>("idle");
-let phaseTimers: ReturnType<typeof setTimeout>[] = [];
 
 const enabledItems = $derived(items.filter((item) => item.enable !== false));
 const activeCategories = $derived(
@@ -70,20 +63,6 @@ const filteredItems = $derived.by(() => {
 	});
 });
 
-/** 任一筛选变化：指示器展示 → 淡出 → 网格 stagger 揭幕 */
-function onFilterChange() {
-	phaseTimers.forEach(clearTimeout);
-	phase = "loading";
-	phaseTimers = [
-		setTimeout(() => {
-			phase = "out";
-		}, 300),
-		setTimeout(() => {
-			phase = "idle";
-		}, 300 + 150),
-	];
-}
-
 // URL 参数同步（?category= / ?q=）
 $effect(() => {
 	const c = selectedCategory;
@@ -107,26 +86,22 @@ onMount(() => {
 	selectedCategory = params.get("category") || "";
 	query = params.get("q") || "";
 	initialized = true;
-
-	if (!gridEl) return;
-	const grid = gridEl;
-	const disconnect = setupMasonry(grid);
-	void document.fonts?.ready.then(() => {
-		if (grid.isConnected) packMasonry(grid);
-	});
-	return () => {
-		disconnect();
-		phaseTimers.forEach(clearTimeout);
-	};
 });
 
 $effect(() => {
-	// 依赖 filteredItems 与 phase：过滤完成回到 idle 状态后重新打包
 	filteredItems;
-	if (phase === "idle" && gridEl) {
-		const grid = gridEl;
-		requestAnimationFrame(() => packMasonry(grid));
-	}
+	const grid = gridEl;
+	if (!grid) return;
+	const disconnect = setupMasonry(grid);
+	const repack = () => {
+		if (grid.isConnected) packMasonry(grid);
+	};
+	void document.fonts?.ready.then(repack);
+	const frame = requestAnimationFrame(repack);
+	return () => {
+		cancelAnimationFrame(frame);
+		disconnect();
+	};
 });
 </script>
 
@@ -143,33 +118,21 @@ $effect(() => {
 			bind:category={selectedCategory}
 			items={categoryChipItems}
 			label={i18n(I18nKey.devicesCategoryLabel)}
-			count={filteredItems.length ? `${filteredItems.length} ${i18n(I18nKey.devicesCounts)}` : ""}
-			onchange={onFilterChange}
+			searchPlaceholder={i18n(I18nKey.devicesSearchPlaceholder)}
+			count={`${filteredItems.length} ${i18n(I18nKey.devicesCounts)}`}
 		/>
 	{/if}
 
-	{#if phase !== "idle"}
-		<!-- 筛选过渡：contained 指示器展示后淡出，再由网格 stagger 揭幕 -->
-		<div
-			class="devices-section__loading"
-			class:devices-section__loading--out={phase === "out"}
-		>
-			<LoadingIndicator contained size={64} />
-		</div>
-	{:else if filteredItems.length > 0}
+	{#if filteredItems.length > 0}
 		{#key `${selectedCategory}|${query}`}
-			<div
-				class="devices-section__grid"
-				aria-live="polite"
-				bind:this={gridEl}
-			>
+			<div class="devices-section__grid" bind:this={gridEl}>
 				{#each filteredItems as device, index (device.id)}
 					<DeviceCard {device} delay={Math.min(index, 7) * 45} />
 				{/each}
 			</div>
 		{/key}
 	{:else}
-		<div class="devices-section__empty">
+		<div class="devices-section__empty" role="status">
 			<Icon icon="material-symbols:devices-off-outline-rounded" aria-hidden="true" />
 			<span>{i18n(I18nKey.devicesNoResults)}</span>
 		</div>
@@ -180,16 +143,6 @@ $effect(() => {
 @import "../../styles/breakpoints.styl"
 
 .devices-section
-	&__loading
-		display: flex
-		align-items: center
-		justify-content: center
-		min-height: 11rem
-		padding-top: 1.5rem
-
-		&--out
-			animation: devices-loading-out var(--m3e-duration-short) var(--m3e-easing-emphasized-accelerate) both
-
 	&__empty
 		display: flex
 		flex-direction: column
@@ -222,13 +175,4 @@ $effect(() => {
 			grid-auto-rows: 8px
 			row-gap: 0
 			column-gap: var(--m3e-space-4)
-
-/* 指示器退场：淡出 + 轻微收拢（reduced-motion 由全局规则压至终态） */
-@keyframes devices-loading-out
-	from
-		opacity: 1
-		transform: none
-	to
-		opacity: 0
-		transform: scale(0.96)
 </style>

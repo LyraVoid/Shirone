@@ -15,6 +15,11 @@ export const vi: Translation = {
 	[Key.viewPostsByCategory]: "Xem tất cả bài viết trong chuyên mục {category}",
 	[Key.viewPostsByTag]: "Xem tất cả bài viết có thẻ {tag}",
 	[Key.chipRemove]: "Xóa {label}",
+	[Key.albumsFilterLabel]: "Lọc album theo thẻ",
+	[Key.friendsFilterLabel]: "Lọc bạn bè theo thẻ",
+	[Key.momentsFilterLabel]: "Lọc khoảnh khắc theo thẻ",
+	[Key.compassFilterLabel]: "Lọc trang theo nhóm",
+	[Key.animeFilterLabel]: "Lọc anime theo trạng thái",
 
 	[Key.friends]: "Bạn bè",
 	[Key.friendsNoResults]: "Không có bạn bè nào khớp bộ lọc",

@@ -40,7 +40,9 @@ test.describe("友链页", () => {
 		await expect(page.locator(".friend-card__arrow")).toHaveCount(FRIEND_COUNT);
 		// 官方 Chips 原子（filter 形态）承担标签筛选
 		await expect(
-			page.locator(".friend-section__chips .m3-chip--filter"),
+			page.locator(
+				".friend-section .collection-filters__chips .m3-chip--filter",
+			),
 		).toHaveCount(4);
 		// 换链说明为 PageHeader 副标题
 		await expect(page.locator(".page-header__subtitle")).toBeVisible();
@@ -50,11 +52,15 @@ test.describe("友链页", () => {
 	});
 
 	test("筛选状态同步到 URL（?q= / ?tag=）", async ({ page }) => {
-		await page.locator(".friend-section__search input").fill("Mizuki");
+		await page
+			.locator(".friend-section .collection-filters__search input")
+			.fill("Mizuki");
 		await expect(page).toHaveURL(/[?&]q=Mizuki/);
 		await page.getByRole("button", { name: "Blog", exact: true }).click();
 		await expect(page).toHaveURL(/[?&]tag=Blog/);
-		await page.locator(".friend-section__search input").fill("");
+		await page
+			.locator(".friend-section .collection-filters__search input")
+			.fill("");
 		await expect(page).toHaveURL(/[?&]tag=Blog/);
 	});
 
@@ -72,11 +78,17 @@ test.describe("友链页", () => {
 	});
 
 	test("搜索过滤 + 空态", async ({ page }) => {
-		await page.locator(".friend-section__search input").fill("Astro");
+		await page
+			.locator(".friend-section .collection-filters__search input")
+			.fill("Astro");
 		await expect(page.locator(".friend-card")).toHaveCount(1);
-		await page.locator(".friend-section__search input").fill("no such site");
+		await page
+			.locator(".friend-section .collection-filters__search input")
+			.fill("no such site");
 		await expect(page.locator(".friend-section__empty")).toBeVisible();
-		await page.locator(".friend-section__search button").click();
+		await page
+			.locator(".friend-section .collection-filters__search button")
+			.click();
 		await expect(page.locator(".friend-card")).toHaveCount(FRIEND_COUNT);
 	});
 
@@ -114,7 +126,7 @@ test.describe("友链页 Swup 导航", () => {
 			});
 			await blogFilter.click();
 			await expect(page.locator(".friend-card")).toHaveCount(1);
-			await expect(page.locator(".friend-section__loading")).toHaveCount(0);
+			await expect(page.locator(".friend-section .m3-loading")).toHaveCount(0);
 
 			await page.locator('#top-row a[data-nav-key="home"]').click();
 			await expect(page).toHaveURL(/\/$/);

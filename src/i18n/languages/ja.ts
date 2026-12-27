@@ -15,6 +15,11 @@ export const ja: Translation = {
 	[Key.viewPostsByCategory]: "{category} カテゴリのすべての投稿を表示",
 	[Key.viewPostsByTag]: "タグ {tag} のすべての投稿を表示",
 	[Key.chipRemove]: "{label} を削除",
+	[Key.albumsFilterLabel]: "タグでアルバムを絞り込む",
+	[Key.friendsFilterLabel]: "タグでフレンドを絞り込む",
+	[Key.momentsFilterLabel]: "タグでモーメントを絞り込む",
+	[Key.compassFilterLabel]: "グループでサイトを絞り込む",
+	[Key.animeFilterLabel]: "状態でアニメを絞り込む",
 
 	[Key.friends]: "フレンド",
 	[Key.friendsNoResults]: "条件に合うフレンドが見つかりません",

@@ -15,6 +15,11 @@ export const id: Translation = {
 	[Key.viewPostsByCategory]: "Lihat semua postingan dalam kategori {category}",
 	[Key.viewPostsByTag]: "Lihat semua postingan dengan tag {tag}",
 	[Key.chipRemove]: "Hapus {label}",
+	[Key.albumsFilterLabel]: "Filter album berdasarkan tag",
+	[Key.friendsFilterLabel]: "Filter teman berdasarkan tag",
+	[Key.momentsFilterLabel]: "Filter momen berdasarkan tag",
+	[Key.compassFilterLabel]: "Filter situs berdasarkan grup",
+	[Key.animeFilterLabel]: "Filter anime berdasarkan status",
 
 	[Key.friends]: "Teman",
 	[Key.friendsNoResults]: "Tidak ada teman yang cocok dengan filter",

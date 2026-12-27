@@ -16,6 +16,11 @@ export const es: Translation = {
 		"Ver todas las publicaciones de la categoría {category}",
 	[Key.viewPostsByTag]: "Ver todas las publicaciones con la etiqueta {tag}",
 	[Key.chipRemove]: "Quitar {label}",
+	[Key.albumsFilterLabel]: "Filtrar álbumes por etiqueta",
+	[Key.friendsFilterLabel]: "Filtrar amigos por etiqueta",
+	[Key.momentsFilterLabel]: "Filtrar momentos por etiqueta",
+	[Key.compassFilterLabel]: "Filtrar sitios por grupo",
+	[Key.animeFilterLabel]: "Filtrar anime por estado",
 
 	[Key.friends]: "Amigos",
 	[Key.friendsNoResults]: "Ningún amigo coincide con los filtros",

@@ -176,14 +176,18 @@ for (const domain of ["friends", "anime"]) {
 		await ready(page, domain);
 		await next(page).click();
 		await expectToolsBelowNavbar(page, prefix);
-		await page.locator(`.${prefix}-section__search input`).fill("085");
+		await page
+			.locator(`.${prefix}-section .collection-filters__search input`)
+			.fill("085");
 		await expect(page).not.toHaveURL(/page=/);
 		await expect(page.locator(`.${prefix}-card`)).toHaveCount(1);
 		await expect(pager(page)).toHaveCount(0);
 		await expect(
-			page.locator(`.${prefix}-section__search input`),
+			page.locator(`.${prefix}-section .collection-filters__search input`),
 		).toBeFocused();
-		await page.locator(`.${prefix}-section__search input`).fill("");
+		await page
+			.locator(`.${prefix}-section .collection-filters__search input`)
+			.fill("");
 		await next(page).click();
 		await expectToolsBelowNavbar(page, prefix);
 		await page

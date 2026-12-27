@@ -1,11 +1,9 @@
 <script lang="ts">
-import Chips from "@components/atoms/action/Chips.svelte";
-import IconButton from "@components/atoms/action/IconButton.svelte";
 import ToggleButton from "@components/atoms/action/ToggleButton.svelte";
 import Card from "@components/atoms/display/Card.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
-import TextField from "@components/atoms/input/TextField.svelte";
 import AnimeCard from "@components/molecules/AnimeCard.svelte";
+import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
 import ListPagination from "@components/molecules/ListPagination.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
@@ -160,33 +158,13 @@ onMount(() => {
 
 	{#if animes.length > 0}
 		<div class="anime-section__tools" bind:this={toolsEl} tabindex="-1">
-			<div class="anime-section__search-row">
-				<div class="anime-section__search">
-					<TextField
-						type="search"
-						bind:value={() => query, setQuery}
-						placeholder={i18n(I18nKey.search)}
-						label={i18n(I18nKey.search)}
-						hideLabel
-						variant="outlined"
-						class="anime-search-field"
-					>
-						<Icon slot="leading" icon="material-symbols:search-rounded" aria-hidden="true" />
-						<span slot="trailing" class="anime-section__search-trailing">
-							{#if query}
-								<IconButton
-									icon="material-symbols:close-rounded"
-									label={i18n(I18nKey.clear)}
-									variant="standard"
-									size="xsmall"
-									class="anime-section__search-clear"
-									onclick={() => setQuery("")}
-								/>
-							{/if}
-						</span>
-					</TextField>
-				</div>
-
+			<CollectionFilters
+				bind:query={() => query, setQuery}
+				bind:category={() => selectedStatus, setFilter}
+				items={statusItems.length > 1 ? statusItems : []}
+				label={i18n(I18nKey.animeFilterLabel)}
+				count={countLabel(filtered.length)}
+			>
 				<div class="anime-section__layout-switch" role="group" aria-label={i18n(I18nKey.layoutMode)}>
 					<ToggleButton
 						controlled
@@ -207,23 +185,7 @@ onMount(() => {
 						<Icon icon="material-symbols:view-list-rounded" aria-hidden="true" />
 					</ToggleButton>
 				</div>
-			</div>
-
-			<div class="anime-section__filter-row">
-				{#if statusItems.length > 1}
-					<div class="anime-section__chips">
-						<Chips
-							items={statusItems}
-							variant="filter"
-							bind:value={() => selectedStatus, setFilter}
-						/>
-					</div>
-				{/if}
-
-				{#if filtered.length > 0}
-					<p class="anime-section__count" aria-live="polite">{countLabel(filtered.length)}</p>
-				{/if}
-			</div>
+			</CollectionFilters>
 		</div>
 	{/if}
 
@@ -245,7 +207,7 @@ onMount(() => {
 			</noscript>
 		{/if}
 	{:else}
-		<div class="anime-section__empty">
+		<div class="anime-section__empty" role="status">
 			<span class="anime-section__empty-icon" aria-hidden="true">
 				{#if animes.length === 0}
 					<Icon icon="material-symbols:tv-off-outline-rounded" aria-hidden="true" />
@@ -272,56 +234,7 @@ onMount(() => {
 
 .anime-section
 	&__tools
-		display: flex
-		flex-direction: column
-		gap: var(--m3e-space-3)
-		padding-bottom: var(--m3e-space-5)
-		border-bottom: 1px solid var(--outline-variant)
 		outline: none
-
-	&__search-row
-		display: flex
-		align-items: center
-		gap: var(--m3e-space-3)
-		width: 100%
-
-	&__search
-		flex: 1
-		min-width: 0
-		max-width: 32rem
-
-		:global(.anime-search-field)
-			width: 100%
-
-		:global(.anime-search-field input[type="search"]::-webkit-search-cancel-button)
-			-webkit-appearance: none
-			appearance: none
-
-	&__search-trailing
-		display: flex
-		align-items: center
-		&:empty
-			display: none
-
-	&__filter-row
-		display: flex
-		flex-wrap: wrap
-		align-items: center
-		justify-content: space-between
-		gap: var(--m3e-space-3)
-		width: 100%
-
-	&__chips
-		flex: 0 1 auto
-		min-width: 0
-		max-width: 100%
-
-	&__count
-		margin: 0
-		margin-inline-start: auto
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-small)
-		white-space: nowrap
 
 	&__layout-switch
 		display: inline-flex

@@ -59,15 +59,10 @@ test.describe("设备展示页", () => {
 		await expect(page.locator('widget-layout[data-id="tags"]')).toBeVisible();
 	});
 
-	test("场景分类筛选同步剩余设备与计数（含 LoadingIndicator 过渡）", async ({
-		page,
-	}) => {
+	test("场景分类筛选同步剩余设备与计数", async ({ page }) => {
 		await page
 			.getByRole("button", { name: "Mobile & EDC", exact: true })
 			.click();
-		await expect(
-			page.locator(".devices-section__loading .m3-loading--contained"),
-		).toBeVisible();
 		await expect(page.locator(".device-card")).toHaveCount(2);
 		await expect(page.locator(".collection-filters__count")).toHaveText(
 			"2 devices",
@@ -75,7 +70,7 @@ test.describe("设备展示页", () => {
 		await expect(page.locator('[data-device="iphone-16-pro"]')).toBeVisible();
 		await expect(page.locator('[data-device="ipad-pro-11"]')).toBeVisible();
 		await expect(page.locator('[data-device="macbook-pro-16"]')).toHaveCount(0);
-		await expect(page.locator(".devices-section__loading")).toHaveCount(0);
+		await expect(page.locator(".devices-section .m3-loading")).toHaveCount(0);
 
 		// 再次点击已选分类取消筛选，恢复全部
 		await page

@@ -1,8 +1,7 @@
 <script lang="ts">
-/** 项目页主体（有机体）：实时搜索 + 按分类筛选（带 LoadingIndicator 过渡） + 瀑布流瓷砖网格。 */
+/** 项目页主体（有机体）：实时搜索 + 按分类筛选 + 瀑布流瓷砖网格。 */
 import Card from "@components/atoms/display/Card.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
-import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
 import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
 import PageHeader from "@components/molecules/PageHeader.svelte";
 import ProjectCard from "@components/molecules/ProjectCard.svelte";
@@ -28,11 +27,6 @@ let query = $state("");
 let selectedCategory = $state("");
 let initialized = false;
 let gridEl: HTMLElement | undefined = $state();
-
-/** 筛选过渡三段态：loading 展示指示器 → out 指示器淡出 → idle 列表 stagger 揭幕 */
-type FilterPhase = "idle" | "loading" | "out";
-let phase = $state<FilterPhase>("idle");
-let phaseTimers: ReturnType<typeof setTimeout>[] = [];
 
 const enabledItems = $derived(items.filter((item) => item.enable !== false));
 const activeCategories = $derived(
@@ -64,16 +58,6 @@ const filteredItems = $derived.by(() => {
 	});
 });
 
-/** 分类筛选：指示器展示 → 淡出 → 网格 stagger 揭幕 */
-function onCategoryChange() {
-	phaseTimers.forEach(clearTimeout);
-	phase = "loading";
-	phaseTimers = [
-		setTimeout(() => (phase = "out"), 300),
-		setTimeout(() => (phase = "idle"), 300 + 150),
-	];
-}
-
 // URL 参数同步（?category= / ?q=）
 $effect(() => {
 	const c = selectedCategory;
@@ -100,26 +84,22 @@ onMount(() => {
 	selectedCategory = params.get("category") || "";
 	query = params.get("q") || "";
 	initialized = true;
-
-	if (!gridEl) return;
-	const grid = gridEl;
-	const disconnect = setupMasonry(grid);
-	void document.fonts?.ready.then(() => {
-		if (grid.isConnected) packMasonry(grid);
-	});
-	return () => {
-		disconnect();
-		phaseTimers.forEach(clearTimeout);
-	};
 });
 
 $effect(() => {
-	// 依赖 filteredItems 与 phase：过滤完成回到 idle 状态后重新打包
 	filteredItems;
-	if (phase === "idle" && gridEl) {
-		const grid = gridEl;
-		requestAnimationFrame(() => packMasonry(grid));
-	}
+	const grid = gridEl;
+	if (!grid) return;
+	const disconnect = setupMasonry(grid);
+	const repack = () => {
+		if (grid.isConnected) packMasonry(grid);
+	};
+	void document.fonts?.ready.then(repack);
+	const frame = requestAnimationFrame(repack);
+	return () => {
+		cancelAnimationFrame(frame);
+		disconnect();
+	};
 });
 </script>
 
@@ -136,33 +116,20 @@ $effect(() => {
 			bind:category={selectedCategory}
 			items={categoryItems.length > 1 ? categoryItems : []}
 			label={i18n(I18nKey.projectCategories)}
-			count={filteredItems.length ? `${filteredItems.length} ${i18n(I18nKey.projectsCounts)}` : ""}
-			onchange={onCategoryChange}
+			count={`${filteredItems.length} ${i18n(I18nKey.projectsCounts)}`}
 		/>
 	{/if}
 
-	{#if phase !== "idle"}
-		<!-- 筛选过渡：contained 指示器展示后淡出，再由网格 stagger 揭幕 -->
-		<div
-			class="projects-section__loading"
-			class:projects-section__loading--out={phase === "out"}
-		>
-			<LoadingIndicator contained size={64} />
-		</div>
-	{:else if filteredItems.length > 0}
+	{#if filteredItems.length > 0}
 		{#key `${selectedCategory}|${query}`}
-			<div
-				class="projects-section__grid"
-				aria-live="polite"
-				bind:this={gridEl}
-			>
+			<div class="projects-section__grid" bind:this={gridEl}>
 				{#each filteredItems as project, index (project.key)}
 					<ProjectCard {project} delay={Math.min(index, 7) * 45} />
 				{/each}
 			</div>
 		{/key}
 	{:else}
-		<div class="projects-section__empty">
+		<div class="projects-section__empty" role="status">
 			<Icon icon="material-symbols:folder-off-outline-rounded" aria-hidden="true" />
 			<span>{i18n(I18nKey.projectsNoResults)}</span>
 		</div>
@@ -173,16 +140,6 @@ $effect(() => {
 @import "../../styles/breakpoints.styl"
 
 .projects-section
-	&__loading
-		display: flex
-		align-items: center
-		justify-content: center
-		min-height: 11rem
-		padding-top: 1.5rem
-
-		&--out
-			animation: project-loading-out var(--m3e-duration-short) var(--m3e-easing-emphasized-accelerate) both
-
 	&__empty
 		display: flex
 		flex-direction: column
@@ -215,13 +172,4 @@ $effect(() => {
 			grid-auto-rows: 8px
 			row-gap: 0
 			column-gap: var(--m3e-space-4)
-
-/* 指示器退场：淡出 + 轻微收拢（reduced-motion 由全局规则压至终态） */
-@keyframes project-loading-out
-	from
-		opacity: 1
-		transform: none
-	to
-		opacity: 0
-		transform: scale(0.96)
 </style>

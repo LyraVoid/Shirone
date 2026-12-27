@@ -63,12 +63,11 @@ test.describe("encrypted moments", () => {
 		});
 
 		await page.goto("/moments/", { waitUntil: "networkidle" });
-		await page.waitForFunction(
-			() =>
-				getComputedStyle(document.documentElement)
-					.getPropertyValue("--mc-primary")
-					.trim()
-					.startsWith("#"),
+		await page.waitForFunction(() =>
+			getComputedStyle(document.documentElement)
+				.getPropertyValue("--mc-primary")
+				.trim()
+				.startsWith("#"),
 		);
 
 		const card = page.locator("#moment-zz-encrypted-probe");
@@ -78,9 +77,9 @@ test.describe("encrypted moments", () => {
 		await expect(card.locator(".moment-card__badge--encrypted")).toBeVisible();
 		// Locked card must not render any protected content.
 		await expect(card.locator(".moment-card__content")).toHaveCount(0);
-		await expect(card.locator(".moment-card__tags .moment-card__tag")).toHaveCount(
-			0,
-		);
+		await expect(
+			card.locator(".moment-card__tags .moment-card__tag"),
+		).toHaveCount(0);
 		await expect(card).not.toContainText("Encrypted probe body");
 		await expect(card).not.toContainText("Probe location");
 
@@ -126,7 +125,9 @@ test.describe("encrypted moments", () => {
 		await page
 			.getByRole("button", { name: "probe-public", exact: true })
 			.click();
-		const search = page.locator(".moment-section__search input");
+		const search = page.locator(
+			".moment-section .collection-filters__search input",
+		);
 		await search.fill("Encrypted probe body");
 		await expect(page.locator(".moment-card")).toHaveCount(0);
 		await search.fill("");

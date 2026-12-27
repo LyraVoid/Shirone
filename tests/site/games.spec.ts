@@ -58,18 +58,13 @@ test.describe("游戏展示页", () => {
 		await expect(page.locator('widget-layout[data-id="tags"]')).toBeVisible();
 	});
 
-	test("分类筛选同步剩余游戏与计数（含 LoadingIndicator 过渡）", async ({
-		page,
-	}) => {
+	test("分类筛选同步剩余游戏与计数", async ({ page }) => {
 		// 无条目的分类（RPG / Action / Casual）不渲染 chips
 		await expect(
 			page.getByRole("button", { name: "RPG", exact: true }),
 		).toHaveCount(0);
 
 		await page.getByRole("button", { name: "Open World", exact: true }).click();
-		await expect(
-			page.locator(".games-section__loading .m3-loading--contained"),
-		).toBeVisible();
 		await expect(page.locator(".game-card")).toHaveCount(1);
 		await expect(page.locator(".collection-filters__count")).toHaveText(
 			"1 games",
@@ -78,7 +73,7 @@ test.describe("游戏展示页", () => {
 			page.locator('[data-game="nte-neverness-to-everness"]'),
 		).toBeVisible();
 		await expect(page.locator('[data-game="minecraft"]')).toHaveCount(0);
-		await expect(page.locator(".games-section__loading")).toHaveCount(0);
+		await expect(page.locator(".games-section .m3-loading")).toHaveCount(0);
 
 		// 再次点击已选分类取消筛选，恢复全部
 		await page.getByRole("button", { name: "Open World", exact: true }).click();

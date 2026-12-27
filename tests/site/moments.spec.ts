@@ -296,12 +296,14 @@ test.describe("动态页", () => {
 		await expect(page.locator(".page-header__icon svg")).toHaveCount(1);
 		// 官方 Chips 原子（filter 形态）承担标签筛选
 		await expect(
-			page.locator(".moment-section__chips .m3-chip--filter"),
+			page.locator(
+				".moment-section .collection-filters__chips .m3-chip--filter",
+			),
 		).toHaveCount(6);
 		// 计数文案（复数形态）
-		await expect(page.locator(".moment-section__count")).toHaveText(
-			"6 moments",
-		);
+		await expect(
+			page.locator(".moment-section .collection-filters__count"),
+		).toHaveText("6 moments");
 		// 位置与 #标签 弱文本（At my desk = 整理壁纸库那条）
 		await expect(page.locator(".moment-card__location").first()).toContainText(
 			"At my desk",
@@ -310,13 +312,17 @@ test.describe("动态页", () => {
 	});
 
 	test("筛选状态同步到 URL（?q= / ?tag=）", async ({ page }) => {
-		await page.locator(".moment-section__search input").fill("scenery");
+		await page
+			.locator(".moment-section .collection-filters__search input")
+			.fill("scenery");
 		await expect(page).toHaveURL(/[?&]q=/);
 		expect(new URL(page.url()).searchParams.get("q")).toBe("scenery");
 		await page.getByRole("button", { name: "wallpaper", exact: true }).click();
 		await expect(page).toHaveURL(/[?&]tag=/);
 		expect(new URL(page.url()).searchParams.get("tag")).toBe("wallpaper");
-		await page.locator(".moment-section__search input").fill("");
+		await page
+			.locator(".moment-section .collection-filters__search input")
+			.fill("");
 		await expect(page).toHaveURL(/[?&]tag=/);
 	});
 
@@ -339,81 +345,25 @@ test.describe("动态页", () => {
 		await expect(tagFilter).toHaveAttribute("aria-pressed", "false");
 	});
 
-	test("筛选过渡：指示器展示 → 淡出 → 列表 stagger 揭幕", async ({ page }) => {
-		await page.evaluate(() => {
-			type PhaseSnapshot = {
-				phase: "loading" | "out" | "idle";
-				hasIndicator: boolean;
-			};
-			type DebugWindow = Window & {
-				__momentPhaseObserver?: MutationObserver;
-				__momentPhaseSnapshots?: PhaseSnapshot[];
-			};
-			const section = document.querySelector(".moment-section");
-			if (!section) throw new Error("Moment section is missing");
-			const debugWindow = window as DebugWindow;
-			const snapshots: PhaseSnapshot[] = [];
-			debugWindow.__momentPhaseSnapshots = snapshots;
-			const observer = new MutationObserver(() => {
-				const loading = section.querySelector<HTMLElement>(
-					".moment-section__loading",
-				);
-				snapshots.push({
-					phase: !loading
-						? "idle"
-						: loading.classList.contains("moment-section__loading--out")
-							? "out"
-							: "loading",
-					hasIndicator: Boolean(loading?.querySelector(".m3-loading")),
-				});
-			});
-			observer.observe(section, {
-				attributes: true,
-				attributeFilter: ["class"],
-				childList: true,
-				subtree: true,
-			});
-			debugWindow.__momentPhaseObserver = observer;
-		});
-
+	test("本地筛选立即生效，不伪造加载过渡", async ({ page }) => {
 		await page.getByRole("button", { name: "wallpaper", exact: true }).click();
-		const loading = page.locator(".moment-section__loading");
-		await expect(loading).toHaveCount(0);
 		await expect(page.locator(".moment-card")).toHaveCount(3);
-
-		const snapshots = await page.evaluate(() => {
-			type PhaseSnapshot = {
-				phase: "loading" | "out" | "idle";
-				hasIndicator: boolean;
-			};
-			type DebugWindow = Window & {
-				__momentPhaseObserver?: MutationObserver;
-				__momentPhaseSnapshots?: PhaseSnapshot[];
-			};
-			const debugWindow = window as DebugWindow;
-			debugWindow.__momentPhaseObserver?.disconnect();
-			return debugWindow.__momentPhaseSnapshots ?? [];
-		});
-		const loadingIndex = snapshots.findIndex(
-			(snapshot) => snapshot.phase === "loading" && snapshot.hasIndicator,
-		);
-		const outIndex = snapshots.findIndex(
-			(snapshot, index) => index > loadingIndex && snapshot.phase === "out",
-		);
-		const idleIndex = snapshots.findIndex(
-			(snapshot, index) => index > outIndex && snapshot.phase === "idle",
-		);
-		expect(loadingIndex).toBeGreaterThanOrEqual(0);
-		expect(outIndex).toBeGreaterThan(loadingIndex);
-		expect(idleIndex).toBeGreaterThan(outIndex);
+		await expect(page.locator(".moment-section .m3-loading")).toHaveCount(0);
+		await expect(page.locator(".moment-section [aria-live]")).toHaveCount(1);
 	});
 
 	test("搜索过滤 + 空态", async ({ page }) => {
-		await page.locator(".moment-section__search input").fill("scenery");
+		await page
+			.locator(".moment-section .collection-filters__search input")
+			.fill("scenery");
 		await expect(page.locator(".moment-card")).toHaveCount(1);
 		// 单条结果不显示计数（结果不言自明）
-		await expect(page.locator(".moment-section__count")).toHaveCount(0);
-		await page.locator(".moment-section__search input").fill("no such moment");
+		await expect(
+			page.locator(".moment-section .collection-filters__count"),
+		).toHaveCount(0);
+		await page
+			.locator(".moment-section .collection-filters__search input")
+			.fill("no such moment");
 		await expect(page.locator(".moment-section__empty")).toBeVisible();
 		await expect(page.locator(".moment-section__empty")).toContainText(
 			"No moments matched your filters",

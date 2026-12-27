@@ -25,7 +25,7 @@ test.describe("coarse pointer hit targets", () => {
 		expect(
 			await page.evaluate(() => matchMedia("(pointer: coarse)").matches),
 		).toBe(true);
-		const chip = ".anime-section__chips .m3-chip";
+		const chip = ".anime-section .collection-filters__chips .m3-chip";
 		await expect(page.locator(chip).first()).toBeVisible();
 		expect(await hitAtChipEdge(page, chip)).toBe(true);
 	});
@@ -34,7 +34,9 @@ test.describe("coarse pointer hit targets", () => {
 		page,
 	}) => {
 		await page.goto("/albums/", { waitUntil: "networkidle" });
-		await page.locator(".album-section__search input").fill("example");
+		await page
+			.locator(".album-section .collection-filters__search input")
+			.fill("example");
 		const clear = page.locator(".album-section .m3-icon-button");
 		await expect(clear).toBeVisible();
 		expect(
@@ -57,7 +59,10 @@ test("fine pointer keeps visual bounds without expanded hit area", async ({
 	expect(
 		await page.evaluate(() => matchMedia("(pointer: coarse)").matches),
 	).toBe(false);
-	expect(await hitAtChipEdge(page, ".anime-section__chips .m3-chip")).toBe(
-		false,
-	);
+	expect(
+		await hitAtChipEdge(
+			page,
+			".anime-section .collection-filters__chips .m3-chip",
+		),
+	).toBe(false);
 });

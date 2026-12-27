@@ -15,6 +15,11 @@ export const th: Translation = {
 	[Key.viewPostsByCategory]: "ดูโพสต์ทั้งหมดในหมวดหมู่ {category}",
 	[Key.viewPostsByTag]: "ดูโพสต์ทั้งหมดที่มีแท็ก {tag}",
 	[Key.chipRemove]: "ลบ {label}",
+	[Key.albumsFilterLabel]: "กรองอัลบั้มตามแท็ก",
+	[Key.friendsFilterLabel]: "กรองเพื่อนตามแท็ก",
+	[Key.momentsFilterLabel]: "กรองโมเมนต์ตามแท็ก",
+	[Key.compassFilterLabel]: "กรองเว็บไซต์ตามกลุ่ม",
+	[Key.animeFilterLabel]: "กรองอนิเมะตามสถานะ",
 
 	[Key.friends]: "เพื่อน",
 	[Key.friendsNoResults]: "ไม่พบเพื่อนที่ตรงกับตัวกรอง",

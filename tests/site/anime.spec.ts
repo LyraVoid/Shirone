@@ -99,9 +99,13 @@ test.describe("番剧页", () => {
 		await expect(section.locator(".anime-section__tools")).toBeVisible();
 		await expect(section.locator(".anime-list")).toBeVisible();
 		// 官方 Chips 原子（filter 形态 + 状态前置图标），只列数据中出现的状态
-		const chips = page.locator(".anime-section__chips .m3-chip--filter");
+		const chips = page.locator(
+			".anime-section .collection-filters__chips .m3-chip--filter",
+		);
 		await expect(chips).toHaveCount(3);
-		await expect(page.locator(".anime-section__count")).toHaveText("5 anime");
+		await expect(
+			page.locator(".anime-section .collection-filters__count"),
+		).toHaveText("5 anime");
 	});
 
 	test("单选状态筛选（再点取消恢复全部，aria-pressed 同步 + URL ?status=）", async ({
@@ -115,7 +119,9 @@ test.describe("番剧页", () => {
 		await expect(watchingChip).toHaveAttribute("aria-pressed", "true");
 		await expect(page).toHaveURL(/[?&]status=watching/);
 		await expect(page.locator(".anime-card")).toHaveCount(3);
-		await expect(page.locator(".anime-section__count")).toHaveText("3 anime");
+		await expect(
+			page.locator(".anime-section .collection-filters__count"),
+		).toHaveText("3 anime");
 		await watchingChip.click();
 		await expect(watchingChip).toHaveAttribute("aria-pressed", "false");
 		await expect(page.locator(".anime-card")).toHaveCount(ANIME_COUNT);
@@ -148,7 +154,7 @@ test.describe("番剧页", () => {
 		await expect(page.locator(".anime-card__title")).toHaveText(
 			"Is the Order a Rabbit?",
 		);
-		await expect(page.locator(".anime-section__loading")).toHaveCount(0);
+		await expect(page.locator(".anime-section .m3-loading")).toHaveCount(0);
 	});
 
 	test("grid 布局：海报网格按容器宽度分档列数", async ({ page }) => {
@@ -172,7 +178,9 @@ test.describe("番剧页", () => {
 	});
 
 	test("实时搜索过滤与清除（URL ?q= 同步）", async ({ page }) => {
-		const searchInput = page.locator(".anime-section__search input");
+		const searchInput = page.locator(
+			".anime-section .collection-filters__search input",
+		);
 		await expect(searchInput).toBeVisible();
 		await searchInput.fill("Lycoris");
 		await expect(page.locator(".anime-card")).toHaveCount(1);
@@ -182,7 +190,9 @@ test.describe("番剧页", () => {
 		await expect(page).toHaveURL(/[?&]q=Lycoris/);
 
 		// 清除搜索恢复全部
-		const clearBtn = page.locator(".anime-section__search-clear");
+		const clearBtn = page.locator(
+			".anime-section .collection-filters__search button",
+		);
 		await clearBtn.click();
 		await expect(page.locator(".anime-card")).toHaveCount(ANIME_COUNT);
 		await expect(page).not.toHaveURL(/q=/);
@@ -193,7 +203,10 @@ test.describe("番剧页", () => {
 		await page.evaluate(() => {
 			history.replaceState({ ...history.state, regressionMarker: "kept" }, "");
 		});
-		await page.locator(".anime-section__chips button").first().click();
+		await page
+			.locator(".anime-section .collection-filters__chips button")
+			.first()
+			.click();
 		await expect
 			.poll(() => page.evaluate(() => history.state?.regressionMarker))
 			.toBe("kept");

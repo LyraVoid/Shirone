@@ -16,6 +16,11 @@ export const tr: Translation = {
 		"{category} kategorisindeki tüm gönderileri görüntüle",
 	[Key.viewPostsByTag]: "{tag} etiketli tüm gönderileri görüntüle",
 	[Key.chipRemove]: "{label} öğesini kaldır",
+	[Key.albumsFilterLabel]: "Albümleri etikete göre filtrele",
+	[Key.friendsFilterLabel]: "Arkadaşları etikete göre filtrele",
+	[Key.momentsFilterLabel]: "Anları etikete göre filtrele",
+	[Key.compassFilterLabel]: "Siteleri gruba göre filtrele",
+	[Key.animeFilterLabel]: "Animeleri duruma göre filtrele",
 
 	[Key.friends]: "Arkadaşlar",
 	[Key.friendsNoResults]: "Filtrelerle eşleşen arkadaş yok",

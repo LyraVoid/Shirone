@@ -5,12 +5,9 @@
  * 筛选状态同步 URL（?q= / ?tag=），与友链页同一交互语言。
  */
 import Button from "@components/atoms/action/Button.svelte";
-import Chips from "@components/atoms/action/Chips.svelte";
-import IconButton from "@components/atoms/action/IconButton.svelte";
 import Card from "@components/atoms/display/Card.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
-import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
-import TextField from "@components/atoms/input/TextField.svelte";
+import CollectionFilters from "@components/molecules/CollectionFilters.svelte";
 import MomentCard, {
 	type MomentAuthor,
 } from "@components/molecules/MomentCard.svelte";
@@ -40,10 +37,6 @@ let query = $state("");
 let selectedTag = $state("");
 let shownCount = $state(MOMENTS_PAGE_SIZE);
 let initialized = false;
-/** 分类（标签）筛选过渡三段态：loading 展示指示器 → out 指示器淡出 → idle 列表 stagger 揭幕 */
-type FilterPhase = "idle" | "loading" | "out";
-let phase = $state<FilterPhase>("idle");
-let phaseTimers: ReturnType<typeof setTimeout>[] = [];
 
 const tagItems = $derived(
 	Array.from(new Set(moments.flatMap((moment) => moment.filterTags)))
@@ -81,16 +74,6 @@ function countLabel(count: number) {
 	return `${count} ${i18n(I18nKey.momentsCounts)}`;
 }
 
-/** 分类（标签）筛选：指示器展示 → 淡出 → 列表 stagger 揭幕 */
-function onTagChange() {
-	phaseTimers.forEach(clearTimeout);
-	phase = "loading";
-	phaseTimers = [
-		setTimeout(() => (phase = "out"), 300),
-		setTimeout(() => (phase = "idle"), 300 + 150),
-	];
-}
-
 // 筛选变化时重置已加载数（读依赖注册在前，避免首次 return 后失联）
 $effect(() => {
 	const q = query;
@@ -124,7 +107,6 @@ onMount(() => {
 	initialized = true;
 	// 图片灯箱：client:only 岛挂载晚于全局 init，此处确保 [data-fancybox] 已绑定
 	initFancybox();
-	return () => phaseTimers.forEach(clearTimeout);
 });
 </script>
 
@@ -136,56 +118,16 @@ onMount(() => {
 	/>
 
 	{#if moments.length > 0}
-		<div class="moment-section__tools">
-			<div class="moment-section__search">
-				<TextField
-					type="search"
-					bind:value={query}
-					placeholder={i18n(I18nKey.search)}
-					label={i18n(I18nKey.search)}
-					hideLabel
-					variant="outlined"
-				>
-					<Icon slot="leading" icon="material-symbols:search-rounded" aria-hidden="true" />
-					<span slot="trailing">
-						{#if query}
-							<IconButton
-								icon="material-symbols:close-rounded"
-								label={i18n(I18nKey.clear)}
-								variant="standard"
-								size="xsmall"
-								onclick={() => (query = "")}
-							/>
-						{/if}
-					</span>
-				</TextField>
-			</div>
-			{#if filtered.length > 1}
-				<p class="moment-section__count" aria-live="polite">{countLabel(filtered.length)}</p>
-			{/if}
-
-			{#if tagItems.length > 0}
-				<div class="moment-section__chips">
-					<Chips
-						items={tagItems}
-						variant="filter"
-						bind:value={selectedTag}
-						onchange={onTagChange}
-					/>
-				</div>
-			{/if}
-		</div>
+		<CollectionFilters
+			bind:query
+			bind:category={selectedTag}
+			items={tagItems}
+			label={i18n(I18nKey.momentsFilterLabel)}
+			count={filtered.length === 1 ? "" : countLabel(filtered.length)}
+		/>
 	{/if}
 
-	{#if phase !== "idle"}
-		<!-- 分类（标签）筛选过渡：contained 指示器展示后淡出，再由列表 stagger 揭幕 -->
-		<div
-			class="moment-section__loading"
-			class:moment-section__loading--out={phase === "out"}
-		>
-			<LoadingIndicator contained size={64} />
-		</div>
-	{:else if visibleMoments.length > 0}
+	{#if visibleMoments.length > 0}
 		{#key `${query}|${selectedTag}`}
 			<div class="moment-section__list">
 				{#each visibleMoments as moment, i (moment.id)}
@@ -208,7 +150,7 @@ onMount(() => {
 			</div>
 		{/if}
 	{:else}
-		<div class="moment-section__empty">
+		<div class="moment-section__empty" role="status">
 			<Icon icon="material-symbols:search-off-outline-rounded" aria-hidden="true" />
 			<span>{i18n(I18nKey.momentsNoResults)}</span>
 		</div>
@@ -219,48 +161,12 @@ onMount(() => {
 .moment-section
 	display: block
 
-	&__tools
-		display: flex
-		flex-wrap: wrap
-		align-items: center
-		justify-content: space-between
-		gap: var(--m3e-space-3)
-		padding-bottom: var(--m3e-space-5)
-		border-bottom: 1px solid var(--outline-variant)
-
-	&__search
-		flex: 1 1 14rem
-		min-width: 0
-		max-width: 32rem
-
-		:global(input[type="search"]::-webkit-search-cancel-button)
-			appearance: none
-
-	&__chips
-		width: 100%
-
-	&__count
-		margin: 0
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-small)
-
 	&__list
 		display: grid
 		/* 显式下限 0：长链接等不可断 token 的 min-content 不得撑宽网格轨道 */
 		grid-template-columns: minmax(0, 1fr)
 		gap: var(--m3e-space-4)
 		padding-top: var(--m3e-space-5)
-
-	/* 分类筛选过渡：区块位置的大号 contained LoadingIndicator（out = 淡出退场） */
-	&__loading
-		display: flex
-		align-items: center
-		justify-content: center
-		min-height: 11rem
-		padding-top: 1.5rem
-
-		&--out
-			animation: moment-loading-out var(--m3e-duration-short) var(--m3e-easing-emphasized-accelerate) both
 
 	&__more
 		display: flex
@@ -280,13 +186,4 @@ onMount(() => {
 		> :global(svg)
 			width: 2.5rem
 			height: 2.5rem
-
-/* 指示器退场：淡出 + 轻微收拢（reduced-motion 由全局规则压至终态） */
-@keyframes moment-loading-out
-	from
-		opacity: 1
-		transform: none
-	to
-		opacity: 0
-		transform: scale(0.96)
 </style>

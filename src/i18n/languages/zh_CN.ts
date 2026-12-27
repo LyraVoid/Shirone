@@ -15,6 +15,11 @@ export const zh_CN: Translation = {
 	[Key.viewPostsByCategory]: "查看 {category} 分类下的全部文章",
 	[Key.viewPostsByTag]: "查看 #{tag} 标签下的全部文章",
 	[Key.chipRemove]: "移除 {label}",
+	[Key.albumsFilterLabel]: "按标签筛选相册",
+	[Key.friendsFilterLabel]: "按标签筛选友链",
+	[Key.momentsFilterLabel]: "按标签筛选动态",
+	[Key.compassFilterLabel]: "按分组筛选站点",
+	[Key.animeFilterLabel]: "按状态筛选番剧",
 
 	[Key.friends]: "友链",
 	[Key.friendsNoResults]: "没有符合条件的友链",

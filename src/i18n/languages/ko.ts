@@ -15,6 +15,11 @@ export const ko: Translation = {
 	[Key.viewPostsByCategory]: "{category} 카테고리의 모든 게시물 보기",
 	[Key.viewPostsByTag]: "{tag} 태그가 있는 모든 게시물 보기",
 	[Key.chipRemove]: "{label} 제거",
+	[Key.albumsFilterLabel]: "태그로 앨범 필터",
+	[Key.friendsFilterLabel]: "태그로 친구 필터",
+	[Key.momentsFilterLabel]: "태그로 모먼트 필터",
+	[Key.compassFilterLabel]: "그룹으로 사이트 필터",
+	[Key.animeFilterLabel]: "상태로 애니메이션 필터",
 
 	[Key.friends]: "친구",
 	[Key.friendsNoResults]: "조건에 맞는 친구가 없습니다",

@@ -16,6 +16,11 @@ enum I18nKey {
 	viewPostsByCategory = "viewPostsByCategory",
 	viewPostsByTag = "viewPostsByTag",
 	chipRemove = "chipRemove",
+	albumsFilterLabel = "albumsFilterLabel",
+	friendsFilterLabel = "friendsFilterLabel",
+	momentsFilterLabel = "momentsFilterLabel",
+	compassFilterLabel = "compassFilterLabel",
+	animeFilterLabel = "animeFilterLabel",
 
 	friends = "friends",
 	friendsNoResults = "friendsNoResults",

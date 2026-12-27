@@ -130,7 +130,18 @@ let targetAngle = 90; // 官方 morphRotationTargetAngle 初值 = QuarterRotatio
 let globalStart = 0;
 let lastFrame = 0;
 
-onMount(() => {
+function stopLoop() {
+	if (raf) cancelAnimationFrame(raf);
+	raf = 0;
+}
+
+function renderStaticFrame() {
+	indetPath = buildPath(morphs[0], 1);
+	indetRotation = 0;
+}
+
+function startLoop() {
+	stopLoop();
 	const k = 200; // spring stiffness
 	const damping = 2 * 0.6 * Math.sqrt(k); // 2×dampingRatio×sqrt(stiffness×mass)，mass=1
 	phaseStart = performance.now();
@@ -170,7 +181,25 @@ onMount(() => {
 		raf = requestAnimationFrame(frame);
 	};
 	raf = requestAnimationFrame(frame);
-	return () => cancelAnimationFrame(raf);
+}
+
+onMount(() => {
+	const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+	const sync = () => {
+		if (!isIndeterminate) return;
+		if (motionQuery.matches) {
+			stopLoop();
+			renderStaticFrame();
+		} else {
+			startLoop();
+		}
+	};
+	sync();
+	motionQuery.addEventListener("change", sync);
+	return () => {
+		motionQuery.removeEventListener("change", sync);
+		stopLoop();
+	};
 });
 
 const pathD = $derived(isIndeterminate ? indetPath : detPath);
