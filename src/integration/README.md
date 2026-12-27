@@ -47,7 +47,7 @@ neither needs a step in the script chain.
 
 ## Files that must stay at the root
 
-The packaging repo (`yCENzh/shirones`) hardcodes these paths in
+The packaging repo (`LyraVoid/Shirone-NPM`) hardcodes these paths in
 `scripts/build-package.mjs` as esbuild entry points, a copy source, or the
 package's type source:
 

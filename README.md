@@ -116,9 +116,9 @@ check for drift — it reports without changing anything. Run `npx shirones
 init --update` to restore missing files, or `--force` to re-scaffold from the
 template. `public/` is yours to prune: files you delete there are neither
 reported nor restored, unless you ask for the template assets back with
-`npx shirones init --public`. See the [shirones wiki](https://github.com/yCENzh/shirones/wiki),
+`npx shirones init --public`. See the [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki),
 [npm package mode](./docs/npm-package-mode.md) and the
-[shirones repository](https://github.com/yCENzh/shirones) for details.
+[Shirone-NPM repository](https://github.com/LyraVoid/Shirone-NPM) for details.
 
 ### Customize your site
 
@@ -137,7 +137,7 @@ Shirone keeps theme source, personal site content, and npm publishing responsibi
 | Repository | Use it for | What it contains |
 | --- | --- | --- |
 | [Shirone-Content](https://github.com/LyraVoid/Shirone-Content) | Running a blog in the external-content, dual-repository mode | A content template for posts, moments, data, media, and `config/*.yaml` overlays. Fork or clone it into your own repository, normally private, then point this theme repository at it. See the [content-separation guide](./docs/content-separation/README.md). |
-| [shirones](https://github.com/yCENzh/shirones) | Maintaining and publishing the `shirones` npm package | The manual build-and-publish pipeline. It pulls this repository at build time and deliberately contains no theme source; regular blog users install `shirones` rather than working in this repository. See [npm package mode](./docs/npm-package-mode.md). |
+| [Shirone-NPM](https://github.com/LyraVoid/Shirone-NPM) | Maintaining and publishing the `shirones` npm package | The manual build-and-publish pipeline. It pulls this repository at build time and deliberately contains no theme source; regular blog users install `shirones` rather than working in this repository. See [npm package mode](./docs/npm-package-mode.md). |
 
 ## Main Configuration
 
@@ -209,7 +209,7 @@ Use `pnpm build` as the build command and `dist` as the output directory. More d
 
 ## Documentation
 
-- [shirones wiki](https://github.com/yCENzh/shirones/wiki) - the user-facing guide: installation, configuration, content, component overrides, the CLI and troubleshooting
+- [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki) - the user-facing guide: installation, configuration, content, component overrides, the CLI and troubleshooting
 - [`src/config/README.md`](./src/config/README.md) - configuration reference
 - [`docs/m3e-standard.md`](./docs/m3e-standard.md) - design tokens and component standard
 - [`docs/atomic-structure.md`](./docs/atomic-structure.md) - component layers and dependency rules

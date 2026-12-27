@@ -101,7 +101,7 @@ npx shirones init   # 寫入 package.json，安裝 astro、主題及其 peer 依
 pnpm dev
 ```
 
-`init` 會建立 `astro.config.mjs`、`shirones/` 下的型別化設定、範例內容與靜態資源；你依然可以透過 `src/components/` 與 `src/layouts/` 覆寫主題元件。隨時重新執行 `npx shirones init` 檢查漂移（只報告、不修改）；執行 `npx shirones init --update` 還原缺失檔案，或 `--force` 從範本重新初始化。`public/` 由你自行取捨：刪掉的檔案既不會被報告，也不會被還原；需要找回範本資源時執行 `npx shirones init --public`。詳見 [shirones wiki](https://github.com/yCENzh/shirones/wiki)、[npm 套件模式](./docs/npm-package-mode.md) 與 [shirones 儲存庫](https://github.com/yCENzh/shirones)。
+`init` 會建立 `astro.config.mjs`、`shirones/` 下的型別化設定、範例內容與靜態資源；你依然可以透過 `src/components/` 與 `src/layouts/` 覆寫主題元件。隨時重新執行 `npx shirones init` 檢查漂移（只報告、不修改）；執行 `npx shirones init --update` 還原缺失檔案，或 `--force` 從範本重新初始化。`public/` 由你自行取捨：刪掉的檔案既不會被報告，也不會被還原；需要找回範本資源時執行 `npx shirones init --public`。詳見 [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki)、[npm 套件模式](./docs/npm-package-mode.md) 與 [Shirone-NPM 儲存庫](https://github.com/LyraVoid/Shirone-NPM)。
 
 ### 自訂網站
 
@@ -120,7 +120,7 @@ Shirone 將主題原始碼、個人網站內容與 npm 發布職責分離；下�
 | 儲存庫 | 適用情境 | 包含內容 |
 | --- | --- | --- |
 | [Shirone-Content](https://github.com/LyraVoid/Shirone-Content) | 使用外部內容來源的雙儲存庫網誌 | 文章、動態、資料、媒體與 `config/*.yaml` 覆寫的內容範本。請 Fork 或複製到自己的儲存庫（通常設為私有），再讓本主題儲存庫指向它。參閱[內容分離指南](./docs/content-separation/README.md)。 |
-| [shirones](https://github.com/yCENzh/shirones) | 維護與發布 `shirones` npm 套件 | 手動建置與發布流程。它在建置時拉取本儲存庫，並刻意不保存主題原始碼；一般網誌使用者應安裝 `shirones`，不需要直接使用此儲存庫。參閱 [npm 套件模式](./docs/npm-package-mode.md)。 |
+| [Shirone-NPM](https://github.com/LyraVoid/Shirone-NPM) | 維護與發布 `shirones` npm 套件 | 手動建置與發布流程。它在建置時拉取本儲存庫，並刻意不保存主題原始碼；一般網誌使用者應安裝 `shirones`，不需要直接使用此儲存庫。參閱 [npm 套件模式](./docs/npm-package-mode.md)。 |
 
 ## 核心設定
 
@@ -187,7 +187,7 @@ pnpm build
 
 ## 專案文件
 
-- [shirones wiki](https://github.com/yCENzh/shirones/wiki) - 面向使用者的指南：安裝、設定、內容、元件覆寫、CLI 與疑難排解
+- [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki) - 面向使用者的指南：安裝、設定、內容、元件覆寫、CLI 與疑難排解
 - [`src/config/README.md`](./src/config/README.md) - 設定參考
 - [`docs/m3e-standard.md`](./docs/m3e-standard.md) - 設計令牌與元件標準
 - [`docs/atomic-structure.md`](./docs/atomic-structure.md) - 元件分層與相依規則

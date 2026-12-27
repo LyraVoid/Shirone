@@ -101,7 +101,7 @@ npx shirones init   # package.json を書き、astro・テーマ・peer 依存�
 pnpm dev
 ```
 
-`init` は `astro.config.mjs`、`shirones/` 配下の型付き設定、サンプルコンテンツと静的アセットを生成します。`src/components/` と `src/layouts/` でテーマのコンポーネントを上書きすることもできます。いつでも `npx shirones init` を再実行して差分を確認できます（報告のみで何も変更しません）。`npx shirones init --update` で不足ファイルを復元し、`--force` でテンプレートから再初期化します。`public/` の中身は自由に整理できます。削除したファイルは報告も復元もされません。テンプレートのアセットを戻したいときは `npx shirones init --public` を実行してください。詳しくは [shirones wiki](https://github.com/yCENzh/shirones/wiki)、[npm パッケージモード](./docs/npm-package-mode.md) と [shirones リポジトリ](https://github.com/yCENzh/shirones) を参照してください。
+`init` は `astro.config.mjs`、`shirones/` 配下の型付き設定、サンプルコンテンツと静的アセットを生成します。`src/components/` と `src/layouts/` でテーマのコンポーネントを上書きすることもできます。いつでも `npx shirones init` を再実行して差分を確認できます（報告のみで何も変更しません）。`npx shirones init --update` で不足ファイルを復元し、`--force` でテンプレートから再初期化します。`public/` の中身は自由に整理できます。削除したファイルは報告も復元もされません。テンプレートのアセットを戻したいときは `npx shirones init --public` を実行してください。詳しくは [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki)、[npm パッケージモード](./docs/npm-package-mode.md) と [Shirone-NPM リポジトリ](https://github.com/LyraVoid/Shirone-NPM) を参照してください。
 
 ### サイトをカスタマイズする
 
@@ -120,7 +120,7 @@ Shirone ではテーマのソースコード、個人サイトのコンテンツ
 | リポジトリ | 用途 | 内容 |
 | --- | --- | --- |
 | [Shirone-Content](https://github.com/LyraVoid/Shirone-Content) | 外部コンテンツを使う二つのリポジトリ構成のブログ | 記事、モーメント、データ、メディア、`config/*.yaml` オーバーレイのためのコンテンツテンプレートです。Fork または clone して自分のリポジトリ（通常は非公開）に置き、このテーマリポジトリから参照します。[コンテンツ分離ガイド](./docs/content-separation/README.md)を参照してください。 |
-| [shirones](https://github.com/yCENzh/shirones) | `shirones` npm パッケージの保守と公開 | 手動のビルド・公開パイプラインです。ビルド時にこのリポジトリを取得し、テーマのソースコードは意図的に保存しません。通常のブログ利用者は `shirones` をインストールすればよく、このリポジトリを直接使う必要はありません。[npm パッケージモード](./docs/npm-package-mode.md)を参照してください。 |
+| [Shirone-NPM](https://github.com/LyraVoid/Shirone-NPM) | `shirones` npm パッケージの保守と公開 | 手動のビルド・公開パイプラインです。ビルド時にこのリポジトリを取得し、テーマのソースコードは意図的に保存しません。通常のブログ利用者は `shirones` をインストールすればよく、このリポジトリを直接使う必要はありません。[npm パッケージモード](./docs/npm-package-mode.md)を参照してください。 |
 
 ## 主な設定ファイル
 
@@ -187,7 +187,7 @@ pnpm build
 
 ## ドキュメント
 
-- [shirones wiki](https://github.com/yCENzh/shirones/wiki) - ユーザー向けガイド：インストール、設定、コンテンツ、コンポーネントの上書き、CLI、トラブルシューティング
+- [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki) - ユーザー向けガイド：インストール、設定、コンテンツ、コンポーネントの上書き、CLI、トラブルシューティング
 - [`src/config/README.md`](./src/config/README.md) - 設定リファレンス
 - [`docs/m3e-standard.md`](./docs/m3e-standard.md) - デザイントークンとコンポーネント標準
 - [`docs/atomic-structure.md`](./docs/atomic-structure.md) - コンポーネント階層と依存ルール

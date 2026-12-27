@@ -18,6 +18,6 @@ test("page-scope agent instructions are not an Astro route", () => {
 test("package footer has the Shirones package-mode branding contract", async () => {
 	const footer = await readFile(footerFile, "utf8");
 	assert.match(footer, /packageMetadata\.name === "shirones"/);
-	assert.match(footer, /https:\/\/github\.com\/yCENzh\/shirones/);
+	assert.match(footer, /https:\/\/github\.com\/LyraVoid\/Shirone-NPM/);
 	assert.match(footer, /https:\/\/www\.npmjs\.com\/package\/shirones/);
 });

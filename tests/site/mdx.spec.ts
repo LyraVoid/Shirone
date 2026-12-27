@@ -104,7 +104,7 @@ test.describe("MDX Support and M3E Integration", () => {
 		await expect(skeletons.first()).toBeVisible();
 
 		// 验证 Svelte 5 客户端水合岛（交互型与反馈原子）
-		const buttons = page.locator(".m3-button");
+		const buttons = page.locator("#swup-container .m3-button");
 		await expect(buttons.first()).toBeVisible();
 
 		const loadingIndicators = page.locator(".m3-loading");

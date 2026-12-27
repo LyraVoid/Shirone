@@ -1,5 +1,5 @@
 /**
- * Run yCENzh/shirones' complete pre-publish pipeline against this exact
+ * Run LyraVoid/Shirone-NPM's complete pre-publish pipeline against this exact
  * Shirone checkout. `pnpm all` covers the pipeline tests, template generation,
  * package build, packed-tarball/CLI validation, and override tests; it never
  * publishes. CI sets up Node and pnpm, while this script owns the temporary
@@ -14,8 +14,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const THEME_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const PIPELINE_REPO = "https://github.com/yCENzh/shirones.git";
-const PIPELINE_COMMIT = "4291a59d63b3aa3e4b9a5e954c9b518598573724";
+const PIPELINE_REPO = "https://github.com/LyraVoid/Shirone-NPM.git";
+const PIPELINE_COMMIT = "40e3a68ead5e07e0ca00c4f1bf81cf77f9c122e9";
 const TEMP_BASE = process.env.RUNNER_TEMP || tmpdir();
 const TEMP_DIR = await mkdtemp(join(TEMP_BASE, "shirones-pipeline-tests-"));
 const PIPELINE_DIR = join(TEMP_DIR, "shirones");

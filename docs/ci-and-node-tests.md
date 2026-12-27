@@ -21,8 +21,8 @@ The independent `shirones-pipeline-tests` job in `.github/workflows/ci.yml`
 checks out the exact Shirone revision under test (including a PR merge commit),
 sets up Node 26.13.0 and the pnpm version pinned by `packageManager`, then runs
 `scripts/ci/test-shirones-pipeline.mjs`. The runner fetches the immutable
-`yCENzh/shirones` commit
-`4291a59d63b3aa3e4b9a5e954c9b518598573724` (not the moving `work` ref), creates
+`LyraVoid/Shirone-NPM` commit
+`40e3a68ead5e07e0ca00c4f1bf81cf77f9c122e9` (not the moving `work` ref), creates
 a temporary local ref for the tested theme revision, installs the pipeline's
 locked dependencies, and runs `pnpm all` against it. That suite runs its
 JavaScript tests, syncs templates, builds the package, installs and exercises

@@ -1,6 +1,6 @@
 {
 	"$comment": [
-		"Layout knowledge the npm packaging repo (yCENzh/shirones) needs but that",
+		"Layout knowledge the npm packaging repo (LyraVoid/Shirone-NPM) needs but that",
 		"only this repository can know. It reads this file rather than restating the",
 		"values, so changing an alias or adding a package-only dependency is a change",
 		"made here, in the same commit as the code that caused it.",

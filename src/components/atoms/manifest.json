@@ -89,8 +89,8 @@
 			"category": "action",
 			"tier": "C",
 			"source": "移植",
-			"landed": false,
-			"note": "无博客落地场景"
+			"landed": true,
+			"note": "AnimeSection 列表/网格布局切换"
 		},
 
 		{
@@ -481,8 +481,8 @@
 			"category": "navigation",
 			"tier": "B",
 			"source": "移植",
-			"landed": false,
-			"note": "归档分组改用 SegmentedButton（站内 pill 风格）"
+			"landed": true,
+			"note": "显示设置顶部分类标签页（pill 变体）"
 		},
 
 		{

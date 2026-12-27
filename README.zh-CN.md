@@ -101,7 +101,7 @@ npx shirones init   # 写入 package.json，安装 astro、主题及其 peer 依
 pnpm dev
 ```
 
-`init` 会生成 `astro.config.mjs`、`shirones/` 下的类型化配置、示例内容与静态资源；你依然可以通过 `src/components/` 和 `src/layouts/` 覆盖主题组件。随时重新运行 `npx shirones init` 检查漂移（只报告、不修改）；运行 `npx shirones init --update` 恢复缺失文件，或 `--force` 从模板重新初始化。`public/` 由你自行取舍：删掉的文件既不会被报告，也不会被恢复；需要找回模板资源时运行 `npx shirones init --public`。详见 [shirones wiki](https://github.com/yCENzh/shirones/wiki)、[npm 包模式](./docs/npm-package-mode.md) 与 [shirones 仓库](https://github.com/yCENzh/shirones)。
+`init` 会生成 `astro.config.mjs`、`shirones/` 下的类型化配置、示例内容与静态资源；你依然可以通过 `src/components/` 和 `src/layouts/` 覆盖主题组件。随时重新运行 `npx shirones init` 检查漂移（只报告、不修改）；运行 `npx shirones init --update` 恢复缺失文件，或 `--force` 从模板重新初始化。`public/` 由你自行取舍：删掉的文件既不会被报告，也不会被恢复；需要找回模板资源时运行 `npx shirones init --public`。详见 [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki)、[npm 包模式](./docs/npm-package-mode.md) 与 [Shirone-NPM 仓库](https://github.com/LyraVoid/Shirone-NPM)。
 
 ### 定制站点
 
@@ -120,7 +120,7 @@ Shirone 将主题源码、个人站点内容和 npm 发布职责分离；以下�
 | 仓库 | 适用场景 | 包含内容 |
 | --- | --- | --- |
 | [Shirone-Content](https://github.com/LyraVoid/Shirone-Content) | 使用外部内容源的双仓博客 | 文章、说说、数据、媒体与 `config/*.yaml` 覆盖的内容模板。请 Fork 或克隆到自己的仓库（通常设为私有），再让本主题仓指向它。参阅[内容分离指南](./docs/content-separation/README.md)。 |
-| [shirones](https://github.com/yCENzh/shirones) | 维护和发布 `shirones` npm 包 | 手动构建与发布流水线。它在构建时拉取本仓库，且刻意不保存主题源码；普通博客用户应安装 `shirones`，不需要直接使用此仓库。参阅 [npm 包模式](./docs/npm-package-mode.md)。 |
+| [Shirone-NPM](https://github.com/LyraVoid/Shirone-NPM) | 维护和发布 `shirones` npm 包 | 手动构建与发布流水线。它在构建时拉取本仓库，且刻意不保存主题源码；普通博客用户应安装 `shirones`，不需要直接使用此仓库。参阅 [npm 包模式](./docs/npm-package-mode.md)。 |
 
 ## 核心配置
 
@@ -191,7 +191,7 @@ pnpm build
 
 ## 项目文档
 
-- [shirones wiki](https://github.com/yCENzh/shirones/wiki) - 面向使用者的指南：安装、配置、内容、组件覆盖、CLI 与故障排查
+- [Shirone-NPM wiki](https://github.com/LyraVoid/Shirone-NPM/wiki) - 面向使用者的指南：安装、配置、内容、组件覆盖、CLI 与故障排查
 - [`src/config/README.md`](./src/config/README.md) - 配置参考
 - [`docs/m3e-standard.md`](./docs/m3e-standard.md) - 设计令牌与组件标准
 - [`docs/atomic-structure.md`](./docs/atomic-structure.md) - 组件分层与依赖规则
