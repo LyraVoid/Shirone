@@ -399,7 +399,7 @@ export const id: Translation = {
 	[Key.textureScale]: "Ukuran pola",
 	[Key.resetConfirmTitle]: "Atur ulang tema?",
 	[Key.resetConfirmMessage]:
-		"Hue, gaya warna, dan spesifikasi warna akan dikembalikan ke bawaan.",
+		"Semua pengaturan tampilan akan dikembalikan ke bawaan situs.",
 	[Key.cancel]: "Batal",
 	[Key.reset]: "Atur ulang",
 

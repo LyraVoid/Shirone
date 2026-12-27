@@ -381,7 +381,7 @@ export const th: Translation = {
 	[Key.layoutList]: "รายการ",
 	[Key.layoutGrid]: "กริด",
 	[Key.resetConfirmTitle]: "รีเซ็ตธีมหรือไม่",
-	[Key.resetConfirmMessage]: "จะคืนค่าสีหลัก สไตล์สี และสเปกสีกลับเป็นค่าเริ่มต้น",
+	[Key.resetConfirmMessage]: "การตั้งค่าการแสดงผลทั้งหมดจะกลับเป็นค่าเริ่มต้นของเว็บไซต์",
 	[Key.cancel]: "ยกเลิก",
 	[Key.reset]: "รีเซ็ต",
 

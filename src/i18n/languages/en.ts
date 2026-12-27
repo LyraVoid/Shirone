@@ -394,7 +394,7 @@ export const en: Translation = {
 	[Key.layoutGrid]: "Grid",
 	[Key.resetConfirmTitle]: "Reset theme settings?",
 	[Key.resetConfirmMessage]:
-		"This will restore the default hue, color style and color spec.",
+		"This will restore all display settings to the site defaults.",
 	[Key.cancel]: "Cancel",
 	[Key.reset]: "Reset",
 

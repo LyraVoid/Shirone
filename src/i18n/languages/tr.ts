@@ -398,7 +398,7 @@ export const tr: Translation = {
 	[Key.layoutGrid]: "Izgara",
 	[Key.resetConfirmTitle]: "Tema sıfırlansın mı?",
 	[Key.resetConfirmMessage]:
-		"Varsayılan renk tonu, renk stili ve renk spesifikasyonu geri yüklenecek.",
+		"Tüm görünüm ayarları sitenin varsayılanlarına dönecek.",
 	[Key.cancel]: "İptal",
 	[Key.reset]: "Sıfırla",
 

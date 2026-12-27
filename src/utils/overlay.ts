@@ -18,6 +18,9 @@ const FOCUSABLE_SELECTOR = [
 	'[tabindex]:not([tabindex="-1"])',
 ].join(", ");
 
+const activeOverlays: symbol[] = [];
+const handledKeydowns = new WeakSet<KeyboardEvent>();
+
 export function getFocusableElements(container: HTMLElement): HTMLElement[] {
 	return Array.from(
 		container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
@@ -71,8 +74,13 @@ export function bindOverlay(options: OverlayOptions): () => void {
 		capture = false,
 		stopEscapePropagation = false,
 	} = options;
+	const token = Symbol("overlay");
+	activeOverlays.push(token);
 	const unlockScroll = lockScroll ? lockPageScroll() : null;
 	const onKeydown = (event: KeyboardEvent): void => {
+		if (activeOverlays[activeOverlays.length - 1] !== token) return;
+		if (handledKeydowns.has(event)) return;
+		handledKeydowns.add(event);
 		if (event.key === "Escape") {
 			event.preventDefault();
 			if (stopEscapePropagation) event.stopPropagation();
@@ -84,6 +92,8 @@ export function bindOverlay(options: OverlayOptions): () => void {
 	document.addEventListener("keydown", onKeydown, capture);
 	return () => {
 		document.removeEventListener("keydown", onKeydown, capture);
+		const index = activeOverlays.indexOf(token);
+		if (index >= 0) activeOverlays.splice(index, 1);
 		unlockScroll?.();
 	};
 }

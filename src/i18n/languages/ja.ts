@@ -393,7 +393,8 @@ export const ja: Translation = {
 	[Key.layoutList]: "リスト",
 	[Key.layoutGrid]: "グリッド",
 	[Key.resetConfirmTitle]: "テーマをリセットしますか？",
-	[Key.resetConfirmMessage]: "既定の色相・配色スタイル・配色仕様に戻ります。",
+	[Key.resetConfirmMessage]:
+		"表示に関するすべての設定がサイトの既定値に戻ります。",
 	[Key.cancel]: "キャンセル",
 	[Key.reset]: "リセット",
 

@@ -396,7 +396,7 @@ export const vi: Translation = {
 	[Key.layoutGrid]: "Lưới",
 	[Key.resetConfirmTitle]: "Đặt lại chủ đề?",
 	[Key.resetConfirmMessage]:
-		"Sẽ khôi phục hue, phong cách màu và đặc tả màu mặc định.",
+		"Tất cả cài đặt hiển thị sẽ trở về mặc định của trang.",
 	[Key.cancel]: "Hủy",
 	[Key.reset]: "Đặt lại",
 

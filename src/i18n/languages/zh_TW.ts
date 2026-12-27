@@ -382,7 +382,7 @@ export const zh_TW: Translation = {
 	[Key.layoutList]: "列表",
 	[Key.layoutGrid]: "網格",
 	[Key.resetConfirmTitle]: "重置主題設定？",
-	[Key.resetConfirmMessage]: "將恢復為站點預設的色相、配色風格與 Color Spec。",
+	[Key.resetConfirmMessage]: "所有顯示設定都將恢復為站點預設值。",
 	[Key.cancel]: "取消",
 	[Key.reset]: "重設",
 

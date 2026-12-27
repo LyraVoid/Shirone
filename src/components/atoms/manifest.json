@@ -483,8 +483,8 @@
 			"category": "overlay",
 			"tier": "B",
 			"source": "移植",
-			"landed": false,
-			"note": "破坏性操作确认"
+			"landed": true,
+			"note": "显示设置重置确认"
 		},
 		{
 			"name": "Banner",

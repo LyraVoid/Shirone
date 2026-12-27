@@ -392,8 +392,7 @@ export const ko: Translation = {
 	[Key.layoutList]: "목록",
 	[Key.layoutGrid]: "그리드",
 	[Key.resetConfirmTitle]: "테마를 재설정할까요?",
-	[Key.resetConfirmMessage]:
-		"기본 색상, 색상 스타일, 색상 규격으로 되돌아갑니다.",
+	[Key.resetConfirmMessage]: "모든 화면 설정이 사이트 기본값으로 되돌아갑니다.",
 	[Key.cancel]: "취소",
 	[Key.reset]: "재설정",
 

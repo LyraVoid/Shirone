@@ -2,6 +2,7 @@
 import Button from "@components/atoms/action/Button.svelte";
 import IconButton from "@components/atoms/action/IconButton.svelte";
 import Tabs from "@components/atoms/navigation/Tabs.svelte";
+import AlertDialog from "@components/atoms/overlay/AlertDialog.svelte";
 import SegmentedButton from "@components/atoms/selection/SegmentedButton.svelte";
 import Slider from "@components/atoms/selection/Slider.svelte";
 import Switch from "@components/atoms/selection/Switch.svelte";
@@ -82,6 +83,7 @@ let dark = $state(
 		document.documentElement.classList.contains("dark"),
 );
 let panelOpen = $state(false);
+let resetDialogOpen = $state(false);
 let activeTab = $state("color");
 let bodyEl = $state<HTMLDivElement>();
 let panelEl = $state<HTMLDivElement>();
@@ -260,6 +262,7 @@ onMount(() => {
 			releasePanelOverlay = null;
 		}
 		syncScrollLock();
+		if (!open) resetDialogOpen = false;
 		if (!open && panelWasOpen) cancelAnimationFrame(focusFrame);
 		panelWasOpen = open;
 	};
@@ -304,6 +307,14 @@ function confirmReset() {
 	textureOpacity = defaultTextureOpacity;
 	textureScale = defaultTextureScale;
 	motionReduced = false;
+}
+
+function handleConfirmReset() {
+	confirmReset();
+	resetDialogOpen = false;
+	requestAnimationFrame(() => {
+		if (panelOpen) getPanel()?.focus({ preventScroll: true });
+	});
 }
 
 /** 是否有可重置的偏离（控制 Reset 按钮禁用态） */
@@ -697,10 +708,33 @@ const stylePreviews = $derived(
                 label={i18n(I18nKey.resetToDefault)}
                 ariaLabel={i18n(I18nKey.resetToDefault)}
                 disabled={!isDirty}
-                onclick={confirmReset}
+                onclick={() => (resetDialogOpen = true)}
             />
         </div>
     </div>
+</div>
+
+<div id="display-reset-confirm" use:portal>
+    <AlertDialog
+        bind:open={resetDialogOpen}
+        title={i18n(I18nKey.resetConfirmTitle)}
+        text={i18n(I18nKey.resetConfirmMessage)}
+    >
+        {#snippet dismissButton()}
+            <Button
+                variant="text"
+                label={i18n(I18nKey.cancel)}
+                onclick={() => (resetDialogOpen = false)}
+            />
+        {/snippet}
+        {#snippet confirmButton()}
+            <Button
+                variant="text"
+                label={i18n(I18nKey.reset)}
+                onclick={handleConfirmReset}
+            />
+        {/snippet}
+    </AlertDialog>
 </div>
 
 <style lang="stylus">

@@ -363,7 +363,7 @@ function setClickOutsideToClose(panel: string, ignores: string[]) {
 		if (panelDom) panelDom.classList.add('float-panel-closed');
 	});
 }
-setClickOutsideToClose('display-setting', ['display-setting', 'display-settings-switch']);
+setClickOutsideToClose('display-setting', ['display-setting', 'display-settings-switch', 'display-reset-confirm']);
 
 function loadTheme() { setTheme(getStoredTheme()); }
 function loadHue() { setHue(getHue()); }

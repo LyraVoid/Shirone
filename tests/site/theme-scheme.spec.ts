@@ -409,12 +409,66 @@ test("display settings reset is disabled at defaults and restores every setting"
 	await expect(resetBtn).toBeEnabled();
 
 	await resetBtn.click();
+	const dialog = page.getByRole("alertdialog", {
+		name: "Reset theme settings?",
+	});
+	await expect(dialog).toBeVisible();
+	await dialog.getByRole("button", { name: "Reset", exact: true }).click();
+	await expect(dialog).toBeHidden();
+	await expect(page.locator("#display-setting")).toBeFocused();
 	await expect(motionSwitch.getByRole("checkbox")).not.toBeChecked();
 	await page.getByRole("tab", { name: "Colors", exact: true }).click();
 	await expect(
 		page.locator("#display-setting .ds-field-value").first(),
 	).toHaveText(initialHueText ?? "");
 	await expect(resetBtn).toBeDisabled();
+});
+
+test("display settings reset confirmation cancels safely and stays above the panel", async ({
+	page,
+}) => {
+	await page.goto("/", { waitUntil: "domcontentloaded" });
+	await page.locator("#display-settings-switch").click();
+	const panel = page.locator("#display-setting");
+	const resetBtn = panel.getByRole("button", { name: "Reset to Default" });
+	const hueSlider = panel.getByRole("slider", { name: "Theme Color" });
+	const hueValue = panel.locator(".ds-field-value").first();
+	const initialHueText = await hueValue.textContent();
+	await hueSlider.focus();
+	await page.keyboard.press("ArrowRight");
+	await expect(hueValue).not.toHaveText(initialHueText ?? "");
+
+	await resetBtn.click();
+	const dialog = page.getByRole("alertdialog", {
+		name: "Reset theme settings?",
+	});
+	await expect(dialog).toBeVisible();
+	await expect(dialog).toHaveAccessibleDescription(
+		"This will restore all display settings to the site defaults.",
+	);
+	await expect(dialog).toBeFocused();
+
+	await page.keyboard.press("Tab");
+	await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+	await page.keyboard.press("Tab");
+	await expect(
+		dialog.getByRole("button", { name: "Reset", exact: true }),
+	).toBeFocused();
+	await page.keyboard.press("Shift+Tab");
+	await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+
+	await page.keyboard.press("Escape");
+	await expect(dialog).toBeHidden();
+	await expect(panel).not.toHaveClass(/float-panel-closed/);
+	await expect(resetBtn).toBeFocused();
+	await expect(hueValue).not.toHaveText(initialHueText ?? "");
+
+	await resetBtn.click();
+	await expect(dialog).toBeVisible();
+	await dialog.getByRole("button", { name: "Cancel" }).click();
+	await expect(dialog).toBeHidden();
+	await expect(resetBtn).toBeFocused();
+	await expect(hueValue).not.toHaveText(initialHueText ?? "");
 });
 
 test("display settings tab labels render and fit in a non-default locale", async ({
