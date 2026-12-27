@@ -67,7 +67,7 @@ const {
 		<MetaIcon icon="material-symbols:book-2-outline-rounded" />
 		{category ? (
 			<a
-				class="m3-blog-postmeta__link"
+				class="m3-blog-postmeta__link m3-hit-target"
 				href={category.href}
 				aria-label={i18n(I18nKey.viewPostsByCategory).replace("{category}", category.name)}
 			>{category.name}</a>
@@ -92,7 +92,7 @@ const {
 						<Fragment>
 							{i > 0 && <span class="m3-blog-postmeta__sep" aria-hidden="true">/</span>}
 							<a
-								class="m3-blog-postmeta__link"
+								class="m3-blog-postmeta__link m3-hit-target"
 								href={t.href}
 								aria-label={i18n(I18nKey.viewPostsByTag).replace("{tag}", t.name)}
 							>{t.name}</a>

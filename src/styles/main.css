@@ -154,6 +154,22 @@
         pointer-events: none;
         opacity: 0.38;
     }
+
+    /* 触控热区：仅粗指针下把命中区扩展到至少 48×48，视觉盒不变 */
+    @media (pointer: coarse) {
+        .m3-hit-target {
+            position: relative;
+        }
+        .m3-hit-target::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 3rem;
+            min-height: 3rem;
+            transform: translate(-50%, -50%);
+        }
+    }
 }
 
 .custom-md img, #post-cover img {

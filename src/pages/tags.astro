@@ -57,6 +57,8 @@ const tagSummary = `${tags.length} ${i18n(I18nKey.tagsCount)} · ${totalPosts} $
 		display: flex
 		flex-wrap: wrap
 		gap: var(--m3e-space-2) var(--m3e-space-3)
+		@media (pointer: coarse)
+			row-gap: 1rem
 
 	/* 计数徽标：chip 内部右侧的小号数字，与站内 badge 语言一致 */
 	&__count

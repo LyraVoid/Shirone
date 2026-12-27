@@ -16,7 +16,7 @@ const {
 
 <div class:list={["m3-blog-categorylist flex flex-col gap-0.5", className]}>
 	{categories.map((c) => (
-		<a class="m3-blog-categorylist__row m3-state-layer" href={c.href}>
+		<a class="m3-blog-categorylist__row m3-state-layer m3-hit-target" href={c.href}>
 			<Icon icon={icon} aria-hidden="true" />
 			<span class="m3-blog-categorylist__name">{c.name}</span>
 			{c.count !== undefined && (

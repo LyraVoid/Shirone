@@ -89,7 +89,7 @@ const markerIcon = $derived(
 						href={link.url}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="timeline-card__link m3-state-layer"
+						class="timeline-card__link m3-state-layer m3-hit-target"
 					>
 						<Icon
 							icon={link.icon ?? "material-symbols:open-in-new-rounded"}

@@ -105,7 +105,7 @@ function handleRemove(item: ChipItem) {
 			>
 				<button
 					type="button"
-					class="m3-chip__action"
+					class="m3-chip__action m3-hit-target"
 					disabled={chipDisabled}
 					aria-pressed={selected}
 					onclick={() => handleSelect(item)}
@@ -120,7 +120,7 @@ function handleRemove(item: ChipItem) {
 				{#if item.removable !== false}
 					<button
 						type="button"
-						class="m3-chip__remove"
+						class="m3-chip__remove m3-hit-target"
 						aria-label={i18n(I18nKey.chipRemove).replace("{label}", item.label)}
 						disabled={chipDisabled}
 						onclick={() => handleRemove(item)}
@@ -132,7 +132,7 @@ function handleRemove(item: ChipItem) {
 		{:else}
 			<button
 				type="button"
-				class="m3-chip m3-chip--{variant} {selected ? "m3-chip--selected" : ""} m3-state-layer"
+				class="m3-chip m3-chip--{variant} {selected ? "m3-chip--selected" : ""} m3-state-layer m3-hit-target"
 				class:m3-chip--disabled={chipDisabled}
 				aria-pressed={variant === "filter" ? selected : undefined}
 				disabled={chipDisabled}
@@ -154,6 +154,8 @@ function handleRemove(item: ChipItem) {
 	display: flex
 	flex-wrap: wrap
 	gap: var(--m3e-chip-gap, 0.5rem)
+	@media (pointer: coarse)
+		row-gap: 1rem
 
 .m3-chip
 	display: inline-flex

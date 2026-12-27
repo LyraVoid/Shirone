@@ -6,6 +6,7 @@
  */
 import Button from "@components/atoms/action/Button.svelte";
 import Chips from "@components/atoms/action/Chips.svelte";
+import IconButton from "@components/atoms/action/IconButton.svelte";
 import Card from "@components/atoms/display/Card.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
 import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
@@ -148,14 +149,13 @@ onMount(() => {
 					<Icon slot="leading" icon="material-symbols:search-rounded" aria-hidden="true" />
 					<span slot="trailing">
 						{#if query}
-							<button
-								type="button"
-								class="moment-section__search-clear m3-state-layer"
-								aria-label={i18n(I18nKey.clear)}
+							<IconButton
+								icon="material-symbols:close-rounded"
+								label={i18n(I18nKey.clear)}
+								variant="standard"
+								size="xsmall"
 								onclick={() => (query = "")}
-							>
-								<Icon icon="material-symbols:close-rounded" aria-hidden="true" />
-							</button>
+							/>
 						{/if}
 					</span>
 				</TextField>
@@ -235,21 +235,6 @@ onMount(() => {
 
 		:global(input[type="search"]::-webkit-search-cancel-button)
 			appearance: none
-
-	&__search-clear
-		display: grid
-		place-items: center
-		width: 2rem
-		height: 2rem
-		padding: 0.25rem
-		border: none
-		background: none
-		color: var(--on-surface-variant)
-		cursor: pointer
-		border-radius: var(--shape-corner-full)
-		> :global(svg)
-			width: 1.25rem
-			height: 1.25rem
 
 	&__chips
 		width: 100%

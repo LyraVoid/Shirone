@@ -174,6 +174,9 @@ let focused = $state(false);
         font: inherit
         &::placeholder
             color: var(--on-surface-variant)
+        &::-webkit-search-cancel-button
+            -webkit-appearance: none
+            appearance: none
         &:disabled
             cursor: not-allowed
 

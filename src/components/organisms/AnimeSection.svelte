@@ -1,5 +1,6 @@
 <script lang="ts">
 import Chips from "@components/atoms/action/Chips.svelte";
+import IconButton from "@components/atoms/action/IconButton.svelte";
 import ToggleButton from "@components/atoms/action/ToggleButton.svelte";
 import Card from "@components/atoms/display/Card.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
@@ -173,14 +174,14 @@ onMount(() => {
 						<Icon slot="leading" icon="material-symbols:search-rounded" aria-hidden="true" />
 						<span slot="trailing" class="anime-section__search-trailing">
 							{#if query}
-								<button
-									type="button"
-									class="anime-section__search-clear m3-state-layer"
-									aria-label={i18n(I18nKey.clear)}
+								<IconButton
+									icon="material-symbols:close-rounded"
+									label={i18n(I18nKey.clear)}
+									variant="standard"
+									size="xsmall"
+									class="anime-section__search-clear"
 									onclick={() => setQuery("")}
-								>
-									<Icon icon="material-symbols:close-rounded" aria-hidden="true" />
-								</button>
+								/>
 							{/if}
 						</span>
 					</TextField>
@@ -301,24 +302,6 @@ onMount(() => {
 		align-items: center
 		&:empty
 			display: none
-
-	&__search-clear
-		display: inline-flex
-		flex-shrink: 0
-		align-items: center
-		justify-content: center
-		width: 2rem
-		height: 2rem
-		margin-right: -0.5rem
-		padding: 0
-		border: none
-		background: transparent
-		color: var(--on-surface-variant)
-		cursor: pointer
-		border-radius: var(--shape-corner-full)
-		> :global(svg)
-			width: 1.25rem
-			height: 1.25rem
 
 	&__filter-row
 		display: flex

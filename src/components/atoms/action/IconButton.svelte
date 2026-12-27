@@ -102,7 +102,7 @@ function handleClick() {
 		href={href}
 		target={target}
 		rel={rel}
-		class="m3-icon-button m3-icon-button--{variant} m3-icon-button--{size} m3-icon-button--{shape} m3-state-layer {className}"
+		class="m3-icon-button m3-icon-button--{variant} m3-icon-button--{size} m3-icon-button--{shape} m3-state-layer m3-hit-target {className}"
 		class:m3-icon-button--checked={checked}
 		class:m3-icon-button--disabled={disabled}
 		{style}
@@ -124,7 +124,7 @@ function handleClick() {
 	<button
 		type="button"
 		id={id}
-		class="m3-icon-button m3-icon-button--{variant} m3-icon-button--{size} m3-icon-button--{shape} m3-state-layer {className}"
+		class="m3-icon-button m3-icon-button--{variant} m3-icon-button--{size} m3-icon-button--{shape} m3-state-layer m3-hit-target {className}"
 		class:m3-icon-button--checked={checked}
 		class:m3-icon-button--disabled={disabled}
 		{style}

@@ -46,7 +46,7 @@ function handleClick() {
 
 <button
     type="button"
-    class="m3-toggle-button m3-toggle-button--{variant} m3-state-layer {className}"
+    class="m3-toggle-button m3-toggle-button--{variant} m3-state-layer m3-hit-target {className}"
     class:m3-toggle-button--checked={checked}
     class:m3-toggle-button--disabled={disabled}
     {style}

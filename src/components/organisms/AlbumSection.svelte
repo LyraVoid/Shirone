@@ -1,5 +1,6 @@
 <script lang="ts">
 import Chips from "@components/atoms/action/Chips.svelte";
+import IconButton from "@components/atoms/action/IconButton.svelte";
 import Card from "@components/atoms/display/Card.svelte";
 import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
 import TextField from "@components/atoms/input/TextField.svelte";
@@ -97,17 +98,18 @@ onMount(() => {
 					variant="outlined"
 				>
 					<Icon slot="leading" icon="material-symbols:search-rounded" aria-hidden="true" />
+					<svelte:fragment slot="trailing">
+						{#if query}
+							<IconButton
+								icon="material-symbols:close-rounded"
+								label={i18n(I18nKey.clear)}
+								variant="standard"
+								size="xsmall"
+								onclick={() => (query = "")}
+							/>
+						{/if}
+					</svelte:fragment>
 				</TextField>
-				{#if query}
-					<button
-						type="button"
-						class="album-section__clear m3-state-layer"
-						aria-label={i18n(I18nKey.clear)}
-						onclick={() => (query = "")}
-					>
-						<Icon icon="material-symbols:close-rounded" aria-hidden="true" />
-					</button>
-				{/if}
 			</div>
 			{#if tagItems.length > 0}
 				<Chips items={tagItems} variant="filter" bind:value={selectedTag} onchange={onTagChange} />
@@ -157,24 +159,6 @@ onMount(() => {
 		max-width: 32rem
 		:global(.m3-text-field)
 			width: 100%
-	&__clear
-		position: absolute
-		right: 0.5rem
-		top: 50%
-		display: grid
-		place-items: center
-		width: 1.75rem
-		height: 1.75rem
-		padding: 0.25rem
-		transform: translateY(-50%)
-		border: 0
-		border-radius: var(--shape-corner-full)
-		background: transparent
-		color: var(--on-surface-variant)
-		cursor: pointer
-		> :global(svg)
-			width: 1.25rem
-			height: 1.25rem
 	&__count
 		margin: 0
 		color: var(--on-surface-variant)

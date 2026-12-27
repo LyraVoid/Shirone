@@ -17,7 +17,7 @@ const { name, href, class: className } = Astro.props;
 ---
 
 <a
-	class:list={["m3-blog-tagbadge", className]}
+	class:list={["m3-blog-tagbadge m3-hit-target", className]}
 	href={href}
 	aria-label={i18n(I18nKey.viewPostsByTag).replace("{tag}", name)}
 >

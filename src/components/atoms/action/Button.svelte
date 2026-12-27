@@ -81,7 +81,7 @@ const radiusVar = (r: string) => RADIUS_TOKENS[r] ?? r;
 		href={href}
 		target={target}
 		rel={rel}
-		class="m3-button m3-button--{variant} m3-button--{size} m3-button--{align} m3-state-layer {className}"
+		class="m3-button m3-button--{variant} m3-button--{size} m3-button--{align} m3-state-layer m3-hit-target {className}"
 		class:m3-button--full={full}
 		style={radius ? `--m3-button-radius: ${radiusVar(radius)}; ${style}` : style}
 		aria-label={ariaLabel || undefined}
@@ -99,7 +99,7 @@ const radiusVar = (r: string) => RADIUS_TOKENS[r] ?? r;
 {:else}
 	<button
 		type={type}
-		class="m3-button m3-button--{variant} m3-button--{size} m3-button--{align} m3-state-layer {className}"
+		class="m3-button m3-button--{variant} m3-button--{size} m3-button--{align} m3-state-layer m3-hit-target {className}"
 		class:m3-button--full={full}
 		class:m3-button--disabled={disabled}
 		style={radius ? `--m3-button-radius: ${radiusVar(radius)}; ${style}` : style}

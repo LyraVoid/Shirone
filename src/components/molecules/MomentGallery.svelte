@@ -230,7 +230,7 @@ $effect(() => {
 			{#each images as image, i (image.src + i)}
 				<button
 					type="button"
-					class="moment-viewer__thumb"
+					class="moment-viewer__thumb m3-hit-target"
 					class:moment-viewer__thumb--active={i === index}
 					bind:this={thumbEls[i]}
 					aria-label={tileLabel(i)}
