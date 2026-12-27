@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { animeConfig } from "../../src/config/animeConfig.ts";
 import { fontConfig } from "../../src/config/fontConfig.ts";
 import { musicConfig } from "../../src/config/musicConfig.ts";
+import { siteConfig } from "../../src/config/siteConfig.ts";
+import { resolveLocaleName } from "../../src/i18n/locale-aliases.ts";
 import { buildMetingUrl } from "../../src/utils/music/meting.ts";
 
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -62,16 +64,35 @@ export async function collectAllText() {
 		}
 	}
 
-	// 3. 收集 src/i18n/ 下全部 10 种语言词典
+	// 3. 收集站点当前语言词典及英文回退
 	if (fontConfig.subsetting?.includeI18n ?? true) {
-		const i18nFiles = await walkDirectory(join(projectRoot, "src/i18n"), [
-			".ts",
-			".js",
-		]);
-		for (const file of i18nFiles) {
-			const text = await readFile(file, "utf8");
-			for (const ch of text) {
-				if (ch.charCodeAt(0) > 31) charSet.add(ch);
+		const languagesDir = join(projectRoot, "src/i18n/languages");
+		const activeFile = join(
+			languagesDir,
+			`${resolveLocaleName(siteConfig.lang)}.ts`,
+		);
+		const fallbackFile = join(languagesDir, "en.ts");
+		if (existsSync(activeFile)) {
+			const files =
+				fallbackFile === activeFile
+					? [activeFile]
+					: [activeFile, fallbackFile].filter((file) => existsSync(file));
+			for (const file of files) {
+				const text = await readFile(file, "utf8");
+				for (const ch of text) {
+					if (ch.charCodeAt(0) > 31) charSet.add(ch);
+				}
+			}
+		} else {
+			const i18nFiles = await walkDirectory(join(projectRoot, "src/i18n"), [
+				".ts",
+				".js",
+			]);
+			for (const file of i18nFiles) {
+				const text = await readFile(file, "utf8");
+				for (const ch of text) {
+					if (ch.charCodeAt(0) > 31) charSet.add(ch);
+				}
 			}
 		}
 	}

@@ -104,7 +104,7 @@ export interface FontSubsettingOptions {
 	enable: boolean;
 	/** 是否扫描文章 Markdown/MDX 内容以提取字形 */
 	includeContent: boolean;
-	/** 是否包含 i18n 语言词典字符 */
+	/** 是否包含站点当前语言的 i18n 词典字符（含英文回退） */
 	includeI18n: boolean;
 	/** 是否包含站点配置文字字符 */
 	includeConfig: boolean;

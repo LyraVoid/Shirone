@@ -407,6 +407,7 @@ export function shirone(options: ShironeOptions = {}): AstroIntegration {
 						subset: options.fonts?.subset ?? command === "build",
 						extraCharacters:
 							(options.fonts?.extraCharacters ?? "") + plugins.fontCharacters,
+						lang: siteConfig.lang,
 					},
 					{
 						info: (m) => logger.info(`[fonts] ${m}`),

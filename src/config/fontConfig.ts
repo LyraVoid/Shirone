@@ -140,7 +140,7 @@ export const fontConfig: FontConfig = withUserConfig("font", {
 	subsetting: {
 		enable: true, // 启用自动化子集裁剪
 		includeContent: true, // 扫描 src/content/ 下所有文章
-		includeI18n: true, // 扫描全部 10 种语言词典
+		includeI18n: true, // 扫描站点当前语言词典及英文回退
 		includeConfig: true, // 扫描站点配置与导航
 		includeCommon: true, // 包含常用标点与基础字符
 		allowRemoteText: true, // 允许抓取 Meting 云端歌单曲目文本参与字形提取

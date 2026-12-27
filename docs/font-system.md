@@ -256,6 +256,7 @@ pnpm.cmd fonts:check
 ### 1. Dev（开发）与 Build（构建）双模工作流
 - **`pnpm.cmd dev` 开发环境**：自动直连原始全量字体文件。在写文章时，输入的任何生僻汉字与假名都立即实时渲染，**零等待、极速 HMR**。
 - **`pnpm.cmd build` 生产构建**：自动触发字体子集化，将全站文字提取并生成专属 `.subset.woff2`。原始 TTF/OTF 只作为构建输入，不得复制到 `dist/` 或被生产 CSS 引用。
+- 界面文案只扫描 `siteConfig.lang` 对应的语言词典与英文回退（与生产构建只打包当前语言词典一致），不扫描其余词典。
 
 ### 2. 涵盖所有音乐模式的文字采集
 文字采集器（`scripts/fonts/text-collector.mjs`）能自动识别 `musicConfig.provider`：

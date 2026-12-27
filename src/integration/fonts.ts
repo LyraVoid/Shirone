@@ -10,6 +10,7 @@ import {
 	writeFile,
 } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
+import { resolveLocaleName } from "../i18n/locale-aliases.ts";
 import { FONT_ROLES } from "../types/fontConfig.ts";
 import type { MetingMusicConfig, MusicProvider } from "../types/musicConfig.ts";
 import { buildMetingUrl } from "../utils/music/meting.ts";
@@ -117,6 +118,7 @@ export async function collectSiteText(
 	paths: ResolvedShironePaths,
 	fontConfig: FontConfigLike,
 	extraCharacters = "",
+	lang?: string,
 ): Promise<string> {
 	const charSet = new Set<string>();
 	const subsetting = fontConfig.subsetting ?? {};
@@ -135,11 +137,21 @@ export async function collectSiteText(
 	}
 
 	if (subsetting.includeI18n ?? true) {
-		for (const file of await walkFiles(join(paths.packageSrc, "i18n"), [
-			".ts",
-			".js",
-		])) {
-			await absorbFile(charSet, file);
+		const languagesDir = join(paths.packageSrc, "i18n", "languages");
+		const activeFile = join(languagesDir, `${resolveLocaleName(lang)}.ts`);
+		const fallbackFile = join(languagesDir, "en.ts");
+		if (existsSync(activeFile)) {
+			await absorbFile(charSet, activeFile);
+			if (fallbackFile !== activeFile && existsSync(fallbackFile)) {
+				await absorbFile(charSet, fallbackFile);
+			}
+		} else {
+			for (const file of await walkFiles(join(paths.packageSrc, "i18n"), [
+				".ts",
+				".js",
+			])) {
+				await absorbFile(charSet, file);
+			}
 		}
 	}
 
@@ -250,6 +262,7 @@ export async function runFontSubsetting(
 	extraCharacters: string,
 	logger: { info: (m: string) => void; warn: (m: string) => void },
 	registryRef?: { overrides: Map<string, string> },
+	lang?: string,
 ): Promise<SubsetResult> {
 	const outputs = new Map<string, string>();
 
@@ -265,7 +278,7 @@ export async function runFontSubsetting(
 		return { outputs };
 	}
 
-	const text = await collectSiteText(paths, fontConfig, extraCharacters);
+	const text = await collectSiteText(paths, fontConfig, extraCharacters, lang);
 	const metingText = await collectMetingText(
 		paths,
 		fontConfig,
@@ -356,7 +369,7 @@ export async function runFontSubsetting(
  */
 export async function buildFontDeclarations(
 	paths: ResolvedShironePaths,
-	options: { subset: boolean; extraCharacters: string },
+	options: { subset: boolean; extraCharacters: string; lang?: string },
 	logger: { info: (m: string) => void; warn: (m: string) => void },
 	registryRef?: { overrides: Map<string, string> },
 ): Promise<unknown[]> {
@@ -390,6 +403,7 @@ export async function buildFontDeclarations(
 			options.extraCharacters,
 			logger,
 			registryRef,
+			options.lang,
 		));
 	}
 
