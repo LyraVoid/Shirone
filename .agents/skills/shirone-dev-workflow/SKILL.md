@@ -7,7 +7,7 @@ description: Daily development workflow for the Shirone Astro blog theme - envir
 
 修改 Markdown、i18n 或 Node 直接加载的测试路径时，先阅读 `docs/ci-and-node-tests.md`。Node 的类型擦除不能执行运行时 TypeScript `enum`；需要 enum 形状的 key 时使用 `.mjs` 运行时桥接和 `.d.mts` 类型声明。翻译仍必须通过 `i18n()` 和 locale 注册表。
 
-将 `node --test "tests/**/*.test.mjs"` 与 `npx.cmd astro check` 串行执行：Astro check 会触发内容同步，可能与 `tests/content/*` 夹具竞争。检查 GitHub 失败时，先用 `gh run view <run-id> --json status,conclusion,headSha,jobs,url` 查看摘要，再用 `gh run view <run-id> --job <job-id> --log-failed` 查看失败日志。
+将 `node --test "tests/**/*.test.mjs"` 与 `npx.cmd astro check`、类型检查严格串行执行，不要并发跑：Astro check 会触发内容同步、可能与 `tests/content/*` 夹具竞争，而配置覆盖单测会临时往 `src/user/user-config.ts` 写入故意非法的键再恢复，并发跑 `type-check` / `svelte-check` 会读到中间值误报（见 `docs/ci-and-node-tests.md`）。检查 GitHub 失败时，先用 `gh run view <run-id> --json status,conclusion,headSha,jobs,url` 查看摘要，再用 `gh run view <run-id> --job <job-id> --log-failed` 查看失败日志。
 
 # Shirone 开发工作流
 
