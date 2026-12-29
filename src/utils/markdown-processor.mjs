@@ -3,6 +3,8 @@ import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeComponents from "rehype-components"; /* Render the custom directive content */
 import rehypeKatex from "rehype-katex";
 import rehypeSlug from "rehype-slug";
+import remarkCjkFriendly from "remark-cjk-friendly/parseOnly"; /* CJK 标点边界兼容的强调/删除线分词 */
+import remarkCjkFriendlyGfmStrikethrough from "remark-cjk-friendly-gfm-strikethrough"; /* GFM 删除线的 CJK 标点边界兼容 */
 import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
@@ -73,8 +75,16 @@ const fieldI18nKeys = {
 
 /**
  * 站点统一 Remark 插件链（单一事实来源）
+ *
+ * `remark-cjk-friendly` 系列通过 micromarkExtensions / fromMarkdownExtensions
+ * 调整 `**`、`*`、`~~` 的分词边界，让全角标点紧贴强调标记时按中文排版习惯
+ * 正确解析（见 issue #246）。解析阶段先于所有插件的转换函数执行，且
+ * `@astrojs/markdown-remark` 在用户插件之前已挂载 `remark-gfm`，因此这里的
+ * 注册顺序天然满足其“gfm 之后”的前置条件。
  */
 export const siteRemarkPlugins = [
+	remarkCjkFriendly,
+	remarkCjkFriendlyGfmStrikethrough,
 	remarkEscapeNumericColons,
 	remarkIncludes,
 	remarkContentAnnotations,
