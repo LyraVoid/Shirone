@@ -19,8 +19,8 @@
 
 | 阶段 | 插件 | 顺序约束 | 责任 |
 | --- | --- | --- | --- |
-| 分词边界 | `remarkCjkFriendly`、`remarkCjkFriendlyGfmStrikethrough` | 用户插件链中最早；`remark-gfm` 之后（由处理器在用户插件之前挂载） | 通过 micromarkExtensions / fromMarkdownExtensions 调整 `**`、`*`、`~~` 在全角标点边界的分词，让中文排版下的强调与删除线正确解析（issue #246） |
-| 输入保护 | `remarkEscapeNumericColons` | 最早执行 | 防止比例文本被 directive 解析器误判 |
+| 分词边界 | `remarkCjkFriendly`、`remarkCjkFriendlyGfmStrikethrough` | 用户插件链中最早；`remark-gfm` 之后（由处理器在用户插件之前挂载） | 通过 micromarkExtensions 调整 `**`、`*`、`~~` 在全角标点边界的分词，让中文排版下的强调与删除线正确解析（issue #246） |
+| 输入保护 | `remarkEscapeNumericColons` | 紧随分词边界插件之后 | 防止比例文本被 directive 解析器误判 |
 | 引用归一化 | `remarkContentAnnotations`、`remarkAbbreviations` | `remarkDirective` 之前 | 解析引用定义并生成后续可识别的语法节点 |
 | 容器归一化 | `remarkAdmonitions`、`remarkCollapsePanels`、`remarkOptionGroups` | `remarkDirective` 之前 | 将作者友好的容器写法改为标准 directive 形态 |
 | 行内归一化 | `remarkMarker` | `remarkDirective` 之前 | 将标记语法改为 text directive |
@@ -35,7 +35,7 @@
 
 ### 2.1 关键依赖
 
-- `remarkCjkFriendly` 与 `remarkCjkFriendlyGfmStrikethrough` 只调整解析器的分词边界，不消费也不产生 directive 节点；它们通过 `micromarkExtensions` / `fromMarkdownExtensions` 扩展 `**`、`*`、`~~` 的 flanking 判定，使全角标点紧贴强调标记时按中文排版习惯解析。二者必须位于 `remark-gfm` 之后——`@astrojs/markdown-remark` 在用户插件链之前已挂载 `remark-gfm`，因此 `siteRemarkPlugins` 中的注册位置天然满足该前置条件。
+- `remarkCjkFriendly` 与 `remarkCjkFriendlyGfmStrikethrough` 只调整解析器的分词边界，不消费也不产生 directive 节点；二者均以 `parseOnly` 入口导入，通过 `micromarkExtensions` 扩展 `**`、`*`、`~~` 的 flanking 判定，使全角标点紧贴强调标记时按中文排版习惯解析。二者必须位于 `remark-gfm` 之后——`@astrojs/markdown-remark` 在用户插件链之前已挂载 `remark-gfm`，因此 `siteRemarkPlugins` 中的注册位置天然满足该前置条件。
 - `remarkAdmonitions`、`remarkCollapsePanels`、`remarkOptionGroups` 和 `remarkMarker` 产生的文本必须先经过 `remarkDirective`，否则它们会继续作为普通文本。
 - `remarkFeatureProbes` 不得提前到 `remarkDirective` 之前。`::github{...}` 等叶子指令在解析前仍是文本，提前探测会导致页面 HTML 有组件而 `remarkPluginFrontmatter.markdownSyntaxes` 为空。
 - `remarkCodeTree` 内部的 fenced code 不得被重复记为 `expressive-code`；探针必须根据父级容器排除代码树子节点。
