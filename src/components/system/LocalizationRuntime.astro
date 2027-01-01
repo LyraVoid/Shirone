@@ -1,134 +1,574 @@
 ---
 ---
 
-<script>
-	interface LocalizedVisit {
-		to: { document?: Document };
+<style is:inline>
+	html.locale-switching .transition-swup-fade {
+		transition-duration: 1ms;
 	}
-
-	const SHELL_IDS = [
-		"top-row",
-		"sidebar",
-		"sidebar-secondary",
-		"category-bar-region",
-		"mobile-footer",
-		"site-drawer-shell",
-		"context-menu-shell",
-	] as const;
-
-	const fromLanguages = new WeakMap<object, string>();
-	let pendingRefresh = false;
-
-	function replaceShell(id: string, nextDoc: Document) {
-		const current = document.getElementById(id);
-		if (!current) return;
-		const incoming = nextDoc.getElementById(id);
-		if (!incoming) {
-			current.remove();
-			return;
-		}
-		const clone = incoming.cloneNode(true) as HTMLElement;
-		clone.querySelectorAll("script").forEach((script) => script.remove());
-		current.replaceWith(clone);
+	html.locale-switching.is-animating .transition-swup-fade {
+		opacity: 1;
+		transform: none;
 	}
+	.locale-enter .onload-animation,
+	.locale-enter.onload-animation {
+		animation: none;
+		opacity: 1;
+		transform: none;
+	}
+	html.locale-switching .image-bloom-img,
+	html.locale-switching .image-bloom-layer {
+		transition: none;
+	}
+</style>
 
-	function syncBannerCopy(nextDoc: Document) {
-		const banner = document.getElementById("banner-wrapper");
-		const nextBanner = nextDoc.getElementById("banner-wrapper");
-		if (!banner || !nextBanner) return;
-		for (const key of ["homeTitle", "homeSubtitles"]) {
-			const value = nextBanner.dataset[key];
-			if (value !== undefined) banner.dataset[key] = value;
+<script is:inline>
+	(function () {
+		const SHELL_IDS = [
+			"sidebar",
+			"sidebar-secondary",
+			"category-bar-region",
+			"mobile-footer",
+			"site-drawer-shell",
+			"context-menu-shell",
+		];
+
+		const MAGIC_ROOTS = [
+			"#top-row",
+			"#banner-wrapper",
+			"#sidebar",
+			"#sidebar-secondary",
+			"#main-content-column",
+			"#mobile-footer",
+			"#site-drawer-shell",
+			"#context-menu-shell",
+		];
+		const MAGIC_SKIP =
+			"script, style, noscript, template, pre, code, kbd, samp, textarea, input, select, option, svg, math, canvas, img, video, audio, iframe, object, embed, [aria-hidden='true'], [hidden], [data-locale-magic='off']";
+		const MAGIC_MAX_TARGETS = 96;
+		const MAGIC_MAX_DELAY = 120;
+		const MAGIC_STAGGER = 10;
+		const MAGIC_DURATION = 360;
+		const MAGIC_EASING = "cubic-bezier(0.05, 0.7, 0.1, 1)";
+		const activeMagicAnimations = new Set();
+		const fromLanguages = new WeakMap();
+		const scrollPositions = new WeakMap();
+		const oldTranslations = new WeakMap();
+		const crossVisits = new WeakSet();
+		let pendingRefresh = false;
+
+		function prefersReducedMotion() {
+			return (
+				window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+				document.documentElement.classList.contains("motion-reduced")
+			);
 		}
-		for (const selector of ["[data-banner-home-copy] h1", "[data-banner-home-copy] p"]) {
-			const current = banner.querySelector<HTMLElement>(selector);
-			const next = nextBanner.querySelector<HTMLElement>(selector);
-			if (!current || !next) continue;
-			current.textContent = next.textContent;
+
+		function hasDirectText(el) {
+			for (const node of el.childNodes) {
+				if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) {
+					return true;
+				}
+			}
+			return false;
+		}
+
+		function visibleMagicTarget(el) {
+			if (!(el instanceof HTMLElement)) return null;
+			const rect = el.getBoundingClientRect();
+			if (rect.width < 2 || rect.height < 2) return null;
+			if (rect.bottom < -32 || rect.top > window.innerHeight + 32) return null;
+			const style = getComputedStyle(el);
+			if (style.display === "none" || style.visibility === "hidden") return null;
+			return { el, top: rect.top, left: rect.left };
+		}
+
+		function collectMagicTargets(root, targets) {
+			if (targets.length >= MAGIC_MAX_TARGETS) return;
+			if (root.matches(MAGIC_SKIP)) return;
+			if (hasDirectText(root)) {
+				const target = visibleMagicTarget(root);
+				if (target) targets.push(target);
+				return;
+			}
+			for (const child of root.children) {
+				collectMagicTargets(child, targets);
+				if (targets.length >= MAGIC_MAX_TARGETS) return;
+			}
+		}
+
+		function clearMagicMarkers() {
+			document
+				.querySelectorAll("[data-locale-magic]")
+				.forEach((element) => {
+					if (element instanceof HTMLElement) delete element.dataset.localeMagic;
+				});
+		}
+
+		function cancelLocaleTextMagic() {
+			for (const animation of activeMagicAnimations) animation.cancel();
+			activeMagicAnimations.clear();
+			clearMagicMarkers();
+		}
+
+		function runLocaleTextMagic(options = {}) {
+			if (options.cancelExisting !== false) cancelLocaleTextMagic();
+			if (prefersReducedMotion()) return;
+			const targets = [];
+			for (const selector of options.roots ?? MAGIC_ROOTS) {
+				for (const root of document.querySelectorAll(selector)) {
+					if (targets.length >= MAGIC_MAX_TARGETS) break;
+					collectMagicTargets(root, targets);
+				}
+			}
+			if (targets.length === 0) return;
+			targets.sort((a, b) => a.top - b.top || a.left - b.left);
+			for (const [index, { el }] of targets.entries()) {
+				const transformable = getComputedStyle(el).display !== "inline";
+				const topbar = Boolean(el.closest("#top-row"));
+				const shell = Boolean(
+					el.closest("#sidebar, #sidebar-secondary"),
+				);
+				const from = topbar
+					? { opacity: 0.72, filter: "blur(2px)" }
+					: shell
+						? { opacity: 0.52, filter: "blur(3px)" }
+						: { opacity: 0.32, filter: "blur(5px)" };
+				const to = { opacity: 1, filter: "blur(0px)" };
+				if (transformable) {
+					from.transform = topbar
+						? "translateY(0.1em)"
+						: shell
+							? "translateY(0.14em)"
+							: "translateY(0.22em)";
+					to.transform = "translateY(0)";
+				}
+				el.dataset.localeMagic = "true";
+				const animation = el.animate([from, to], {
+					duration: MAGIC_DURATION,
+					delay: Math.min(index * MAGIC_STAGGER, MAGIC_MAX_DELAY),
+					easing: MAGIC_EASING,
+					fill: "both",
+				});
+				activeMagicAnimations.add(animation);
+				const cleanup = () => {
+					activeMagicAnimations.delete(animation);
+					if (activeMagicAnimations.size === 0) {
+						clearMagicMarkers();
+					} else if (el.dataset.localeMagic === "true") {
+						delete el.dataset.localeMagic;
+					}
+				};
+				animation.finished.then(() => {
+					animation.cancel();
+					cleanup();
+				}, cleanup);
+			}
+		}
+
+		function readTranslation(root) {
+			const node = root?.querySelector?.("script[data-i18n-dictionary]");
+			if (!node) return null;
+			try {
+				const parsed = JSON.parse(node.textContent || "{}");
+				return parsed && typeof parsed.translation === "object"
+					? parsed.translation
+					: null;
+			} catch {
+				return null;
+			}
+		}
+
+		function replaceStaticElement(current, next) {
+			if (!current) return;
+			if (!next) {
+				current.remove();
+				return;
+			}
+			const clone = next.cloneNode(true);
+			clone.querySelectorAll("script").forEach((script) => script.remove());
+			current.replaceWith(clone);
+		}
+
+		function syncTopAppBar(nextDoc) {
+			const current = document.getElementById("top-row");
+			const next = nextDoc.getElementById("top-row");
+			if (!current || !next) return;
+			replaceStaticElement(
+				current.querySelector("[data-topbar-brand]"),
+				next.querySelector("[data-topbar-brand]"),
+			);
+			replaceStaticElement(
+				current.querySelector("[data-topbar-nav]"),
+				next.querySelector("[data-topbar-nav]"),
+			);
+			replaceStaticElement(
+				current.querySelector(".language-switcher"),
+				next.querySelector(".language-switcher"),
+			);
+			for (const id of ["nav-drawer-switch", "display-settings-switch"]) {
+				const currentButton = current.querySelector(`#${id}`);
+				const nextButton = next.querySelector(`#${id}`);
+				if (!currentButton || !nextButton) continue;
+				for (const attribute of [
+					"aria-label",
+					"title",
+					"aria-controls",
+					"aria-haspopup",
+					"aria-expanded",
+				]) {
+					const value = nextButton.getAttribute(attribute);
+					if (value === null) currentButton.removeAttribute(attribute);
+					else currentButton.setAttribute(attribute, value);
+				}
+			}
+		}
+
+		function replaceLocalizedValue(value, replacements) {
+			if (typeof value !== "string") return value;
+			const trimmed = value.trim();
+			if (!trimmed) return value;
+			const next = replacements.get(trimmed);
+			if (next === undefined) return value;
+			const start = value.indexOf(trimmed);
+			return value.slice(0, start) + next + value.slice(start + trimmed.length);
+		}
+
+		function patchLocalizedText(oldTranslation, nextTranslation) {
+			if (!oldTranslation || !nextTranslation) return;
+			const replacements = new Map();
+			const ambiguous = new Set();
+			for (const [key, oldValue] of Object.entries(oldTranslation)) {
+				const nextValue = nextTranslation[key];
+				if (
+					typeof oldValue !== "string" ||
+					typeof nextValue !== "string" ||
+					oldValue === nextValue
+				) {
+					continue;
+				}
+				if (
+					replacements.has(oldValue) &&
+					replacements.get(oldValue) !== nextValue
+				) {
+					ambiguous.add(oldValue);
+				} else {
+					replacements.set(oldValue, nextValue);
+				}
+			}
+			for (const value of ambiguous) replacements.delete(value);
+			if (replacements.size === 0) return;
+			const roots = [];
+			document
+				.querySelectorAll(
+					"#top-row astro-island, #sidebar astro-island, #sidebar-secondary astro-island",
+				)
+				.forEach((root) => roots.push(root));
+			for (const id of ["mobile-search", "display-setting"]) {
+				const root = document.getElementById(id);
+				if (root) roots.push(root);
+			}
+			const attributeNames = [
+				"aria-label",
+				"title",
+				"placeholder",
+				"alt",
+				"aria-description",
+			];
+			for (const root of roots) {
+				if (root instanceof Element) {
+					for (const attribute of attributeNames) {
+						const value = root.getAttribute(attribute);
+						if (value === null) continue;
+						const next = replaceLocalizedValue(value, replacements);
+						if (next !== value) root.setAttribute(attribute, next);
+					}
+				}
+				const walker = document.createTreeWalker(
+					root,
+					NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+				);
+				let node = walker.nextNode();
+				while (node) {
+					if (node.nodeType === Node.TEXT_NODE) {
+						const next = replaceLocalizedValue(node.nodeValue, replacements);
+						if (next !== node.nodeValue) node.nodeValue = next;
+					} else if (node instanceof Element) {
+						for (const attribute of attributeNames) {
+							const value = node.getAttribute(attribute);
+							if (value === null) continue;
+							const next = replaceLocalizedValue(value, replacements);
+							if (next !== value) node.setAttribute(attribute, next);
+						}
+					}
+					node = walker.nextNode();
+				}
+			}
+		}
+
+		function islandKey(island) {
+			return [
+				island.getAttribute("component-url") || "",
+				island.getAttribute("component-export") || "default",
+				island.getAttribute("opts") || "",
+			].join("|");
+		}
+
+		function preserveHydratedIslands(current, clone) {
+			const currentIslands = [...current.querySelectorAll("astro-island")];
+			const used = new Set();
+			const preserved = [];
+			for (const nextIsland of [...clone.querySelectorAll("astro-island")]) {
+				const key = islandKey(nextIsland);
+				const oldIsland = currentIslands.find(
+					(island) =>
+						!used.has(island) &&
+						islandKey(island) === key &&
+						!island.hasAttribute("ssr"),
+				);
+				if (!oldIsland) continue;
+				used.add(oldIsland);
+				preserved.push({
+					island: oldIsland,
+					props: nextIsland.getAttribute("props"),
+				});
+				nextIsland.replaceWith(oldIsland);
+			}
+			return preserved;
+		}
+
+		function updatePreservedIslandProps(preserved) {
+			for (const { island, props } of preserved) {
+				if (island.getAttribute("props") === props) continue;
+				island.setAttribute("ssr", "");
+				if (props === null) island.removeAttribute("props");
+				else island.setAttribute("props", props);
+			}
+		}
+
+		function replaceShell(id, nextDoc) {
+			const current = document.getElementById(id);
+			if (!current) return;
+			const incoming = nextDoc.getElementById(id);
+			if (!incoming) {
+				current.remove();
+				return;
+			}
+			const clone = incoming.cloneNode(true);
+			clone.classList.add("locale-enter");
+			clone.querySelectorAll("script").forEach((script) => script.remove());
+			const preserved = preserveHydratedIslands(current, clone);
+			current.replaceWith(clone);
+			updatePreservedIslandProps(preserved);
+		}
+
+		function syncBannerCopy(nextDoc) {
+			const banner = document.getElementById("banner-wrapper");
+			const nextBanner = nextDoc.getElementById("banner-wrapper");
+			if (!banner || !nextBanner) return;
+			for (const key of [
+				"homeTitle",
+				"homeSubtitles",
+				"copyMode",
+				"contextMotion",
+			]) {
+				const value = nextBanner.dataset[key];
+				if (value !== undefined) banner.dataset[key] = value;
+			}
+			const label = nextBanner.getAttribute("aria-label");
+			if (label !== null) banner.setAttribute("aria-label", label);
+			for (const selector of [
+				"[data-banner-home-copy] h1",
+				"[data-banner-home-copy] p",
+				"[data-banner-context-title]",
+				"[data-banner-context-description]",
+				"[data-banner-context-date]",
+			]) {
+				const current = banner.querySelector(selector);
+				const next = nextBanner.querySelector(selector);
+				if (!current || !next) continue;
+				current.textContent = next.textContent;
+				const ariaLabel = next.getAttribute("aria-label");
+				if (ariaLabel !== null) current.setAttribute("aria-label", ariaLabel);
+				if (current.dataset.subtitleState !== undefined) {
+					current.dataset.subtitleState =
+						next.dataset.subtitleState || "complete";
+				}
+				if (current instanceof HTMLTimeElement) {
+					current.dateTime = next.getAttribute("datetime") || "";
+				}
+				if (next.hasAttribute("hidden")) current.setAttribute("hidden", "");
+				else current.removeAttribute("hidden");
+			}
+			const currentDetails = banner.querySelector("[data-banner-context-details]");
+			const nextDetails = nextBanner.querySelector("[data-banner-context-details]");
+			if (currentDetails && nextDetails) {
+				if (nextDetails.hasAttribute("hidden")) currentDetails.setAttribute("hidden", "");
+				else currentDetails.removeAttribute("hidden");
+			}
+			const currentMeta = banner.querySelector("[data-banner-context-meta]");
+			const nextMeta = nextBanner.querySelector("[data-banner-context-meta]");
+			if (currentMeta && nextMeta) {
+				if (nextMeta.hasAttribute("hidden")) currentMeta.setAttribute("hidden", "");
+				else currentMeta.removeAttribute("hidden");
+			}
+		}
+
+		function syncLoadedImages() {
+			document.querySelectorAll(".image-bloom-img").forEach((image) => {
+				if (!(image instanceof HTMLImageElement)) return;
+				if (!image.complete || image.naturalWidth <= 0) return;
+				image.classList.add("image-bloom-img--loaded");
+				image
+					.closest(".image-bloom-container")
+					?.querySelector(".image-bloom-layer")
+					?.classList.add("image-bloom-layer--loaded");
+			});
+		}
+
+		function syncFloatingControls(nextDoc) {
+			const current = document.getElementById("floating-controls");
+			const next = nextDoc.getElementById("floating-controls");
+			if (!current || !next) return;
+			const homeHref = next.dataset.homeHref;
+			if (homeHref !== undefined) current.dataset.homeHref = homeHref;
 			const label = next.getAttribute("aria-label");
 			if (label !== null) current.setAttribute("aria-label", label);
-			if (current.dataset.subtitleState !== undefined) {
-				current.dataset.subtitleState = next.dataset.subtitleState || "complete";
+			const targets = [
+				"#fab-toc-btn button",
+				"#fab-reading-btn button",
+				"#fab-comment-btn button",
+				"#fab-home-btn button",
+				"#fab-top-btn button",
+				"#reading-width",
+				"#reading-exit",
+				"#floating-toc-close-btn",
+			];
+			for (const selector of targets) {
+				const currentItem = current.querySelector(selector);
+				const nextItem = next.querySelector(selector);
+				if (!currentItem || !nextItem) continue;
+				for (const attribute of ["aria-label", "title"]) {
+					const value = nextItem.getAttribute(attribute);
+					if (value !== null) currentItem.setAttribute(attribute, value);
+				}
+				if (selector === "#fab-reading-btn button") {
+					const ariaLabel = currentItem.getAttribute("aria-label");
+					if (ariaLabel) currentItem.setAttribute("title", ariaLabel);
+				}
+			}
+			const currentTitle = current.querySelector("#floating-toc-title");
+			const nextTitle = next.querySelector("#floating-toc-title");
+			if (currentTitle && nextTitle) {
+				currentTitle.textContent = nextTitle.textContent;
+			}
+			const currentPanel = current.querySelector("#floating-toc-panel");
+			const nextPanel = next.querySelector("#floating-toc-panel");
+			if (currentPanel && nextPanel) {
+				for (const key of ["tocCloseOnSelect", "tocMaxDepth", "emptyLabel"]) {
+					const value = nextPanel.dataset[key];
+					if (value !== undefined) currentPanel.dataset[key] = value;
+				}
 			}
 		}
-	}
 
-	function syncFloatingControls(nextDoc: Document) {
-		const current = document.getElementById("floating-controls");
-		const next = nextDoc.getElementById("floating-controls");
-		if (!current || !next) return;
-		const homeHref = next.dataset.homeHref;
-		if (homeHref !== undefined) current.dataset.homeHref = homeHref;
-		const label = next.getAttribute("aria-label");
-		if (label !== null) current.setAttribute("aria-label", label);
-		const targets = [
-			"#fab-toc-btn button",
-			"#fab-reading-btn button",
-			"#fab-comment-btn button",
-			"#fab-home-btn button",
-			"#fab-top-btn button",
-			"#reading-width",
-			"#reading-exit",
-			"#floating-toc-close-btn",
-		];
-		for (const selector of targets) {
-			const currentItem = current.querySelector<HTMLElement>(selector);
-			const nextItem = next.querySelector<HTMLElement>(selector);
-			if (!currentItem || !nextItem) continue;
-			for (const attribute of ["aria-label", "title"]) {
-				const value = nextItem.getAttribute(attribute);
-				if (value !== null) currentItem.setAttribute(attribute, value);
-			}
-			if (selector === "#fab-reading-btn button") {
-				const ariaLabel = currentItem.getAttribute("aria-label");
-				if (ariaLabel) currentItem.setAttribute("title", ariaLabel);
+		function refreshLocalizedShell(nextDoc) {
+			syncTopAppBar(nextDoc);
+			for (const id of SHELL_IDS) replaceShell(id, nextDoc);
+			syncBannerCopy(nextDoc);
+			syncFloatingControls(nextDoc);
+			pendingRefresh = true;
+		}
+
+		function resetLocaleTransition() {
+			document.documentElement.classList.remove("locale-switching");
+			cancelLocaleTextMagic();
+		}
+
+		function beginCrossLocale(visit) {
+			if (crossVisits.has(visit)) return;
+			crossVisits.add(visit);
+			scrollPositions.set(visit, window.scrollY);
+			visit.scroll.reset = false;
+			cancelLocaleTextMagic();
+			document.documentElement.classList.add("locale-switching");
+		}
+
+		function crossLocaleFromPage(visit, html) {
+			const match = /<html\b[^>]*\blang\s*=\s*["']([^"']+)["']/i.exec(html);
+			const nextLang = match?.[1] || "";
+			const fromLang = fromLanguages.get(visit) || document.documentElement.lang;
+			if (fromLang && nextLang && fromLang !== nextLang) {
+				beginCrossLocale(visit);
 			}
 		}
-		const currentTitle = current.querySelector<HTMLElement>("#floating-toc-title");
-		const nextTitle = next.querySelector<HTMLElement>("#floating-toc-title");
-		if (currentTitle && nextTitle) currentTitle.textContent = nextTitle.textContent;
-		const currentPanel = current.querySelector<HTMLElement>("#floating-toc-panel");
-		const nextPanel = next.querySelector<HTMLElement>("#floating-toc-panel");
-		if (currentPanel && nextPanel) {
-			for (const key of ["tocCloseOnSelect", "tocMaxDepth", "emptyLabel"]) {
-				const value = nextPanel.dataset[key];
-				if (value !== undefined) currentPanel.dataset[key] = value;
-			}
+
+		function setup() {
+			const swup = window.swup;
+			if (!swup?.hooks || window.__shironeLocaleRuntimeBound) return;
+			window.__shironeLocaleRuntimeBound = true;
+			swup.hooks.on("visit:start", (visit) => {
+				fromLanguages.set(visit, document.documentElement.lang);
+				oldTranslations.set(visit, readTranslation(document));
+				pendingRefresh = false;
+				resetLocaleTransition();
+				const hreflang = visit.trigger?.el?.getAttribute?.("hreflang");
+				if (
+					hreflang &&
+					document.documentElement.lang &&
+					hreflang.toLowerCase() !==
+						document.documentElement.lang.toLowerCase()
+				) {
+					beginCrossLocale(visit);
+				}
+			});
+			swup.hooks.on("page:load", (visit, args) => {
+				const html = args?.page?.html;
+				if (html) crossLocaleFromPage(visit, html);
+			});
+			swup.hooks.before("content:replace", (visit) => {
+				const nextDoc = visit.to.document;
+				if (!nextDoc) return;
+				const fromLang = fromLanguages.get(visit) || "";
+				const nextLang = nextDoc.documentElement.lang || "";
+				if (fromLang && nextLang && fromLang !== nextLang) {
+					beginCrossLocale(visit);
+				}
+				if (!crossVisits.has(visit)) return;
+				refreshLocalizedShell(nextDoc);
+				patchLocalizedText(
+					oldTranslations.get(visit),
+					readTranslation(nextDoc),
+				);
+			});
+			swup.hooks.on("content:replace", (visit) => {
+				if (!crossVisits.has(visit)) return;
+				const main = document.getElementById("swup-container");
+				main?.classList.add("locale-enter");
+				const scrollY = scrollPositions.get(visit);
+				if (typeof scrollY === "number" && !visit.to.hash) {
+					window.scrollTo(0, scrollY);
+				}
+				if (pendingRefresh) {
+					pendingRefresh = false;
+					document.dispatchEvent(new CustomEvent("shirone:shell-refresh"));
+				}
+				syncLoadedImages();
+				runLocaleTextMagic();
+			});
+			swup.hooks.on("visit:end", () => {
+				document.documentElement.classList.remove("locale-switching");
+			});
+			swup.hooks.on("visit:abort", () => {
+				pendingRefresh = false;
+				resetLocaleTransition();
+			});
+			swup.hooks.on("visit:fail", () => {
+				pendingRefresh = false;
+				resetLocaleTransition();
+			});
 		}
-	}
 
-	function refreshLocalizedShell(nextDoc: Document) {
-		for (const id of SHELL_IDS) replaceShell(id, nextDoc);
-		syncBannerCopy(nextDoc);
-		syncFloatingControls(nextDoc);
-		pendingRefresh = true;
-	}
-
-	function setup() {
-		const swup = window.swup;
-		if (!swup?.hooks || window.__shironeLocaleRuntimeBound) return;
-		window.__shironeLocaleRuntimeBound = true;
-		swup.hooks.on("visit:start", (visit: LocalizedVisit) => {
-			fromLanguages.set(visit, document.documentElement.lang);
-		});
-		swup.hooks.before("content:replace", (visit: LocalizedVisit) => {
-			const nextDoc = visit.to.document;
-			if (!nextDoc) return;
-			const fromLang = fromLanguages.get(visit) || "";
-			const nextLang = nextDoc.documentElement.lang || "";
-			if (!fromLang || !nextLang || fromLang === nextLang) return;
-			refreshLocalizedShell(nextDoc);
-		});
-		swup.hooks.on("content:replace", () => {
-			if (!pendingRefresh) return;
-			pendingRefresh = false;
-			document.dispatchEvent(new CustomEvent("shirone:shell-refresh"));
-		});
-		swup.hooks.on("visit:abort", () => {
-			pendingRefresh = false;
-		});
-	}
-
-	if (window.swup?.hooks) setup();
-	else document.addEventListener("swup:enable", setup, { once: true });
+		if (window.swup?.hooks) setup();
+		else document.addEventListener("swup:enable", setup, { once: true });
+	})();
 </script>

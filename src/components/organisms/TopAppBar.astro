@@ -64,12 +64,14 @@ function isActive(link: (typeof links)[number]): boolean {
 		</IconButton>
 		<a
 			href={navHrefForPath("/", "home")}
+			data-topbar-brand
 			class="group flex h-10 shrink-0 items-center gap-2.5 whitespace-nowrap text-[var(--on-surface)] no-underline transition-colors"
 		>
 			<span class="h-5 w-1 rounded-full bg-[var(--primary)]"></span>
 			<span class="text-lg font-semibold group-hover:text-[var(--primary)]">{siteConfig.title}</span>
 		</a>
 		<nav
+			data-topbar-nav
 			class:list={[
 				"top-app-bar__nav h-full min-w-0 flex-1 items-center gap-1 hidden xl:flex",
 				siteConfig.topAppBar.contentAlign === "center" ? "justify-center" : "justify-start",

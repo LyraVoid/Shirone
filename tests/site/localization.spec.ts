@@ -192,6 +192,141 @@ test.describe("Localized static site", () => {
 		);
 	});
 
+	test("cross-language switch preserves scroll and layout while text plays a magic reveal", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto("/zh/posts/guide/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await page.waitForFunction(() => Boolean((window as any).swup?.hooks));
+		await page.evaluate(() => window.scrollTo(0, 500));
+		await page.waitForTimeout(200);
+		const result = await page.evaluate(async () => {
+			const scrollSamples: number[] = [];
+			const gridTops: number[] = [];
+			const navTops: number[] = [];
+			let maxMagic = 0;
+			let blurAnimations = 0;
+			let topbarReady = true;
+			let running = true;
+			const sample = () => {
+				const grid = document.getElementById("main-grid");
+				const navbar = document.getElementById("navbar");
+				if (!grid || !navbar) return;
+				scrollSamples.push(Math.round(window.scrollY));
+				gridTops.push(Math.round(grid.getBoundingClientRect().top));
+				navTops.push(Math.round(navbar.getBoundingClientRect().top));
+				topbarReady =
+					topbarReady &&
+					Boolean(document.getElementById("search-input-desktop")) &&
+					Boolean(document.getElementById("scheme-switch")) &&
+					Boolean(document.getElementById("display-settings-title")) &&
+					Boolean(document.getElementById("sidebar-music-player"));
+				maxMagic = Math.max(
+					maxMagic,
+					document.querySelectorAll("[data-locale-magic]").length,
+				);
+				for (const animation of document.getAnimations()) {
+					const frames = animation.effect?.getKeyframes?.() ?? [];
+					if (
+						frames.some((frame) =>
+							String(frame.filter ?? "").includes("blur"),
+						)
+					) {
+						blurAnimations += 1;
+					}
+				}
+			};
+			const tick = () => {
+				sample();
+				if (running) requestAnimationFrame(tick);
+			};
+			requestAnimationFrame(tick);
+			document
+				.querySelector<HTMLElement>(".language-switcher summary")
+				?.click();
+			document
+				.querySelector<HTMLAnchorElement>(
+					'.language-switcher a[data-language="ja"]',
+				)
+				?.click();
+			await new Promise((resolve) => setTimeout(resolve, 1600));
+			running = false;
+			return {
+				scrollSamples,
+				gridTops,
+				navTops,
+				maxMagic,
+				blurAnimations,
+				topbarReady,
+				path: location.pathname,
+				lang: document.documentElement.lang,
+				mainEnter: document
+					.getElementById("swup-container")
+					?.classList.contains("locale-enter"),
+				navbarOpacity: (() => {
+					const currentNavbar = document.getElementById("navbar");
+					return currentNavbar
+						? getComputedStyle(currentNavbar).opacity
+						: "";
+				})(),
+			};
+		});
+		expect(result.path).toBe("/ja/posts/guide/");
+		expect(result.lang).toBe("ja");
+		expect(result.scrollSamples.length).toBeGreaterThan(1);
+		expect(new Set(result.scrollSamples).size).toBe(1);
+		expect(result.scrollSamples[0]).toBe(500);
+		expect(new Set(result.gridTops).size).toBe(1);
+		expect(new Set(result.navTops).size).toBe(1);
+		expect(result.maxMagic).toBeGreaterThan(0);
+		expect(result.blurAnimations).toBeGreaterThan(0);
+		expect(result.mainEnter).toBe(true);
+		expect(result.topbarReady).toBe(true);
+		expect(result.navbarOpacity).toBe("1");
+		await expect(page.locator("[data-locale-magic]")).toHaveCount(0);
+	});
+
+	test("cross-language switch skips magic text under reduced motion", async ({
+		page,
+	}) => {
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto("/zh/posts/guide/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await page.waitForFunction(() => Boolean((window as any).swup?.hooks));
+		await page.evaluate(() => window.scrollTo(0, 500));
+		await page.waitForTimeout(200);
+		const maxMagic = await page.evaluate(async () => {
+			let max = 0;
+			let running = true;
+			const tick = () => {
+				max = Math.max(
+					max,
+					document.querySelectorAll("[data-locale-magic]").length,
+				);
+				if (running) requestAnimationFrame(tick);
+			};
+			requestAnimationFrame(tick);
+			document
+				.querySelector<HTMLElement>(".language-switcher summary")
+				?.click();
+			document
+				.querySelector<HTMLAnchorElement>(
+					'.language-switcher a[data-language="ja"]',
+				)
+				?.click();
+			await new Promise((resolve) => setTimeout(resolve, 1200));
+			running = false;
+			return max;
+		});
+		await expect(page).toHaveURL(/\/ja\/posts\/guide\/$/);
+		expect(maxMagic).toBe(0);
+		expect(
+			await page.evaluate(() => Math.round(window.scrollY)),
+		).toBe(500);
+	});
+
 	test("archive switcher preserves supported query/hash and drops others", async ({
 		page,
 	}) => {

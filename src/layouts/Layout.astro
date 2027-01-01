@@ -12,6 +12,7 @@ import { getActiveHtmlLang, getActiveLocaleCode } from "@i18n/current";
 import I18nKey from "@i18n/i18nKey";
 import { resolveLocaleName } from "@i18n/locale-aliases";
 import { localizeItem } from "@i18n/localized-content";
+import { i18n } from "@i18n/translation";
 import { resolveAsset } from "@utils/asset-utils";
 import { createDefaultSchemeStyle } from "@utils/default-scheme-style";
 import {
@@ -28,6 +29,7 @@ import {
 import { pathsEqual, toAbsoluteUrl, url } from "@utils/url-utils";
 import {
 	expressiveCodeConfig,
+	i18nConfig,
 	profileConfig,
 	resolvedFontOptions,
 	resolveTextureOptions,
@@ -141,18 +143,23 @@ const hasDesktopBanner = hasBannerImages(siteConfig.banner.src.desktop);
 const hasMobileBanner = hasBannerImages(siteConfig.banner.src.mobile);
 
 const localizedSiteConfig = localizeItem(siteConfig, getActiveLocaleCode());
+const activeLocaleCode = getActiveLocaleCode();
 const activeTranslation = getTranslationForLocale(
-	resolveLocaleName(getActiveLocaleCode()),
+	resolveLocaleName(activeLocaleCode),
 );
-const fallbackTranslation: Record<string, string> = {};
+const hasTranslationOverrides =
+	i18nConfig && Object.keys(i18nConfig).length > 0;
+const dictionaryTranslation: Record<string, string> = { ...activeTranslation };
 for (const key of Object.values(I18nKey)) {
-	if (typeof activeTranslation[key] !== "string") {
-		fallbackTranslation[key] = getFallbackTranslation(key);
+	if (hasTranslationOverrides) {
+		dictionaryTranslation[key] = i18n(key, activeLocaleCode);
+	} else if (typeof activeTranslation[key] !== "string") {
+		dictionaryTranslation[key] = getFallbackTranslation(key);
 	}
 }
 const dictionaryPayload = JSON.stringify({
-	translation: activeTranslation,
-	fallback: fallbackTranslation,
+	translation: dictionaryTranslation,
+	fallback: {},
 }).replace(/</g, "\\u003c");
 let pageTitle: string;
 if (title) {
@@ -169,7 +176,6 @@ if (!lang) {
 }
 const siteLang = lang.replace("_", "-");
 const siteBase = Astro.site ?? new URL(siteConfig.site);
-const activeLocaleCode = getActiveLocaleCode();
 const rssDiscoveryHref = absoluteLocalizedUrl(
 	activeLocaleCode,
 	"/rss.xml",

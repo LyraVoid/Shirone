@@ -141,6 +141,7 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 	}
 
 	document.addEventListener("swup:content:replace", checkAnnouncementClosed);
+	document.addEventListener("shirone:shell-refresh", checkAnnouncementClosed);
 
 	const globalObj = window as unknown as {
 		closeAnnouncement: () => void;

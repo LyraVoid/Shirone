@@ -42,10 +42,11 @@ describe("disabled localization artifact audit", () => {
 		const broken = fixture({
 			"404.html":
 				'<link rel="alternate" hreflang="zh-CN" href="/zh/404/"><script>const localeRedirects = {"zh":"/zh/404/"};</script>',
-			"index.html": `<div class="language-switcher"></div><div id="site-drawer-shell"></div><script type="application/json" data-i18n-dictionary data-locale="ja">${dictionary}</script>`,
+			"index.html": `<div class="language-switcher"></div><div id="site-drawer-shell"></div><div class="locale-enter" data-locale-magic="true"></div><script type="application/json" data-i18n-dictionary data-locale="ja">${dictionary}</script>`,
 			"zh/index.html": "<html></html>",
 			"_astro/app.js": 'const x = "サイドバー"; const y = "fromLanguages";',
-			"_astro/app.css": ".language-switcher { display: none; }",
+			"_astro/app.css":
+				".language-switcher, .locale-enter, html.locale-switching { display: none; }",
 			"pagefind/pagefind-entry.json": '{"languages":{"en":{},"ja":{}}}',
 		});
 		try {
@@ -55,10 +56,13 @@ describe("disabled localization artifact audit", () => {
 			assert.match(text, /HTML marker localeRedirects/);
 			assert.match(text, /HTML marker language-switcher/);
 			assert.match(text, /HTML marker id="site-drawer-shell"/);
+			assert.match(text, /HTML marker locale-enter/);
 			assert.match(text, /dictionary locale is not en/);
 			assert.match(text, /non-default locale strings/);
 			assert.match(text, /JS marker/);
 			assert.match(text, /CSS marker/);
+			assert.match(text, /\.locale-enter/);
+			assert.match(text, /\.locale-switching/);
 			assert.match(text, /expected only en/);
 		} finally {
 			rmSync(broken, { recursive: true, force: true });

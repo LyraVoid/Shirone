@@ -30,11 +30,15 @@ const HTML_MARKERS = [
 	'id="context-menu-shell"',
 	'id="mobile-footer"',
 	"data-home-href",
+	"locale-switching",
+	"locale-enter",
+	"data-locale-magic",
+	"runLocaleTextMagic",
 ];
 
 const JS_MARKERS = [/fromLanguages/, /site-drawer-shell/];
 const LOCALE_SENTINELS = /サイドバー|侧栏|表示設定|文章目录/;
-const CSS_MARKERS = [/\.language-switcher/];
+const CSS_MARKERS = [/\.language-switcher/, /\.locale-switching/, /\.locale-enter/];
 
 export function stripNonMarkup(html) {
 	return html

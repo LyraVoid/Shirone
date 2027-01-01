@@ -766,7 +766,8 @@ const initialMobileBanner = page === "home";
 		return (
 			currentViewport() === "desktop" &&
 			stage?.hidden === false &&
-			!prefersReducedMotion()
+			!prefersReducedMotion() &&
+			!document.documentElement.classList.contains("locale-switching")
 		);
 	}
 
