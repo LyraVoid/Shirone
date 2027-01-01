@@ -42,10 +42,51 @@ localization: {
   }
   ```
   未提供对应语言覆盖时回退到基础字段；关闭 `localization.enable` 时完全忽略覆盖，保持旧单语输出。
-- Moments 与 Series 集合支持按语言目录（`src/content/moments/zh/`、`src/content/moments/ja/`、`src/content/series/zh/` 等）提供译文：Moments 列表只选取当前语言匹配的条目，缺译条目不会回退默认语言正文；Series 按相同 slug 优先取目标语言文件，缺失时回退默认语言系列元数据，系列页仅在该语言存在已列出成员时生成。关闭多语言时不读取语言目录内容。
+- Moments 与 Series 集合支持按语言目录（`src/content/moments/zh/`、`src/content/moments/ja/`、`src/content/series/zh/` 等）提供译文：Moments 列表只选取当前语言匹配的条目，缺译条目不会回退默认语言正文；Series 按相同 slug 优先取目标语言文件，缺失时回退默认语言系列元数据，系列页仅在该语言存在已列出成员时生成。关闭多语言时默认语言目录内容归一化保留，非默认语言目录不参与构建。
 - 相册 `public/images/albums/*/info.json` 的 `title`、`description`、`location`、`tags`、`passwordHint` 及外部照片 `alt`/`title` 支持同样的 `i18n` 覆盖；本地照片沿用文件名与目录元数据。
 - 所有站点功能页共享 `buildLocalizedPageMeta()` 生成 canonical、语言切换器链接与 hreflang；普通功能页在所有已配置语言生成等价页面，隐藏相册不输出 hreflang。
 - 顶栏、导航抽屉、页脚、分类栏、归档、搜索、日历、统计、音乐播放器、评论、加密门控与 M3E 原子组件的可见文案统一通过 `I18nKey` 与当前页面 locale 解析；新增键同步覆盖十个内置语言。
+
+## 默认中文站点
+
+### 单语中文站
+
+`lang: "zh_CN"`，关闭多语言（若保留了 `en/`、`ja/` 等译文目录，保留 `locales` 块并设 `enable: false`，让这些非默认语言目录继续被排除）：
+
+```yaml
+lang: zh_CN
+localization:
+  enable: false
+  locales:
+    zh_CN: "/"
+    en: "/en/"
+    ja: "/ja/"
+  prefixDefaultLocale: false
+```
+
+- 所有页面在根路径 `/`，`<html lang="zh-CN">`，界面使用 `zh_CN` 词典（`i18nConfig.zh_CN` 覆盖仍生效）；不生成切换器、hreflang、多语言 404 跳转与额外词典。
+- 默认语言文章可放在 `src/content/posts/` 根目录，也可放在 `src/content/posts/zh/`（`zh`、`zh_CN`、`zh-cn` 均识别为 `zh_CN`）；关闭多语言时默认语言目录会被归一化到根内容路径（如 `posts/zh/hello.md` → `/posts/hello/`），`en/`、`ja/` 等配置为其他语言的目录继续被排除。
+- 404 页面、RSS/Atom、`llms.txt`、sitemap 与 Pagefind（`zh-cn` 索引）均为中文单语产物；数据/相册/配置中的 `i18n` 覆盖被忽略，基础字段直接展示。
+- 只有在确认译文目录已删除后，才可以移除整个 `localization` 配置块；未配置 `locales` 时实现无法区分历史语言目录与普通嵌套内容目录，旧目录会被当作普通文章路径构建。
+
+### 中文为默认语言 + 多语言
+
+```yaml
+lang: zh_CN
+localization:
+  enable: true
+  locales:
+    zh_CN: "/"
+    en: "/en/"
+    ja: "/ja/"
+  prefixDefaultLocale: false
+```
+
+- 中文为默认语言：首页与所有默认页面在 `/`，英文为 `/en/...`，日文为 `/ja/...`；`<html lang>` 分别为 `zh-CN`、`en`、`ja`，界面默认词典为 `zh_CN`。
+- 默认语言文章可放在内容根（`posts/`）或 `posts/zh/`，英文/日文译文放在 `posts/en/`、`posts/ja/`；`translationKey` 关联不同 slug，缺译的切换器回退目标语言首页。
+- 治理与产物：根 `404.html` 显示中文 404，加载脚本会把 `/en/...`、`/ja/...` 未命中路径分别跳转到 `/en/404/`、`/ja/404/`；RSS/Atom、`llms.txt`、`llms-full.txt`、日历数据与 Pagefind 索引按 `/`、`/en/`、`/ja/` 隔离；默认中文页的 canonical/hreflang 以 `/` 为默认版本，存在中文版本时输出 `x-default`。
+- 数据/配置 `i18n` 覆盖以 `zh_CN` 为基础语言，`en`、`ja` 写译文覆盖；默认字段（如 `siteConfig.subtitle`、`profileConfig.bio`、数据条目的 `title`/`description`）建议直接写中文。
+- 若希望默认语言也带前缀（例如 `zh_CN: "/zh/"`、`en: "/en/"`、`ja: "/ja/"`），设 `prefixDefaultLocale: true`，根路径会静态跳转到 `/zh/`；已公开链接需在托管侧配置迁移重定向。
 
 ## 路由与 UI
 
@@ -64,7 +105,7 @@ localization: {
 
 ## 开关
 
-`siteConfig.localization.enable` 是全站总开关：关闭（或未配置、只配置一种语言）时不生成 `[locale]` 路由、不渲染语言切换器、404 跳转脚本与本地化壳刷新运行时，客户端词典仅包含 `siteConfig.lang` 一种语言，`src/data`、配置与内容中的 `i18n` 覆盖全部忽略，语言目录内容（文章、Moments、Series）不参与构建，站点保持旧单语路径与默认语言内容。
+`siteConfig.localization.enable` 是全站总开关：关闭（或未配置、只配置一种语言）时不生成 `[locale]` 路由、不渲染语言切换器、404 跳转脚本与本地化壳刷新运行时，客户端词典仅包含 `siteConfig.lang` 一种语言，`src/data`、配置与内容中的 `i18n` 覆盖全部忽略，站点保持旧单语路径与默认语言内容。关闭时默认语言目录（如默认 `zh_CN` 的 `zh/`、默认 `en` 的 `en/`）会保留并剥离目录前缀归一化到根内容路径；`localization.locales` 中配置的其他语言目录（如 `en/`、`ja/`）继续被排除。若未保留 `locales` 配置（含直接删除整个配置块），实现无法识别历史语言目录，需要自行删除或移出译文目录，避免它们作为普通嵌套内容被构建。恢复单语言后语言前缀消失，已公开的旧前缀 URL 需在托管侧配置重定向。
 
 ## 维护与验证
 
