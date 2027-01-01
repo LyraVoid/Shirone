@@ -1,6 +1,8 @@
 ---
 import Pagination from "@components/molecules/Pagination.astro";
 import PostPage from "@components/organisms/PostPage.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getListedPosts } from "@utils/content-utils";
 import { normalizePageSize } from "@utils/pagination";
@@ -18,9 +20,13 @@ export const getStaticPaths = (async ({ paginate }) => {
 const { page } = Astro.props;
 
 const len = page.data.length;
+const title =
+	page.currentPage > 1
+		? i18n(I18nKey.paginationPage).replace("{page}", String(page.currentPage))
+		: undefined;
 ---
 
-<MainGridLayout page="home">
+<MainGridLayout page="home" title={title}>
     <PostPage page={page}></PostPage>
     <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
 </MainGridLayout>

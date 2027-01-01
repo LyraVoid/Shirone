@@ -50,5 +50,8 @@ export function isSitemapPageAllowed(
 				? ""
 				: pathname;
 	const [page] = relative.split("/").filter(Boolean);
-	return !getDisabledPages().includes(page ?? "");
+	const segment = page ?? "";
+	if (getDisabledPages().includes(segment)) return false;
+	if (segment === "rss" || segment === "atom") return false;
+	return !/^\/?\d+\/?$/.test(relative);
 }
