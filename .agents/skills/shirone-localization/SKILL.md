@@ -124,7 +124,7 @@ i18n: {
 
 - 未提供当前语言覆盖或字段缺失时回退基础字段；覆盖按字段浅合并（数组整体替换），只写要改的字段即可。`localization.enable` 关闭时覆盖完全忽略。
 - 分类/筛选标签同理：在 `src/config/projectsConfig.ts` 等配置的 `categories` 条目或内容仓 `config/*.yaml` 数组元素上加 `i18n`（如 `{ zh_CN: { label: "主题" } }`）。内容仓 YAML 的数组是整体替换：修改数组时必须写全完整条目并保留 `i18n`。
-- 站点副标题/博主简介/llms 核心页等配置字段支持 `siteConfig.i18n`、`profileConfig.i18n.bio`、`llmsConfig.corePages[].i18n` 这类覆盖；新配置字段是否支持以 `src/config/README.md` 与类型定义为准。
+- 站点副标题/博主简介/公告内容/llms 核心页等配置字段支持 `siteConfig.i18n`、`profileConfig.i18n.bio`、`announcementConfig.i18n.content`、`llmsConfig.corePages[].i18n` 这类覆盖，也会用于顶栏、抽屉、页脚、SEO 元数据与 RSS/Atom/llms；新配置字段是否支持以 `src/config/README.md` 与类型定义为准。
 
 ### 导航与界面文案
 
