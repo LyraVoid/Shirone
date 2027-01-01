@@ -34,10 +34,48 @@ localization:
 
 - 支持的内置语言代码为 `src/i18n/locale-aliases.ts` 中的十种：`en`、`es`、`id`、`ja`、`ko`、`th`、`tr`、`vi`、`zh_CN`、`zh_TW`；代码与 URL 前缀可不同（如 `zh_CN` → `/zh/`），`<html lang>`/`hreflang` 自动派生为 `zh-CN`。想增加这十种之外的新语言需要开发新词典，不能只改配置。
 - 每个前缀必须是单段、URL 安全字符，且不能重复、嵌套或占用保留路由（`archive`、`posts`、`_astro`、`sitemap-*`、`404` 等）；默认 locale 必须出现在 `locales`，`prefixDefaultLocale` 必须与默认 locale 是否使用 `/` 一致，否则构建失败并指出冲突双方。
-- 未配置、`enable: false` 或只配置一种语言时保持单语模式：旧路径不变，不生成语言路由、切换器、404 跳转与额外词典；所有 `i18n` 覆盖被忽略，语言目录内容不参与构建。
+- 未配置、`enable: false` 或只配置一种语言时保持单语模式：不生成语言路由、切换器、404 跳转与额外词典；所有 `i18n` 覆盖被忽略。已配置 `locales` 时其非默认语言目录不参与构建，默认语言目录（如 `zh/` 对应 `zh_CN`）归一化到根路径保留；完全未配置 `locales` 时旧嵌套目录按普通内容原样保留。
 - `prefixDefaultLocale: true` 时默认语言也带前缀（例如 `/en/`），根路径输出静态跳转到默认语言前缀；为 `false` 时默认语言占用 `/`，其他语言使用各自前缀。
 - 开启后所有页面生成对应语言版本：首页/分页、文章、归档、标签、分类、系列、About、Friends、Moments、Anime、Compass、Skills、Projects、Devices、Games、Timeline、Albums（含相册详情）、404，以及 RSS/Atom（`rss.xml`/`atom.xml`）、RSS/Atom 指南、`llms.txt`/`llms-full.txt`、日历数据 `widget-data/calendar.json`。
 - 更改已发布的前缀或关闭多语言会让旧语言 URL 失效；如已对外发布需在托管侧配置重定向，或保留旧前缀。
+
+## 默认中文站点怎么配
+
+### 单语中文站
+
+```yaml
+lang: zh_CN
+localization:
+  enable: false
+  locales:
+    zh_CN: "/"
+    en: "/en/"
+    ja: "/ja/"
+  prefixDefaultLocale: false
+```
+
+- 根路径 `/` 直接是中文；`<html lang="zh-CN">`，界面走 `zh_CN` 词典；无切换器、hreflang、多语言 404/词典/脚本。
+- 中文文章可放 `src/content/posts/` 根目录或 `src/content/posts/zh/`；关闭多语言时默认语言目录会归一化到根 URL（`posts/zh/hello.md` → `/posts/hello/`），`en/`、`ja/` 继续被排除。
+- 只有确认 `en/`、`ja/` 等译文目录已删除后才可删掉整个 `localization` 配置块；未保留 `locales` 时实现无法识别历史语言目录，会把它们当普通嵌套文章构建。
+- 404、RSS/Atom、llms、sitemap、Pagefind（`zh-cn` 索引）均为中文单语产物；数据/相册/配置的 `i18n` 覆盖被忽略，基础字段直接展示。
+
+### 中文默认 + 多语言
+
+```yaml
+lang: zh_CN
+localization:
+  enable: true
+  locales:
+    zh_CN: "/"
+    en: "/en/"
+    ja: "/ja/"
+  prefixDefaultLocale: false
+```
+
+- 中文占 `/`（可放内容根或 `posts/zh/`），英文 `/en/`、日文 `/ja/`；译文放 `posts/en/`、`posts/ja/` 并用 `translationKey` 关联。
+- `html lang` 为 `zh-CN`/`en`/`ja`，默认词典 `zh_CN`；数据/配置 `i18n` 以中文为基础字段，`en`/`ja` 写覆盖。
+- 根 404 为中文并把 `/en/...`、`/ja/...` 未命中路径跳到 `/en/404/`、`/ja/404/`；各语言 RSS/Atom、llms、日历数据与 Pagefind 索引独立。
+- 如需默认中文也带前缀（`/zh/`、`/en/`、`/ja/`），设 `prefixDefaultLocale: true`，根路径静态跳转到 `/zh/`，旧链接需配置重定向。
 
 ## 翻译文章
 
@@ -140,6 +178,8 @@ ja:
 | 搜索无结果 | 确认用 `pnpm build` 生成了 Pagefind；目标语言没有已发布/可索引文章时返回空是预期；同时检查文章 `hidden`/`draft`/`encrypted` |
 | 访问不存在路径仍显示默认语言 404 | 静态托管需把根 `404.html` 作为未知路径默认响应；直接访问 `/zh/404/` 或 `/ja/404/` 始终可用 |
 | 改了 URL 前缀后旧链接 404 | 前缀变更会生成新 URL；在托管平台为旧前缀设置重定向，或恢复旧配置 |
+| 关闭多语言后默认语言文章消失 | 默认语言内容若在语言目录内（如默认 `en` 的 `en/`、默认 `zh_CN` 的 `zh/`）会保留并归一化到根路径；检查是否删除了 `locales` 配置或把默认内容放进了非默认语言目录 |
+| 删除整个 `localization` 配置后译文目录变成普通文章 | 关闭时保留 `locales` 仅设 `enable: false`，或先删除/移出 `zh/`、`ja/` 等译文目录再移除配置块 |
 | 修改内容仓 YAML 不生效 | 运行 `pnpm content:sync`；`config/nav-bar.yaml` 归类为整体替换；数组字段需写全 |
 
 ## 发布前检查清单
