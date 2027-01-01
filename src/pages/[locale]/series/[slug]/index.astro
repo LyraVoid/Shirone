@@ -1,0 +1,31 @@
+---
+import { getSiteLocalization } from "@i18n/current";
+import { getPrefixedLocales } from "@i18n/localization";
+import SeriesDetailPage from "@layouts/pages/SeriesDetailPage.astro";
+import { getSeriesCatalog } from "@utils/content-utils";
+import { getSeriesSlugsForLocale } from "@utils/series-routing";
+import type { GetStaticPaths } from "astro";
+import { seriesConfig } from "@/config";
+
+export const getStaticPaths = (async () => {
+	if (!seriesConfig.enable) return [];
+	const localization = getSiteLocalization();
+	if (!localization.enabled) return [];
+	const catalog = await getSeriesCatalog();
+	const paths = [];
+	for (const locale of getPrefixedLocales(localization)) {
+		const slugs = await getSeriesSlugsForLocale(locale.code, catalog.keys());
+		for (const slug of slugs) {
+			paths.push({
+				params: { locale: locale.segment, slug },
+				props: { locale: locale.code, slug },
+			});
+		}
+	}
+	return paths;
+}) satisfies GetStaticPaths;
+
+const { locale, slug } = Astro.props as { locale: string; slug: string };
+---
+
+<SeriesDetailPage slug={slug} locale={locale} />

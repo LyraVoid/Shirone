@@ -18,6 +18,7 @@ import {
 	TRAILING_SLASH,
 	viteBuildShared,
 } from "../config/integrationsConfig.ts";
+import { resolveLocalization } from "../i18n/localization.ts";
 import { publishMarkdownExtensions } from "../utils/markdown-extensions.mjs";
 import { ALIAS_NAMESPACES, aliasPattern, THEME_ALIASES } from "./aliases.ts";
 import { buildFontDeclarations } from "./fonts.ts";
@@ -52,6 +53,7 @@ import {
 import { shironeActiveLocale } from "./vite/active-locale.ts";
 import { shironeFallbackResolver } from "./vite/fallback-resolver.ts";
 import { shironeIconRegeneration } from "./vite/icon/regeneration.ts";
+import { shironeLocaleContext } from "./vite/locale-context.ts";
 import {
 	copyMermaidVendor,
 	type MermaidVendorTarget,
@@ -219,6 +221,7 @@ export function shirone(options: ShironeOptions = {}): AstroIntegration {
 				updateConfig,
 				injectRoute,
 				addWatchFile,
+				addMiddleware,
 				logger,
 			}) => {
 				paths = resolvePaths(options, config.root, import.meta.url);
@@ -318,7 +321,25 @@ export function shirone(options: ShironeOptions = {}): AstroIntegration {
 					site?: string;
 					base?: string;
 					lang?: string;
+					localization?: {
+						enable?: boolean;
+						locales?: Record<string, string>;
+						prefixDefaultLocale?: boolean;
+					};
 				};
+				const localization = resolveLocalization({
+					lang: (siteConfig.lang ?? "en") as never,
+					localization: siteConfig.localization as never,
+				});
+				const enabledLocaleCodes = localization.enabled
+					? localization.locales.map((locale) => locale.code)
+					: undefined;
+				if (localization.enabled) {
+					addMiddleware({
+						order: "pre",
+						entrypoint: join(paths.packageSrc, "i18n", "middleware.ts"),
+					});
+				}
 
 				const sidebarModule = await loadConfigModule(
 					paths,
@@ -494,7 +515,8 @@ export function shirone(options: ShironeOptions = {}): AstroIntegration {
 										}),
 									]),
 							shironeFallbackResolver(paths),
-							shironeActiveLocale(paths, siteConfig?.lang),
+							shironeLocaleContext(paths),
+							shironeActiveLocale(paths, siteConfig?.lang, enabledLocaleCodes),
 							shironeMermaidVendor(paths, mermaidVendor, () => assetTarget),
 							shironeIconRegeneration(paths, logger, [
 								...Object.values(options.components ?? {}).map((target) =>

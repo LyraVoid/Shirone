@@ -6,10 +6,16 @@
  * 菜单按钮点击派发 site-drawer:toggle 事件，由 SiteNavigationDrawer 监听开合。
  */
 import IconButton from "@components/atoms/action/IconButton.svelte";
+import { getSiteLocalization } from "@i18n/current";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
-import { resolveNavBarLinks, resolvePageKey } from "@utils/nav-utils";
+import type { LanguageLink } from "@utils/language-links";
+import {
+	navHrefForPath,
+	resolveNavBarLinks,
+	resolvePageKey,
+} from "@utils/nav-utils";
 import { url } from "@utils/url-utils";
 import { siteConfig } from "@/config";
 import { navBarConfig } from "@/config/navBarConfig";
@@ -18,11 +24,17 @@ import LightDarkSwitch from "./LightDarkSwitch.svelte";
 import Search from "./Search.svelte";
 
 const className = Astro.props.class;
+const languageLinks = Astro.props.languageLinks as LanguageLink[] | undefined;
+const aboutLocales = Astro.props.aboutLocales as string[] | undefined;
+const localizationEnabled = getSiteLocalization().enabled;
+const LanguageSwitcher = localizationEnabled
+	? (await import("./LanguageSwitcher.astro")).default
+	: null;
 const links = resolveNavBarLinks(navBarConfig.links);
 const currentPageKey = resolvePageKey(Astro.url);
 
-function hrefFor(path?: string) {
-	return path ? url(path) : undefined;
+function hrefFor(path?: string, pageKey?: string) {
+	return navHrefForPath(path, pageKey, false, aboutLocales);
 }
 
 function isActive(link: (typeof links)[number]): boolean {
@@ -45,7 +57,7 @@ function isActive(link: (typeof links)[number]): boolean {
 			<Icon icon="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
 		</IconButton>
 		<a
-			href={url("/")}
+			href={navHrefForPath("/", "home")}
 			class="group flex h-10 shrink-0 items-center gap-2.5 whitespace-nowrap text-[var(--on-surface)] no-underline transition-colors"
 		>
 			<span class="h-5 w-1 rounded-full bg-[var(--primary)]"></span>
@@ -59,7 +71,7 @@ function isActive(link: (typeof links)[number]): boolean {
 			aria-label={i18n(I18nKey.mainNavigation)}
 		>
 			{links.map((link, linkIndex) => {
-				const href = link.external ? link.url : hrefFor(link.url);
+				const href = link.external ? link.url : hrefFor(link.url, link.pageKey);
 				const active = isActive(link);
 				const submenuId = `top-app-bar-submenu-${linkIndex}`;
 				return (
@@ -88,7 +100,7 @@ function isActive(link: (typeof links)[number]): boolean {
 						)}
 						{link.children && <div id={submenuId} class="top-app-bar__submenu">
 							{link.children.map((child) => {
-								const childHref = child.external ? child.url : hrefFor(child.url);
+								const childHref = child.external ? child.url : hrefFor(child.url, child.pageKey);
 							return <a href={childHref} target={child.external ? "_blank" : undefined} rel={child.external ? "noopener noreferrer" : undefined} data-nav-key={child.pageKey ?? ""} class="top-app-bar__submenu-item m3-state-layer">
 									{child.icon && <Icon icon={child.icon} class="size-5 shrink-0"></Icon>}<span>{child.name}</span>{child.external && <Icon icon="material-symbols:arrow-outward-rounded" class="size-4 shrink-0 ml-auto"></Icon>}
 								</a>;
@@ -99,6 +111,7 @@ function isActive(link: (typeof links)[number]): boolean {
 			})}
 		</nav>
 		<div class="top-app-bar__actions ml-auto flex shrink-0 items-center gap-1">
+			{LanguageSwitcher && <LanguageSwitcher links={languageLinks} />}
 			<Search client:only="svelte"></Search>
 			{!siteConfig.themeColor.fixed && (
 				<IconButton id="display-settings-switch" label={i18n(I18nKey.displaySettings)} ariaControls="display-setting" ariaHaspopup="dialog" ariaExpanded={false} class="shrink-0">
@@ -228,19 +241,32 @@ function isActive(link: (typeof links)[number]): boolean {
 			if (!shell) return;
 			const expanded = shell.classList.contains("top-app-bar__search-shell--expanded");
 			const shellRect = shell.getBoundingClientRect();
-			navbar.querySelectorAll<HTMLElement>(".top-app-bar__nav-group").forEach((group) => {
-				const rect = group.getBoundingClientRect();
-				const occluded =
-					expanded &&
-					rect.width > 0 &&
-					rect.height > 0 &&
-					rect.right > shellRect.left &&
-					rect.left < shellRect.right &&
-					rect.bottom > shellRect.top &&
-					rect.top < shellRect.bottom;
-				group.classList.toggle("top-app-bar__nav-group--occluded", occluded);
-				group.toggleAttribute("inert", occluded);
-			});
+			navbar
+				.querySelectorAll<HTMLElement>(
+					".top-app-bar__nav-group, .top-app-bar__actions .language-switcher",
+				)
+				.forEach((group) => {
+					const rect = group.getBoundingClientRect();
+					const occluded =
+						expanded &&
+						rect.width > 0 &&
+						rect.height > 0 &&
+						rect.right > shellRect.left &&
+						rect.left < shellRect.right &&
+						rect.bottom > shellRect.top &&
+						rect.top < shellRect.bottom;
+					const isSwitcher = group.classList.contains("language-switcher");
+					group.classList.toggle(
+						isSwitcher
+							? "language-switcher--occluded"
+							: "top-app-bar__nav-group--occluded",
+						occluded,
+					);
+					if (isSwitcher && occluded && group instanceof HTMLDetailsElement) {
+						group.open = false;
+					}
+					group.toggleAttribute("inert", occluded);
+				});
 		};
 		const resizeObserver = new ResizeObserver(syncOverlap);
 		const connectShell = () => {
@@ -258,6 +284,81 @@ function isActive(link: (typeof links)[number]): boolean {
 
 	loadTopAppBar();
 </script>
+
+{localizationEnabled && (
+<script is:inline>
+(function () {
+	function syncLanguageSwitcher() {
+		var dataNode = document.querySelector('script[data-language-switcher-data]');
+		var switcher = document.querySelector('.language-switcher');
+		if (!dataNode || !switcher) return;
+		var payload;
+		try {
+			payload = JSON.parse(dataNode.textContent || '');
+		} catch (error) {
+			return;
+		}
+		var byCode = new Map();
+		payload.links.forEach(function (link) { byCode.set(link.code, link); });
+		var queryKeys = Array.isArray(payload.queryKeys) ? payload.queryKeys : [];
+		var currentUrl = new URL(window.location.href);
+		var params = new URLSearchParams();
+		queryKeys.forEach(function (key) {
+			var value = currentUrl.searchParams.get(key);
+			if (value !== null && value !== '') params.set(key, value);
+		});
+		var serializedQuery = params.toString();
+		var targetHash = payload.allowHash ? currentUrl.hash : '';
+		switcher.querySelectorAll('a[data-language]').forEach(function (anchor) {
+			var link = byCode.get(anchor.dataset.language || '');
+			if (!link) return;
+			var targetHref = link.href;
+			if (queryKeys.length > 0 || targetHash) {
+				var resolved = new URL(link.href, window.location.origin);
+				resolved.search = serializedQuery ? '?' + serializedQuery : '';
+				resolved.hash = targetHash;
+				targetHref = resolved.pathname + resolved.search + resolved.hash;
+			}
+			anchor.setAttribute('href', targetHref);
+			anchor.setAttribute('aria-label', link.ariaLabel);
+			anchor.setAttribute('title', link.ariaLabel);
+			anchor.classList.toggle('language-switcher__item--fallback', link.fallback);
+			anchor.classList.toggle('language-switcher__item--current', link.current);
+			if (link.fallback) anchor.setAttribute('data-language-fallback', 'true');
+			else anchor.removeAttribute('data-language-fallback');
+			if (link.current) {
+				anchor.removeAttribute('data-no-swup');
+				anchor.setAttribute('aria-current', 'page');
+			} else {
+				anchor.setAttribute('data-no-swup', '');
+				anchor.removeAttribute('aria-current');
+			}
+			var note = anchor.querySelector('.language-switcher__note');
+			if (link.fallback) {
+				if (note) note.textContent = payload.homeLabel;
+				else {
+					var nextNote = document.createElement('span');
+					nextNote.className = 'language-switcher__note';
+					nextNote.textContent = payload.homeLabel;
+					var check = anchor.querySelector('.language-switcher__check');
+					if (check) anchor.insertBefore(nextNote, check);
+					else anchor.append(nextNote);
+				}
+			} else if (note) {
+				note.remove();
+			}
+		});
+	}
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', syncLanguageSwitcher, { once: true });
+	} else {
+		syncLanguageSwitcher();
+	}
+	document.addEventListener('swup:content:replace', syncLanguageSwitcher);
+	document.addEventListener('swup:page:view', syncLanguageSwitcher);
+})();
+</script>
+)}
 
 {import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>
 window.__loadPagefind = function() {
@@ -305,6 +406,39 @@ if (document.readyState === 'loading') {
 }
 document.addEventListener('swup:content:replace', bindSearchTriggers);
 </script>}
+
+{import.meta.env.PROD && localizationEnabled && (
+<script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>
+(function () {
+	var originalLoad = window.__loadPagefind;
+	if (typeof originalLoad !== 'function') return;
+	window.__loadPagefind = function () {
+		if (window.__pagefindGuardPromise) return window.__pagefindGuardPromise;
+		window.__pagefindGuardPromise = (async function () {
+			try {
+				var entryUrl = new URL('pagefind-entry.json', new URL(scriptUrl, window.location.href)).href;
+				var entry = await fetch(entryUrl).then(function (response) { return response.json(); });
+				var lang = (document.documentElement.lang || '').toLowerCase();
+				var languages = entry && entry.languages ? entry.languages : {};
+				if (!languages[lang] && !languages[lang.split('-')[0]]) {
+					window.pagefind = {
+						search: function () { return Promise.resolve({ results: [] }); },
+						options: function () { return Promise.resolve(); },
+						filters: function () { return Promise.resolve({}); }
+					};
+					document.dispatchEvent(new CustomEvent('pagefindready'));
+					return window.pagefind;
+				}
+			} catch (error) {
+				return originalLoad();
+			}
+			return originalLoad();
+		})();
+		return window.__pagefindGuardPromise;
+	};
+})();
+</script>
+)}
 
 <style>
 	.top-app-bar {

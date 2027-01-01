@@ -38,6 +38,7 @@ interface Props {
 	/** 当前页面标识符，用于 widget 的 pages 过滤 */
 	currentPage?: SidebarPage;
 	headings?: import("astro").MarkdownHeading[];
+	aboutLocales?: string[];
 }
 
 const {
@@ -46,6 +47,7 @@ const {
 	id = "sidebar",
 	currentPage,
 	headings = [],
+	aboutLocales,
 } = Astro.props;
 
 // 双栏时页面存在两个 complementary landmark，axe landmark-unique
@@ -124,6 +126,7 @@ const hasVisibleSticky = stickyWidgets.some(isVisible);
 							widget={widget}
 							headings={widget.type === "toc" ? headings : undefined}
 							priority={widget.type === "profile" && currentPage === "about"}
+							aboutLocales={widget.type === "profile" ? aboutLocales : undefined}
 						/>
 					</div>
 				);

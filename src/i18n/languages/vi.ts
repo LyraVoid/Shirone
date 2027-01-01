@@ -429,4 +429,18 @@ export const vi: Translation = {
 	[Key.lightDarkMode]: "Chế độ sáng/tối",
 	[Key.resetToDefault]: "Đặt lại mặc định",
 	[Key.goToAboutPage]: "Đi đến trang giới thiệu",
+	[Key.languageSwitcher]: "Ngôn ngữ",
+	[Key.switchToLanguage]: "Chuyển sang {language}",
+	[Key.switchToLanguageHome]:
+		"Chuyển sang {language} (chưa có bản dịch; mở trang chủ)",
+	[Key.languageNameEn]: "English",
+	[Key.languageNameZhCN]: "简体中文",
+	[Key.languageNameZhTW]: "繁體中文",
+	[Key.languageNameJa]: "日本語",
+	[Key.languageNameKo]: "한국어",
+	[Key.languageNameEs]: "Español",
+	[Key.languageNameTh]: "ไทย",
+	[Key.languageNameVi]: "Tiếng Việt",
+	[Key.languageNameTr]: "Türkçe",
+	[Key.languageNameId]: "Bahasa Indonesia",
 };

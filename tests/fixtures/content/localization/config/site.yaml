@@ -1,0 +1,8 @@
+title: Fixture Blog
+localization:
+  enable: true
+  locales:
+    en: "/"
+    zh_CN: "/zh/"
+    ja: "/ja/"
+  prefixDefaultLocale: false

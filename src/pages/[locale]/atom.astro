@@ -1,0 +1,21 @@
+---
+import FeedGuide from "@components/organisms/FeedGuide.astro";
+import { getSiteLocalization } from "@i18n/current";
+import { getPrefixedLocales } from "@i18n/localization";
+import FeedGuidePage from "@layouts/pages/FeedGuidePage.astro";
+
+export function getStaticPaths() {
+	const localization = getSiteLocalization();
+	if (!localization.enabled) return [];
+	return getPrefixedLocales(localization).map((locale) => ({
+		params: { locale: locale.segment },
+		props: { locale: locale.code },
+	}));
+}
+
+const { locale } = Astro.props as { locale: string };
+---
+
+<FeedGuidePage type="atom" locale={locale}>
+	<FeedGuide type="atom" />
+</FeedGuidePage>

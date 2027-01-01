@@ -1,0 +1,27 @@
+---
+import { getSiteLocalization } from "@i18n/current";
+import { getPrefixedLocales } from "@i18n/localization";
+import PostDetailPage from "@layouts/pages/PostDetailPage.astro";
+import { buildPostSlugPaths, type PostRouteProps } from "@utils/post-routes";
+import type { GetStaticPaths } from "astro";
+
+export const getStaticPaths = (async () => {
+	const localization = getSiteLocalization();
+	if (!localization.enabled) return [];
+	const paths = [];
+	for (const locale of getPrefixedLocales(localization)) {
+		const localePaths = await buildPostSlugPaths(locale.code);
+		for (const path of localePaths) {
+			paths.push({
+				params: { locale: locale.segment, ...path.params },
+				props: path.props,
+			});
+		}
+	}
+	return paths;
+}) satisfies GetStaticPaths;
+
+const props = Astro.props as PostRouteProps;
+---
+
+<PostDetailPage {...props} />

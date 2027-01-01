@@ -1,4 +1,43 @@
 import type { NavBarLink } from "@/types/navBarConfig";
+import { getActiveLocaleCode, getSiteLocalization } from "../i18n/current.ts";
+import { matchLocalePrefix } from "../i18n/localization.ts";
+import { localizedUrl, url } from "./url-utils.ts";
+
+/** Pages that have explicit localized routes when localization is enabled. */
+export const LOCALIZED_PAGE_KEYS: ReadonlySet<string> = new Set([
+	"home",
+	"archive",
+	"categories",
+	"tags",
+	"series",
+	"about",
+	"rss",
+	"atom",
+]);
+
+export function navHrefForPath(
+	path: string | undefined,
+	pageKey: string | undefined,
+	external?: boolean,
+	availableAboutLocales?: readonly string[],
+): string | undefined {
+	if (!path) return undefined;
+	if (external) return path;
+	const localization = getSiteLocalization();
+	if (localization.enabled && pageKey && LOCALIZED_PAGE_KEYS.has(pageKey)) {
+		if (pageKey === "about" && availableAboutLocales) {
+			const active = getActiveLocaleCode();
+			if (
+				!availableAboutLocales.includes(active) &&
+				availableAboutLocales.includes(localization.defaultLocale)
+			) {
+				return localizedUrl(path, localization.defaultLocale);
+			}
+		}
+		return localizedUrl(path);
+	}
+	return url(path);
+}
 
 export type ResolvedNavBarLink = Omit<NavBarLink, "children"> & {
 	children?: ResolvedNavBarLink[];
@@ -74,6 +113,11 @@ export function resolvePageKey(
 		pathname = pathname.slice(rawBase.replace(/\/+$/, "").length);
 		pathname = pathname.replace(/\/+$/, "") || "/";
 	}
+	const localization = getSiteLocalization();
+	if (localization.enabled) {
+		pathname = matchLocalePrefix(localization, pathname).rest;
+	}
+	pathname = pathname.replace(/\/+$/, "") || "/";
 
 	if (pathname === "/") return "home";
 	if (url.searchParams.has("category")) return "categories";

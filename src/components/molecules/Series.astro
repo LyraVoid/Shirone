@@ -1,10 +1,11 @@
 ---
 import CategoryList from "@components/atoms/blog/CategoryList.astro";
+import { getActiveLocaleCode, getSiteLocalization } from "@i18n/current";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getListedPostsList, getSeriesCatalog } from "@utils/content-utils";
 import { normaliseSeriesSlug } from "@utils/series-utils";
-import { getSeriesUrl, url } from "@utils/url-utils";
+import { getSeriesUrl, localizedUrl } from "@utils/url-utils";
 import { seriesConfig } from "@/config";
 import type { SeriesWidget } from "@/types/sidebarConfig";
 import WidgetLayout from "./WidgetLayout.astro";
@@ -35,9 +36,12 @@ interface SeriesItem {
 	latest: Date | null;
 }
 
+const localization = getSiteLocalization();
+const locale = localization.enabled ? getActiveLocaleCode() : undefined;
+
 // 功能关闭时短路：不查集合、不产出 DOM
 const catalog = seriesConfig.enable ? await getSeriesCatalog() : null;
-const posts = catalog ? await getListedPostsList() : [];
+const posts = catalog ? await getListedPostsList(locale) : [];
 
 const seriesItems: SeriesItem[] = !catalog
 	? []
@@ -59,21 +63,24 @@ const seriesItems: SeriesItem[] = !catalog
 			})
 			.sort((a, b) => (b.latest?.getTime() ?? 0) - (a.latest?.getTime() ?? 0));
 
-const visibleItems = seriesItems.slice(0, DISPLAY_LIMIT).map((item) => ({
+const availableItems = localization.enabled
+	? seriesItems.filter((item) => item.count > 0)
+	: seriesItems;
+const visibleItems = availableItems.slice(0, DISPLAY_LIMIT).map((item) => ({
 	name: item.title.trim(),
-	href: getSeriesUrl(item.slug),
+	href: getSeriesUrl(item.slug, locale),
 	count: item.count,
 }));
-const hasOverflow = seriesItems.length > DISPLAY_LIMIT;
+const hasOverflow = availableItems.length > DISPLAY_LIMIT;
 ---
 
-{seriesItems.length > 0 && (
+{availableItems.length > 0 && (
 	<WidgetLayout
 		name={i18n(I18nKey.series)}
 		id="series"
 		class={className}
 		style={style}
-		footerLink={hasOverflow ? { href: url("/series/"), label: i18n(I18nKey.seriesViewAll) } : undefined}
+		footerLink={hasOverflow ? { href: localizedUrl("/series/", locale), label: i18n(I18nKey.seriesViewAll) } : undefined}
 	>
 		<CategoryList categories={visibleItems} icon="material-symbols:auto-stories-outline-rounded" />
 	</WidgetLayout>

@@ -63,9 +63,13 @@ export function stripInvalidXmlChars(str: string): string {
 	);
 }
 
-export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
+export async function getFeedPosts(
+	site: URL,
+	locale?: string,
+): Promise<FeedPostItem[]> {
 	// 列出版：未列出（hidden）文章不进 RSS/Atom 订阅源
-	const blog = await getListedPosts();
+	const blog = await getListedPosts(locale);
+	const translate = (key: I18nKey) => (locale ? i18n(key, locale) : i18n(key));
 
 	return Promise.all(
 		blog.map(async (post) => {
@@ -73,7 +77,7 @@ export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
 			let contentHtml: string;
 
 			if (isEncrypted) {
-				const notice = i18n(I18nKey.postRssEncryptedNotice);
+				const notice = translate(I18nKey.postRssEncryptedNotice);
 				contentHtml = `<p><em>🔒 ${notice}</em></p>`;
 			} else {
 				const isMdx =
@@ -111,7 +115,7 @@ export async function getFeedPosts(site: URL): Promise<FeedPostItem[]> {
 				updated,
 				description:
 					isEncrypted && post.data.hideHomeContent
-						? i18n(I18nKey.postEncryptedSummary)
+						? translate(I18nKey.postEncryptedSummary)
 						: post.data.description || "",
 				contentHtml,
 				category: post.data.category || undefined,

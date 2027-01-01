@@ -6,6 +6,7 @@
 import { render } from "astro:content";
 import { momentsConfig } from "../config/momentsConfig.ts";
 import { seriesConfig } from "../config/seriesConfig.ts";
+import { getSiteLocalization } from "../i18n/current.ts";
 import {
 	getCategoryList,
 	getListedPosts,
@@ -13,6 +14,7 @@ import {
 	getSortedMoments,
 	getTagList,
 } from "./content-utils";
+import { normaliseSeriesSlug } from "./series-utils.ts";
 
 export interface SiteStats {
 	posts: number;
@@ -31,18 +33,24 @@ export interface SiteStats {
 
 const DAY_MS = 86_400_000;
 
-let cache: SiteStats | null = null;
+const cache = new Map<string, SiteStats>();
 
-export async function getSiteStats(): Promise<SiteStats> {
-	if (cache) return cache;
+export async function getSiteStats(locale?: string): Promise<SiteStats> {
+	const localization = getSiteLocalization();
+	const cacheKey = localization.enabled
+		? (locale ?? localization.defaultLocale)
+		: "default";
+	const cached = cache.get(cacheKey);
+	if (cached) return cached;
+	const localeArg = localization.enabled ? cacheKey : undefined;
 
 	const [posts, moments, categories, tags, seriesCatalog] = await Promise.all([
 		// 列出版：未列出（hidden）文章不计入篇数、总字数、运行天数与最近更新
-		getListedPosts(),
+		getListedPosts(localeArg),
 		// 功能关闭时不查集合（SiteStats 也不产出动态行）
 		momentsConfig.enable ? getSortedMoments() : Promise.resolve([]),
-		getCategoryList(),
-		getTagList(),
+		getCategoryList(localeArg),
+		getTagList(localeArg),
 		// 功能关闭时不查集合（SiteStats 也不产出系列行）
 		seriesConfig.enable ? getSeriesCatalog() : Promise.resolve(null),
 	]);
@@ -62,14 +70,22 @@ export async function getSiteStats(): Promise<SiteStats> {
 		latestActivity = Math.max(latestActivity, published, updated);
 	}
 
-	cache = {
+	const seriesCount = seriesCatalog
+		? localization.enabled
+			? new Set(
+					posts
+						.map((post) => normaliseSeriesSlug(post.data.series))
+						.filter(Boolean),
+				).size
+			: seriesCatalog.size
+		: 0;
+
+	const stats: SiteStats = {
 		posts: posts.length,
-		/** 动态条数（功能关闭时为 0，SiteStats 不产出该行） */
 		moments: moments.length,
 		categories: categories.length,
 		tags: tags.length,
-		/** 系列实体数（功能关闭时为 0，SiteStats 不产出该行） */
-		series: seriesCatalog?.size ?? 0,
+		series: seriesCount,
 		words,
 		days: Number.isFinite(earliest)
 			? Math.max(0, Math.floor((Date.now() - earliest) / DAY_MS))
@@ -77,5 +93,6 @@ export async function getSiteStats(): Promise<SiteStats> {
 		lastActivity:
 			latestActivity > 0 ? new Date(latestActivity).toISOString() : null,
 	};
-	return cache;
+	cache.set(cacheKey, stats);
+	return stats;
 }

@@ -1,11 +1,33 @@
 import { permalinkConfig } from "../config/permalinkConfig.ts";
+import {
+	getPostDefaultSlug,
+	resolveEntryLocaleInfo,
+} from "../i18n/content-locale.ts";
+import { getActiveLocaleCode, getSiteLocalization } from "../i18n/current.ts";
 import type I18nKey from "../i18n/i18nKey.ts";
+import { localizedPathFor } from "../i18n/localization.ts";
 import { i18n } from "../i18n/translation.ts";
 import {
 	getPermalinkPath,
 	hasCustomPermalink,
 	type PostLikeForPermalink,
 } from "./permalink-utils.ts";
+
+function postLocalePath(locale: string | undefined, sitePath: string): string {
+	const localization = getSiteLocalization();
+	const resolved = localization.enabled
+		? (locale ?? getActiveLocaleCode())
+		: localization.defaultLocale;
+	return localizedPathFor(localization, resolved, sitePath);
+}
+
+export function localizedPath(path: string, locale?: string): string {
+	return postLocalePath(locale, path);
+}
+
+export function localizedUrl(path: string, locale?: string): string {
+	return url(postLocalePath(locale, path));
+}
 
 /**
  * 移除文件扩展名（.md, .mdx, .markdown）
@@ -25,22 +47,25 @@ function joinUrl(...parts: string[]): string {
 	return joined.replace(/\/+/g, "/");
 }
 
-export function getPostUrlBySlug(slug: string): string {
-	let slugWithoutExt = removeFileExtension(slug)
+export function getPostUrlBySlug(slug: string, locale?: string): string {
+	const info = resolveEntryLocaleInfo({ id: slug });
+	let slugWithoutExt = removeFileExtension(info.relativeId)
 		.replace(/^\/+/, "")
 		.replace(/\/+$/, "");
 	if (slugWithoutExt.startsWith("posts/")) {
 		slugWithoutExt = slugWithoutExt.replace(/^posts\//, "");
 	}
-	return url(`/posts/${slugWithoutExt}/`);
+	return url(
+		postLocalePath(locale ?? info.locale, `/posts/${slugWithoutExt}/`),
+	);
 }
 
-export function getPostUrlByAlias(alias: string): string {
+export function getPostUrlByAlias(alias: string, locale?: string): string {
 	let cleanAlias = alias.replace(/^\/+/, "").replace(/\/+$/, "");
 	if (cleanAlias.startsWith("posts/")) {
 		cleanAlias = cleanAlias.replace(/^posts\//, "");
 	}
-	return url(`/posts/${cleanAlias}/`);
+	return url(postLocalePath(locale, `/posts/${cleanAlias}/`));
 }
 
 export function getPostUrl(
@@ -57,6 +82,8 @@ export function getPostUrl(
 					publishedAt?: Date;
 					category?: string | null;
 					draft?: boolean;
+					lang?: string;
+					translationKey?: string;
 				};
 		  },
 ): string {
@@ -64,44 +91,61 @@ export function getPostUrl(
 		return post.url;
 	}
 
-	if (hasCustomPermalink(post) || permalinkConfig.enable) {
-		return joinUrl(
+	const entryLike = {
+		id:
+			(post as { id?: string; slug?: string }).id ??
+			(post as { id?: string; slug?: string }).slug ??
 			"",
-			import.meta.env?.BASE_URL ?? "/",
-			getPermalinkPath(post as PostLikeForPermalink),
+		filePath: (post as { filePath?: string }).filePath,
+		data: post.data,
+	};
+	const info = resolveEntryLocaleInfo(entryLike);
+
+	if (hasCustomPermalink(post) || permalinkConfig.enable) {
+		return url(
+			postLocalePath(
+				info.locale,
+				getPermalinkPath(post as PostLikeForPermalink),
+			),
 		);
 	}
 
 	if (post.data?.alias && post.data.alias.trim().length > 0) {
-		return getPostUrlByAlias(post.data.alias);
+		return getPostUrlByAlias(post.data.alias, info.locale);
 	}
 
-	const postId =
-		(post as { id?: string; slug?: string }).id ??
-		(post as { id?: string; slug?: string }).slug ??
-		"";
-	return getPostUrlBySlug(postId);
+	const defaultSlug = getPostDefaultSlug(entryLike);
+	return url(postLocalePath(info.locale, `/posts/${defaultSlug}/`));
 }
 
-export function getTagUrl(tag: string): string {
-	if (!tag) return url("/archive/");
-	return url(`/archive/?tag=${encodeURIComponent(tag.trim())}`);
+export function getTagUrl(tag: string, locale?: string): string {
+	if (!tag) return localizedUrl("/archive/", locale);
+	return localizedUrl(
+		`/archive/?tag=${encodeURIComponent(tag.trim())}`,
+		locale,
+	);
 }
 
-export function getCategoryUrl(category: string | null): string {
+export function getCategoryUrl(
+	category: string | null,
+	locale?: string,
+): string {
 	if (
 		!category ||
 		category.trim() === "" ||
 		category.trim().toLowerCase() ===
-			i18n("uncategorized" as I18nKey).toLowerCase()
+			i18n("uncategorized" as I18nKey, locale).toLowerCase()
 	)
-		return url("/archive/?uncategorized=true");
-	return url(`/archive/?category=${encodeURIComponent(category.trim())}`);
+		return localizedUrl("/archive/?uncategorized=true", locale);
+	return localizedUrl(
+		`/archive/?category=${encodeURIComponent(category.trim())}`,
+		locale,
+	);
 }
 
-export function getSeriesUrl(series: string): string {
-	if (!series?.trim()) return url("/series/");
-	return url(`/series/${encodeURIComponent(series.trim())}/`);
+export function getSeriesUrl(series: string, locale?: string): string {
+	if (!series?.trim()) return localizedUrl("/series/", locale);
+	return localizedUrl(`/series/${encodeURIComponent(series.trim())}/`, locale);
 }
 
 export function getDir(path: string): string {

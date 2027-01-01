@@ -1,0 +1,63 @@
+---
+import Pagination from "@components/molecules/Pagination.astro";
+import PostPage from "@components/organisms/PostPage.astro";
+import { getSiteLocalization } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import { localizedPathFor } from "@i18n/localization";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import {
+	buildAlternates,
+	buildLanguageLinks,
+	type HreflangAlternate,
+	type LanguageLink,
+} from "@utils/language-links";
+import { url } from "@utils/url-utils";
+import type { Page } from "astro";
+
+interface Props {
+	page: Page;
+	locale: string;
+}
+
+const { page, locale } = Astro.props;
+const len = page.data.length;
+const title =
+	page.currentPage > 1
+		? i18n(I18nKey.paginationPage).replace("{page}", String(page.currentPage))
+		: undefined;
+
+const localization = getSiteLocalization();
+const pagePath = page.currentPage === 1 ? "/" : `/${page.currentPage}/`;
+const languageLinks: LanguageLink[] = localization.enabled
+	? buildLanguageLinks({
+			currentLocale: locale,
+			sharedPath: "/",
+		})
+	: [];
+const alternateEntries = localization.enabled
+	? localization.locales.map((localeDef) => ({
+			locale: localeDef.code,
+			href: url(localizedPathFor(localization, localeDef, "/")),
+		}))
+	: [];
+const { alternates, xDefault } =
+	localization.enabled && page.currentPage === 1
+		? buildAlternates(alternateEntries)
+		: { alternates: [] as HreflangAlternate[], xDefault: undefined };
+const canonical = localization.enabled
+	? url(localizedPathFor(localization, locale, pagePath))
+	: undefined;
+---
+
+<MainGridLayout
+	page="home"
+	title={title}
+	canonical={canonical}
+	languageLinks={languageLinks}
+	alternates={alternates}
+	xDefault={xDefault}
+>
+    <PostPage page={page}></PostPage>
+    <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
+</MainGridLayout>

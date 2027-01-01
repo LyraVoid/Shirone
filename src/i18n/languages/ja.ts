@@ -427,4 +427,18 @@ export const ja: Translation = {
 	[Key.lightDarkMode]: "ライト/ダークモード",
 	[Key.resetToDefault]: "既定に戻す",
 	[Key.goToAboutPage]: "About ページへ",
+	[Key.languageSwitcher]: "言語",
+	[Key.switchToLanguage]: "{language}に切り替える",
+	[Key.switchToLanguageHome]:
+		"{language}に切り替える（翻訳なし・ホームページを開く）",
+	[Key.languageNameEn]: "English",
+	[Key.languageNameZhCN]: "简体中文",
+	[Key.languageNameZhTW]: "繁體中文",
+	[Key.languageNameJa]: "日本語",
+	[Key.languageNameKo]: "한국어",
+	[Key.languageNameEs]: "Español",
+	[Key.languageNameTh]: "ไทย",
+	[Key.languageNameVi]: "Tiếng Việt",
+	[Key.languageNameTr]: "Türkçe",
+	[Key.languageNameId]: "Bahasa Indonesia",
 };

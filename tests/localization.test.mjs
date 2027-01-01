@@ -1,0 +1,231 @@
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import test, { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+import {
+	getPostDefaultSlug,
+	resolveEntryLocaleInfo,
+} from "../src/i18n/content-locale.ts";
+import {
+	getRootRedirectPath,
+	localizedPathFor,
+	matchLocalePrefix,
+	resolveLocalization,
+} from "../src/i18n/localization.ts";
+import { shironeActiveLocale } from "../src/integration/vite/active-locale.ts";
+
+const src = fileURLToPath(new URL("../src", import.meta.url));
+const target = join(src, "i18n", "active-locale.ts");
+const site = (locales, prefixDefaultLocale = false, lang = "en") => ({
+	lang,
+	localization: { enable: true, locales, prefixDefaultLocale },
+});
+
+describe("resolveLocalization", () => {
+	it("stays disabled for missing, disabled, or single-locale configuration", () => {
+		for (const config of [
+			{ lang: "en" },
+			{ lang: "en", localization: { enable: false, locales: { en: "/", zh_CN: "/zh/" } } },
+			{ lang: "en", localization: { enable: true, locales: { en: "/zh/" } } },
+		]) {
+			const localization = resolveLocalization(config);
+			assert.equal(localization.enabled, false);
+			assert.equal(localization.locales.length, 1);
+			assert.equal(localization.locales[0].prefix, "/");
+			assert.equal(localization.defaultLocale, "en");
+		}
+	});
+
+	it("maps dictionary codes, URL prefixes, html tags, and directories", () => {
+		const localization = resolveLocalization(
+			site({ en: "/", zh_CN: "/zh/", ja: "/ja/" }),
+		);
+		assert.equal(localization.enabled, true);
+		assert.deepEqual(
+			localization.locales.map((locale) => [
+				locale.code,
+				locale.prefix,
+				locale.segment,
+				locale.htmlLang,
+			]),
+			[
+				["en", "/", "", "en"],
+				["zh_CN", "/zh/", "zh", "zh-CN"],
+				["ja", "/ja/", "ja", "ja"],
+			],
+		);
+		const zh = localization.byCode.get("zh_CN");
+		assert.ok(zh.dirNames.includes("zh"));
+		assert.ok(zh.dirNames.includes("zh_cn"));
+		assert.ok(zh.dirNames.includes("zh-cn"));
+	});
+
+	it("supports prefixDefaultLocale and exposes root redirects", () => {
+		const localization = resolveLocalization(
+			site({ en: "/en/", zh_CN: "/zh/" }, true),
+		);
+		assert.equal(localization.enabled, true);
+		assert.equal(
+			localizedPathFor(localization, "en", "/archive/"),
+			"/en/archive/",
+		);
+		assert.equal(
+			getRootRedirectPath(localization, "/archive/"),
+			"/en/archive/",
+		);
+		assert.equal(
+			getRootRedirectPath(
+				resolveLocalization(site({ en: "/", zh_CN: "/zh/" })),
+				"/archive/",
+			),
+			undefined,
+		);
+	});
+
+	it("names every conflicting party", () => {
+		const cases = [
+			[
+				site({ en: "/", fr: "/fr/" }),
+				/unknown locale "fr".*supported locales/,
+			],
+			[
+				site({ en: "/", zh_CN: "/zh/", "zh-CN": "/zh-cn/" }),
+				/locale "zh-CN" conflicts with "zh_CN"/,
+			],
+			[
+				site({ en: "/", zh_CN: "/zh/", ja: "/zh/" }),
+				/locales "zh_CN" and "ja" both use prefix "\/zh\/"/,
+			],
+			[
+				site({ en: "/", zh_CN: "/archive/" }),
+				/locale "zh_CN" prefix "\/archive\/" conflicts with the site-wide route "\/archive\/"/,
+			],
+			[
+				site({ zh_CN: "/zh/", ja: "/ja/" }),
+				/default locale "en".*missing from localization.locales/,
+			],
+			[
+				site({ en: "/", zh_CN: "/zh/" }, true),
+				/default locale "en" uses prefix "\/" but prefixDefaultLocale is true/,
+			],
+			[
+				site({ en: "/en/", zh_CN: "/zh/" }, false),
+				/default locale "en" uses prefix "\/en\/" but prefixDefaultLocale is false/,
+			],
+		];
+		for (const [config, pattern] of cases) {
+			assert.throws(() => resolveLocalization(config), pattern);
+		}
+	});
+});
+
+describe("locale path matching", () => {
+	const localization = resolveLocalization(
+		site({ en: "/", zh_CN: "/zh/", ja: "/ja/" }),
+	);
+
+	it("matches locale prefixes and keeps the rest", () => {
+		assert.equal(matchLocalePrefix(localization, "/zh/").locale.code, "zh_CN");
+		assert.equal(matchLocalePrefix(localization, "/zh/archive/").rest, "/archive/");
+		assert.equal(matchLocalePrefix(localization, "/zh").rest, "/");
+		assert.equal(matchLocalePrefix(localization, "/ja/posts/x/").rest, "/posts/x/");
+		assert.equal(matchLocalePrefix(localization, "/archive/").locale.code, "en");
+		assert.equal(matchLocalePrefix(localization, "/zh-topic/").locale.code, "en");
+	});
+
+	it("formats localized site paths without duplication", () => {
+		assert.equal(localizedPathFor(localization, "zh_CN", "/"), "/zh/");
+		assert.equal(localizedPathFor(localization, "zh_CN", "/posts/a/"), "/zh/posts/a/");
+		assert.equal(localizedPathFor(localization, "en", "/posts/a/"), "/posts/a/");
+	});
+});
+
+describe("resolveEntryLocaleInfo", () => {
+	const localization = resolveLocalization(
+		site({ en: "/", zh_CN: "/zh/", ja: "/ja/" }),
+	);
+
+	it("prefers the locale directory and strips it from slugs", () => {
+		const entry = {
+			id: "zh/hello",
+			filePath: "src/content/posts/zh/hello.md",
+			data: { lang: "", translationKey: "" },
+		};
+		const info = resolveEntryLocaleInfo(entry, localization);
+		assert.equal(info.locale, "zh_CN");
+		assert.equal(info.fromLocaleDir, true);
+		assert.equal(info.relativeId, "hello");
+		assert.equal(info.relativeSourcePath, "hello.md");
+		assert.equal(getPostDefaultSlug(entry, localization), "hello");
+	});
+
+	it("falls back to lang and then the default locale", () => {
+		const ja = resolveEntryLocaleInfo(
+			{ id: "outside", data: { lang: "ja-JP" } },
+			localization,
+		);
+		assert.equal(ja.locale, "ja");
+		assert.equal(ja.fromLocaleDir, false);
+		assert.equal(ja.relativeId, "outside");
+		const fallback = resolveEntryLocaleInfo(
+			{ id: "plain", data: {} },
+			localization,
+		);
+		assert.equal(fallback.locale, "en");
+	});
+
+	it("reports both sides for directory/lang conflicts", () => {
+		assert.throws(
+			() =>
+				resolveEntryLocaleInfo(
+					{
+						id: "zh/conflict",
+						filePath: "src/content/posts/zh/conflict.md",
+						data: { lang: "ja" },
+					},
+					localization,
+				),
+			/posts\/zh\/conflict\.md.*language directory "zh" \(locale "zh_CN"\).*declares lang "ja" \(locale "ja"\)/,
+		);
+	});
+
+	it("reports file path and language for unsupported lang", () => {
+		assert.throws(
+			() =>
+				resolveEntryLocaleInfo(
+					{
+						id: "unknown",
+						filePath: "src/content/posts/unknown.md",
+						data: { lang: "fr" },
+					},
+					localization,
+				),
+			/posts\/unknown\.md.*unsupported lang "fr".*en, zh_CN, ja/,
+		);
+	});
+});
+
+describe("shironeActiveLocale multilingual trimming", () => {
+	it("imports only the enabled dictionaries", () => {
+		const code = shironeActiveLocale(
+			{ packageSrc: src },
+			"en",
+			["en", "zh_CN", "ja"],
+		).load(target);
+		assert.match(code, /import \{ en \} from "\.\/languages\/en\.ts";/);
+		assert.match(code, /import \{ zh_CN \} from "\.\/languages\/zh_CN\.ts";/);
+		assert.match(code, /import \{ ja \} from "\.\/languages\/ja\.ts";/);
+		assert.doesNotMatch(code, /languages\/ko\.ts/);
+		assert.doesNotMatch(code, /languages\/zh_TW\.ts/);
+		assert.match(code, /getTranslationForLocale\(code\)/);
+	});
+
+	it("keeps the legacy single-dictionary branch for one locale", () => {
+		const code = shironeActiveLocale({ packageSrc: src }, "zh_CN", [
+			"zh_CN",
+		]).load(target);
+		assert.match(code, /import \{ zh_CN \} from "\.\/languages\/zh_CN\.ts";/);
+		assert.doesNotMatch(code, /const dictionaries/);
+		assert.match(code, /getTranslationForLocale/);
+	});
+});

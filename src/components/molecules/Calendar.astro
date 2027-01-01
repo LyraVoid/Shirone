@@ -1,10 +1,10 @@
 ---
 import Icon from "@components/atoms/display/Icon.svelte";
+import { getActiveHtmlLang, getActiveLocaleCode } from "@i18n/current";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { CALENDAR_DATA_PATH } from "@utils/calendar-data";
-import { url } from "@utils/url-utils";
-import { siteConfig } from "@/config/siteConfig";
+import { localizedUrl } from "@utils/url-utils";
 import type { CalendarWidget } from "@/types/sidebarConfig";
 /**
  * 月度文章历侧栏 widget（数据驱动）。
@@ -27,10 +27,8 @@ const style = Astro.props.style;
 
 const startOfWeek = Astro.props.widget?.startOfWeek ?? "mon";
 
-// siteConfig.lang 形如 zh_CN / en：替换为 BCP47 供 Intl 使用
-const locale = siteConfig.lang.replace("_", "-");
-
-const dataUrl = url(CALENDAR_DATA_PATH);
+const locale = getActiveHtmlLang();
+const dataUrl = localizedUrl(CALENDAR_DATA_PATH, getActiveLocaleCode());
 ---
 
 <WidgetLayout name={i18n(I18nKey.calendar)} id="calendar" class={className} style={style}>

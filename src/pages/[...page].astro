@@ -1,32 +1,85 @@
 ---
-import Pagination from "@components/molecules/Pagination.astro";
-import PostPage from "@components/organisms/PostPage.astro";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getActiveLocaleCode, getSiteLocalization } from "@i18n/current";
+import type { LocaleName } from "@i18n/locale-aliases";
+import { localizedPathFor } from "@i18n/localization";
+import HomePage from "@layouts/pages/HomePage.astro";
 import { getListedPosts } from "@utils/content-utils";
 import { normalizePageSize } from "@utils/pagination";
-import type { GetStaticPaths } from "astro";
+import { buildPaginatedPaths } from "@utils/pagination-routes";
+import type { GetStaticPaths, Page } from "astro";
 import { postListConfig } from "@/config/postListConfig";
 
 export const getStaticPaths = (async ({ paginate }) => {
-	const allBlogPosts = await getListedPosts();
-	return paginate(allBlogPosts, {
-		pageSize: normalizePageSize(postListConfig.pageSize),
-	});
+	const localization = getSiteLocalization();
+	const pageSize = normalizePageSize(postListConfig.pageSize);
+	if (!localization.enabled) {
+		const posts = await getListedPosts();
+		return paginate(posts, { pageSize }).map((path) => ({
+			...path,
+			props: { ...path.props, locale: localization.defaultLocale },
+		}));
+	}
+
+	const paths: Array<{
+		params: { page?: string };
+		props: { locale?: string; redirectTo?: string; page?: unknown };
+	}> = [];
+
+	const defaultLocale = localization.byCode.get(localization.defaultLocale)!;
+	if (!localization.prefixDefaultLocale) {
+		const posts = await getListedPosts(defaultLocale.code);
+		for (const entry of buildPaginatedPaths(
+			localization,
+			defaultLocale.code,
+			posts,
+			pageSize,
+		)) {
+			paths.push({
+				params: {
+					page: entry.pageNum === 1 ? undefined : String(entry.pageNum),
+				},
+				props: { locale: defaultLocale.code, page: entry.page },
+			});
+		}
+	} else {
+		paths.push({
+			params: { page: undefined },
+			props: { redirectTo: localizedPathFor(localization, defaultLocale, "/") },
+		});
+	}
+
+	for (const locale of localization.locales) {
+		if (!locale.segment) continue;
+		const posts = await getListedPosts(locale.code);
+		for (const entry of buildPaginatedPaths(
+			localization,
+			locale.code,
+			posts,
+			pageSize,
+		)) {
+			paths.push({
+				params: {
+					page:
+						entry.pageNum === 1
+							? locale.segment
+							: `${locale.segment}/${entry.pageNum}`,
+				},
+				props: { locale: locale.code, page: entry.page },
+			});
+		}
+	}
+	return paths;
 }) satisfies GetStaticPaths;
-// https://github.com/withastro/astro/issues/6507#issuecomment-1489916992
 
-const { page } = Astro.props;
-
-const len = page.data.length;
-const title =
-	page.currentPage > 1
-		? i18n(I18nKey.paginationPage).replace("{page}", String(page.currentPage))
-		: undefined;
+const props = Astro.props as {
+	page?: Page;
+	locale?: string;
+	redirectTo?: string;
+};
+if (props.redirectTo) {
+	return Astro.redirect(props.redirectTo);
+}
+const resolvedLocale = props.locale ?? getActiveLocaleCode();
 ---
 
-<MainGridLayout page="home" title={title}>
-    <PostPage page={page}></PostPage>
-    <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
-</MainGridLayout>
+<HomePage page={props.page!} locale={resolvedLocale} />

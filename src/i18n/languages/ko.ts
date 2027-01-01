@@ -425,4 +425,18 @@ export const ko: Translation = {
 	[Key.lightDarkMode]: "라이트/다크 모드",
 	[Key.resetToDefault]: "기본값으로 재설정",
 	[Key.goToAboutPage]: "소개 페이지로 이동",
+	[Key.languageSwitcher]: "언어",
+	[Key.switchToLanguage]: "{language}(으)로 전환",
+	[Key.switchToLanguageHome]:
+		"{language}(으)로 전환 (번역 없음, 홈 페이지 열기)",
+	[Key.languageNameEn]: "English",
+	[Key.languageNameZhCN]: "简体中文",
+	[Key.languageNameZhTW]: "繁體中文",
+	[Key.languageNameJa]: "日本語",
+	[Key.languageNameKo]: "한국어",
+	[Key.languageNameEs]: "Español",
+	[Key.languageNameTh]: "ไทย",
+	[Key.languageNameVi]: "Tiếng Việt",
+	[Key.languageNameTr]: "Türkçe",
+	[Key.languageNameId]: "Bahasa Indonesia",
 };

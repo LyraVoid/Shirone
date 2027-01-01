@@ -349,7 +349,8 @@ describe("类型校验（真实 tsc，跑在本仓库上）", () => {
 
 	it("合法配置通过校验", () => {
 		const result = validate({
-			"site.yaml": "title: My Blog\nlang: zh_CN\nthemeColor:\n  hue: 262\n",
+			"site.yaml":
+				"title: My Blog\nlang: zh_CN\nlocalization:\n  locales:\n    zh_CN: \"/\"\n    en: \"/en/\"\n    ja: \"/ja/\"\n  prefixDefaultLocale: false\nthemeColor:\n  hue: 262\n",
 			"post-list.yaml": "pageSize: 12\nlayout:\n  mode: grid\n",
 		});
 		assert.deepEqual(result.files, [

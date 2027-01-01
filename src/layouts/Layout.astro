@@ -4,8 +4,13 @@ import Snackbar from "@components/atoms/overlay/Snackbar.svelte";
 import ConfigCarrier from "@components/system/ConfigCarrier.astro";
 import ImageFallback from "@components/system/ImageFallback.astro";
 import UmamiRuntime from "@components/system/UmamiRuntime.astro";
+import { getActiveHtmlLang, getActiveLocaleCode } from "@i18n/current";
 import { resolveAsset } from "@utils/asset-utils";
 import { createDefaultSchemeStyle } from "@utils/default-scheme-style";
+import {
+	absoluteLocalizedUrl,
+	type HreflangAlternate,
+} from "@utils/language-links";
 import { getShellStylesheetHref } from "@utils/shell-stylesheets";
 import {
 	SCHEME_CACHE_KEY,
@@ -53,6 +58,8 @@ interface Props {
 	setOGTypeArticle?: boolean;
 	page?: SidebarPage;
 	canonical?: string;
+	alternates?: HreflangAlternate[];
+	xDefault?: string;
 }
 
 let {
@@ -64,6 +71,8 @@ let {
 	setOGTypeArticle,
 	page,
 	canonical,
+	alternates = [],
+	xDefault,
 } = Astro.props;
 
 const initialPage =
@@ -135,9 +144,21 @@ const favicons: Favicon[] =
 	siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
 
 if (!lang) {
-	lang = `${siteConfig.lang}`;
+	lang = getActiveHtmlLang();
 }
 const siteLang = lang.replace("_", "-");
+const siteBase = Astro.site ?? new URL(siteConfig.site);
+const activeLocaleCode = getActiveLocaleCode();
+const rssDiscoveryHref = absoluteLocalizedUrl(
+	activeLocaleCode,
+	"/rss.xml",
+	siteBase,
+);
+const atomDiscoveryHref = absoluteLocalizedUrl(
+	activeLocaleCode,
+	"/atom.xml",
+	siteBase,
+);
 const fontRoleStyle = createFontRoleStyle(resolvedFontOptions);
 const configuredFontRoles = getConfiguredFontRoles(resolvedFontOptions);
 const defaultSchemeStyle = createDefaultSchemeStyle();
@@ -150,6 +171,10 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 
 		<title>{pageTitle}</title>
 		<link rel="canonical" href={canonicalUrl} />
+		{alternates.map((alternate) => (
+			<link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+		))}
+		{xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
 
 		<meta charset="UTF-8" />
 		<meta name="description" content={description || pageTitle}>
@@ -278,8 +303,8 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 		}}></style>
 
 		<slot name="head"></slot>
-		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
-		<link rel="alternate" type="application/atom+xml" title={profileConfig.name} href={`${Astro.site}atom.xml`}/>
+		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={rssDiscoveryHref}/>
+		<link rel="alternate" type="application/atom+xml" title={profileConfig.name} href={atomDiscoveryHref}/>
 	</head>
 	<body
 		class="min-h-screen transition"

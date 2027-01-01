@@ -7,6 +7,7 @@ export function removeFileExtension(id: string): string {
 
 import { permalinkConfig } from "../config/permalinkConfig.ts";
 import { siteConfig } from "../config/siteConfig.ts";
+import { getPostDefaultSlug } from "../i18n/content-locale.ts";
 
 export interface PermalinkDateParts {
 	year: string;
@@ -173,6 +174,8 @@ export type PostLikeForPermalink = {
 		permalink?: string;
 		alias?: string;
 		draft?: boolean;
+		lang?: string;
+		translationKey?: string;
 	};
 };
 
@@ -202,7 +205,13 @@ export function generatePermalinkSlug(post: PostLikeForPermalink): string {
 		(post as { id?: string; slug?: string }).id ??
 		(post as { id?: string; slug?: string }).slug ??
 		"";
-	const defaultSlug = removeFileExtension(postId);
+	const defaultSlug = postId
+		? getPostDefaultSlug({
+				id: postId,
+				filePath: post.filePath,
+				data: post.data,
+			})
+		: "";
 
 	// 2. 若全局 permalink 未启用
 	if (!permalinkConfig.enable) {

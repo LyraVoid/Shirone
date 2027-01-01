@@ -9,7 +9,7 @@ import UmamiStats from "@components/organisms/UmamiStats.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { resolveImageAsset } from "@utils/asset-utils";
-import { url } from "@utils/url-utils";
+import { navHrefForPath } from "@utils/nav-utils";
 import { profileConfig } from "@/config";
 import type { ProfileWidget } from "@/types/sidebarConfig";
 
@@ -18,11 +18,13 @@ interface Props {
 	style?: string;
 	widget?: ProfileWidget;
 	priority?: boolean;
+	aboutLocales?: string[];
 }
 
 const className = Astro.props.class;
 const style = Astro.props.style;
 const priority = Astro.props.priority ?? false;
+const aboutLocales = Astro.props.aboutLocales;
 
 const config = profileConfig;
 const avatarAsset = await resolveImageAsset(config.avatar ?? "");
@@ -58,7 +60,7 @@ if (typeof avatarAsset !== "string") {
 ---
 <div class={className} style={style}>
 	<Card color="var(--card-bg)" radius="l" class="m3-profile p-3">
-    <a aria-label={i18n(I18nKey.goToAboutPage)} href={url('/about/')}
+    <a aria-label={i18n(I18nKey.goToAboutPage)} href={navHrefForPath('/about/', 'about', false, aboutLocales)}
        class="m3-profile__avatar-link">
         <div class="m3-profile__avatar-overlay" aria-hidden="true">
             <Icon icon="fa7-solid:address-card"

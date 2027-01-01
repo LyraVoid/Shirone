@@ -1,0 +1,42 @@
+---
+import ArchivePanel from "@components/organisms/ArchivePanel.svelte";
+import { getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getListedPostsList } from "@utils/content-utils";
+import {
+	buildLocalizedPageMeta,
+	readSupportedQuery,
+} from "@utils/localized-page";
+
+interface Props {
+	locale?: string;
+}
+
+const locale = Astro.props.locale ?? getActiveLocaleCode();
+const sortedPostsList = await getListedPostsList(locale);
+const archiveSummary = `${sortedPostsList.length} ${i18n(sortedPostsList.length === 1 ? I18nKey.postCount : I18nKey.postsCount)}`;
+const meta = buildLocalizedPageMeta({
+	locale,
+	path: "/archive/",
+	query: readSupportedQuery(Astro.url.searchParams, [
+		"category",
+		"tag",
+		"uncategorized",
+	]),
+	hash: Astro.url.hash || undefined,
+});
+---
+
+<MainGridLayout
+	title={i18n(I18nKey.archive)}
+	description={archiveSummary}
+	page="archive"
+	canonical={meta.canonical}
+	languageLinks={meta.languageLinks}
+	alternates={meta.alternates}
+	xDefault={meta.xDefault}
+>
+    <ArchivePanel sortedPosts={sortedPostsList} client:load></ArchivePanel>
+</MainGridLayout>

@@ -66,6 +66,12 @@ export const postSchema: z.ZodType = z.object({
 	passwordHint: z.string().optional().default(""),
 	hideHomeContent: z.boolean().optional().default(true),
 
+	/** Explicit translation group key shared across languages; omitted auto-links by relative source path inside locale directories. */
+	translationKey: z
+		.string()
+		.optional()
+		.default("")
+		.transform((value) => value.trim()),
 	/* Post alias & custom permalink */
 	alias: z.string().optional(),
 	permalink: z.string().optional(),

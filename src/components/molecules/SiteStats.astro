@@ -1,5 +1,6 @@
 ---
 import MetaIcon from "@components/atoms/display/MetaIcon.astro";
+import { getActiveLocaleCode } from "@i18n/current";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
@@ -17,7 +18,7 @@ interface Props {
 const className = Astro.props.class;
 const style = Astro.props.style;
 
-const stats = await getSiteStats();
+const stats = await getSiteStats(getActiveLocaleCode());
 // 千位分隔固定 en-US：构建产物数值稳定，不随构建机 locale 漂移
 const fmt = (n: number) => n.toLocaleString("en-US");
 

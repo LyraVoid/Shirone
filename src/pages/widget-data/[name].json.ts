@@ -1,3 +1,4 @@
+import { getSiteLocalization } from "@i18n/current";
 import {
 	CALENDAR_DATA_NAME,
 	getCalendarData,
@@ -19,7 +20,9 @@ export const GET: APIRoute = async ({ params }) => {
 	if (params.name !== CALENDAR_DATA_NAME || !isCalendarWidgetEnabled()) {
 		return new Response("Not Found", { status: 404 });
 	}
-	return new Response(JSON.stringify(await getCalendarData()), {
+	const localization = getSiteLocalization();
+	const locale = localization.enabled ? localization.defaultLocale : undefined;
+	return new Response(JSON.stringify(await getCalendarData(locale)), {
 		headers: { "Content-Type": "application/json; charset=utf-8" },
 	});
 };

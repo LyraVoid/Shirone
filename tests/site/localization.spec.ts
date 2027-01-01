@@ -1,0 +1,211 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+async function waitForBoot(page: Page) {
+	await page.waitForFunction(() => {
+		return getComputedStyle(document.documentElement)
+			.getPropertyValue("--mc-primary")
+			.trim()
+			.startsWith("#");
+	});
+}
+
+async function switcherLinks(page: Page) {
+	return page.locator(".language-switcher a[data-language]").evaluateAll(
+		(els) =>
+			els.map((el) => ({
+				code: (el as HTMLElement).dataset.language,
+				href: el.getAttribute("href"),
+				fallback: (el as HTMLElement).dataset.languageFallback === "true",
+				current: el.getAttribute("aria-current") === "page",
+			})),
+	);
+}
+
+test.describe("Localized static site", () => {
+	test("localized home renders Chinese metadata and switcher", async ({
+		page,
+	}) => {
+		await page.goto("/zh/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+			"href",
+			"https://shirone.mysqil.com/zh/",
+		);
+		const alternates = await page
+			.locator('head link[rel="alternate"][hreflang]')
+			.evaluateAll((els) =>
+				els.map((el) => [
+					el.getAttribute("hreflang"),
+					el.getAttribute("href"),
+				]),
+			);
+		expect(alternates).toEqual(
+			expect.arrayContaining([
+				["en", "https://shirone.mysqil.com/"],
+				["zh-CN", "https://shirone.mysqil.com/zh/"],
+				["ja", "https://shirone.mysqil.com/ja/"],
+				["x-default", "https://shirone.mysqil.com/"],
+			]),
+		);
+		await expect(page.locator("#swup-container a[href^='/zh/posts/']").first()).toBeVisible();
+		await expect(page.locator('#swup-container a[href="/posts/hello-world/"]')).toHaveCount(0);
+	});
+
+	test("missing translation falls back to target home without hreflang", async ({
+		page,
+	}) => {
+		await page.goto("/zh/posts/zh-only/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		const alternates = await page
+			.locator('head link[rel="alternate"][hreflang]')
+			.evaluateAll((els) => els.map((el) => el.getAttribute("hreflang")));
+		expect(alternates).toEqual(["zh-CN"]);
+		const links = await switcherLinks(page);
+		expect(links).toEqual([
+			{ code: "en", href: "/", fallback: true, current: false },
+			{ code: "zh_CN", href: "/zh/posts/zh-only/", fallback: false, current: true },
+			{ code: "ja", href: "/ja/", fallback: true, current: false },
+		]);
+		await expect(
+			page.locator('.language-switcher a[data-language="ja"]'),
+		).toHaveAttribute("data-no-swup", "");
+	});
+
+	test("same-language navigation keeps Swup and resyncs switcher", async ({
+		page,
+	}) => {
+		await page.goto("/zh/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await page.waitForFunction(() => Boolean((window as any).swup?.hooks));
+		await page.evaluate(() => {
+			(window as any).__localizationSoftNav = "alive";
+		});
+		await page.locator('#swup-container a[href="/zh/posts/ni-hao-shi-jie/"]').first().click();
+		await page.waitForURL("**/zh/posts/ni-hao-shi-jie/");
+		await expect(page.locator("#swup-container")).toHaveAttribute(
+			"data-current-page",
+			"post",
+		);
+		expect(await page.evaluate(() => (window as any).__localizationSoftNav)).toBe(
+			"alive",
+		);
+		await expect
+			.poll(async () => (await switcherLinks(page)).map((link) => link.href))
+			.toEqual([
+				"/posts/hello-world/",
+				"/zh/posts/ni-hao-shi-jie/",
+				"/ja/posts/konnichiwa-sekai/",
+			]);
+		await page.goBack();
+		await page.waitForURL(/\/zh\/$/);
+		await expect
+			.poll(async () => (await switcherLinks(page)).map((link) => link.href))
+			.toEqual(["/", "/zh/", "/ja/"]);
+		expect(await page.evaluate(() => (window as any).__localizationSoftNav)).toBe(
+			"alive",
+		);
+	});
+
+	test("cross-language links force a full page load", async ({ page }) => {
+		await page.goto("/zh/posts/ni-hao-shi-jie/", {
+			waitUntil: "domcontentloaded",
+		});
+		await waitForBoot(page);
+		await page.evaluate(() => {
+			(window as any).__localizationCrossMarker = "before";
+		});
+		await page.locator(".language-switcher summary").click();
+		await page
+			.locator('.language-switcher a[data-language="ja"]')
+			.click();
+		await page.waitForURL("**/ja/posts/konnichiwa-sekai/");
+		await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+		expect(
+			await page.evaluate(() => (window as any).__localizationCrossMarker),
+		).toBeUndefined();
+	});
+
+	test("archive switcher preserves supported query/hash and drops others", async ({
+		page,
+	}) => {
+		await page.goto("/zh/archive/?category=%E6%8C%87%E5%8D%97&utm_source=x#section", {
+			waitUntil: "domcontentloaded",
+		});
+		await waitForBoot(page);
+		await expect
+			.poll(async () => (await switcherLinks(page)).map((link) => link.href))
+			.toEqual([
+				"/archive/?category=%E6%8C%87%E5%8D%97#section",
+				"/zh/archive/?category=%E6%8C%87%E5%8D%97#section",
+				"/ja/archive/?category=%E6%8C%87%E5%8D%97#section",
+			]);
+	});
+
+	test("mobile switcher works without JavaScript", async ({ browser }) => {
+		const context = await browser.newContext({
+			javaScriptEnabled: false,
+			viewport: { width: 390, height: 844 },
+		});
+		const page = await context.newPage();
+		await page.goto("/zh/posts/zh-only/", { waitUntil: "domcontentloaded" });
+		const summary = page.locator(".language-switcher summary");
+		await expect(summary).toBeVisible();
+		await summary.click();
+		await expect(
+			page.locator('.language-switcher a[data-language="en"]'),
+		).toHaveAttribute("href", "/");
+		await expect(
+			page.locator('.language-switcher a[data-language="en"]'),
+		).toHaveAttribute("hreflang", "en");
+		await expect(
+			page.locator('.language-switcher a[data-language="zh_CN"]'),
+		).toHaveAttribute("aria-current", "page");
+		await context.close();
+	});
+
+	test("desktop search expansion occludes the language switcher", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto("/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		const switcher = page.locator(".language-switcher");
+		const shell = page.locator(".top-app-bar__search-shell");
+		await page.locator(".language-switcher summary").click();
+		await expect(switcher).toHaveJSProperty("open", true);
+
+		await shell.hover();
+		await expect(shell).toHaveClass(/top-app-bar__search-shell--expanded/);
+		await expect(switcher).toHaveClass(/language-switcher--occluded/);
+		await expect(switcher).toHaveAttribute("inert", "");
+		await expect(switcher).not.toHaveJSProperty("open", true);
+
+		await page.mouse.move(640, 600);
+		await expect(shell).not.toHaveClass(
+			/top-app-bar__search-shell--expanded/,
+		);
+		await expect(switcher).not.toHaveClass(/language-switcher--occluded/);
+		await expect(switcher).not.toHaveAttribute("inert", "");
+		await page.locator(".language-switcher summary").click();
+		await expect(switcher).toHaveJSProperty("open", true);
+	});
+
+	test("localized pages pass an axe scan with the switcher open", async ({
+		page,
+	}) => {
+		await page.goto("/zh/posts/ni-hao-shi-jie/", {
+			waitUntil: "domcontentloaded",
+		});
+		await waitForBoot(page);
+		await page.locator(".language-switcher summary").click();
+		await page.waitForTimeout(300);
+		const results = await new AxeBuilder({ page })
+			.disableRules(["page-has-heading-one"])
+			.analyze();
+		expect(
+			results.violations.map((violation) => violation.id),
+		).toEqual([]);
+	});
+});

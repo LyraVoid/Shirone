@@ -1,0 +1,24 @@
+---
+import { getSiteLocalization } from "@i18n/current";
+import { getPrefixedLocales } from "@i18n/localization";
+import AboutPage from "@layouts/pages/AboutPage.astro";
+import { getAboutVersions } from "@utils/spec-utils";
+import { aboutConfig } from "@/config/aboutConfig";
+
+export async function getStaticPaths() {
+	if (!aboutConfig.enable) return [];
+	const localization = getSiteLocalization();
+	if (!localization.enabled) return [];
+	const versions = await getAboutVersions();
+	return getPrefixedLocales(localization)
+		.filter((locale) => versions.has(locale.code))
+		.map((locale) => ({
+			params: { locale: locale.segment },
+			props: { locale: locale.code },
+		}));
+}
+
+const { locale } = Astro.props as { locale: string };
+---
+
+<AboutPage locale={locale} />

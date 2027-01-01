@@ -1,15 +1,11 @@
 ---
-import ArchivePanel from "@components/organisms/ArchivePanel.svelte";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { getListedPostsList } from "@utils/content-utils";
+import { getActiveLocaleCode, getSiteLocalization } from "@i18n/current";
+import { getRootRedirectPath } from "@i18n/localization";
+import ArchivePage from "@layouts/pages/ArchivePage.astro";
 
-const sortedPostsList = await getListedPostsList();
-const archiveSummary = `${sortedPostsList.length} ${i18n(sortedPostsList.length === 1 ? I18nKey.postCount : I18nKey.postsCount)}`;
+const localization = getSiteLocalization();
+const redirect = getRootRedirectPath(localization, "/archive/");
+if (redirect) return Astro.redirect(redirect);
 ---
 
-<MainGridLayout title={i18n(I18nKey.archive)} description={archiveSummary} page="archive">
-    <ArchivePanel sortedPosts={sortedPostsList} client:load></ArchivePanel>
-</MainGridLayout>
-
+<ArchivePage locale={getActiveLocaleCode()} />

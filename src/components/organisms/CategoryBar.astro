@@ -7,6 +7,7 @@
  */
 import Chip from "@components/atoms/action/Chip.astro";
 import Card from "@components/atoms/display/Card.svelte";
+import { getRoutePath } from "@i18n/current";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getCategoryList } from "@utils/content-utils";
@@ -20,6 +21,7 @@ const { currentPostCategory } = Astro.props;
 
 const categories = await getCategoryList();
 const postCategory = (currentPostCategory || "").trim();
+const routePath = getRoutePath(Astro.url.pathname);
 
 // SSR 初始弱高亮：文章页所属分类；query 分类（?category=）由客户端校正。
 const softCategory = postCategory;
@@ -30,7 +32,7 @@ const softCategory = postCategory;
 <nav
 	id="category-bar-region"
 	aria-label={i18n(I18nKey.categories)}
-	class:list={{ hidden: Astro.url.pathname.startsWith("/categories") || Astro.url.pathname.startsWith("/tags") }}
+	class:list={{ hidden: routePath.startsWith("/categories") || routePath.startsWith("/tags") }}
 >
 	<Card color="var(--card-bg)" radius="l" class="category-bar onload-animation mb-4 p-2" id="category-bar">
 		<div class="category-bar-inner flex gap-2 items-center">

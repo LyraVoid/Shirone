@@ -1,39 +1,24 @@
 ---
-import { getEntry, render } from "astro:content";
-import Card from "@components/atoms/display/Card.svelte";
-import Markdown from "@components/content/Markdown.astro";
-import I18nKey from "@i18n/i18nKey";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { resolveI18nText } from "@utils/i18n-utils";
-import { getMarkdownStylesheetAssets } from "@utils/markdown-assets";
+import { getActiveLocaleCode, getSiteLocalization } from "@i18n/current";
+import { getRootRedirectPath } from "@i18n/localization";
+import AboutPage from "@layouts/pages/AboutPage.astro";
+import { getAboutVersions } from "@utils/spec-utils";
 import { aboutConfig } from "@/config/aboutConfig";
 
 if (!aboutConfig.enable) {
 	return Astro.redirect("/404/");
 }
 
-const pageTitle = resolveI18nText(aboutConfig.title, I18nKey.about);
-const pageDescription = resolveI18nText(
-	aboutConfig.description,
-	I18nKey.aboutDescription,
-);
+const localization = getSiteLocalization();
+const redirect = getRootRedirectPath(localization, "/about/");
+if (redirect) return Astro.redirect(redirect);
 
-const aboutPost = await getEntry("spec", "about");
-
-if (!aboutPost) {
-	throw new Error("About page content not found");
+if (localization.enabled) {
+	const versions = await getAboutVersions();
+	if (!versions.has(localization.defaultLocale)) {
+		return Astro.redirect("/404/");
+	}
 }
-
-const { Content, remarkPluginFrontmatter } = await render(aboutPost);
-const markdownStylesheetAssets = await getMarkdownStylesheetAssets(
-	remarkPluginFrontmatter.markdownSyntaxes,
-);
 ---
-<MainGridLayout title={pageTitle} description={pageDescription} page="about">
-    {markdownStylesheetAssets.map(({ pack, css }) => <style is:inline slot="head" data-swup-optional={pack} set:html={css}></style>)}
-    <Card color="var(--card-bg)" radius="l" class="p-6 lg:p-8 relative w-full">
-        <Markdown class="mt-2">
-            <Content />
-        </Markdown>
-    </Card>
-</MainGridLayout>
+
+<AboutPage locale={getActiveLocaleCode()} />

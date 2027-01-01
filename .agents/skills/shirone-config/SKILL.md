@@ -17,7 +17,7 @@ description: Configuring a Shirone blog site - site identity, theme colors, navi
 
 | 文件 | 职能 |
 |---|---|
-| `siteConfig.ts` | 站点 URL/base、标题、语言、HCT 主题色种子(色相×风格)、背景纹理、横幅、TOC 深度、favicon |
+| `siteConfig.ts` | 站点 URL/base、标题、语言、可选多语言 `localization`（见 `docs/localization.md`）、HCT 主题色种子(色相×风格)、背景纹理、横幅、TOC 深度、favicon |
 | `profileConfig.ts` | 头像、名称、简介、社交链接、手机导航抽屉底部插画 |
 | `navBarConfig.ts` | 导航链接(`LinkPresets` 预设) |
 | `sidebarConfig.ts` | 侧栏编排:`arrangement` 单/双栏、`side`、widget 清单与页面过滤 |

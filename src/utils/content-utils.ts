@@ -1,5 +1,13 @@
 import { type CollectionEntry, getCollection } from "astro:content";
+import {
+	getPostDefaultSlug,
+	resolveEntryLocaleInfo,
+} from "@i18n/content-locale";
+import { getSiteLocalization } from "@i18n/current";
 import I18nKey from "@i18n/i18nKey";
+import { type LocaleName, resolveLocaleName } from "@i18n/locale-aliases";
+import { getCurrentLocaleCode } from "@i18n/locale-context";
+import { localizedPathFor } from "@i18n/localization";
 import { i18n } from "@i18n/translation";
 import {
 	comparePublicationEntries,
@@ -9,7 +17,11 @@ import { assertMarkdownExtensionsVisible } from "@utils/markdown-extensions.mjs"
 import { siteMarkdownProcessor } from "@utils/markdown-processor.mjs";
 import { isEncryptedMoment } from "@utils/moment-encryption";
 import { encryptProtectedContent } from "@utils/password-protection";
-import { initPostIdMap } from "@utils/permalink-utils";
+import {
+	getPermalinkPath,
+	hasCustomPermalink,
+	initPostIdMap,
+} from "@utils/permalink-utils";
 import {
 	buildPostNavigation,
 	type PostNavigationMaps,
@@ -23,6 +35,7 @@ import {
 	type SeriesEntity,
 } from "@utils/series-utils";
 import { getCategoryUrl, getPostUrl, url } from "@utils/url-utils";
+import { permalinkConfig } from "@/config/permalinkConfig";
 import type { ProtectedPayload } from "@/types/protectedContent";
 
 /**
@@ -102,8 +115,289 @@ function asNavigationShape(
 	return { id: post.id, data: post.data, url: getPostUrl(post) };
 }
 
-/** 生产构建期间的取数备忘（dev 下不走缓存，见 getPostCatalog） */
-let postCatalogPromise: Promise<PostCatalog> | null = null;
+interface LocalePostSlice {
+	all: CollectionEntry<"posts">[];
+	listed: CollectionEntry<"posts">[];
+	fullNavigation: PostNavigationMaps["full"];
+	listedNavigation: PostNavigationMaps["listed"];
+}
+
+interface SitePostCatalog {
+	localization: ReturnType<typeof getSiteLocalization>;
+	all: CollectionEntry<"posts">[];
+	listed: CollectionEntry<"posts">[];
+	navigation: PostNavigationMaps;
+	slices: Map<LocaleName, LocalePostSlice>;
+	translationGroups: Map<string, Map<LocaleName, CollectionEntry<"posts">>>;
+}
+
+/** 生产构建期间的取数备忘（dev 下不走缓存，见 getSitePostCatalog） */
+let siteCatalogPromise: Promise<SitePostCatalog> | null = null;
+
+function slugPathFor(
+	localization: SitePostCatalog["localization"],
+	locale: LocaleName,
+	sitePath: string,
+): string {
+	return localizedPathFor(localization, locale, sitePath);
+}
+
+function collectReservedPaths(
+	localization: SitePostCatalog["localization"],
+	seriesSlugs: Iterable<string>,
+): Set<string> {
+	const reserved = new Set<string>();
+	const basePaths = [
+		"/",
+		"/archive/",
+		"/tags/",
+		"/categories/",
+		"/series/",
+		"/about/",
+		"/rss/",
+		"/atom/",
+		"/rss.xml",
+		"/atom.xml",
+		"/llms.txt",
+		"/llms-full.txt",
+		"/404/",
+	];
+	const siteWide = [
+		"/friends/",
+		"/moments/",
+		"/anime/",
+		"/compass/",
+		"/skills/",
+		"/projects/",
+		"/devices/",
+		"/games/",
+		"/timeline/",
+		"/albums/",
+	];
+	const locales = localization.enabled
+		? localization.locales
+		: [localization.locales[0]];
+	for (const locale of locales) {
+		for (const path of basePaths) {
+			reserved.add(
+				stripTrailingSlash(localizedPathFor(localization, locale, path)),
+			);
+		}
+		for (const slug of seriesSlugs) {
+			reserved.add(
+				stripTrailingSlash(
+					localizedPathFor(localization, locale, `/series/${slug}/`),
+				),
+			);
+		}
+		if (locale.prefix === "/") {
+			for (const path of siteWide) reserved.add(stripTrailingSlash(path));
+		}
+	}
+	return reserved;
+}
+
+function stripTrailingSlash(path: string): string {
+	return path.length > 1 ? path.replace(/\/+$/, "") : path;
+}
+
+async function loadSitePostCatalog(): Promise<SitePostCatalog> {
+	const all = await getRawSortedPosts();
+	const listed = selectListedPosts(all);
+	const localization = getSiteLocalization();
+
+	if (!localization.enabled) {
+		const fullNavigation = buildPostNavigation(all.map(asNavigationShape));
+		const listedNavigation = buildPostNavigation(listed.map(asNavigationShape));
+		const slice: LocalePostSlice = {
+			all,
+			listed,
+			fullNavigation,
+			listedNavigation,
+		};
+		return {
+			localization,
+			all,
+			listed,
+			navigation: { full: fullNavigation, listed: listedNavigation },
+			slices: new Map([[localization.defaultLocale, slice]]),
+			translationGroups: new Map(),
+		};
+	}
+
+	const seriesCatalog = await getSeriesCatalog();
+	const reservedPaths = collectReservedPaths(
+		localization,
+		seriesCatalog.keys(),
+	);
+
+	// Translation groups + validation over every built entry (hidden included,
+	// drafts already filtered in production).
+	const allGroups = new Map<
+		string,
+		Map<LocaleName, CollectionEntry<"posts">>
+	>();
+	const infoByEntry = new Map<
+		string,
+		ReturnType<typeof resolveEntryLocaleInfo>
+	>();
+	for (const entry of all) {
+		const info = resolveEntryLocaleInfo(entry, localization);
+		infoByEntry.set(entry.id, info);
+		const explicitKey = entry.data.translationKey?.trim() ?? "";
+		let groupKey: string | null = null;
+		if (explicitKey) {
+			groupKey = `key:${explicitKey}`;
+		} else if (info.fromLocaleDir) {
+			const relative = info.relativeSourcePath
+				.replaceAll("\\", "/")
+				.replace(/\.(md|mdx|markdown)$/i, "");
+			groupKey = `path:${relative}`;
+		}
+		if (!groupKey) continue;
+		let members = allGroups.get(groupKey);
+		if (!members) {
+			members = new Map();
+			allGroups.set(groupKey, members);
+		}
+		const existing = members.get(info.locale);
+		if (existing) {
+			throw new Error(
+				`[localization] duplicate translation ${groupKey.startsWith("key:") ? `key "${groupKey.slice(4)}"` : `source path "${groupKey.slice(5)}"`} for locale "${info.locale}": "${existing.filePath ?? existing.id}" and "${entry.filePath ?? entry.id}"`,
+			);
+		}
+		members.set(info.locale, entry);
+	}
+
+	// URL uniqueness across every generated post route (default slug, alias,
+	// permalink) plus locale-prefix / reserved-route conflicts.
+	const routeOwners = new Map<
+		string,
+		{ entry: CollectionEntry<"posts">; kind: string }
+	>();
+	const claimRoute = (
+		siteRelativePath: string,
+		entry: CollectionEntry<"posts">,
+		kind: string,
+		info: ReturnType<typeof resolveEntryLocaleInfo>,
+	): void => {
+		const normalised = stripTrailingSlash(siteRelativePath);
+		const owner = routeOwners.get(normalised);
+		if (owner && owner.entry.id !== entry.id) {
+			throw new Error(
+				`[localization] URL conflict for "${siteRelativePath}": post "${owner.entry.filePath ?? owner.entry.id}" (${owner.kind}) conflicts with post "${entry.filePath ?? entry.id}" (${kind})`,
+			);
+		}
+		if (!owner) routeOwners.set(normalised, { entry, kind });
+		if (reservedPaths.has(normalised)) {
+			throw new Error(
+				`[localization] URL conflict for "${siteRelativePath}": post "${entry.filePath ?? entry.id}" conflicts with a generated page route`,
+			);
+		}
+		const firstSegment = normalised.replace(/^\/+/, "").split("/")[0] ?? "";
+		if (/^\d+$/.test(firstSegment) && !normalised.includes("/", 1)) {
+			throw new Error(
+				`[localization] URL conflict for "${siteRelativePath}": post "${entry.filePath ?? entry.id}" conflicts with localized home pagination`,
+			);
+		}
+		const localeHit = localization.bySegment.get(firstSegment);
+		if (localeHit && localeHit.code !== info.locale) {
+			throw new Error(
+				`[localization] prefix conflict: post "${entry.filePath ?? entry.id}" (locale "${info.locale}") maps to "${siteRelativePath}", which falls under locale "${localeHit.code}" prefix "${localeHit.prefix}"`,
+			);
+		}
+	};
+
+	for (const entry of all) {
+		const info = infoByEntry.get(entry.id)!;
+		const defaultSlug = getPostDefaultSlug(entry, localization);
+		claimRoute(
+			slugPathFor(localization, info.locale, `/posts/${defaultSlug}/`),
+			entry,
+			"default slug",
+			info,
+		);
+		if (entry.data.alias) {
+			let alias = entry.data.alias.replace(/^\/+/, "").replace(/\/+$/, "");
+			if (alias.startsWith("posts/")) alias = alias.replace(/^posts\//, "");
+			if (alias && alias !== defaultSlug) {
+				claimRoute(
+					slugPathFor(localization, info.locale, `/posts/${alias}/`),
+					entry,
+					"alias",
+					info,
+				);
+			}
+		}
+		if (hasCustomPermalink(entry) || permalinkConfig.enable) {
+			claimRoute(
+				slugPathFor(localization, info.locale, getPermalinkPath(entry)),
+				entry,
+				"permalink",
+				info,
+			);
+		}
+	}
+
+	const slices = new Map<LocaleName, LocalePostSlice>();
+	const locales = localization.locales.map((locale) => locale.code);
+	for (const code of locales) {
+		const localeAll = all.filter(
+			(entry) => infoByEntry.get(entry.id)?.locale === code,
+		);
+		const localeListed = listed.filter(
+			(entry) => infoByEntry.get(entry.id)?.locale === code,
+		);
+		slices.set(code, {
+			all: localeAll,
+			listed: localeListed,
+			fullNavigation: buildPostNavigation(localeAll.map(asNavigationShape)),
+			listedNavigation: buildPostNavigation(
+				localeListed.map(asNavigationShape),
+			),
+		});
+	}
+
+	const translationGroups = new Map<
+		string,
+		Map<LocaleName, CollectionEntry<"posts">>
+	>();
+	const listedIds = new Set(listed.map((entry) => entry.id));
+	for (const [key, members] of allGroups) {
+		const publicMembers = new Map<LocaleName, CollectionEntry<"posts">>();
+		for (const [locale, entry] of members) {
+			if (listedIds.has(entry.id)) publicMembers.set(locale, entry);
+		}
+		if (publicMembers.size > 0) translationGroups.set(key, publicMembers);
+	}
+
+	const defaultSlice = slices.get(localization.defaultLocale)!;
+	return {
+		localization,
+		all,
+		listed,
+		navigation: {
+			full: defaultSlice.fullNavigation,
+			listed: defaultSlice.listedNavigation,
+		},
+		slices,
+		translationGroups,
+	};
+}
+
+async function getSitePostCatalog(): Promise<SitePostCatalog> {
+	if (import.meta.env.DEV) return loadSitePostCatalog();
+	siteCatalogPromise ??= loadSitePostCatalog();
+	return siteCatalogPromise;
+}
+
+function resolveCatalogLocale(locale?: string): LocaleName | undefined {
+	const localization = getSiteLocalization();
+	if (!localization.enabled) return undefined;
+	if (locale) return resolveLocaleName(locale);
+	const active = getCurrentLocaleCode();
+	return active ? resolveLocaleName(active) : localization.defaultLocale;
+}
 
 /**
  * 构建期文章取数的单一入口。
@@ -114,28 +408,56 @@ let postCatalogPromise: Promise<PostCatalog> | null = null;
  * 生产构建里备忘化：侧栏标签/分类、统计、订阅源等会反复取数，而集合本身在构建期不变。
  * dev 下刻意不缓存，内容改动才能立刻生效（否则要重启开发服务器）。
  */
-export function getPostCatalog(): Promise<PostCatalog> {
-	if (import.meta.env.DEV) return loadPostCatalog();
-	postCatalogPromise ??= loadPostCatalog();
-	return postCatalogPromise;
-}
-
-async function loadPostCatalog(): Promise<PostCatalog> {
-	const all = await getRawSortedPosts();
-	const listed = selectListedPosts(all);
+export async function getPostCatalog(locale?: string): Promise<PostCatalog> {
+	const catalog = await getSitePostCatalog();
+	const resolved = resolveCatalogLocale(locale);
+	const slice = resolved
+		? (catalog.slices.get(resolved) ??
+			catalog.slices.get(catalog.localization.defaultLocale)!)
+		: catalog.slices.get(catalog.localization.defaultLocale)!;
+	if (!catalog.localization.enabled) {
+		return {
+			all: catalog.all,
+			listed: catalog.listed,
+			navigation: catalog.navigation,
+		};
+	}
 	return {
-		all,
-		listed,
+		all: slice.all,
+		listed: slice.listed,
 		navigation: {
-			full: buildPostNavigation(all.map(asNavigationShape)),
-			listed: buildPostNavigation(listed.map(asNavigationShape)),
+			full: slice.fullNavigation,
+			listed: slice.listedNavigation,
 		},
 	};
 }
 
+/** Translation group (listed entries only) for an entry, or null. */
+export async function getPostTranslationGroup(
+	entry: CollectionEntry<"posts">,
+): Promise<Map<LocaleName, CollectionEntry<"posts">> | null> {
+	const catalog = await getSitePostCatalog();
+	if (!catalog.localization.enabled) return null;
+	const localization = catalog.localization;
+	const info = resolveEntryLocaleInfo(entry, localization);
+	const explicitKey = entry.data.translationKey?.trim() ?? "";
+	let groupKey: string | null = null;
+	if (explicitKey) {
+		groupKey = `key:${explicitKey}`;
+	} else if (info.fromLocaleDir) {
+		groupKey = `path:${info.relativeSourcePath
+			.replaceAll("\\", "/")
+			.replace(/\.(md|mdx|markdown)$/i, "")}`;
+	}
+	if (!groupKey) return null;
+	return catalog.translationGroups.get(groupKey) ?? null;
+}
+
 /** 列出版文章：首页/归档/系列/标签/分类/RSS/统计等一切对外入口的唯一取数口。 */
-export async function getListedPosts(): Promise<CollectionEntry<"posts">[]> {
-	return (await getPostCatalog()).listed;
+export async function getListedPosts(
+	locale?: string,
+): Promise<CollectionEntry<"posts">[]> {
+	return (await getPostCatalog(locale)).listed;
 }
 
 export type PostForList = {
@@ -145,8 +467,10 @@ export type PostForList = {
 };
 
 /** 列出版的列表投影（正文剥离、附上已解析的规范 URL）。 */
-export async function getListedPostsList(): Promise<PostForList[]> {
-	const listed = await getListedPosts();
+export async function getListedPostsList(
+	locale?: string,
+): Promise<PostForList[]> {
+	const listed = await getListedPosts(locale);
 
 	return listed.map((post) => ({
 		slug: post.id,
@@ -160,12 +484,12 @@ export type Tag = {
 	count: number;
 };
 
-export async function getTagSummary(): Promise<{
+export async function getTagSummary(locale?: string): Promise<{
 	tags: Tag[];
 	totalPosts: number;
 }> {
 	// 列出版：未列出（hidden）文章不应出现在标签云与归档筛选的计数里
-	const listedPosts = await getListedPosts();
+	const listedPosts = await getListedPosts(locale);
 
 	const countMap = new Map<string, number>();
 	let totalPosts = 0;
@@ -185,8 +509,8 @@ export async function getTagSummary(): Promise<{
 	return { tags, totalPosts };
 }
 
-export async function getTagList(): Promise<Tag[]> {
-	return (await getTagSummary()).tags;
+export async function getTagList(locale?: string): Promise<Tag[]> {
+	return (await getTagSummary(locale)).tags;
 }
 
 export type Category = {
@@ -195,15 +519,15 @@ export type Category = {
 	url: string;
 };
 
-export async function getCategoryList(): Promise<Category[]> {
+export async function getCategoryList(locale?: string): Promise<Category[]> {
 	// 列出版：有效分类已在 getRawSortedPosts 里按同一回退链（显式 category →
 	// 系列默认分类 → 未分类）落库，这里不再重复解析，也不会统计未列出文章。
-	const listedPosts = await getListedPosts();
+	const listedPosts = await getListedPosts(locale);
 	const count: { [key: string]: number } = {};
 	listedPosts.forEach((post: { data: { category: string | null } }) => {
 		const categoryName = (post.data.category ?? "").trim();
 		if (!categoryName) {
-			const ucKey = i18n(I18nKey.uncategorized);
+			const ucKey = i18n(I18nKey.uncategorized, locale);
 			count[ucKey] = count[ucKey] ? count[ucKey] + 1 : 1;
 			return;
 		}
@@ -220,7 +544,7 @@ export async function getCategoryList(): Promise<Category[]> {
 		ret.push({
 			name: c,
 			count: count[c],
-			url: getCategoryUrl(c),
+			url: getCategoryUrl(c, locale),
 		});
 	}
 	return ret;

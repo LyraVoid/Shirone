@@ -1,6 +1,15 @@
 /// <reference types="astro/client" />
 /// <reference path="../.astro/types.d.ts" />
 
+declare namespace App {
+	interface Locals {
+		locale?: string;
+		htmlLang?: string;
+		t?: (key: string) => string;
+		localizationEnabled?: boolean;
+	}
+}
+
 declare module "virtual:shirone-full-player" {
 	const load:
 		| (() => Promise<

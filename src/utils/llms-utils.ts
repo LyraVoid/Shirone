@@ -133,6 +133,8 @@ export interface GenerateLlmsTxtOptions {
 	config: LlmsConfig;
 	siteTitle: string;
 	siteSummary: string;
+	language?: string;
+	fullTextUrl?: string;
 }
 
 /**
@@ -145,6 +147,9 @@ export function generateLlmsTxt(options: GenerateLlmsTxtOptions): string {
 	let output = `# ${siteTitle}\n\n`;
 	if (siteSummary) {
 		output += `> ${siteSummary.replace(/\s+/g, " ").trim()}\n\n`;
+	}
+	if (options.language) {
+		output += `> Language: ${options.language}\n\n`;
 	}
 
 	output += `This is the llms.txt file for ${siteTitle}. It provides a machine-readable directory of published articles and core pages for Large Language Models.\n\n`;
@@ -197,7 +202,10 @@ export function generateLlmsTxt(options: GenerateLlmsTxtOptions): string {
 	// 4. Full Content Dump
 	if (config.generateFull !== false) {
 		output += "## Full Text Dump\n";
-		const fullUrl = toAbsoluteUrl("/llms-full.txt", baseUrl);
+		const fullUrl = toAbsoluteUrl(
+			options.fullTextUrl ?? "/llms-full.txt",
+			baseUrl,
+		);
 		output += `- [Full Text Archive](${fullUrl}): Complete, concatenated Markdown content of all public articles for full-context ingestion.\n`;
 	}
 
@@ -209,6 +217,7 @@ export interface GenerateLlmsFullTxtOptions {
 	baseUrl: string;
 	config: LlmsConfig;
 	siteTitle: string;
+	language?: string;
 }
 
 /**
@@ -222,6 +231,9 @@ export function generateLlmsFullTxt(
 
 	let output = `# ${siteTitle} - Full Content Archive\n\n`;
 	output += `> Generated on ${dateStr}. Contains full text of all public articles for LLM ingestion.\n\n`;
+	if (options.language) {
+		output += `> Language: ${options.language}\n\n`;
+	}
 
 	for (let i = 0; i < posts.length; i++) {
 		const post = posts[i];

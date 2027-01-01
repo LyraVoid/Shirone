@@ -5,12 +5,13 @@
  */
 import AccentBar from "@components/atoms/display/AccentBar.svelte";
 import Card from "@components/atoms/display/Card.svelte";
+import { getActiveLocaleCode } from "@i18n/current";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { getListedPosts } from "@utils/content-utils";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
-import { getPostUrl, url } from "@utils/url-utils";
+import { getPostUrl, localizedUrl } from "@utils/url-utils";
 import { siteConfig } from "@/config";
 
 interface Props {
@@ -22,7 +23,7 @@ const isRss = type === "rss";
 const title = i18n(isRss ? I18nKey.rss : I18nKey.atom);
 const subtitle = i18n(isRss ? I18nKey.rssSubtitle : I18nKey.atomSubtitle);
 const feedPath = isRss ? "rss.xml" : "atom.xml";
-const feedUrl = url(feedPath);
+const feedUrl = localizedUrl(`/${feedPath}`, getActiveLocaleCode());
 const siteBase = Astro.site ? Astro.site.href : siteConfig.site;
 const feedAbsoluteUrl = new URL(feedUrl, siteBase).href;
 

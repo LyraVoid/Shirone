@@ -1,0 +1,114 @@
+---
+import Card from "@components/atoms/display/Card.svelte";
+import MetaIcon from "@components/atoms/display/MetaIcon.astro";
+import EmptyState from "@components/molecules/EmptyState.svelte";
+import PageHeader from "@components/molecules/PageHeader.svelte";
+import { getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getCategoryList } from "@utils/content-utils";
+import { buildLocalizedPageMeta } from "@utils/localized-page";
+
+interface Props {
+	locale?: string;
+}
+
+const locale = Astro.props.locale ?? getActiveLocaleCode();
+const categories = await getCategoryList(locale);
+const totalPosts = categories.reduce(
+	(sum, category) => sum + category.count,
+	0,
+);
+const categorySummary = `${categories.length} ${i18n(categories.length === 1 ? I18nKey.categoryCount : I18nKey.categoriesCount)} · ${totalPosts} ${i18n(totalPosts === 1 ? I18nKey.postCount : I18nKey.postsCount)}`;
+const meta = buildLocalizedPageMeta({ locale, path: "/categories/" });
+---
+
+<MainGridLayout
+	title={i18n(I18nKey.categories)}
+	description={categorySummary}
+	page="categories"
+	canonical={meta.canonical}
+	languageLinks={meta.languageLinks}
+	alternates={meta.alternates}
+	xDefault={meta.xDefault}
+>
+	<Card color="var(--card-bg)" radius="l" class="category-index px-8 py-6">
+		<PageHeader
+			icon="material-symbols:folder-outline-rounded"
+			title={i18n(I18nKey.categories)}
+			subtitle={categorySummary}
+		/>
+		{categories.length > 0 && (
+			<ul class="category-index__list">
+				{categories.map((category) => (
+					<li>
+						<a class="category-index__row m3-state-layer" href={category.url}>
+							<MetaIcon icon="material-symbols:folder-outline-rounded" />
+							<span class="category-index__name">{category.name}</span>
+							<span class="category-index__rule" aria-hidden="true"></span>
+							<span class="category-index__count">{category.count}</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		)}
+		{categories.length === 0 && (
+			<EmptyState label={i18n(I18nKey.noData)} />
+		)}
+	</Card>
+</MainGridLayout>
+
+<style lang="stylus">
+@import "../../styles/breakpoints.styl"
+
+.category-index
+	display: block
+
+	&__list
+		display: grid
+		grid-template-columns: repeat(2, minmax(0, 1fr))
+		gap: var(--m3e-space-2) var(--m3e-space-4)
+		margin: 0
+		padding: 0
+		list-style: none
+
+	&__row
+		display: flex
+		align-items: center
+		gap: var(--m3e-space-3)
+		min-height: 3.5rem
+		padding: var(--m3e-space-3) var(--m3e-space-4)
+		border-radius: var(--shape-corner-m)
+		background: var(--surface-container-low)
+		text-decoration: none
+		--m3e-state-color: var(--on-surface)
+
+	&__name
+		font: var(--m3e-type-body-large)
+		font-weight: 500
+		color: var(--on-surface)
+		white-space: nowrap
+		overflow: hidden
+		text-overflow: ellipsis
+
+	&__rule
+		flex: 1
+		align-self: flex-end
+		margin-bottom: 0.35em
+		min-width: 0.75rem
+		border-bottom: 2px dotted var(--outline-variant)
+
+	&__count
+		font: var(--m3e-type-title-small)
+		font-weight: 600
+		font-variant-numeric: tabular-nums
+		color: var(--on-surface-variant)
+		white-space: nowrap
+
+	@media (max-width: bp-sm - 1px)
+		padding: 1rem 0.75rem
+
+		&__list
+			grid-template-columns: 1fr
+</style>

@@ -6,6 +6,9 @@
  * 模块级备忘化，端点渲染共享一次汇总。
  * 日期口径与文章卡片一致（formatDateToYYYYMMDD，UTC 字段直取）。
  */
+
+import { getSiteLocalization } from "@i18n/current";
+import { localeByCode } from "@i18n/localization";
 import { sidebarConfig } from "@/config/sidebarConfig";
 import { getListedPosts } from "./content-utils";
 import { formatDateToYYYYMMDD } from "./date-utils";
@@ -44,13 +47,20 @@ export interface CalendarData {
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
-let cache: CalendarData | null = null;
+const cache = new Map<string, CalendarData>();
 
-export async function getCalendarData(): Promise<CalendarData> {
-	if (cache) return cache;
+export async function getCalendarData(locale?: string): Promise<CalendarData> {
+	const localization = getSiteLocalization();
+	const localeKey = localization.enabled
+		? localeByCode(localization, locale).code
+		: "default";
+	const cached = cache.get(localeKey);
+	if (cached) return cached;
 
 	// 列出版：未列出（hidden）文章不出现在侧栏日历上
-	const posts = await getListedPosts();
+	const posts = await getListedPosts(
+		localization.enabled ? localeKey : undefined,
+	);
 	const postsByDate: Record<string, CalendarPost[]> = {};
 	const activeMonthSet = new Set<string>();
 
@@ -71,6 +81,7 @@ export async function getCalendarData(): Promise<CalendarData> {
 
 	const activeMonths = Array.from(activeMonthSet).sort();
 
-	cache = { postsByDate, activeMonths };
-	return cache;
+	const data = { postsByDate, activeMonths };
+	cache.set(localeKey, data);
+	return data;
 }

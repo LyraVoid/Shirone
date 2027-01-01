@@ -416,6 +416,19 @@ enum I18nKey {
 	lightDarkMode = "lightDarkMode",
 	resetToDefault = "resetToDefault",
 	goToAboutPage = "goToAboutPage",
+	languageSwitcher = "languageSwitcher",
+	switchToLanguage = "switchToLanguage",
+	switchToLanguageHome = "switchToLanguageHome",
+	languageNameEn = "languageNameEn",
+	languageNameZhCN = "languageNameZhCN",
+	languageNameZhTW = "languageNameZhTW",
+	languageNameJa = "languageNameJa",
+	languageNameKo = "languageNameKo",
+	languageNameEs = "languageNameEs",
+	languageNameTh = "languageNameTh",
+	languageNameVi = "languageNameVi",
+	languageNameTr = "languageNameTr",
+	languageNameId = "languageNameId",
 }
 
 export default I18nKey;

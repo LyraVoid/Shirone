@@ -1,5 +1,6 @@
 ---
 import TagList from "@components/atoms/blog/TagList.astro";
+import { getActiveLocaleCode } from "@i18n/current";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 /**
@@ -9,7 +10,7 @@ import { i18n } from "@i18n/translation";
  * 唯一的「查看全部标签」入口，指向标签索引页（/tags/）。
  */
 import { getTagList } from "@utils/content-utils";
-import { getTagUrl, url } from "@utils/url-utils";
+import { getTagUrl, localizedUrl } from "@utils/url-utils";
 import type { TagsWidget } from "@/types/sidebarConfig";
 import WidgetLayout from "./WidgetLayout.astro";
 
@@ -36,7 +37,7 @@ const tagItems = tags.slice(0, DISPLAY_LIMIT).map((t) => ({
 	id="tags"
 	class={className}
 	style={style}
-	footerLink={hasOverflow ? { href: url("/tags/"), label: i18n(I18nKey.tagsViewAll) } : undefined}
+	footerLink={hasOverflow ? { href: localizedUrl("/tags/", getActiveLocaleCode()), label: i18n(I18nKey.tagsViewAll) } : undefined}
 >
 	<TagList tags={tagItems} />
 </WidgetLayout>

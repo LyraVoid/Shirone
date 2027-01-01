@@ -2,7 +2,7 @@
 import PagePagination from "@components/atoms/blog/PagePagination.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import { url } from "@utils/url-utils";
+import { localizedUrl } from "@utils/url-utils";
 /**
  * 分页器（消费 blog/PagePagination 原子）。
  * 页码窗口由 utils/pagination 共用，这里只做 Astro Page → 原子 props 的映射
@@ -20,7 +20,7 @@ const { page, style } = Astro.props;
 const className = Astro.props.class;
 
 const getPageUrl = (p: number) => (p === 1 ? "/" : `/${p}/`);
-const buildUrl = (p: number) => url(getPageUrl(p));
+const buildUrl = (p: number) => localizedUrl(getPageUrl(p));
 
 const labels = {
 	prev: i18n(I18nKey.paginationPrev),

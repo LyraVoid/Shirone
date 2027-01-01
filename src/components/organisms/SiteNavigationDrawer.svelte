@@ -12,14 +12,24 @@ import Collapse from "@components/atoms/display/Collapse.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
-import { resolveNavBarLinks, resolvePageKey } from "@utils/nav-utils";
+import {
+	navHrefForPath,
+	resolveNavBarLinks,
+	resolvePageKey,
+} from "@utils/nav-utils";
 import { bindOverlay } from "@utils/overlay";
-import { url } from "@utils/url-utils";
 import { onMount, tick } from "svelte";
 import { aboutConfig, navBarConfig, profileConfig, siteConfig } from "@/config";
 
-let { avatar, illustration }: { avatar: string; illustration: string } =
-	$props();
+let {
+	avatar,
+	illustration,
+	aboutLocales,
+}: {
+	avatar: string;
+	illustration: string;
+	aboutLocales?: string[];
+} = $props();
 let visited = $state(false);
 
 let open = $state(false);
@@ -36,18 +46,19 @@ const primaryItems = links.map((link) => {
 		value: key,
 		label: link.name,
 		icon: link.icon,
-		href: link.url ? (link.external ? link.url : url(link.url)) : undefined,
+		href: navHrefForPath(link.url, link.pageKey, link.external, aboutLocales),
 		external: !!link.external,
 		pageKey: link.pageKey ?? "",
 		children: link.children?.map((child) => ({
 			value: child.name.toLowerCase(),
 			label: child.name,
 			icon: child.icon,
-			href: child.url
-				? child.external
-					? child.url
-					: url(child.url)
-				: undefined,
+			href: navHrefForPath(
+				child.url,
+				child.pageKey,
+				child.external,
+				aboutLocales,
+			),
 			external: !!child.external,
 			pageKey: child.pageKey ?? "",
 		})),
@@ -153,7 +164,7 @@ $effect(() => {
 				<Avatar src={visited ? avatar : ""} alt={profileConfig.name} size={104} />
 			{/snippet}
 			{#if aboutConfig.enable}
-				<a class="site-drawer__portrait m3-state-layer" aria-label={i18n(I18nKey.goToAboutPage)} href={url("/about/")} onclick={handleNavClick}>
+				<a class="site-drawer__portrait m3-state-layer" aria-label={i18n(I18nKey.goToAboutPage)} href={navHrefForPath("/about/", "about", false, aboutLocales)} onclick={handleNavClick}>
 					{@render portrait()}
 				</a>
 			{:else}

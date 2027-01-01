@@ -432,4 +432,18 @@ export const id: Translation = {
 	[Key.lightDarkMode]: "Mode terang/gelap",
 	[Key.resetToDefault]: "Atur ulang ke bawaan",
 	[Key.goToAboutPage]: "Buka halaman Tentang",
+	[Key.languageSwitcher]: "Bahasa",
+	[Key.switchToLanguage]: "Beralih ke {language}",
+	[Key.switchToLanguageHome]:
+		"Beralih ke {language} (belum ada terjemahan; membuka beranda)",
+	[Key.languageNameEn]: "English",
+	[Key.languageNameZhCN]: "简体中文",
+	[Key.languageNameZhTW]: "繁體中文",
+	[Key.languageNameJa]: "日本語",
+	[Key.languageNameKo]: "한국어",
+	[Key.languageNameEs]: "Español",
+	[Key.languageNameTh]: "ไทย",
+	[Key.languageNameVi]: "Tiếng Việt",
+	[Key.languageNameTr]: "Türkçe",
+	[Key.languageNameId]: "Bahasa Indonesia",
 };

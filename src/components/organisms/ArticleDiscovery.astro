@@ -5,7 +5,7 @@ import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import type { PostForList } from "@utils/content-utils";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
-import { getPostUrlBySlug } from "@utils/url-utils";
+import { getPostUrl } from "@utils/url-utils";
 
 interface Props {
 	related: PostForList[];
@@ -45,7 +45,7 @@ const hasRandom = random.length > 0;
 					<ul class="article-discovery__list">
 						{related.map((article) => (
 							<ArticleDiscoveryItem
-								href={article.url ?? getPostUrlBySlug(article.slug)}
+								href={article.url ?? getPostUrl(article)}
 								title={article.data.title}
 								published={formatDateToYYYYMMDD(article.data.published)}
 								category={article.data.category}
@@ -72,7 +72,7 @@ const hasRandom = random.length > 0;
 					<ul class="article-discovery__list">
 						{random.map((article) => (
 							<ArticleDiscoveryItem
-								href={article.url ?? getPostUrlBySlug(article.slug)}
+								href={article.url ?? getPostUrl(article)}
 								title={article.data.title}
 								published={formatDateToYYYYMMDD(article.data.published)}
 								category={article.data.category}

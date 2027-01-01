@@ -75,11 +75,22 @@ export type BannerConfig = {
 	};
 };
 
+export type LocalizationConfig = {
+	/** 是否启用多语言静态站点（默认关闭） */
+	enable: boolean;
+	/** 字典代码 → URL 前缀映射（如 { en: "/", zh_CN: "/zh/", ja: "/ja/" }） */
+	locales: Record<string, string>;
+	/** 默认语言是否也使用 URL 前缀（默认 false，即默认语言位于根路径） */
+	prefixDefaultLocale?: boolean;
+};
+
 export type SiteConfig = {
 	site: string;
 	base?: string;
 	title: string;
 	subtitle: string;
+	/** 多语言静态站点配置；未配置或关闭时保持单语路径 */
+	localization?: LocalizationConfig;
 	/** 默认社交媒体分享预览图（og:image / twitter:image），支持本地相对路径或远程绝对链接。未配置时自动回退为第一张桌面版横幅壁纸。 */
 	ogImage?: string;
 	topAppBar: {
@@ -209,6 +220,7 @@ export type BlogPostData = {
 	category?: string;
 	alias?: string;
 	permalink?: string;
+	translationKey?: string;
 };
 
 export type ExpressiveCodeConfig = {

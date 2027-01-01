@@ -17,7 +17,7 @@ import PageHeader from "@components/molecules/PageHeader.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { formatCalendarDate } from "@utils/content-date";
-import { getPostUrlBySlug, url } from "@utils/url-utils";
+import { getPostUrlBySlug, localizedUrl, url } from "@utils/url-utils";
 import { onMount } from "svelte";
 
 interface Post {
@@ -76,21 +76,21 @@ function persistCollapsedState(next: Record<string, boolean>) {
 const filterCrumb = $derived.by(() => {
 	if (uncategorized) {
 		return {
-			href: url("/categories/"),
+			href: localizedUrl("/categories/"),
 			label: i18n(I18nKey.categories),
 			value: i18n(I18nKey.uncategorized),
 		};
 	}
 	if (category) {
 		return {
-			href: url("/categories/"),
+			href: localizedUrl("/categories/"),
 			label: i18n(I18nKey.categories),
 			value: category,
 		};
 	}
 	if (tag) {
 		return {
-			href: url("/tags/"),
+			href: localizedUrl("/tags/"),
 			label: i18n(I18nKey.tags),
 			value: `#${tag}`,
 		};

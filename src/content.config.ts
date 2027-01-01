@@ -63,6 +63,12 @@ const postsCollection = defineCollection({
 		passwordHint: z.string().optional().default(""),
 		hideHomeContent: z.boolean().optional().default(true),
 
+		/** 显式译文组标识：同值的不同语言文章互为译文；省略时按语言目录内相同相对路径自动关联 */
+		translationKey: z
+			.string()
+			.optional()
+			.default("")
+			.transform((value) => value.trim()),
 		/* Post alias & custom permalink */
 		alias: z.string().optional(),
 		permalink: z.string().optional(),

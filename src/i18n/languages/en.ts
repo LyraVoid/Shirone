@@ -427,4 +427,18 @@ export const en: Translation = {
 	[Key.lightDarkMode]: "Light/Dark Mode",
 	[Key.resetToDefault]: "Reset to Default",
 	[Key.goToAboutPage]: "Go to About Page",
+	[Key.languageSwitcher]: "Language",
+	[Key.switchToLanguage]: "Switch to {language}",
+	[Key.switchToLanguageHome]:
+		"Switch to {language} (no translation; opens home page)",
+	[Key.languageNameEn]: "English",
+	[Key.languageNameZhCN]: "简体中文",
+	[Key.languageNameZhTW]: "繁體中文",
+	[Key.languageNameJa]: "日本語",
+	[Key.languageNameKo]: "한국어",
+	[Key.languageNameEs]: "Español",
+	[Key.languageNameTh]: "ไทย",
+	[Key.languageNameVi]: "Tiếng Việt",
+	[Key.languageNameTr]: "Türkçe",
+	[Key.languageNameId]: "Bahasa Indonesia",
 };

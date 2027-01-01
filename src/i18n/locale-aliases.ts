@@ -53,3 +53,18 @@ export function resolveLocaleName(lang: string | undefined): LocaleName {
 		? LOCALE_ALIASES[key]
 		: DEFAULT_LOCALE_NAME;
 }
+
+/** Like resolveLocaleName, but returns null instead of falling back. */
+export function resolveKnownLocaleName(
+	lang: string | undefined,
+): LocaleName | null {
+	if (!lang) return null;
+	const normalized = lang.trim().toLowerCase().replaceAll("-", "_");
+	if (Object.hasOwn(LOCALE_ALIASES, normalized)) {
+		return LOCALE_ALIASES[normalized];
+	}
+	if (Object.hasOwn(LOCALE_ALIASES, lang.trim().toLowerCase())) {
+		return LOCALE_ALIASES[lang.trim().toLowerCase()];
+	}
+	return null;
+}

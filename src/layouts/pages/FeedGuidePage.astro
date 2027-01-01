@@ -1,0 +1,30 @@
+---
+import { getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { buildLocalizedPageMeta } from "@utils/localized-page";
+
+interface Props {
+	type: "rss" | "atom";
+	locale?: string;
+}
+
+const { type } = Astro.props;
+const locale = Astro.props.locale ?? getActiveLocaleCode();
+const isRss = type === "rss";
+const pagePath = isRss ? "/rss/" : "/atom/";
+const meta = buildLocalizedPageMeta({ locale, path: pagePath });
+---
+
+<MainGridLayout
+	title={i18n(isRss ? I18nKey.rss : I18nKey.atom)}
+	description={i18n(isRss ? I18nKey.rssSubtitle : I18nKey.atomSubtitle)}
+	page={type}
+	canonical={meta.canonical}
+	languageLinks={meta.languageLinks}
+	alternates={meta.alternates}
+	xDefault={meta.xDefault}
+>
+	<slot />
+</MainGridLayout>

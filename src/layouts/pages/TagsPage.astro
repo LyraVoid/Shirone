@@ -1,0 +1,101 @@
+---
+import Chip from "@components/atoms/action/Chip.astro";
+import Card from "@components/atoms/display/Card.svelte";
+import EmptyState from "@components/molecules/EmptyState.svelte";
+import PageHeader from "@components/molecules/PageHeader.svelte";
+import { getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getTagSummary } from "@utils/content-utils";
+import { buildLocalizedPageMeta } from "@utils/localized-page";
+import { getTagUrl } from "@utils/url-utils";
+
+interface Props {
+	locale?: string;
+}
+
+const locale = Astro.props.locale ?? getActiveLocaleCode();
+const { tags, totalPosts } = await getTagSummary(locale);
+const tagSummary = `${tags.length} ${i18n(tags.length === 1 ? I18nKey.tagCount : I18nKey.tagsCount)} · ${totalPosts} ${i18n(totalPosts === 1 ? I18nKey.postCount : I18nKey.postsCount)}`;
+const meta = buildLocalizedPageMeta({ locale, path: "/tags/" });
+---
+
+<MainGridLayout
+	title={i18n(I18nKey.tags)}
+	description={tagSummary}
+	page="tags"
+	canonical={meta.canonical}
+	languageLinks={meta.languageLinks}
+	alternates={meta.alternates}
+	xDefault={meta.xDefault}
+>
+	<Card color="var(--card-bg)" radius="l" class="tag-index px-8 py-6">
+		<PageHeader
+			icon="material-symbols:tag-rounded"
+			title={i18n(I18nKey.tags)}
+			subtitle={tagSummary}
+		/>
+		{tags.length > 0 && (
+			<div class="tag-index__cloud">
+				{tags.map((tag) => (
+					<Chip
+						href={getTagUrl(tag.name, locale)}
+						variant="tonal"
+						class="tag-index__chip"
+					>
+						{tag.name}
+						<span class="tag-index__count">{tag.count}</span>
+					</Chip>
+				))}
+			</div>
+		)}
+		{tags.length === 0 && (
+			<EmptyState label={i18n(I18nKey.noData)} />
+		)}
+	</Card>
+</MainGridLayout>
+
+<style lang="stylus">
+@import "../../styles/breakpoints.styl"
+
+.tag-index
+	display: block
+
+	&__cloud
+		display: flex
+		flex-wrap: wrap
+		gap: var(--m3e-space-2) var(--m3e-space-3)
+		@media (pointer: coarse)
+			row-gap: 1rem
+
+	&__chip
+		max-width: 100%
+		height: auto
+		min-height: 2rem
+		padding-top: 0.25rem
+		padding-bottom: 0.25rem
+		white-space: normal
+		:global(.m3-chip__content)
+			flex-wrap: wrap
+			overflow-wrap: anywhere
+
+	&__count
+		display: inline-flex
+		align-items: center
+		justify-content: center
+		flex-shrink: 0
+		min-width: 1.375rem
+		height: 1.125rem
+		margin-left: var(--m3e-space-1)
+		padding: 0 var(--m3e-space-1)
+		border-radius: var(--shape-corner-full)
+		background: var(--secondary-container)
+		color: var(--on-secondary-container)
+		font: var(--m3e-type-label-small)
+		font-weight: 600
+		font-variant-numeric: tabular-nums
+
+	@media (max-width: bp-sm - 1px)
+		padding: 1rem 0.75rem
+</style>

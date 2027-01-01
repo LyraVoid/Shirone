@@ -9,7 +9,11 @@ import RouteProgress from "@components/organisms/RouteProgress.svelte";
 import SideBar from "@components/organisms/SideBar.astro";
 import SiteNavigationDrawer from "@components/organisms/SiteNavigationDrawer.svelte";
 import TopAppBar from "@components/organisms/TopAppBar.astro";
+import { getSiteLocalization } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import { resolveAsset, resolveImageAsset } from "@utils/asset-utils";
+import type { HreflangAlternate, LanguageLink } from "@utils/language-links";
 import {
 	generateGridClasses,
 	generateMainContentClasses,
@@ -18,6 +22,7 @@ import {
 	getResponsiveSidebarConfig,
 	isDualColumn,
 } from "@utils/responsive-utils";
+import { getAboutVersions } from "@utils/spec-utils";
 import type { MarkdownHeading } from "astro";
 import { contextMenuConfig, profileConfig, sidebarConfig } from "@/config";
 import type { SidebarPage } from "@/types/sidebarConfig";
@@ -41,6 +46,9 @@ interface Props {
 	page?: SidebarPage;
 	hasComments?: boolean;
 	canonical?: string;
+	languageLinks?: LanguageLink[];
+	alternates?: HreflangAlternate[];
+	xDefault?: string;
 }
 
 const avatar = await resolveImageAsset(profileConfig.avatar ?? "");
@@ -67,6 +75,9 @@ const {
 	page,
 	hasComments,
 	canonical,
+	languageLinks,
+	alternates,
+	xDefault,
 } = Astro.props;
 
 // 响应式侧栏配置（数据驱动布局）
@@ -97,15 +108,41 @@ const hasTocWidget =
 	tocWidget !== undefined &&
 	((tocWidget.column ?? "primary") === "primary" ||
 		isDualColumn(sidebarResponsive));
+
+const localization = getSiteLocalization();
+const aboutLocales = localization.enabled
+	? [...(await getAboutVersions()).keys()]
+	: undefined;
+const switcherQueryKeys =
+	page === "archive" ? ["category", "tag", "uncategorized"] : [];
+const switcherAllowsHash = page === "archive";
+const languageSwitcherPayload =
+	languageLinks && languageLinks.length > 1
+		? JSON.stringify({
+				links: languageLinks.map((link) => ({
+					code: link.code,
+					href: link.href,
+					current: link.current,
+					fallback: link.fallback,
+					ariaLabel: (link.fallback
+						? i18n(I18nKey.switchToLanguageHome)
+						: i18n(I18nKey.switchToLanguage)
+					).replace("{language}", link.label),
+				})),
+				homeLabel: i18n(I18nKey.home),
+				queryKeys: switcherQueryKeys,
+				allowHash: switcherAllowsHash,
+			}).replace(/</g, "\\u003c")
+		: null;
 ---
 
-<Layout title={title} banner={banner} ogImage={ogImage} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} page={page} canonical={canonical}>
+<Layout title={title} banner={banner} ogImage={ogImage} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} page={page} canonical={canonical} alternates={alternates} xDefault={xDefault}>
 
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
 <header id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" class:list={[""]}>
     <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
-        <TopAppBar></TopAppBar>
+        <TopAppBar languageLinks={languageLinks} aboutLocales={aboutLocales}></TopAppBar>
     </div>
 </header>
 
@@ -117,9 +154,9 @@ const hasTocWidget =
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto">
 		<div id="main-grid" class:list={["transition duration-[var(--m3e-duration-long)] w-full left-0 right-0 grid grid-rows-[auto_1fr_auto] lg:grid-rows-[auto] mx-auto gap-4 px-2 md:px-4", gridClasses]}>
-			<SideBar class={sidebarClasses} currentPage={page} headings={headings}></SideBar>
+			<SideBar class={sidebarClasses} currentPage={page} headings={headings} aboutLocales={aboutLocales}></SideBar>
 			{isDualColumn(sidebarResponsive) && (
-				<SideBar id="sidebar-secondary" column="secondary" class={secondarySidebarClasses} currentPage={page} headings={headings}></SideBar>
+				<SideBar id="sidebar-secondary" column="secondary" class={secondarySidebarClasses} currentPage={page} headings={headings} aboutLocales={aboutLocales}></SideBar>
 			)}
 
             <!-- 主内容列：分类导航栏静态渲染（位于 Swup 容器外），
@@ -136,6 +173,9 @@ const hasTocWidget =
                     data-banner-date={bannerDate || ""}
                     class="transition-swup-fade"
                 >
+                    {languageSwitcherPayload && (
+                        <script is:inline type="application/json" data-language-switcher-data set:html={languageSwitcherPayload}></script>
+                    )}
                     <div id="content-wrapper" class="onload-animation">
                         <!-- the overflow-hidden here prevent long text break the layout-->
                         <!-- make id different from windows.swup global property -->
@@ -161,7 +201,7 @@ const hasTocWidget =
     </div>
 </div>
 
-<SiteNavigationDrawer client:load avatar={drawerAvatar} illustration={drawerIllustration} />
+<SiteNavigationDrawer client:load avatar={drawerAvatar} illustration={drawerIllustration} aboutLocales={aboutLocales} />
 {contextMenuConfig.enable && (
 	<ContextMenu
 		actions={contextMenuConfig.actions}

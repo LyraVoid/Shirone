@@ -1,0 +1,140 @@
+---
+import Icon from "@components/atoms/display/Icon.svelte";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import type { LanguageLink } from "@utils/language-links";
+
+interface Props {
+	links?: LanguageLink[];
+}
+
+const { links = [] } = Astro.props;
+const enabled = links.length > 1;
+const heading = i18n(I18nKey.languageSwitcher);
+---
+{enabled && (
+	<details class="language-switcher">
+		<summary class="language-switcher__trigger m3-state-layer" aria-label={heading} title={heading}>
+			<Icon icon="material-symbols:translate-rounded" class="text-[1.25rem]" />
+			<span class="sr-only">{heading}</span>
+		</summary>
+		<nav class="language-switcher__panel" aria-label={heading}>
+			{links.map((link) => {
+				const switchLabel = link.fallback
+					? i18n(I18nKey.switchToLanguageHome).replace("{language}", link.label)
+					: i18n(I18nKey.switchToLanguage).replace("{language}", link.label);
+				return (
+					<a
+						href={link.href}
+						hreflang={link.htmlLang}
+						lang={link.htmlLang}
+						aria-current={link.current ? "page" : undefined}
+						aria-label={switchLabel}
+						title={switchLabel}
+						data-language={link.code}
+						data-language-fallback={link.fallback ? "true" : undefined}
+						data-no-swup={link.current ? undefined : ""}
+						class:list={[
+							"language-switcher__item m3-state-layer",
+							link.current && "language-switcher__item--current",
+							link.fallback && "language-switcher__item--fallback",
+						]}
+					>
+						<span class="language-switcher__label">{link.label}</span>
+						{link.fallback && (
+							<span class="language-switcher__note">{i18n(I18nKey.home)}</span>
+						)}
+						{link.current && (
+							<Icon icon="material-symbols:check-rounded" class="language-switcher__check" aria-hidden="true" />
+						)}
+					</a>
+				);
+			})}
+		</nav>
+	</details>
+)}
+
+<style is:inline>
+.top-app-bar--transparent .language-switcher__panel {
+	--on-surface: var(--mc-on-surface);
+	--on-surface-variant: var(--mc-on-surface-variant);
+	--primary: var(--mc-primary);
+	color: var(--mc-on-surface);
+}
+.language-switcher {
+	position: relative;
+	display: inline-flex;
+	transition: opacity var(--m3e-duration-short) var(--m3e-easing-standard);
+}
+.language-switcher--occluded {
+	opacity: 0;
+	pointer-events: none;
+}
+.language-switcher__trigger {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	list-style: none;
+	border-radius: var(--shape-corner-full);
+	color: var(--on-surface-variant);
+	cursor: pointer;
+	--m3e-state-color: var(--on-surface);
+}
+.language-switcher__trigger::-webkit-details-marker {
+	display: none;
+}
+.language-switcher__trigger:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 2px;
+}
+.language-switcher__panel {
+	position: absolute;
+	top: calc(100% + 0.25rem);
+	right: 0;
+	z-index: 60;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 11rem;
+	padding: var(--m3e-space-2);
+	border-radius: 24px;
+	background: var(--surface-container);
+	box-shadow: var(--m3e-elevation-2);
+}
+.language-switcher__item {
+	display: flex;
+	align-items: center;
+	gap: var(--m3e-space-2);
+	min-height: 2.75rem;
+	padding: 0 var(--m3e-space-3);
+	border-radius: var(--shape-corner-full);
+	color: var(--on-surface);
+	font: var(--m3e-type-label-large);
+	text-decoration: none;
+	white-space: nowrap;
+	--m3e-state-color: var(--on-surface);
+}
+.language-switcher__item:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: -2px;
+}
+.language-switcher__item--current {
+	background: var(--secondary-container);
+	color: var(--on-secondary-container);
+	--m3e-state-color: var(--on-secondary-container);
+}
+.language-switcher__label {
+	flex: 1;
+}
+.language-switcher__note {
+	font: var(--m3e-type-label-small);
+	color: var(--on-surface-variant);
+}
+.language-switcher__check {
+	width: 1.125rem;
+	height: 1.125rem;
+	flex-shrink: 0;
+}
+</style>

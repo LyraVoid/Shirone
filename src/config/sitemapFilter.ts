@@ -1,3 +1,7 @@
+import {
+	matchLocalePrefix,
+	resolveLocalization,
+} from "../i18n/localization.ts";
 import { aboutConfig } from "./aboutConfig.ts";
 import { albumsConfig } from "./albumsConfig.ts";
 import { animeConfig } from "./animeConfig.ts";
@@ -49,9 +53,13 @@ export function isSitemapPageAllowed(
 			: pathname === base
 				? ""
 				: pathname;
-	const [page] = relative.split("/").filter(Boolean);
+	const localization = resolveLocalization(siteConfig);
+	const matched = localization.enabled
+		? matchLocalePrefix(localization, relative || "/").rest
+		: relative;
+	const [page] = matched.split("/").filter(Boolean);
 	const segment = page ?? "";
 	if (getDisabledPages().includes(segment)) return false;
 	if (segment === "rss" || segment === "atom") return false;
-	return !/^\/?\d+\/?$/.test(relative);
+	return !/^\/?\d+\/?$/.test(matched);
 }

@@ -431,4 +431,18 @@ export const tr: Translation = {
 	[Key.lightDarkMode]: "Açık/koyu mod",
 	[Key.resetToDefault]: "Varsayılana sıfırla",
 	[Key.goToAboutPage]: "Hakkında sayfasına git",
+	[Key.languageSwitcher]: "Dil",
+	[Key.switchToLanguage]: "{language} diline geç",
+	[Key.switchToLanguageHome]:
+		"{language} diline geç (çeviri yok; ana sayfayı açar)",
+	[Key.languageNameEn]: "English",
+	[Key.languageNameZhCN]: "简体中文",
+	[Key.languageNameZhTW]: "繁體中文",
+	[Key.languageNameJa]: "日本語",
+	[Key.languageNameKo]: "한국어",
+	[Key.languageNameEs]: "Español",
+	[Key.languageNameTh]: "ไทย",
+	[Key.languageNameVi]: "Tiếng Việt",
+	[Key.languageNameTr]: "Türkçe",
+	[Key.languageNameId]: "Bahasa Indonesia",
 };

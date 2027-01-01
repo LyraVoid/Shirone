@@ -1,53 +1,12 @@
-import { getListedPosts } from "@utils/content-utils";
-import { generateLlmsFullTxt } from "@utils/llms-utils";
-import { isEncryptedPost } from "@utils/post-encryption";
+import { rootEndpointLocale } from "@utils/endpoint-localization";
+import { llmsFullTxtResponse } from "@utils/llms-endpoints";
 import type { APIContext, APIRoute } from "astro";
-import { llmsConfig, siteConfig } from "@/config";
 
 export const GET: APIRoute = async (context: APIContext) => {
-	if (!llmsConfig.enable || !llmsConfig.generateFull) {
-		return new Response(null, { status: 404 });
+	const { localization, localeDef, redirect } =
+		rootEndpointLocale("/llms-full.txt");
+	if (redirect) {
+		return new Response(null, { status: 301, headers: { Location: redirect } });
 	}
-
-	const siteUrl = (
-		context.site?.href ??
-		siteConfig.site ??
-		"https://shirone.mysqil.com"
-	).replace(/\/$/, "");
-	// 列出版：未列出（hidden）文章不进 llms-full.txt
-	const allPosts = await getListedPosts();
-
-	// 严格安全与隐私过滤：排除加密文章、草稿以及黑名单标签/分类
-	const publicPosts = allPosts.filter((post) => {
-		if (isEncryptedPost(post.data)) return false;
-		if (post.data.draft) return false;
-		if (
-			llmsConfig.excludeTags?.length &&
-			post.data.tags?.some((t) => llmsConfig.excludeTags?.includes(t))
-		) {
-			return false;
-		}
-		if (
-			llmsConfig.excludeCategories?.length &&
-			post.data.category &&
-			llmsConfig.excludeCategories.includes(post.data.category)
-		) {
-			return false;
-		}
-		return true;
-	});
-
-	const content = generateLlmsFullTxt({
-		posts: publicPosts,
-		baseUrl: siteUrl,
-		config: llmsConfig,
-		siteTitle: siteConfig.title,
-	});
-
-	return new Response(content, {
-		headers: {
-			"Content-Type": "text/markdown; charset=utf-8",
-			"Cache-Control": "public, max-age=86400",
-		},
-	});
+	return llmsFullTxtResponse(context, localization, localeDef);
 };
