@@ -36,12 +36,13 @@ export async function GET(context: APIContext): Promise<Response> {
 		origin,
 	);
 
+	const localizedSiteConfig = localizeItem(siteConfig, localeDef.code);
+	const localizedProfileConfig = localizeItem(profileConfig, localeDef.code);
 	const xml = buildAtomXml({
-		title: siteConfig.title,
-		subtitle:
-			localizeItem(siteConfig, localeDef.code).subtitle || "No description",
+		title: localizedSiteConfig.title,
+		subtitle: localizedSiteConfig.subtitle || "No description",
 		lang: localeDef.htmlLang,
-		author: profileConfig.name,
+		author: localizedProfileConfig.name,
 		siteUrl,
 		feedUrl,
 		items: posts,

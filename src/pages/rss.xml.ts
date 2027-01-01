@@ -21,11 +21,11 @@ export async function GET(context: APIContext): Promise<Response> {
 		? localizedAbsoluteHref(localization, localeDef.code, "/", origin)
 		: new URL(url("/"), origin).href;
 	const language = localeDef?.htmlLang ?? siteConfig.lang;
+	const localizedSiteConfig = localizeItem(siteConfig, localeDef?.code);
 
 	return rss({
-		title: siteConfig.title,
-		description:
-			localizeItem(siteConfig, localeDef?.code).subtitle || "No description",
+		title: localizedSiteConfig.title,
+		description: localizedSiteConfig.subtitle || "No description",
 		site: siteHome,
 		items: posts.map((post) => ({
 			title: post.title,

@@ -18,6 +18,7 @@ import UmamiStats from "@components/organisms/UmamiStats.astro";
 import { getSiteLocalization } from "@i18n/current";
 import I18nKey from "@i18n/i18nKey";
 import { localeByCode } from "@i18n/localization";
+import { localizeItem } from "@i18n/localized-content";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
@@ -64,6 +65,8 @@ interface Props {
 const { entry, locale, navigation, discovery, series } = Astro.props;
 const localization = getSiteLocalization();
 const localeDef = localeByCode(localization, locale);
+const localizedProfileConfig = localizeItem(profileConfig, locale);
+const localizedSiteConfig = localizeItem(siteConfig, locale);
 const hidden = isHiddenPost(entry);
 const seriesCardAtTop = seriesConfig.cardPosition !== "bottom";
 const isEncrypted = Boolean(
@@ -104,11 +107,11 @@ const shareOptions = resolveArticleShareOptions(articleConfig);
 const postLicense = resolveLicenseConfig(
 	licenseConfig,
 	entry.data.license,
-	profileConfig.name,
+	localizedProfileConfig.name,
 );
 const umamiEnabled = Boolean(resolveUmamiOptions(umamiConfig)?.shareUrl);
 const authorAvatarUrl = shareOptions
-	? await resolveAsset(profileConfig.avatar ?? "")
+	? await resolveAsset(localizedProfileConfig.avatar ?? "")
 	: "";
 
 const effectiveDescription =
@@ -144,7 +147,7 @@ const jsonLd = {
 	keywords: entry.data.tags,
 	author: {
 		"@type": "Person",
-		name: profileConfig.name,
+		name: localizedProfileConfig.name,
 		url: Astro.site,
 	},
 	datePublished: entry.data.publishedAt
@@ -290,9 +293,9 @@ const jsonLd = {
 					options={shareOptions}
 					title={entry.data.title}
 					description={effectiveDescription}
-					author={profileConfig.name}
+					author={localizedProfileConfig.name}
 					published={formatDateToYYYYMMDD(entry.data.published)}
-					siteTitle={siteConfig.title}
+					siteTitle={localizedSiteConfig.title}
 					postPath={canonicalPostUrl}
 					coverSelector={entry.data.image ? "#post-cover img" : undefined}
 					avatarUrl={authorAvatarUrl}

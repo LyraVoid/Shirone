@@ -1,8 +1,11 @@
 ---
 import IconButton from "@components/atoms/action/IconButton.svelte";
+import { getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import { localizeField } from "@i18n/localized-content";
+import { i18n } from "@i18n/translation";
 import { announcementConfig } from "@/config/announcementConfig";
-import I18nKey from "@/i18n/i18nKey";
-import { i18n } from "@/i18n/translation";
+import type { AnnouncementLinkConfig } from "@/types/announcementConfig";
 import WidgetLayout from "./WidgetLayout.astro";
 
 const config = announcementConfig;
@@ -13,24 +16,53 @@ interface Props {
 }
 const className = Astro.props.class;
 const style = Astro.props.style;
-const contentText = config.content || config.text || "";
-const link = config.link;
-const hasLink = link && link.enable !== false && link.text && link.url;
+const locale = getActiveLocaleCode();
+const localizedContent = localizeField<string | undefined>(
+	config,
+	"content",
+	undefined,
+	locale,
+);
+const localizedText = localizeField<string | undefined>(
+	config,
+	"text",
+	undefined,
+	locale,
+);
+const contentText =
+	localizedContent ?? localizedText ?? config.content ?? config.text ?? "";
+const localizedTitle = localizeField<string | undefined>(
+	config,
+	"title",
+	undefined,
+	locale,
+);
+const linkOverride = localizeField<Partial<AnnouncementLinkConfig> | undefined>(
+	config,
+	"link",
+	undefined,
+	locale,
+);
+const link: AnnouncementLinkConfig | undefined =
+	config.link || linkOverride
+		? ({ ...config.link, ...linkOverride } as AnnouncementLinkConfig)
+		: undefined;
+const hasLink = Boolean(link && link.enable !== false && link.text && link.url);
 const isExternal =
 	hasLink &&
-	(link.external === true ||
-		(/^https?:\/\//i.test(link.url) && link.external !== false));
+	(link?.external === true ||
+		(/^https?:\/\//i.test(link?.url ?? "") && link?.external !== false));
 const closeDuration = Number(config.closeDuration ?? 86400);
 ---
 
 <!-- 组件显示由 sidebarConfig 统一控制，有内容时渲染 -->
 {contentText && (
 	<WidgetLayout
-		name={config.title || i18n(I18nKey.announcement)}
+		name={localizedTitle || config.title || i18n(I18nKey.announcement, locale)}
 		id="announcement"
 		class={className}
 		style={style}
-		footerLink={hasLink ? { href: link.url, label: link.text, external: Boolean(isExternal) } : undefined}
+		footerLink={hasLink && link ? { href: link.url, label: link.text, external: Boolean(isExternal) } : undefined}
 	>
 		{config.closable && (
 			<IconButton slot="action" class="announcement-close-btn" size="xsmall"

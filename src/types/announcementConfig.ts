@@ -1,3 +1,5 @@
+import type { LocalizedOverrides } from "./localizedContent";
+
 /**
  * 公告配置（AnnouncementConfig）
  * 可见性由 sidebarConfig.components 统一控制。
@@ -14,6 +16,7 @@ export interface AnnouncementLinkConfig {
 }
 
 export interface AnnouncementConfig {
+	i18n?: LocalizedOverrides;
 	/** 公告栏标题，留空则自动使用 i18n Key.announcement ("公告") */
 	title?: string;
 	/** 公告正文内容 */

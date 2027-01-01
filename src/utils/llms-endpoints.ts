@@ -97,7 +97,7 @@ export async function llmsTxtResponse(
 			corePages: localizedLinks.corePages,
 			customSections: localizedLinks.customSections,
 		},
-		siteTitle: siteConfig.title,
+		siteTitle: localizeItem(siteConfig, localeCode).title,
 		siteSummary,
 		language: localization.enabled
 			? (localeDef?.htmlLang ?? siteConfig.lang.replace("_", "-"))
@@ -125,13 +125,14 @@ export async function llmsFullTxtResponse(
 	}
 	const origin = currentSiteOrigin(context.site);
 	const siteUrl = siteBaseUrl(origin);
+	const localeCode = localeDef?.code ?? localization.defaultLocale;
 	const allPosts = await getListedPosts(localeDef?.code);
 	const publicPosts = publicPostsFilter(allPosts);
 	const content = generateLlmsFullTxt({
 		posts: publicPosts,
 		baseUrl: siteUrl,
 		config: llmsConfig,
-		siteTitle: siteConfig.title,
+		siteTitle: localizeItem(siteConfig, localeCode).title,
 		language: localization.enabled
 			? (localeDef?.htmlLang ?? siteConfig.lang.replace("_", "-"))
 			: undefined,

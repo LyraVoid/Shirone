@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 async function waitForBoot(page: Page) {
 	await page.waitForFunction(() => {
@@ -11,15 +11,16 @@ async function waitForBoot(page: Page) {
 }
 
 async function switcherLinks(page: Page) {
-	return page.locator(".language-switcher a[data-language]").evaluateAll(
-		(els) =>
+	return page
+		.locator(".language-switcher a[data-language]")
+		.evaluateAll((els) =>
 			els.map((el) => ({
 				code: (el as HTMLElement).dataset.language,
 				href: el.getAttribute("href"),
 				fallback: (el as HTMLElement).dataset.languageFallback === "true",
 				current: el.getAttribute("aria-current") === "page",
 			})),
-	);
+		);
 }
 
 test.describe("Localized static site", () => {
@@ -36,10 +37,7 @@ test.describe("Localized static site", () => {
 		const alternates = await page
 			.locator('head link[rel="alternate"][hreflang]')
 			.evaluateAll((els) =>
-				els.map((el) => [
-					el.getAttribute("hreflang"),
-					el.getAttribute("href"),
-				]),
+				els.map((el) => [el.getAttribute("hreflang"), el.getAttribute("href")]),
 			);
 		expect(alternates).toEqual(
 			expect.arrayContaining([
@@ -49,8 +47,12 @@ test.describe("Localized static site", () => {
 				["x-default", "https://shirone.mysqil.com/"],
 			]),
 		);
-		await expect(page.locator("#swup-container a[href^='/zh/posts/']").first()).toBeVisible();
-		await expect(page.locator('#swup-container a[href="/posts/hello-world/"]')).toHaveCount(0);
+		await expect(
+			page.locator("#swup-container a[href^='/zh/posts/']").first(),
+		).toBeVisible();
+		await expect(
+			page.locator('#swup-container a[href="/posts/hello-world/"]'),
+		).toHaveCount(0);
 	});
 
 	test("missing translation falls back to target home without hreflang", async ({
@@ -65,7 +67,12 @@ test.describe("Localized static site", () => {
 		const links = await switcherLinks(page);
 		expect(links).toEqual([
 			{ code: "en", href: "/", fallback: true, current: false },
-			{ code: "zh_CN", href: "/zh/posts/zh-only/", fallback: false, current: true },
+			{
+				code: "zh_CN",
+				href: "/zh/posts/zh-only/",
+				fallback: false,
+				current: true,
+			},
 			{ code: "ja", href: "/ja/", fallback: true, current: false },
 		]);
 		await expect(
@@ -82,15 +89,18 @@ test.describe("Localized static site", () => {
 		await page.evaluate(() => {
 			(window as any).__localizationSoftNav = "alive";
 		});
-		await page.locator('#swup-container a[href="/zh/posts/ni-hao-shi-jie/"]').first().click();
+		await page
+			.locator('#swup-container a[href="/zh/posts/ni-hao-shi-jie/"]')
+			.first()
+			.click();
 		await page.waitForURL("**/zh/posts/ni-hao-shi-jie/");
 		await expect(page.locator("#swup-container")).toHaveAttribute(
 			"data-current-page",
 			"post",
 		);
-		expect(await page.evaluate(() => (window as any).__localizationSoftNav)).toBe(
-			"alive",
-		);
+		expect(
+			await page.evaluate(() => (window as any).__localizationSoftNav),
+		).toBe("alive");
 		await expect
 			.poll(async () => (await switcherLinks(page)).map((link) => link.href))
 			.toEqual([
@@ -103,9 +113,9 @@ test.describe("Localized static site", () => {
 		await expect
 			.poll(async () => (await switcherLinks(page)).map((link) => link.href))
 			.toEqual(["/", "/zh/", "/ja/"]);
-		expect(await page.evaluate(() => (window as any).__localizationSoftNav)).toBe(
-			"alive",
-		);
+		expect(
+			await page.evaluate(() => (window as any).__localizationSoftNav),
+		).toBe("alive");
 	});
 
 	test("cross-language links stay soft and refresh the localized shell", async ({
@@ -120,9 +130,7 @@ test.describe("Localized static site", () => {
 			(window as any).__localizationCrossMarker = "before";
 		});
 		await page.locator(".language-switcher summary").click();
-		await page
-			.locator('.language-switcher a[data-language="ja"]')
-			.click();
+		await page.locator('.language-switcher a[data-language="ja"]').click();
 		await page.waitForURL("**/ja/posts/konnichiwa-sekai/");
 		await expect(page.locator("html")).toHaveAttribute("lang", "ja");
 		expect(
@@ -156,10 +164,8 @@ test.describe("Localized static site", () => {
 			page.locator('.language-switcher a[data-language="zh_CN"]'),
 		).toHaveAttribute("href", "/zh/posts/ni-hao-shi-jie/");
 
-		await page.locator('.language-switcher summary').click();
-		await page
-			.locator('.language-switcher a[data-language="en"]')
-			.click();
+		await page.locator(".language-switcher summary").click();
+		await page.locator('.language-switcher a[data-language="en"]').click();
 		await page.waitForURL("**/posts/hello-world/");
 		await expect(page.locator("html")).toHaveAttribute("lang", "en");
 		expect(
@@ -229,9 +235,7 @@ test.describe("Localized static site", () => {
 				for (const animation of document.getAnimations()) {
 					const frames = animation.effect?.getKeyframes?.() ?? [];
 					if (
-						frames.some((frame) =>
-							String(frame.filter ?? "").includes("blur"),
-						)
+						frames.some((frame) => String(frame.filter ?? "").includes("blur"))
 					) {
 						blurAnimations += 1;
 					}
@@ -266,9 +270,7 @@ test.describe("Localized static site", () => {
 					?.classList.contains("locale-enter"),
 				navbarOpacity: (() => {
 					const currentNavbar = document.getElementById("navbar");
-					return currentNavbar
-						? getComputedStyle(currentNavbar).opacity
-						: "";
+					return currentNavbar ? getComputedStyle(currentNavbar).opacity : "";
 				})(),
 			};
 		});
@@ -322,17 +324,18 @@ test.describe("Localized static site", () => {
 		});
 		await expect(page).toHaveURL(/\/ja\/posts\/guide\/$/);
 		expect(maxMagic).toBe(0);
-		expect(
-			await page.evaluate(() => Math.round(window.scrollY)),
-		).toBe(500);
+		expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(500);
 	});
 
 	test("archive switcher preserves supported query/hash and drops others", async ({
 		page,
 	}) => {
-		await page.goto("/zh/archive/?category=%E6%8C%87%E5%8D%97&utm_source=x#section", {
-			waitUntil: "domcontentloaded",
-		});
+		await page.goto(
+			"/zh/archive/?category=%E6%8C%87%E5%8D%97&utm_source=x#section",
+			{
+				waitUntil: "domcontentloaded",
+			},
+		);
 		await waitForBoot(page);
 		await expect
 			.poll(async () => (await switcherLinks(page)).map((link) => link.href))
@@ -391,9 +394,7 @@ test.describe("Localized static site", () => {
 		await expect(switcher).toHaveJSProperty("open", true);
 
 		await page.mouse.move(640, 600);
-		await expect(shell).not.toHaveClass(
-			/top-app-bar__search-shell--expanded/,
-		);
+		await expect(shell).not.toHaveClass(/top-app-bar__search-shell--expanded/);
 		await page.locator(".language-switcher summary").click();
 		await expect(switcher).not.toHaveJSProperty("open", true);
 	});
@@ -486,7 +487,7 @@ test.describe("Localized static site", () => {
 			page.locator('#navbar a[data-nav-key="home"] span').last(),
 		).toHaveText("主页");
 		const more = page.locator(
-			'#navbar nav [data-nav-group] > button.top-app-bar__nav-link',
+			"#navbar nav [data-nav-group] > button.top-app-bar__nav-link",
 		);
 		await expect(more).toContainText("更多");
 		await more.click();
@@ -516,13 +517,69 @@ test.describe("Localized static site", () => {
 		await expect(drawer).toContainText("更多");
 	});
 
+	test("cross-language navigation refreshes mobile drawer and announcement", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto("/zh/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await page.waitForFunction(() => Boolean((window as any).swup?.hooks));
+		await expect(page.locator("#sidebar")).toContainText("成就伟业");
+		await page.locator(".language-switcher summary").click();
+		await page.locator('.language-switcher a[data-language="ja"]').click();
+		await page.waitForURL("**/ja/");
+		await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+		await expect(page.locator("#sidebar")).toContainText(
+			"偉大なことを成し遂げる",
+		);
+		await expect(page.locator("#sidebar")).not.toContainText("成就伟业");
+
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.locator("#nav-drawer-switch").click();
+		const drawer = page.locator(".site-drawer");
+		await expect(drawer).toBeVisible();
+		await expect(drawer).toContainText("フレンド");
+		await expect(drawer).toContainText("プロジェクト");
+		await expect(drawer).not.toContainText("友链");
+	});
+
+	test("cross-language navigation refreshes context menu labels", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto("/zh/posts/ni-hao-shi-jie/", {
+			waitUntil: "domcontentloaded",
+		});
+		await waitForBoot(page);
+		await page.waitForFunction(() => Boolean((window as any).swup?.hooks));
+		await page.locator(".language-switcher summary").click();
+		await page.locator('.language-switcher a[data-language="ja"]').click();
+		await page.waitForURL("**/ja/posts/konnichiwa-sekai/");
+		await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+		const paragraph = page.locator(".custom-md p").first();
+		await paragraph.scrollIntoViewIfNeeded();
+		await paragraph.evaluate((element) => {
+			const range = document.createRange();
+			range.selectNodeContents(element);
+			const selection = window.getSelection();
+			selection?.removeAllRanges();
+			selection?.addRange(range);
+		});
+		await paragraph.click({ button: "right" });
+		const menu = page.locator("[data-context-menu]");
+		await expect(menu).toBeVisible();
+		await expect(menu).toContainText("トップへ戻る");
+		await expect(menu).not.toContainText("返回顶部");
+		await page.keyboard.press("Escape");
+	});
+
 	test("active submenu item keeps readable tonal style over the banner", async ({
 		page,
 	}) => {
 		await page.goto("/zh/projects/", { waitUntil: "domcontentloaded" });
 		await waitForBoot(page);
 		const more = page.locator(
-			'#navbar nav [data-nav-group] > button.top-app-bar__nav-link',
+			"#navbar nav [data-nav-group] > button.top-app-bar__nav-link",
 		);
 		await more.click();
 		const item = page.locator(
@@ -612,8 +669,6 @@ test.describe("Localized static site", () => {
 		const results = await new AxeBuilder({ page })
 			.disableRules(["page-has-heading-one"])
 			.analyze();
-		expect(
-			results.violations.map((violation) => violation.id),
-		).toEqual([]);
+		expect(results.violations.map((violation) => violation.id)).toEqual([]);
 	});
 });

@@ -142,8 +142,9 @@ const umamiOptions = resolveUmamiOptions(umamiConfig);
 const hasDesktopBanner = hasBannerImages(siteConfig.banner.src.desktop);
 const hasMobileBanner = hasBannerImages(siteConfig.banner.src.mobile);
 
-const localizedSiteConfig = localizeItem(siteConfig, getActiveLocaleCode());
 const activeLocaleCode = getActiveLocaleCode();
+const localizedSiteConfig = localizeItem(siteConfig, activeLocaleCode);
+const localizedProfileConfig = localizeItem(profileConfig, activeLocaleCode);
 const activeTranslation = getTranslationForLocale(
 	resolveLocaleName(activeLocaleCode),
 );
@@ -205,9 +206,9 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 
 		<meta charset="UTF-8" />
 		<meta name="description" content={description || pageTitle}>
-		<meta name="author" content={profileConfig.name}>
+		<meta name="author" content={localizedProfileConfig.name}>
 
-		<meta property="og:site_name" content={siteConfig.title}>
+		<meta property="og:site_name" content={localizedSiteConfig.title}>
 		<meta property="og:url" content={canonicalUrl}>
 		<meta property="og:title" content={pageTitle}>
 		<meta property="og:description" content={description || pageTitle}>
@@ -331,8 +332,8 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 		}}></style>
 
 		<slot name="head"></slot>
-		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={rssDiscoveryHref}/>
-		<link rel="alternate" type="application/atom+xml" title={profileConfig.name} href={atomDiscoveryHref}/>
+		<link rel="alternate" type="application/rss+xml" title={localizedProfileConfig.name} href={rssDiscoveryHref}/>
+		<link rel="alternate" type="application/atom+xml" title={localizedProfileConfig.name} href={atomDiscoveryHref}/>
 	</head>
 	<body
 		class="min-h-screen transition"

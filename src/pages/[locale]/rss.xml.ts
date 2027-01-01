@@ -31,10 +31,10 @@ export async function GET(context: APIContext): Promise<Response> {
 		origin,
 	);
 
+	const localizedSiteConfig = localizeItem(siteConfig, localeDef.code);
 	return rss({
-		title: siteConfig.title,
-		description:
-			localizeItem(siteConfig, localeDef.code).subtitle || "No description",
+		title: localizedSiteConfig.title,
+		description: localizedSiteConfig.subtitle || "No description",
 		site: siteHome,
 		items: posts.map((post) => ({
 			title: post.title,

@@ -1,5 +1,6 @@
 ---
 import I18nKey from "@i18n/i18nKey";
+import { localizeItem } from "@i18n/localized-content";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
@@ -20,7 +21,7 @@ const { title, pubDate } = Astro.props;
 const className = Astro.props.class ?? "";
 const licenseConf =
 	Astro.props.license ??
-	resolveLicenseConfig(licenseConfig, null, profileConfig.name);
+	resolveLicenseConfig(licenseConfig, null, localizeItem(profileConfig).name);
 // `Astro.url` in a static build does not inherit an integration-set `site`
 // (see Layout.astro); derive the absolute URL from `Astro.site` instead so
 // the shown post link is the real deployed URL, not localhost.

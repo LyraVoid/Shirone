@@ -356,7 +356,11 @@
 			const clone = incoming.cloneNode(true);
 			clone.classList.add("locale-enter");
 			clone.querySelectorAll("script").forEach((script) => script.remove());
-			const preserved = preserveHydratedIslands(current, clone);
+			const preserveIslands =
+				id === "sidebar" || id === "sidebar-secondary";
+			const preserved = preserveIslands
+				? preserveHydratedIslands(current, clone)
+				: [];
 			current.replaceWith(clone);
 			updatePreservedIslandProps(preserved);
 		}
