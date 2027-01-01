@@ -27,6 +27,10 @@ export interface ResolvedLocalization {
 	locales: ResolvedLocale[];
 	byCode: Map<LocaleName, ResolvedLocale>;
 	bySegment: Map<string, ResolvedLocale>;
+	/** Configured language directories remembered while localization is off. */
+	localeDirs?: ReadonlySet<string>;
+	/** Configured directories that belong to the default locale while off. */
+	defaultLocaleDirs?: ReadonlySet<string>;
 }
 
 const RESERVED_PREFIXES = new Set([
@@ -87,13 +91,45 @@ function dirNamesForLocale(code: LocaleName, segment: string): string[] {
 	return [...names];
 }
 
-function disabledLocalization(defaultLocale: LocaleName): ResolvedLocalization {
+function configuredLocaleDirs(
+	raw: LocalizationConfig | undefined,
+	defaultLocale: LocaleName,
+): { dirs: Set<string>; defaultDirs: Set<string> } {
+	const dirs = new Set<string>();
+	const defaultDirs = new Set<string>();
+	if (!raw?.locales) return { dirs, defaultDirs };
+	for (const [sourceKey, prefixValue] of Object.entries(raw.locales)) {
+		const known = resolveKnownLocaleName(sourceKey);
+		if (!known) continue;
+		const names = dirNamesForLocale(known, "");
+		for (const name of names) dirs.add(name);
+		if (known === defaultLocale) {
+			for (const name of names) defaultDirs.add(name);
+		}
+		if (typeof prefixValue === "string") {
+			const segment = prefixValue.split("/").filter(Boolean)[0];
+			if (segment) {
+				dirs.add(segment.toLowerCase());
+				if (known === defaultLocale) defaultDirs.add(segment.toLowerCase());
+			}
+		}
+	}
+	return { dirs, defaultDirs };
+}
+
+function disabledLocalization(
+	defaultLocale: LocaleName,
+	raw?: LocalizationConfig,
+): ResolvedLocalization {
+	const { dirs, defaultDirs } = configuredLocaleDirs(raw, defaultLocale);
+	const defaultDirNames = new Set(dirNamesForLocale(defaultLocale, ""));
+	for (const name of defaultDirs) defaultDirNames.add(name);
 	const locale: ResolvedLocale = {
 		code: defaultLocale,
 		htmlLang: defaultLocale.replace("_", "-"),
 		prefix: "/",
 		segment: "",
-		dirNames: dirNamesForLocale(defaultLocale, ""),
+		dirNames: [...defaultDirNames],
 		isDefault: true,
 	};
 	return {
@@ -103,6 +139,8 @@ function disabledLocalization(defaultLocale: LocaleName): ResolvedLocalization {
 		locales: [locale],
 		byCode: new Map([[defaultLocale, locale]]),
 		bySegment: new Map(),
+		localeDirs: dirs,
+		defaultLocaleDirs: defaultDirs,
 	};
 }
 
@@ -118,10 +156,10 @@ export function resolveLocalization(
 	const raw: LocalizationConfig | undefined = config.localization;
 	const defaultLocale = resolveLocaleName(config.lang);
 	if (!raw || raw.enable !== true) {
-		return disabledLocalization(defaultLocale);
+		return disabledLocalization(defaultLocale, raw);
 	}
 	const entries = Object.entries(raw.locales ?? {});
-	if (entries.length === 0) return disabledLocalization(defaultLocale);
+	if (entries.length === 0) return disabledLocalization(defaultLocale, raw);
 
 	const seenCodes = new Map<LocaleName, string>();
 	const normalized: Array<{
@@ -157,7 +195,7 @@ export function resolveLocalization(
 	}
 
 	if (normalized.length <= 1) {
-		return disabledLocalization(defaultLocale);
+		return disabledLocalization(defaultLocale, raw);
 	}
 
 	const prefixOwners = new Map<string, string>();

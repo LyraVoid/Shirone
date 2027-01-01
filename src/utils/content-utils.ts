@@ -52,8 +52,12 @@ export async function getSeriesCatalog(
 	const catalog = new Map<string, SeriesEntity>();
 	if (!localization.enabled) {
 		for (const entry of entries) {
-			if (isDisabledLocaleDirectoryEntry(entry)) continue;
-			catalog.set(entry.id, entry);
+			if (isDisabledLocaleDirectoryEntry(entry, localization)) continue;
+			const info = resolveEntryLocaleInfo(
+				{ id: entry.id, filePath: entry.filePath, data: {} },
+				localization,
+			);
+			catalog.set(info.relativeId.replace(/\.(md|mdx|markdown)$/i, ""), entry);
 		}
 		return catalog;
 	}

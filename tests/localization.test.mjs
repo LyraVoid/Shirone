@@ -4,6 +4,7 @@ import test, { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
 	getPostDefaultSlug,
+	isDisabledLocaleDirectoryEntry,
 	resolveEntryLocaleInfo,
 } from "../src/i18n/content-locale.ts";
 import {
@@ -202,6 +203,106 @@ describe("resolveEntryLocaleInfo", () => {
 					localization,
 				),
 			/posts\/unknown\.md.*unsupported lang "fr".*en, zh_CN, ja/,
+		);
+	});
+});
+
+describe("disabled localization fallback", () => {
+	const disabledEn = resolveLocalization({
+		lang: "en",
+		localization: {
+			enable: false,
+			locales: { en: "/", zh_CN: "/zh/", ja: "/ja/" },
+			prefixDefaultLocale: false,
+		},
+	});
+
+	it("keeps default-locale directory content and strips its directory prefix", () => {
+		const entry = {
+			id: "en/hello.md",
+			filePath: "src/content/posts/en/hello.md",
+			data: {},
+		};
+		const info = resolveEntryLocaleInfo(entry, disabledEn);
+		assert.equal(info.locale, "en");
+		assert.equal(info.relativeId, "hello.md");
+		assert.equal(info.relativeSourcePath, "hello.md");
+		assert.equal(info.fromLocaleDir, true);
+		assert.equal(getPostDefaultSlug(entry, disabledEn), "hello");
+		assert.equal(isDisabledLocaleDirectoryEntry(entry, disabledEn), false);
+	});
+
+	it("still excludes configured translated language directories", () => {
+		const entry = {
+			id: "zh/hello.md",
+			filePath: "src/content/posts/zh/hello.md",
+			data: {},
+		};
+		assert.equal(isDisabledLocaleDirectoryEntry(entry, disabledEn), true);
+	});
+
+	it("keeps legacy nested content folders when localization was never configured", () => {
+		const legacy = resolveLocalization({ lang: "en" });
+		const entry = {
+			id: "en/note.md",
+			filePath: "src/content/posts/en/note.md",
+			data: {},
+		};
+		assert.equal(isDisabledLocaleDirectoryEntry(entry, legacy), false);
+		assert.equal(
+			resolveEntryLocaleInfo(entry, legacy).relativeId,
+			"en/note.md",
+		);
+		assert.equal(
+			isDisabledLocaleDirectoryEntry(
+				{ id: "zh/note.md", filePath: "src/content/posts/zh/note.md", data: {} },
+				legacy,
+			),
+			false,
+		);
+	});
+
+	it("supports a Simplified Chinese default with root URLs and zh directory fallback", () => {
+		const localized = resolveLocalization({
+			lang: "zh_CN",
+			localization: {
+				enable: true,
+				locales: { zh_CN: "/", en: "/en/", ja: "/ja/" },
+				prefixDefaultLocale: false,
+			},
+		});
+		assert.equal(localized.byCode.get("zh_CN")?.htmlLang, "zh-CN");
+		assert.equal(localizedPathFor(localized, "zh_CN", "/posts/hello/"), "/posts/hello/");
+		assert.equal(localizedPathFor(localized, "en", "/posts/hello/"), "/en/posts/hello/");
+		assert.ok(localized.byCode.get("zh_CN")?.dirNames.includes("zh"));
+
+		const disabledZh = resolveLocalization({
+			lang: "zh_CN",
+			localization: {
+				enable: false,
+				locales: { zh_CN: "/", en: "/en/", ja: "/ja/" },
+				prefixDefaultLocale: false,
+			},
+		});
+		const zhEntry = {
+			id: "zh/hello.md",
+			filePath: "src/content/posts/zh/hello.md",
+			data: {},
+		};
+		assert.equal(
+			resolveEntryLocaleInfo(zhEntry, disabledZh).relativeId,
+			"hello.md",
+		);
+		assert.equal(
+			isDisabledLocaleDirectoryEntry(zhEntry, disabledZh),
+			false,
+		);
+		assert.equal(
+			isDisabledLocaleDirectoryEntry(
+				{ id: "en/hello.md", filePath: "src/content/posts/en/hello.md", data: {} },
+				disabledZh,
+			),
+			true,
 		);
 	});
 });
