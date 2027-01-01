@@ -49,7 +49,6 @@ localization: {
 
 ## 路由与 UI
 
-- 本地化页面：首页/分页、文章、归档、标签、分类、系列、About、RSS/Atom 指南及 `rss.xml`、`atom.xml`、`llms.txt`、`llms-full.txt`（启用时）、日历数据 endpoint。
 - 旧 `[...page]`、`[...permalink]` 继续承载默认语言及带前缀语言的 catch-all 路由；`prefixDefaultLocale: true` 时根路径输出指向默认语言前缀的静态跳转。
 - 语言切换器位于顶栏搜索按钮右侧，为无 JS 可用的 `<details>` 链接列表，标出当前语言；有真实译文时链接译文，缺译时链接目标语言首页并带 `data-language-fallback` 标注与可访问名称。同语种与跨语种导航都使用 Swup 无刷新切换：跨语种时以目标页面同步 `<html lang>`、顶栏、侧栏、分类栏、页脚、悬浮按钮、导航抽屉与分享菜单等持久壳，再触发局部重算（目录、统计、代码与搜索）；无 JS 环境仍退化为普通链接跳转。归档页切换会保留支持的 `category`、`tag`、`uncategorized` query 与 hash。
 - 所有 UI 词条通过 `I18nKey` 与十个语言词典解析，按页面 locale 创建翻译函数；`i18nConfig` 的各语言覆盖仍然生效。多语构建的 SSR 按启用语言取词典；客户端词典按当前页面 locale 内嵌到 `<script data-i18n-dictionary>`（含缺失键的默认语言回退），页面只加载自身语言的词典，不在共享 JS 中携带其他语言词典；单语构建只输出 `siteConfig.lang` 对应词典。
@@ -65,6 +64,12 @@ localization: {
 ## 开关
 
 `siteConfig.localization.enable` 是全站总开关：关闭（或未配置、只配置一种语言）时不生成 `[locale]` 路由、不渲染语言切换器、404 跳转脚本与本地化壳刷新运行时，客户端词典仅包含 `siteConfig.lang` 一种语言，`src/data`、配置与内容中的 `i18n` 覆盖全部忽略，语言目录内容（文章、Moments、Series）不参与构建，站点保持旧单语路径与默认语言内容。
+
+## 维护与验证
+
+- 跨语种切换由 `src/components/system/LocalizationRuntime.astro` 在 Swup `before("content:replace")` 阶段用目标文档替换持久壳（`SHELL_IDS`：顶栏、侧栏、分类栏、移动端页脚、导航抽屉与右键菜单），并在 `content:replace` 后派发 `shirone:shell-refresh`，由目录、统计、分类、阅读控件、横幅与 Pagefind 重置消费。新增会渲染本地化文案/链接的持久壳时，需要给它稳定的 `id` 并加入 `SHELL_IDS`（或在组件内通过 `data-swup-ignore-script`/文档级委托保证替换后仍可工作）；悬浮按钮不在替换范围内，其本地化属性在 `syncFloatingControls()` 中同步。侧栏替换时会移除新壳内的脚本标签，避免 SwupScriptsPlugin 重复执行，脚本初始化应依赖文档级监听或 `shirone:shell-refresh`。
+- 客户端词典由 `Layout.astro` 写入 `<script type="application/json" data-i18n-dictionary data-locale="…">`，`src/integration/vite/active-locale.ts` 的客户端分支按节点读取当前页面词典；新增读取词典的客户端代码不得直接 import `src/i18n/languages/*`。服务端分支仍按启用语言打包。
+- 验证：`node --test tests/localization.test.mjs tests/localization-disabled-audit.test.mjs`、`npx playwright test tests/site/localization.spec.ts`；关闭多语言的完整产物审计由 `node scripts/check-localization-disabled.mjs` 完成（CI 的 `Build` job 也会执行）。
 
 ## 范围外
 

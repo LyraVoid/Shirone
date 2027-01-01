@@ -214,6 +214,9 @@ jobs:
       - name: Verify disabled remote-data build artifacts
         run: pnpm check:remote-data-disabled
 
+      - name: Verify disabled localization build artifacts
+        run: pnpm check:localization-disabled
+
   comment-tests:
     name: Comment regression fixtures
     needs: changes

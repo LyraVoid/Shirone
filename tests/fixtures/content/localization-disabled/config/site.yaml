@@ -1,0 +1,9 @@
+# Fixture: localization disabled while multilingual content/config stay present.
+lang: en
+localization:
+  enable: false
+  locales:
+    en: "/"
+    zh_CN: "/zh/"
+    ja: "/ja/"
+  prefixDefaultLocale: false

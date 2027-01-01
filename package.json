@@ -39,6 +39,7 @@
 		"check:manifest": "node scripts/check-manifest.mjs && node scripts/check-markdown-manifest.mjs && node scripts/check-skills.mjs && node scripts/check-font-schema.mjs",
 		"check:package-manifest": "node scripts/check-package-manifest.mjs",
 		"check:remote-data-disabled": "node scripts/check-remote-data-disabled.mjs",
+		"check:localization-disabled": "node scripts/check-localization-disabled.mjs",
 		"test:remote-data-disabled": "node scripts/check-remote-data-disabled.mjs --browser",
 		"check:font-schema": "node scripts/check-font-schema.mjs",
 		"skills:package": "node scripts/package-skills.mjs",
