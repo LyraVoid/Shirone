@@ -13,6 +13,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import {
+	localizeNavBarLinks,
 	navHrefForPath,
 	resolveNavBarLinks,
 	resolvePageKey,
@@ -38,7 +39,7 @@ let drawerEl: HTMLElement | undefined = $state();
 let activePrimary = $state("");
 const openGroups = $state<Record<string, boolean>>({});
 
-const links = resolveNavBarLinks(navBarConfig.links);
+const links = localizeNavBarLinks(resolveNavBarLinks(navBarConfig.links));
 
 const primaryItems = links.map((link) => {
 	const key = link.name.toLowerCase();

@@ -271,6 +271,71 @@ test.describe("Localized static site", () => {
 		}
 	});
 
+	test("navigation labels and drawer follow the page locale", async ({
+		page,
+	}) => {
+		await page.goto("/zh/projects/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await expect(
+			page.locator('#navbar a[data-nav-key="home"] span').last(),
+		).toHaveText("主页");
+		const more = page.locator(
+			'#navbar nav [data-nav-group] > button.top-app-bar__nav-link',
+		);
+		await expect(more).toContainText("更多");
+		await more.click();
+		await expect(
+			page.locator(
+				'#navbar .top-app-bar__submenu-item[data-nav-key="timeline"]',
+			),
+		).toContainText("时间线");
+		await expect(
+			page.locator(
+				'#navbar .top-app-bar__submenu-item[data-nav-key="projects"]',
+			),
+		).toContainText("项目");
+
+		await page.goto("/ja/friends/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await expect(
+			page.locator('#navbar a[data-nav-key="friends"] span').last(),
+		).toHaveText("フレンド");
+
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto("/zh/friends/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await page.locator("#nav-drawer-switch").click();
+		const drawer = page.locator(".site-drawer");
+		await expect(drawer).toContainText("友链");
+		await expect(drawer).toContainText("更多");
+	});
+
+	test("active submenu item keeps readable tonal style over the banner", async ({
+		page,
+	}) => {
+		await page.goto("/zh/projects/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		const more = page.locator(
+			'#navbar nav [data-nav-group] > button.top-app-bar__nav-link',
+		);
+		await more.click();
+		const item = page.locator(
+			'#navbar .top-app-bar__submenu-item[data-nav-key="projects"]',
+		);
+		await expect(item).toHaveClass(/top-app-bar__nav-link--active/);
+		const style = await item.evaluate((el) => {
+			const computed = getComputedStyle(el);
+			return { color: computed.color, background: computed.backgroundColor };
+		});
+		expect(style.color).not.toBe("rgb(255, 255, 255)");
+		expect(style.background).not.toBe("rgba(255, 255, 255, 0.22)");
+		const moreStyle = await more.evaluate((el) => {
+			const computed = getComputedStyle(el);
+			return { color: computed.color, background: computed.backgroundColor };
+		});
+		expect(moreStyle.color).toBe("rgb(255, 255, 255)");
+	});
+
 	test("localized 404 links stay inside the active locale", async ({
 		page,
 	}) => {

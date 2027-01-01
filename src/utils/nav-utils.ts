@@ -1,6 +1,8 @@
 import type { NavBarLink } from "@/types/navBarConfig";
 import { getActiveLocaleCode, getSiteLocalization } from "../i18n/current.ts";
+import type I18nKey from "../i18n/i18nKey.ts";
 import { matchLocalePrefix } from "../i18n/localization.ts";
+import { i18n } from "../i18n/translation.ts";
 import { localizedUrl, url } from "./url-utils.ts";
 
 /** Pages that have explicit localized routes when localization is enabled. */
@@ -148,4 +150,18 @@ export function resolvePageKey(
 		return "series";
 	if (pathname === "/about") return "about";
 	return "";
+}
+
+/** Resolve navigation labels for the active or explicit locale. */
+export function localizeNavBarLinks(
+	links: readonly NavBarLink[],
+	locale?: string,
+): ResolvedNavBarLink[] {
+	return links.map((link) => ({
+		...link,
+		name: link.nameKey ? i18n(link.nameKey as I18nKey, locale) : link.name,
+		children: link.children
+			? localizeNavBarLinks(link.children, locale)
+			: undefined,
+	}));
 }

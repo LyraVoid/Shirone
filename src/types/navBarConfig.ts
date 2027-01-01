@@ -5,6 +5,8 @@
  */
 export type NavBarLink = {
 	name: string;
+	/** Optional I18nKey used to resolve the label per page locale. */
+	nameKey?: string;
 	url?: string;
 	icon?: string;
 	/** 页面标识（home/archive/categories/tags/about/github…），驱动高亮 */

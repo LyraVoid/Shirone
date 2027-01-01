@@ -6,12 +6,13 @@
  * 菜单按钮点击派发 site-drawer:toggle 事件，由 SiteNavigationDrawer 监听开合。
  */
 import IconButton from "@components/atoms/action/IconButton.svelte";
-import { getSiteLocalization } from "@i18n/current";
+import { getSiteLocalization, resolveUrlLocale } from "@i18n/current";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import type { LanguageLink } from "@utils/language-links";
 import {
+	localizeNavBarLinks,
 	navHrefForPath,
 	resolveNavBarLinks,
 	resolvePageKey,
@@ -30,7 +31,12 @@ const localizationEnabled = getSiteLocalization().enabled;
 const LanguageSwitcher = localizationEnabled
 	? (await import("./LanguageSwitcher.astro")).default
 	: null;
-const links = resolveNavBarLinks(navBarConfig.links);
+const routeLocale = resolveUrlLocale(getSiteLocalization(), Astro.url.pathname)
+	.locale.code;
+const links = localizeNavBarLinks(
+	resolveNavBarLinks(navBarConfig.links),
+	routeLocale,
+);
 const currentPageKey = resolvePageKey(Astro.url);
 
 function hrefFor(path?: string, pageKey?: string) {
@@ -496,7 +502,7 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 		color: var(--mc-on-surface);
 	}
 
-	.top-app-bar--transparent .top-app-bar__nav-link--active {
+	.top-app-bar--transparent .top-app-bar__nav-link--active:not(.top-app-bar__submenu-item) {
 		background: rgb(255 255 255 / 22%);
 		color: white;
 		--m3e-state-color: white;
