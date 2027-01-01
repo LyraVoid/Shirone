@@ -42,7 +42,7 @@ localization: {
   }
   ```
   未提供对应语言覆盖时回退到基础字段；关闭 `localization.enable` 时完全忽略覆盖，保持旧单语输出。
-- Moments 与 Series 集合支持按语言目录（`src/content/moments/zh/`、`src/content/moments/ja/`、`src/content/series/zh/` 等）提供译文，目录内文件按同一相对路径覆盖默认语言版本；关闭多语言时不读取语言目录内容。
+- Moments 与 Series 集合支持按语言目录（`src/content/moments/zh/`、`src/content/moments/ja/`、`src/content/series/zh/` 等）提供译文：Moments 列表只选取当前语言匹配的条目，缺译条目不会回退默认语言正文；Series 按相同 slug 优先取目标语言文件，缺失时回退默认语言系列元数据，系列页仅在该语言存在已列出成员时生成。关闭多语言时不读取语言目录内容。
 - 相册 `public/images/albums/*/info.json` 的 `title`、`description`、`location`、`tags`、`passwordHint` 及外部照片 `alt`/`title` 支持同样的 `i18n` 覆盖；本地照片沿用文件名与目录元数据。
 - 所有站点功能页共享 `buildLocalizedPageMeta()` 生成 canonical、语言切换器链接与 hreflang；普通功能页在所有已配置语言生成等价页面，隐藏相册不输出 hreflang。
 - 顶栏、导航抽屉、页脚、分类栏、归档、搜索、日历、统计、音乐播放器、评论、加密门控与 M3E 原子组件的可见文案统一通过 `I18nKey` 与当前页面 locale 解析；新增键同步覆盖十个内置语言。
