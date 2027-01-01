@@ -1,6 +1,22 @@
 ---
-import { getActiveLocaleCode } from "@i18n/current";
+import { getActiveLocaleCode, getSiteLocalization } from "@i18n/current";
+import { getPrefixedLocales, localizedPathFor } from "@i18n/localization";
 import NotFoundPage from "@layouts/pages/NotFoundPage.astro";
+import { url } from "@utils/url-utils";
+
+const localization = getSiteLocalization();
+const localeRedirects = localization.enabled
+	? Object.fromEntries(
+			getPrefixedLocales(localization).map((locale) => [
+				locale.segment,
+				url(localizedPathFor(localization, locale, "/404/")),
+			]),
+		)
+	: null;
 ---
 
-<NotFoundPage locale={getActiveLocaleCode()} />
+<NotFoundPage
+	locale={getActiveLocaleCode()}
+	localeRedirects={localeRedirects}
+	localeBase={import.meta.env.BASE_URL}
+/>

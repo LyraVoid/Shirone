@@ -1,11 +1,13 @@
 ---
 import FloatingActionButton from "@components/molecules/FloatingActionButton.astro";
 import FloatingTOCPanel from "@components/molecules/FloatingTOCPanel.astro";
+import { getActiveLocaleCode, getSiteLocalization } from "@i18n/current";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { resolveDeviceClasses } from "@utils/fab-responsive";
 import { isWidgetVisibleOnPage } from "@utils/sidebar-page";
+import { localizedUrl } from "@utils/url-utils";
 import type { MarkdownHeading } from "astro";
 /**
  * FloatingControls.astro
@@ -54,6 +56,7 @@ const isHomeItemVisible = homeItem
 		{ "m3-floating-controls-container--start": fabConfig.align === "start" },
 	]}
 	data-banner-height={BANNER_HEIGHT}
+	data-home-href={getSiteLocalization().enabled ? localizedUrl("/", getActiveLocaleCode()) : undefined}
 	style={`--fab-bottom: ${fabConfig.offset?.bottom ?? "var(--m3e-space-8)"}; --fab-inline-offset: ${fabConfig.offset?.right ?? "var(--m3e-space-6)"}`}
 >
 	<!-- 1. TOC 悬浮目录项与弹窗 -->

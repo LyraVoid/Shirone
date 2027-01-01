@@ -51,8 +51,9 @@ localization: {
 
 - 本地化页面：首页/分页、文章、归档、标签、分类、系列、About、RSS/Atom 指南及 `rss.xml`、`atom.xml`、`llms.txt`、`llms-full.txt`（启用时）、日历数据 endpoint。
 - 旧 `[...page]`、`[...permalink]` 继续承载默认语言及带前缀语言的 catch-all 路由；`prefixDefaultLocale: true` 时根路径输出指向默认语言前缀的静态跳转。
-- 语言切换器为无 JS 可用的 `<details>` 链接列表，标出当前语言；有真实译文时链接译文，缺译时链接目标语言首页并带 `data-language-fallback` 标注与可访问名称。同语种导航继续使用 Swup，跨语种切换使用整页导航（`data-no-swup`）。归档页切换会保留支持的 `category`、`tag`、`uncategorized` query 与 hash。
-- 所有 UI 词条通过 `I18nKey` 与十个语言词典解析，按页面 locale 创建翻译函数；`i18nConfig` 的各语言覆盖仍然生效。多语构建只打包启用语言词典，单语构建仍只打包 `siteConfig.lang` 对应词典。
+- 语言切换器位于顶栏搜索按钮右侧，为无 JS 可用的 `<details>` 链接列表，标出当前语言；有真实译文时链接译文，缺译时链接目标语言首页并带 `data-language-fallback` 标注与可访问名称。同语种与跨语种导航都使用 Swup 无刷新切换：跨语种时以目标页面同步 `<html lang>`、顶栏、侧栏、分类栏、页脚、悬浮按钮、导航抽屉与分享菜单等持久壳，再触发局部重算（目录、统计、代码与搜索）；无 JS 环境仍退化为普通链接跳转。归档页切换会保留支持的 `category`、`tag`、`uncategorized` query 与 hash。
+- 所有 UI 词条通过 `I18nKey` 与十个语言词典解析，按页面 locale 创建翻译函数；`i18nConfig` 的各语言覆盖仍然生效。多语构建的 SSR 按启用语言取词典；客户端词典按当前页面 locale 内嵌到 `<script data-i18n-dictionary>`（含缺失键的默认语言回退），页面只加载自身语言的词典，不在共享 JS 中携带其他语言词典；单语构建只输出 `siteConfig.lang` 对应词典。
+- 404 使用静态宿主通用的 `404.html` 作为入口：默认语言 404 页面内联启动脚本按 `base` 与路径首段识别已配置的语言前缀，命中其他语言时替换跳转到对应 `/zh/404/`、`/ja/404/` 本地化 404；无 JS 时保留默认语言 404。404 页面输出 `noindex` 并自动从 sitemap 剔除。
 
 ## SEO 与发布产物
 
@@ -63,7 +64,7 @@ localization: {
 
 ## 开关
 
-`siteConfig.localization.enable` 是全站总开关：关闭（或未配置、只配置一种语言）时不生成 `[locale]` 路由、不渲染语言切换器、不加载额外词典/脚本，`src/data`、配置与内容中的 `i18n` 覆盖全部忽略，语言目录内容（文章、Moments、Series）不参与构建，站点保持旧单语路径与默认语言内容。
+`siteConfig.localization.enable` 是全站总开关：关闭（或未配置、只配置一种语言）时不生成 `[locale]` 路由、不渲染语言切换器、404 跳转脚本与本地化壳刷新运行时，客户端词典仅包含 `siteConfig.lang` 一种语言，`src/data`、配置与内容中的 `i18n` 覆盖全部忽略，语言目录内容（文章、Moments、Series）不参与构建，站点保持旧单语路径与默认语言内容。
 
 ## 范围外
 

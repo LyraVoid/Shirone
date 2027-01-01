@@ -21,6 +21,7 @@ declare global {
 		__shironeUmamiStatsPromises?: Record<string, Promise<OddmiscStatsResult>>;
 		__shironeNavigationBound?: boolean;
 		__shironeSidebarBound?: boolean;
+		__shironeLocaleRuntimeBound?: boolean;
 		pagefind?: {
 			search: (query: string) => Promise<{
 				results: Array<{

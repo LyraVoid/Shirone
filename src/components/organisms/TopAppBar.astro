@@ -117,8 +117,8 @@ function isActive(link: (typeof links)[number]): boolean {
 			})}
 		</nav>
 		<div class="top-app-bar__actions ml-auto flex shrink-0 items-center gap-1">
-			{LanguageSwitcher && <LanguageSwitcher links={languageLinks} />}
 			<Search client:only="svelte"></Search>
+			{LanguageSwitcher && <LanguageSwitcher links={languageLinks} />}
 			{!siteConfig.themeColor.fixed && (
 				<IconButton id="display-settings-switch" label={i18n(I18nKey.displaySettings)} ariaControls="display-setting" ariaHaspopup="dialog" ariaExpanded={false} class="shrink-0">
 					<Icon icon="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
@@ -220,6 +220,7 @@ function isActive(link: (typeof links)[number]): boolean {
 		});
 		if (!document.documentElement.dataset.topAppBarNavBound) {
 			document.documentElement.dataset.topAppBarNavBound = "true";
+			document.addEventListener("shirone:shell-refresh", loadTopAppBar);
 			document.addEventListener("swup:content:replace", syncTopAppBarNavigation);
 			document.addEventListener("swup:page:view", syncTopAppBarNavigation);
 			document.addEventListener("click", (event) => {
@@ -333,10 +334,8 @@ function isActive(link: (typeof links)[number]): boolean {
 			if (link.fallback) anchor.setAttribute('data-language-fallback', 'true');
 			else anchor.removeAttribute('data-language-fallback');
 			if (link.current) {
-				anchor.removeAttribute('data-no-swup');
 				anchor.setAttribute('aria-current', 'page');
 			} else {
-				anchor.setAttribute('data-no-swup', '');
 				anchor.removeAttribute('aria-current');
 			}
 			var note = anchor.querySelector('.language-switcher__note');
@@ -421,6 +420,9 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 	window.__loadPagefind = function () {
 		if (window.__pagefindGuardPromise) return window.__pagefindGuardPromise;
 		window.__pagefindGuardPromise = (async function () {
+			if (window.__pagefindResetPromise) {
+				try { await window.__pagefindResetPromise; } catch (error) {}
+			}
 			try {
 				var entryUrl = new URL('pagefind-entry.json', new URL(scriptUrl, window.location.href)).href;
 				var entry = await fetch(entryUrl).then(function (response) { return response.json(); });
@@ -442,6 +444,19 @@ document.addEventListener('swup:content:replace', bindSearchTriggers);
 		})();
 		return window.__pagefindGuardPromise;
 	};
+	document.addEventListener('shirone:shell-refresh', function () {
+		var current = window.pagefind;
+		if (current && typeof current.destroy === 'function') {
+			window.__pagefindResetPromise = Promise.resolve()
+				.then(function () { return current.destroy(); })
+				.catch(function () {});
+		} else {
+			window.__pagefindResetPromise = Promise.resolve();
+		}
+		window.pagefind = undefined;
+		window.__pagefindLoadingPromise = undefined;
+		window.__pagefindGuardPromise = undefined;
+	});
 })();
 </script>
 )}

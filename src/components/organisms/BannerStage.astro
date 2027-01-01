@@ -1021,6 +1021,10 @@ const initialMobileBanner = page === "home";
 			document.addEventListener("swup:page:view", () => {
 				scheduleNavigationSync(true);
 			});
+			document.addEventListener("shirone:shell-refresh", () => {
+				runtime.subtitlePage = null;
+				scheduleNavigationSync(true);
+			});
 			document.fonts?.ready.then(scheduleContextTitleFit);
 		}
 	}

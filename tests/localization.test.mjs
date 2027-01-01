@@ -229,6 +229,20 @@ describe("shironeActiveLocale multilingual trimming", () => {
 		assert.doesNotMatch(code, /const dictionaries/);
 		assert.match(code, /getTranslationForLocale/);
 	});
+
+	it("reads the active page dictionary from the document in client builds", () => {
+		const plugin = shironeActiveLocale({ packageSrc: src }, "en", [
+			"en",
+			"zh_CN",
+		]);
+		const code = plugin.load.call(
+			{ environment: { name: "client" } },
+			target,
+		);
+		assert.match(code, /data-i18n-dictionary/);
+		assert.doesNotMatch(code, /import .*languages/);
+		assert.match(code, /getFallbackTranslation/);
+	});
 });
 
 describe("localized content overrides", () => {

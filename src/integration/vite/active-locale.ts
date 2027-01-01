@@ -35,6 +35,39 @@ function missingFallback(locales: readonly LocaleName[]): string {
 	return JSON.stringify(fallback);
 }
 
+const CLIENT_DICTIONARY_SOURCE = `function readDictionary(){
+	if (typeof document === "undefined") return null;
+	const node = document.querySelector("script[data-i18n-dictionary]");
+	if (!node) return null;
+	return node;
+}
+let cachedNode = null;
+let cachedData = null;
+function currentData(){
+	const node = readDictionary();
+	if (!node) return null;
+	if (node !== cachedNode) {
+		cachedNode = node;
+		try {
+			cachedData = JSON.parse(node.textContent || "{}");
+		} catch {
+			cachedData = null;
+		}
+	}
+	return cachedData;
+}
+export function getActiveTranslation(){
+	return currentData()?.translation || {};
+}
+export function getTranslationForLocale(){
+	return currentData()?.translation || {};
+}
+export function getFallbackTranslation(key){
+	const fallback = currentData()?.fallback;
+	return fallback && Object.hasOwn(fallback, key) ? fallback[key] : key;
+}
+`;
+
 export function shironeActiveLocale(
 	paths: ResolvedShironePaths,
 	/** `siteConfig.lang` as the integration loaded it. */
@@ -58,10 +91,19 @@ export function shironeActiveLocale(
 		name: "shirone:active-locale",
 		enforce: "pre",
 		apply: "build",
-		load(id) {
+		load(id, options) {
 			const queryStart = id.indexOf("?");
 			const path = queryStart === -1 ? id : id.slice(0, queryStart);
 			if (normalisePath(path) !== target) return null;
+			const environmentName = (
+				this as unknown as {
+					environment?: { name?: string };
+				}
+			).environment?.name;
+			const isClient =
+				environmentName === "client" ||
+				(environmentName === undefined && options?.ssr === false);
+			if (isClient) return CLIENT_DICTIONARY_SOURCE;
 			if (!multilingual) {
 				// A relative specifier, so it resolves from the replaced file and
 				// passes through the override system like any other theme import.

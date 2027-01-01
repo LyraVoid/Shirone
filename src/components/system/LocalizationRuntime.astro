@@ -1,0 +1,134 @@
+---
+---
+
+<script>
+	interface LocalizedVisit {
+		to: { document?: Document };
+	}
+
+	const SHELL_IDS = [
+		"top-row",
+		"sidebar",
+		"sidebar-secondary",
+		"category-bar-region",
+		"mobile-footer",
+		"site-drawer-shell",
+		"context-menu-shell",
+	] as const;
+
+	const fromLanguages = new WeakMap<object, string>();
+	let pendingRefresh = false;
+
+	function replaceShell(id: string, nextDoc: Document) {
+		const current = document.getElementById(id);
+		if (!current) return;
+		const incoming = nextDoc.getElementById(id);
+		if (!incoming) {
+			current.remove();
+			return;
+		}
+		const clone = incoming.cloneNode(true) as HTMLElement;
+		clone.querySelectorAll("script").forEach((script) => script.remove());
+		current.replaceWith(clone);
+	}
+
+	function syncBannerCopy(nextDoc: Document) {
+		const banner = document.getElementById("banner-wrapper");
+		const nextBanner = nextDoc.getElementById("banner-wrapper");
+		if (!banner || !nextBanner) return;
+		for (const key of ["homeTitle", "homeSubtitles"]) {
+			const value = nextBanner.dataset[key];
+			if (value !== undefined) banner.dataset[key] = value;
+		}
+		for (const selector of ["[data-banner-home-copy] h1", "[data-banner-home-copy] p"]) {
+			const current = banner.querySelector<HTMLElement>(selector);
+			const next = nextBanner.querySelector<HTMLElement>(selector);
+			if (!current || !next) continue;
+			current.textContent = next.textContent;
+			const label = next.getAttribute("aria-label");
+			if (label !== null) current.setAttribute("aria-label", label);
+			if (current.dataset.subtitleState !== undefined) {
+				current.dataset.subtitleState = next.dataset.subtitleState || "complete";
+			}
+		}
+	}
+
+	function syncFloatingControls(nextDoc: Document) {
+		const current = document.getElementById("floating-controls");
+		const next = nextDoc.getElementById("floating-controls");
+		if (!current || !next) return;
+		const homeHref = next.dataset.homeHref;
+		if (homeHref !== undefined) current.dataset.homeHref = homeHref;
+		const label = next.getAttribute("aria-label");
+		if (label !== null) current.setAttribute("aria-label", label);
+		const targets = [
+			"#fab-toc-btn button",
+			"#fab-reading-btn button",
+			"#fab-comment-btn button",
+			"#fab-home-btn button",
+			"#fab-top-btn button",
+			"#reading-width",
+			"#reading-exit",
+			"#floating-toc-close-btn",
+		];
+		for (const selector of targets) {
+			const currentItem = current.querySelector<HTMLElement>(selector);
+			const nextItem = next.querySelector<HTMLElement>(selector);
+			if (!currentItem || !nextItem) continue;
+			for (const attribute of ["aria-label", "title"]) {
+				const value = nextItem.getAttribute(attribute);
+				if (value !== null) currentItem.setAttribute(attribute, value);
+			}
+			if (selector === "#fab-reading-btn button") {
+				const ariaLabel = currentItem.getAttribute("aria-label");
+				if (ariaLabel) currentItem.setAttribute("title", ariaLabel);
+			}
+		}
+		const currentTitle = current.querySelector<HTMLElement>("#floating-toc-title");
+		const nextTitle = next.querySelector<HTMLElement>("#floating-toc-title");
+		if (currentTitle && nextTitle) currentTitle.textContent = nextTitle.textContent;
+		const currentPanel = current.querySelector<HTMLElement>("#floating-toc-panel");
+		const nextPanel = next.querySelector<HTMLElement>("#floating-toc-panel");
+		if (currentPanel && nextPanel) {
+			for (const key of ["tocCloseOnSelect", "tocMaxDepth", "emptyLabel"]) {
+				const value = nextPanel.dataset[key];
+				if (value !== undefined) currentPanel.dataset[key] = value;
+			}
+		}
+	}
+
+	function refreshLocalizedShell(nextDoc: Document) {
+		for (const id of SHELL_IDS) replaceShell(id, nextDoc);
+		syncBannerCopy(nextDoc);
+		syncFloatingControls(nextDoc);
+		pendingRefresh = true;
+	}
+
+	function setup() {
+		const swup = window.swup;
+		if (!swup?.hooks || window.__shironeLocaleRuntimeBound) return;
+		window.__shironeLocaleRuntimeBound = true;
+		swup.hooks.on("visit:start", (visit: LocalizedVisit) => {
+			fromLanguages.set(visit, document.documentElement.lang);
+		});
+		swup.hooks.before("content:replace", (visit: LocalizedVisit) => {
+			const nextDoc = visit.to.document;
+			if (!nextDoc) return;
+			const fromLang = fromLanguages.get(visit) || "";
+			const nextLang = nextDoc.documentElement.lang || "";
+			if (!fromLang || !nextLang || fromLang === nextLang) return;
+			refreshLocalizedShell(nextDoc);
+		});
+		swup.hooks.on("content:replace", () => {
+			if (!pendingRefresh) return;
+			pendingRefresh = false;
+			document.dispatchEvent(new CustomEvent("shirone:shell-refresh"));
+		});
+		swup.hooks.on("visit:abort", () => {
+			pendingRefresh = false;
+		});
+	}
+
+	if (window.swup?.hooks) setup();
+	else document.addEventListener("swup:enable", setup, { once: true });
+</script>

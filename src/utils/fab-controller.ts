@@ -335,7 +335,10 @@ class FabController {
 	}
 
 	public navigateToHome(): void {
-		const homeUrl = (document.documentElement.dataset.base || "/") as string;
+		const homeUrl =
+			document.getElementById("floating-controls")?.dataset.homeHref ||
+			document.documentElement.dataset.base ||
+			"/";
 		if (window.swup) {
 			window.swup.navigate(homeUrl);
 		} else {

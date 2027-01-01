@@ -4,7 +4,13 @@ import Snackbar from "@components/atoms/overlay/Snackbar.svelte";
 import ConfigCarrier from "@components/system/ConfigCarrier.astro";
 import ImageFallback from "@components/system/ImageFallback.astro";
 import UmamiRuntime from "@components/system/UmamiRuntime.astro";
+import {
+	getFallbackTranslation,
+	getTranslationForLocale,
+} from "@i18n/active-locale";
 import { getActiveHtmlLang, getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import { resolveLocaleName } from "@i18n/locale-aliases";
 import { localizeItem } from "@i18n/localized-content";
 import { resolveAsset } from "@utils/asset-utils";
 import { createDefaultSchemeStyle } from "@utils/default-scheme-style";
@@ -135,6 +141,19 @@ const hasDesktopBanner = hasBannerImages(siteConfig.banner.src.desktop);
 const hasMobileBanner = hasBannerImages(siteConfig.banner.src.mobile);
 
 const localizedSiteConfig = localizeItem(siteConfig, getActiveLocaleCode());
+const activeTranslation = getTranslationForLocale(
+	resolveLocaleName(getActiveLocaleCode()),
+);
+const fallbackTranslation: Record<string, string> = {};
+for (const key of Object.values(I18nKey)) {
+	if (typeof activeTranslation[key] !== "string") {
+		fallbackTranslation[key] = getFallbackTranslation(key);
+	}
+}
+const dictionaryPayload = JSON.stringify({
+	translation: activeTranslation,
+	fallback: fallbackTranslation,
+}).replace(/</g, "\\u003c");
 let pageTitle: string;
 if (title) {
 	pageTitle = `${title} - ${localizedSiteConfig.title}`;
@@ -202,6 +221,7 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
 		<style is:inline set:html={defaultSchemeStyle}></style>
+		<script is:inline type="application/json" data-i18n-dictionary data-locale={activeLocaleCode} data-swup-ignore-script set:html={dictionaryPayload}></script>
 		{fontRoleStyle && <style is:inline set:html={fontRoleStyle}></style>}
 		{textureStylesheetHref && <link rel="stylesheet" href={textureStylesheetHref} />}
 		{configuredFontRoles.map((role) => (

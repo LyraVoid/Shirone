@@ -110,6 +110,9 @@ const hasTocWidget =
 		isDualColumn(sidebarResponsive));
 
 const localization = getSiteLocalization();
+const LocalizationRuntime = localization.enabled
+	? (await import("@components/system/LocalizationRuntime.astro")).default
+	: null;
 const aboutLocales = localization.enabled
 	? [...(await getAboutVersions()).keys()]
 	: undefined;
@@ -191,7 +194,7 @@ const languageSwitcherPayload =
                 <div id="toc" hidden aria-hidden="true" data-swup-toc-fallback></div>
             )}
 
-            <div class="footer col-span-2 onload-animation block lg:hidden">
+            <div id={localization.enabled ? "mobile-footer" : undefined} class="footer col-span-2 onload-animation block lg:hidden">
                 <Footer></Footer>
             </div>
         </div>
@@ -201,13 +204,30 @@ const languageSwitcherPayload =
     </div>
 </div>
 
-<SiteNavigationDrawer client:load avatar={drawerAvatar} illustration={drawerIllustration} aboutLocales={aboutLocales} />
-{contextMenuConfig.enable && (
-	<ContextMenu
-		actions={contextMenuConfig.actions}
-		pages={contextMenuConfig.pages}
-		client:load
-	/>
+{localization.enabled ? (
+	<div id="site-drawer-shell" style="display: contents">
+		<SiteNavigationDrawer client:load avatar={drawerAvatar} illustration={drawerIllustration} aboutLocales={aboutLocales} />
+	</div>
+) : (
+	<SiteNavigationDrawer client:load avatar={drawerAvatar} illustration={drawerIllustration} aboutLocales={aboutLocales} />
 )}
+{contextMenuConfig.enable && (
+	localization.enabled ? (
+		<div id="context-menu-shell" style="display: contents">
+			<ContextMenu
+				actions={contextMenuConfig.actions}
+				pages={contextMenuConfig.pages}
+				client:load
+			/>
+		</div>
+	) : (
+		<ContextMenu
+			actions={contextMenuConfig.actions}
+			pages={contextMenuConfig.pages}
+			client:load
+		/>
+	)
+)}
+{LocalizationRuntime && <LocalizationRuntime />}
 
 </Layout>

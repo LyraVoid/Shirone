@@ -129,8 +129,9 @@ const closeDuration = Number(config.closeDuration ?? 86400);
 		}
 	}
 
-	document.querySelectorAll(".announcement-close-btn").forEach((button) => {
-		button.addEventListener("click", closeAnnouncement);
+	document.addEventListener("click", (event) => {
+		const target = event.target instanceof Element ? event.target : null;
+		if (target?.closest(".announcement-close-btn")) closeAnnouncement();
 	});
 
 	if (document.readyState === "loading") {

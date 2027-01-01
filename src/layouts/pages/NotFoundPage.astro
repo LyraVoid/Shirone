@@ -12,9 +12,13 @@ import { localizedUrl } from "@utils/url-utils";
 
 interface Props {
 	locale?: string;
+	localeRedirects?: Record<string, string> | null;
+	localeBase?: string;
 }
 
 const locale = Astro.props.locale ?? getActiveLocaleCode();
+const localeRedirects = Astro.props.localeRedirects ?? null;
+const localeBase = Astro.props.localeBase ?? "/";
 const meta = buildLocalizedPageMeta({ locale, path: "/404/" });
 ---
 
@@ -27,6 +31,25 @@ const meta = buildLocalizedPageMeta({ locale, path: "/404/" });
 	alternates={meta.alternates}
 	xDefault={meta.xDefault}
 >
+	<meta slot="head" name="robots" content="noindex" />
+	{localeRedirects && Object.keys(localeRedirects).length > 0 && (
+		<script is:inline slot="head" define:vars={{ localeRedirects, localeBase }}>
+			(function () {
+				var base = String(localeBase || "/").replace(/\/+$/, "");
+				var path = window.location.pathname;
+				var relative = path;
+				if (base) {
+					if (path !== base && path.indexOf(base + "/") !== 0) return;
+					relative = path.slice(base.length) || "/";
+				}
+				var segment = relative.split("/").filter(Boolean)[0] || "";
+				if (!Object.prototype.hasOwnProperty.call(localeRedirects, segment)) return;
+				var target = localeRedirects[segment];
+				if (!target || path === target || path === target.replace(/\/$/, "")) return;
+				window.location.replace(target + window.location.search + window.location.hash);
+			})();
+		</script>
+	)}
 	<Card color="var(--card-bg)" radius="l" class="not-found-card px-6 py-8 md:px-10 md:py-12 relative overflow-hidden">
 		<div class="not-found-watermark" aria-hidden="true">
 			<span>404</span>

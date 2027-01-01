@@ -103,7 +103,8 @@ const softCategory = postCategory;
 </style>
 
 <script>
-	const list = document.querySelector<HTMLElement>("#category-bar .category-bar-list");
+	let list: HTMLElement | null = null;
+	let resizeObserver: ResizeObserver | null = null;
 
 	function revealCategory() {
 		if (!list || list.scrollWidth <= list.clientWidth) return;
@@ -115,10 +116,19 @@ const softCategory = postCategory;
 		else if (item.right > bounds.right) list.scrollLeft += item.right - bounds.right;
 	}
 
-	if (list) {
-		new ResizeObserver(revealCategory).observe(list);
+	function bindCategoryList() {
+		const next = document.querySelector<HTMLElement>("#category-bar .category-bar-list");
+		if (next === list) return;
+		resizeObserver?.disconnect();
+		resizeObserver = null;
+		list = next;
+		if (!list) return;
+		resizeObserver = new ResizeObserver(revealCategory);
+		resizeObserver.observe(list);
+		if (list.dataset.categoryWheelBound === "true") return;
+		list.dataset.categoryWheelBound = "true";
 		list.addEventListener("wheel", (event) => {
-			if (event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY || !event.cancelable || list.scrollWidth <= list.clientWidth) return;
+			if (event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY || !event.cancelable || !list || list.scrollWidth <= list.clientWidth) return;
 			const before = list.scrollLeft;
 			const unit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? list.clientWidth : event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
 			list.scrollLeft += event.deltaY * unit;
@@ -131,6 +141,7 @@ const softCategory = postCategory;
 	// 文章页所属分类从 #swup-container 的 data-current-post-category 读取。
 	// 用 pill 的 href 与当前 URL 比对（Chip 原子不透传 data-* 属性）。
 	function syncCategoryBar() {
+		bindCategoryList();
 		const bar = document.getElementById("category-bar");
 		if (!bar) return;
 
@@ -167,4 +178,5 @@ const softCategory = postCategory;
 			window.swup?.hooks.on("content:replace", syncCategoryBar);
 		}, { once: true });
 	}
+	document.addEventListener("shirone:shell-refresh", syncCategoryBar);
 </script>

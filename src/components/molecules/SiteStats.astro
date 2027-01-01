@@ -96,6 +96,10 @@ const rows = [
 				<span
 					class="m3-site-stats__value"
 					data-last-update={row.relative ? "" : undefined}
+					data-relative-iso={row.relative ? stats.lastActivity ?? "" : undefined}
+					data-relative-today={row.relative ? todayText : undefined}
+					data-relative-yesterday={row.relative ? yesterdayText : undefined}
+					data-relative-days-ago={row.relative ? daysAgoText : undefined}
 					>{row.value}</span
 				>
 			</li>
@@ -137,20 +141,29 @@ const rows = [
 		text-wrap: pretty
 </style>
 
-<script is:inline define:vars={{ lastActivityISO: stats.lastActivity, todayText, yesterdayText, daysAgoText }}>
-	// 最近更新相对化：按本地时区取日界，差值恒为整天数；
-	// 无文章或脚本禁用时保留 SSR 的绝对日期
-	(() => {
-		const el = document.querySelector("[data-last-update]");
-		if (!el || !lastActivityISO) return;
-		const DAY_MS = 86_400_000;
-		const dayStart = (d) =>
-			new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-		const diffDays = Math.round(
-			(dayStart(new Date()) - dayStart(new Date(lastActivityISO))) / DAY_MS,
-		);
-		if (diffDays <= 0) el.textContent = todayText;
-		else if (diffDays === 1) el.textContent = yesterdayText;
-		else el.textContent = daysAgoText.replace("{days}", String(diffDays));
-	})();
+<script>
+	const DAY_MS = 86_400_000;
+	const dayStart = (date: Date) =>
+		new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+
+	function updateRelativeDates(): void {
+		document.querySelectorAll<HTMLElement>("[data-last-update]").forEach((element) => {
+			const iso = element.dataset.relativeIso || "";
+			if (!iso) return;
+			const diffDays = Math.round(
+				(dayStart(new Date()) - dayStart(new Date(iso))) / DAY_MS,
+			);
+			if (diffDays <= 0) element.textContent = element.dataset.relativeToday || "";
+			else if (diffDays === 1) element.textContent = element.dataset.relativeYesterday || "";
+			else {
+				element.textContent = (element.dataset.relativeDaysAgo || "").replace(
+					"{days}",
+					String(diffDays),
+				);
+			}
+		});
+	}
+
+	updateRelativeDates();
+	document.addEventListener("shirone:shell-refresh", updateRelativeDates);
 </script>

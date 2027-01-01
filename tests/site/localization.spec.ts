@@ -70,7 +70,7 @@ test.describe("Localized static site", () => {
 		]);
 		await expect(
 			page.locator('.language-switcher a[data-language="ja"]'),
-		).toHaveAttribute("data-no-swup", "");
+		).not.toHaveAttribute("data-no-swup");
 	});
 
 	test("same-language navigation keeps Swup and resyncs switcher", async ({
@@ -108,11 +108,14 @@ test.describe("Localized static site", () => {
 		);
 	});
 
-	test("cross-language links force a full page load", async ({ page }) => {
+	test("cross-language links stay soft and refresh the localized shell", async ({
+		page,
+	}) => {
 		await page.goto("/zh/posts/ni-hao-shi-jie/", {
 			waitUntil: "domcontentloaded",
 		});
 		await waitForBoot(page);
+		await page.waitForFunction(() => Boolean((window as any).swup?.hooks));
 		await page.evaluate(() => {
 			(window as any).__localizationCrossMarker = "before";
 		});
@@ -124,7 +127,69 @@ test.describe("Localized static site", () => {
 		await expect(page.locator("html")).toHaveAttribute("lang", "ja");
 		expect(
 			await page.evaluate(() => (window as any).__localizationCrossMarker),
-		).toBeUndefined();
+		).toBe("before");
+		await expect(page.locator("#swup-container")).toHaveAttribute(
+			"data-current-page",
+			"post",
+		);
+		await expect(page.locator("#swup-container")).toContainText(
+			"こんにちは、多言語の世界",
+		);
+		await expect(
+			page.locator('#navbar a[data-nav-key="friends"]'),
+		).toContainText("フレンド");
+		await expect(
+			page.locator('#navbar a[data-nav-key="friends"]'),
+		).toHaveAttribute("href", "/ja/friends/");
+		await expect(page.locator("#sidebar")).toHaveAttribute(
+			"aria-label",
+			"サイドバー",
+		);
+		await expect(page.locator("script[data-i18n-dictionary]")).toHaveAttribute(
+			"data-locale",
+			"ja",
+		);
+		await expect(
+			page.locator('.language-switcher a[data-language="ja"]'),
+		).toHaveAttribute("aria-current", "page");
+		await expect(
+			page.locator('.language-switcher a[data-language="zh_CN"]'),
+		).toHaveAttribute("href", "/zh/posts/ni-hao-shi-jie/");
+
+		await page.locator('.language-switcher summary').click();
+		await page
+			.locator('.language-switcher a[data-language="en"]')
+			.click();
+		await page.waitForURL("**/posts/hello-world/");
+		await expect(page.locator("html")).toHaveAttribute("lang", "en");
+		expect(
+			await page.evaluate(() => (window as any).__localizationCrossMarker),
+		).toBe("before");
+		await expect(page.locator("#swup-container")).toContainText(
+			"Hello, Multilingual World",
+		);
+		await expect(page.locator("#sidebar")).toHaveAttribute(
+			"aria-label",
+			"Sidebar",
+		);
+		await expect(page.locator("script[data-i18n-dictionary]")).toHaveAttribute(
+			"data-locale",
+			"en",
+		);
+
+		await page.goBack();
+		await page.waitForURL("**/ja/posts/konnichiwa-sekai/");
+		await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+		expect(
+			await page.evaluate(() => (window as any).__localizationCrossMarker),
+		).toBe("before");
+		await expect(page.locator("#swup-container")).toContainText(
+			"こんにちは、多言語の世界",
+		);
+		await expect(page.locator("#sidebar")).toHaveAttribute(
+			"aria-label",
+			"サイドバー",
+		);
 	});
 
 	test("archive switcher preserves supported query/hash and drops others", async ({
@@ -165,7 +230,7 @@ test.describe("Localized static site", () => {
 		await context.close();
 	});
 
-	test("desktop search expansion occludes the language switcher", async ({
+	test("language switcher sits right of search and stays usable while search expands", async ({
 		page,
 	}) => {
 		await page.setViewportSize({ width: 1280, height: 900 });
@@ -173,23 +238,29 @@ test.describe("Localized static site", () => {
 		await waitForBoot(page);
 		const switcher = page.locator(".language-switcher");
 		const shell = page.locator(".top-app-bar__search-shell");
+		const switcherBox = await switcher.boundingBox();
+		const shellBox = await shell.boundingBox();
+		if (!switcherBox || !shellBox) {
+			throw new Error("Expected visible switcher and search boxes");
+		}
+		expect(switcherBox.x).toBeGreaterThanOrEqual(
+			shellBox.x + shellBox.width - 1,
+		);
+
 		await page.locator(".language-switcher summary").click();
 		await expect(switcher).toHaveJSProperty("open", true);
-
 		await shell.hover();
 		await expect(shell).toHaveClass(/top-app-bar__search-shell--expanded/);
-		await expect(switcher).toHaveClass(/language-switcher--occluded/);
-		await expect(switcher).toHaveAttribute("inert", "");
-		await expect(switcher).not.toHaveJSProperty("open", true);
+		await expect(switcher).not.toHaveClass(/language-switcher--occluded/);
+		await expect(switcher).not.toHaveAttribute("inert", "");
+		await expect(switcher).toHaveJSProperty("open", true);
 
 		await page.mouse.move(640, 600);
 		await expect(shell).not.toHaveClass(
 			/top-app-bar__search-shell--expanded/,
 		);
-		await expect(switcher).not.toHaveClass(/language-switcher--occluded/);
-		await expect(switcher).not.toHaveAttribute("inert", "");
 		await page.locator(".language-switcher summary").click();
-		await expect(switcher).toHaveJSProperty("open", true);
+		await expect(switcher).not.toHaveJSProperty("open", true);
 	});
 
 	test("sitewide feature pages are localized with matching navigation", async ({
@@ -368,6 +439,30 @@ test.describe("Localized static site", () => {
 			"alive",
 		);
 		await expect(page.locator("body")).toContainText("基于 Fuwari 的博客主题");
+	});
+
+	test("unknown localized paths redirect to the matching localized 404", async ({
+		page,
+	}) => {
+		await page.goto("/zh/does-not-exist/", { waitUntil: "domcontentloaded" });
+		await page.waitForURL("**/zh/404/");
+		await waitForBoot(page);
+		await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+		await expect(page.locator("#swup-container h1")).toContainText("偏离");
+		await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+			"content",
+			"noindex",
+		);
+
+		await page.goto("/ja/does-not-exist/", { waitUntil: "domcontentloaded" });
+		await page.waitForURL("**/ja/404/");
+		await waitForBoot(page);
+		await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+
+		await page.goto("/does-not-exist/", { waitUntil: "domcontentloaded" });
+		await page.waitForTimeout(300);
+		expect(new URL(page.url()).pathname).toBe("/does-not-exist/");
+		await expect(page.locator("html")).toHaveAttribute("lang", "en");
 	});
 
 	test("localized pages pass an axe scan with the switcher open", async ({
