@@ -51,6 +51,7 @@ localization: {
 
 - 旧 `[...page]`、`[...permalink]` 继续承载默认语言及带前缀语言的 catch-all 路由；`prefixDefaultLocale: true` 时根路径输出指向默认语言前缀的静态跳转。
 - 语言切换器位于顶栏搜索按钮右侧，为无 JS 可用的 `<details>` 链接列表，标出当前语言；有真实译文时链接译文，缺译时链接目标语言首页并带 `data-language-fallback` 标注与可访问名称。同语种与跨语种导航都使用 Swup 无刷新切换：跨语种时以目标页面同步 `<html lang>`、顶栏、侧栏、分类栏、页脚、悬浮按钮、导航抽屉与分享菜单等持久壳，再触发局部重算（目录、统计、代码与搜索）；无 JS 环境仍退化为普通链接跳转。归档页切换会保留支持的 `category`、`tag`、`uncategorized` query 与 hash。
+- 跨语种切换保持当前滚动位置（带 hash 的切换仍定位锚点），跳过 Swup 整页淡出/位移与替换壳的 `.onload-animation` 重播；顶栏与侧栏中已水合的客户端岛原地保留（不重新水合、不出现空白帧），封面图等已加载图片立即显示。视口内可见文字以模糊到清晰、轻微上浮的魔法切换逐项显现（顶栏更轻、侧栏适中、主内容更明显），不改变布局盒模型；系统 `prefers-reduced-motion` 或站点“减少动效”开启时直接切换。
 - 所有 UI 词条通过 `I18nKey` 与十个语言词典解析，按页面 locale 创建翻译函数；`i18nConfig` 的各语言覆盖仍然生效。多语构建的 SSR 按启用语言取词典；客户端词典按当前页面 locale 内嵌到 `<script data-i18n-dictionary>`（含缺失键的默认语言回退），页面只加载自身语言的词典，不在共享 JS 中携带其他语言词典；单语构建只输出 `siteConfig.lang` 对应词典。
 - 404 使用静态宿主通用的 `404.html` 作为入口：默认语言 404 页面内联启动脚本按 `base` 与路径首段识别已配置的语言前缀，命中其他语言时替换跳转到对应 `/zh/404/`、`/ja/404/` 本地化 404；无 JS 时保留默认语言 404。404 页面输出 `noindex` 并自动从 sitemap 剔除。
 
@@ -67,8 +68,9 @@ localization: {
 
 ## 维护与验证
 
-- 跨语种切换由 `src/components/system/LocalizationRuntime.astro` 在 Swup `before("content:replace")` 阶段用目标文档替换持久壳（`SHELL_IDS`：顶栏、侧栏、分类栏、移动端页脚、导航抽屉与右键菜单），并在 `content:replace` 后派发 `shirone:shell-refresh`，由目录、统计、分类、阅读控件、横幅与 Pagefind 重置消费。新增会渲染本地化文案/链接的持久壳时，需要给它稳定的 `id` 并加入 `SHELL_IDS`（或在组件内通过 `data-swup-ignore-script`/文档级委托保证替换后仍可工作）；悬浮按钮不在替换范围内，其本地化属性在 `syncFloatingControls()` 中同步。侧栏替换时会移除新壳内的脚本标签，避免 SwupScriptsPlugin 重复执行，脚本初始化应依赖文档级监听或 `shirone:shell-refresh`。
-- 客户端词典由 `Layout.astro` 写入 `<script type="application/json" data-i18n-dictionary data-locale="…">`，`src/integration/vite/active-locale.ts` 的客户端分支按节点读取当前页面词典；新增读取词典的客户端代码不得直接 import `src/i18n/languages/*`。服务端分支仍按启用语言打包。
+- 跨语种切换由 `src/components/system/LocalizationRuntime.astro` 检测：`visit:start` 读取触发链接的 `hreflang` 或 `page:load` 从目标 HTML 的 `<html lang>` 判断跨语言（早于 Swup 退出动画），设置 `visit.scroll.reset = false`、记录滚动位置并给 `<html>` 加 `locale-switching`。`before("content:replace")` 先原地同步顶栏（`syncTopAppBar()`：替换 `[data-topbar-brand]`、`[data-topbar-nav]` 与语言切换器，复制 `#nav-drawer-switch`/`#display-settings-switch` 本地化属性，保留 Search/DisplaySettings/LightDarkSwitch 等 `client:only` 岛及其 body portal），再替换 `SHELL_IDS` 持久壳（侧栏、分类栏、移动端页脚、导航抽屉、右键菜单；给克隆根加 `locale-enter` 屏蔽 `.onload-animation`，并保留已水合的 Svelte 岛、用目标岛 props 更新其本地化 props）。随后用 `patchLocalizedText()` 按旧/新内嵌词典差值修正被保留岛（以及顶栏/侧栏区域）的文本与 `aria-label`/`title`/`placeholder` 等属性，`syncBannerCopy()` 同步横幅首页/上下文文案与显示状态，`syncFloatingControls()` 同步悬浮按钮属性。`content:replace` 给新主容器加 `locale-enter`、恢复滚动、派发 `shirone:shell-refresh`（目录、统计、分类、公告关闭态、阅读控件、横幅与 Pagefind 重置消费）、同步已加载图片的 bloom 状态并播放文字魔法切换，`visit:end` 移除 `locale-switching`。`locale-switching`/`locale-enter`/图片过渡的样式只在启用多语言时由组件内联输出，关闭模式不携带这些规则。新增会渲染本地化文案/链接的持久壳时，需要给它稳定的 `id` 并加入 `SHELL_IDS`（或在组件内通过 `data-swup-ignore-script`/文档级委托保证替换后仍可工作）；顶栏新增静态本地化区需加 `data-*` 标记并在 `syncTopAppBar()`/`patchLocalizedText()` 处理；悬浮按钮在 `syncFloatingControls()` 中同步。侧栏替换时会移除新壳内的脚本标签，避免 SwupScriptsPlugin 重复执行，脚本初始化应依赖文档级监听或 `shirone:shell-refresh`。
+- 客户端词典由 `Layout.astro` 写入 `<script type="application/json" data-i18n-dictionary data-locale="…">`（含 `i18nConfig` 覆盖后的当前语言有效文案与缺键回退），`src/integration/vite/active-locale.ts` 的客户端分支按节点读取当前页面词典；新增读取词典的客户端代码不得直接 import `src/i18n/languages/*`。服务端分支仍按启用语言打包。
+- 文字魔法切换内联在 `src/components/system/LocalizationRuntime.astro`（`runLocaleTextMagic()`/`cancelLocaleTextMagic()`，避免关闭多语言时额外产出 JS chunk）：按 DOM 顺序收集视口内直接承载文本的可见元素，使用 WAAPI 以错峰延迟播放 blur + opacity（块级/可变换元素附加轻微上移）动画，结束后清理 `data-locale-magic` 标记；顶栏/侧栏保持较高起始不透明度，主内容与横幅更明显，`MAGIC_ROOTS` 包含顶栏、横幅、侧栏、主内容列、移动端页脚、抽屉与右键菜单；需要排除的文本区添加 `data-locale-magic='off'`，改默认根或新增壳时同步更新该组件与 `tests/site/localization.spec.ts`。
 - 验证：`node --test tests/localization.test.mjs tests/localization-disabled-audit.test.mjs`、`npx playwright test tests/site/localization.spec.ts`；关闭多语言的完整产物审计由 `node scripts/check-localization-disabled.mjs` 完成（CI 的 `Build` job 也会执行）。
 
 ## 范围外
