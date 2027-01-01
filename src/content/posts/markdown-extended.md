@@ -8,6 +8,7 @@ tags: [Demo, Example, Markdown, Fuwari]
 series: markdown-syntax-guide
 seriesOrder: 2
 draft: false 
+translationKey: "markdown-extended"
 ---
 
 ## GitHub Repository Cards

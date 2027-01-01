@@ -6,6 +6,7 @@ tags: [Demo, Markdown, Admonition, Shirone]
 category: Guides
 lang: en
 draft: false
+translationKey: "admonitions"
 ---
 
 Admonitions keep supporting information visually distinct while preserving the article's reading flow. Every form is rendered on the server and uses the same compact M3E component.

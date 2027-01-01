@@ -1,0 +1,301 @@
+---
+title: "MDX 集成与 M3E 原子组件"
+published: 2026-08-20
+description: "一份全面指南，介绍在 Shirone 中使用 MDX、Svelte 5 交互式群岛和 Material 3 Expressive 设计令牌来撰写丰富交互式文章。"
+image: ""
+tags: [MDX, 组件, Svelte, Markdown, 演示]
+category: "指南"
+lang: zh_CN
+draft: false
+translationKey: "mdx-showcase"
+---
+
+import Button from "@components/atoms/action/Button.svelte";
+import Chips from "@components/atoms/action/Chips.svelte";
+import Card from "@components/atoms/display/Card.svelte";
+import AccentBar from "@components/atoms/display/AccentBar.svelte";
+import Badge from "@components/atoms/display/Badge.svelte";
+import Divider from "@components/atoms/display/Divider.svelte";
+import Skeleton from "@components/atoms/display/Skeleton.svelte";
+import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
+import ProgressIndicator from "@components/atoms/feedback/ProgressIndicator.svelte";
+import TextField from "@components/atoms/input/TextField.svelte";
+import Switch from "@components/atoms/selection/Switch.svelte";
+import Checkbox from "@components/atoms/selection/Checkbox.svelte";
+import SegmentedButton from "@components/atoms/selection/SegmentedButton.svelte";
+import Slider from "@components/atoms/selection/Slider.svelte";
+
+export const authorInfo = {
+  framework: "Astro 7",
+  ui: "Svelte 5",
+  tokens: "M3E 设计令牌",
+  architecture: "群岛架构"
+};
+
+export const showcaseItems = [
+  { name: "原子组件嵌入", desc: "在文章内容中直接导入并渲染 60+ 个 M3E 原子和分子组件" },
+  { name: "Svelte 5 群岛", desc: "通过 client:visible 选择性水合，确保零不必要的 JavaScript 开销" },
+  { name: "JSX 表达式", desc: "原生 JavaScript 变量、数据映射和条件渲染" },
+  { name: "扩展管线", desc: "为 Mermaid、KaTeX、Admonitions 和 Expressive Code 提供统一的 SSOT 编译" }
+];
+
+export const filterChipOptions = [
+  { value: "all", label: "全部组件" },
+  { value: "display", label: "显示原子组件" },
+  { value: "feedback", label: "反馈" },
+  { value: "action", label: "交互组件" }
+];
+
+export const segmentedOptions = [
+  { value: "linear", label: "线性" },
+  { value: "circular", label: "圆形" },
+  { value: "morph", label: "变形" }
+];
+
+:::tip
+**MDX（Markdown + JSX）** 弥合了静态写作与应用界面之间的差距。在 Shirone 中，作者可以直接在文章内容中无缝混合动态逻辑、响应式 Svelte 5 组件和 Material 3 设计令牌。
+:::
+
+## 1. Markdown 与 MDX 能力对比
+
+| 功能 | 标准 Markdown (`.md`) | Shirone MDX (`.mdx`) | 执行模式 |
+| :--- | :--- | :--- | :--- |
+| **排版与结构** | 完全支持 | 完全支持 | 静态 SSR |
+| **代码高亮** | 行号、边框、可折叠 | 行号、边框、可折叠 | 静态 SSR（Expressive Code） |
+| **图表与数学** | Mermaid、KaTeX | Mermaid、KaTeX | 客户端增强 |
+| **提示标注** | 注意、提示、重要、警告、小心 | 注意、提示、重要、警告、小心 | 静态 SSR |
+| **M3E 显示原子组件** | 不可用 | 直接集成（`<Card>`、`<Skeleton>`） | 纯 SSR（零客户端 JS） |
+| **Svelte 5 响应式群岛** | 不可用 | 按需水合（`<Button>`、`<Switch>`） | `client:visible` 延迟水合 |
+| **反馈与加载原子组件** | 不可用 | 动画变形（`<LoadingIndicator>`） | `client:visible` 响应式 |
+| **动态 JSX 表达式** | 不可用 | 原生求值（`{authorInfo.ui}`） | 编译时 / 客户端 |
+
+---
+
+## 2. 动态表达式与数据映射
+
+MDX 允许在文件顶部使用 `export const` 声明作用域常量，这些常量可以内联求值，也可以在模板中映射：
+
+- **核心框架**：{authorInfo.framework}
+- **UI 引擎**：{authorInfo.ui}
+- **设计令牌**：{authorInfo.tokens}
+- **架构模式**：{authorInfo.architecture}
+
+数组和集合可以动态渲染到网格布局中：
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+  {showcaseItems.map((item, idx) => (
+    <div key={item.name} class="p-4 rounded-xl border border-[var(--outline-variant)] bg-[var(--surface-container-low)]">
+      <div class="flex items-center gap-2 mb-1">
+        <span class="w-6 h-6 rounded-full bg-[var(--primary)] text-[var(--on-primary)] text-xs flex items-center justify-center font-bold">
+          {idx + 1}
+        </span>
+        <span class="font-bold text-[var(--on-surface)]">{item.name}</span>
+      </div>
+      <p class="text-sm text-[var(--on-surface-variant)] m-0">{item.desc}</p>
+    </div>
+  ))}
+</div>
+
+---
+
+## 3. M3E 显示与布局原语（仅 SSR）
+
+根据 Shirone 的组件架构（`docs/atomic-structure.md`），无状态的显示组件输出干净、可访问的语义 HTML，不包含任何客户端运行时负载。
+
+### 3.1 卡片容器（`Card.svelte`）
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
+  <Card variant="filled" class="!p-5">
+    <div class="font-bold text-[var(--primary)] mb-2">填充卡片</div>
+    <div class="text-sm text-[var(--on-surface-variant)]">默认容器背景，无海拔阴影。适合分组内容块。</div>
+  </Card>
+
+  <Card variant="elevated" class="!p-5">
+    <div class="font-bold text-[var(--primary)] mb-2">抬升卡片</div>
+    <div class="text-sm text-[var(--on-surface-variant)]">1 级容器海拔，带交互状态分层以增强视觉焦点。</div>
+  </Card>
+
+  <Card variant="outlined" class="!p-5">
+    <div class="font-bold text-[var(--primary)] mb-2">描边卡片</div>
+    <div class="text-sm text-[var(--on-surface-variant)]">清晰的 1px 轮廓边界，在中性表面上提供干净的分隔。</div>
+  </Card>
+</div>
+
+### 3.2 强调条与徽章（`AccentBar` 与 `Badge`）
+
+<div class="flex items-center gap-4 my-4 p-4 rounded-lg bg-[var(--surface-container-high)]">
+  <AccentBar size="large" />
+  <div class="flex-1">
+    <span class="font-bold text-lg">系统公告</span>
+    <p class="text-xs text-[var(--on-surface-variant)] m-0">将 AccentBar 与 Badge 组合以构建醒目的视觉提示</p>
+  </div>
+  <Badge>M3E v0.192</Badge>
+</div>
+
+### 3.3 骨架屏占位符（`Skeleton.svelte`）
+
+用于预览布局骨架或制作异步状态原型：
+
+<div class="flex flex-col gap-3 my-6 p-5 rounded-xl border border-[var(--outline-variant)] bg-[var(--surface-container-low)]">
+  <div class="flex items-center gap-3">
+    <Skeleton variant="circle" width="2.5rem" height="2.5rem" />
+    <div class="flex flex-col gap-1.5 flex-1">
+      <Skeleton variant="text" width="40%" height="0.875rem" />
+      <Skeleton variant="text" width="25%" height="0.75rem" />
+    </div>
+  </div>
+  <Skeleton variant="rect" width="100%" height="3rem" radius="0.5rem" />
+</div>
+
+---
+
+## 4. 反馈与加载指示器
+
+Shirone 提供完整的 Material 3 Expressive 动效与反馈原子组件：
+
+### 4.1 变形加载指示器（`LoadingIndicator.svelte`）
+
+使用 `androidx.graphics.shapes` 多边形变形实现，提供平滑的弹簧插值 7 形状动画：
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6 p-6 rounded-2xl bg-[var(--surface-container)] border border-[var(--outline-variant)] text-center">
+  <div class="flex flex-col items-center gap-2">
+    <div class="h-16 flex items-center justify-center">
+      <LoadingIndicator client:visible />
+    </div>
+    <span class="text-xs text-[var(--on-surface-variant)]">不确定形状变形</span>
+  </div>
+
+  <div class="flex flex-col items-center gap-2">
+    <div class="h-16 flex items-center justify-center">
+      <LoadingIndicator client:visible contained />
+    </div>
+    <span class="text-xs text-[var(--on-surface-variant)]">包含式圆形变体</span>
+  </div>
+
+  <div class="flex flex-col items-center gap-2">
+    <div class="h-16 flex items-center justify-center">
+      <LoadingIndicator client:visible progress={0.68} />
+    </div>
+    <span class="text-xs text-[var(--on-surface-variant)]">确定进度（68%）</span>
+  </div>
+</div>
+
+### 4.2 线性与不确定进度（`ProgressIndicator.svelte`）
+
+<div class="flex flex-col gap-4 my-6 p-6 rounded-2xl bg-[var(--surface-container)] border border-[var(--outline-variant)]">
+  <div class="flex flex-col gap-2">
+    <div class="flex justify-between text-xs text-[var(--on-surface-variant)]">
+      <span>管线编译</span>
+      <span>80%</span>
+    </div>
+    <ProgressIndicator client:visible progress={0.8} />
+  </div>
+
+  <div class="flex flex-col gap-2 mt-2">
+    <div class="text-xs text-[var(--on-surface-variant)]">连续双线动画</div>
+    <ProgressIndicator client:visible />
+  </div>
+</div>
+
+---
+
+## 5. 交互式 Svelte 5 群岛
+
+使用 `client:visible` 声明的组件会在进入视口时通过 `IntersectionObserver` 延迟水合：
+
+### 5.1 按钮矩阵（`Button.svelte`）
+
+<div class="flex flex-wrap items-center gap-3 my-6 p-4 rounded-xl border border-[var(--outline-variant)]">
+  <Button client:visible variant="filled">填充按钮</Button>
+  <Button client:visible variant="elevated">抬升</Button>
+  <Button client:visible variant="tonal">色调按钮</Button>
+  <Button client:visible variant="outlined">描边</Button>
+  <Button client:visible variant="text">文本按钮</Button>
+</div>
+
+### 5.2 筛选标签与分段按钮（`Chips` 与 `SegmentedButton`）
+
+<div class="flex flex-col gap-4 my-6 p-6 rounded-2xl bg-[var(--surface-container)] border border-[var(--outline-variant)]">
+  <div>
+    <div class="text-xs font-bold text-[var(--on-surface-variant)] mb-2">M3E 筛选标签</div>
+    <Chips client:visible items={filterChipOptions} value="all" />
+  </div>
+
+  <Divider />
+
+  <div>
+    <div class="text-xs font-bold text-[var(--on-surface-variant)] mb-2">分段控件</div>
+    <SegmentedButton client:visible options={segmentedOptions} value="linear" />
+  </div>
+</div>
+
+### 5.3 开关、复选框与滑块（`Switch`、`Checkbox`、`Slider`）
+
+<div class="flex flex-col gap-4 my-6 p-6 rounded-2xl bg-[var(--surface-container)] border border-[var(--outline-variant)]">
+  <div class="flex items-center justify-between">
+    <span class="font-bold text-sm">带状态图标的开关</span>
+    <Switch client:visible checked={true} icons label="推送通知" />
+  </div>
+
+  <Divider />
+
+  <div class="flex items-center justify-between">
+    <span class="font-bold text-sm">选择复选框</span>
+    <div class="flex items-center gap-4">
+      <Checkbox client:visible checked={true} label="已选中" />
+      <Checkbox client:visible checked={false} label="未选中" />
+      <Checkbox client:visible checked={null} triState label="不确定" />
+    </div>
+  </div>
+
+  <Divider />
+
+  <div class="flex flex-col gap-2">
+    <span class="font-bold text-sm">色相光谱滑块</span>
+    <Slider client:visible value={60} label="色相调整" />
+  </div>
+</div>
+
+### 5.4 输入控件（`TextField.svelte`）
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+  <TextField client:visible variant="filled" label="填充文本字段" placeholder="请输入文本..." />
+  <TextField client:visible variant="outlined" label="描边文本字段" placeholder="请输入文本..." />
+</div>
+
+---
+
+## 6. Markdown 扩展兼容性
+
+Shirone 的 SSOT 统一插件管线与所有 Markdown 扩展保持完全兼容：
+
+### 6.1 GitHub 仓库卡片
+
+::github{repo="saicaca/fuwari"}
+
+### 6.2 Mermaid 架构图
+
+```mermaid
+flowchart TD
+    MDX[MDX Source Entry] --> Compiler["@astrojs/mdx Compiler"]
+    Compiler --> Plugins["Remark / Rehype SSOT Pipeline"]
+    Plugins --> Islands["Svelte 5 Interactive Islands"]
+    Islands --> Swup["Swup Client Navigation Shell"]
+    Swup --> Screen["M3E Expressive Article View"]
+```
+
+### 6.3 数学表达式（LaTeX / KaTeX）
+
+行内公式：质能等价 $E = mc^2$ 和高斯积分 $\int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}$。
+
+块级公式：
+
+$$
+\mathcal{L}_{M3E} = \sum_{i=1}^{N} \left( \text{Token}_i \cdot \text{ContrastRatio} \right) + \lambda \|\text{MotionElegance}\|
+$$
+
+---
+
+## 7. 总结
+
+MDX 的原生集成为技术作者提供了构建丰富、交互式文档的能力，同时保留了 Shirone 超快的静态性能。所有组件都遵循 Material 3 Expressive 令牌设计系统，确保一致性、无障碍性和视觉和谐。

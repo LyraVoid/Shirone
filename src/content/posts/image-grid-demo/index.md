@@ -5,6 +5,7 @@ description: "A complete guide to image gallery grid syntax, parameters, croppin
 tags: [Markdown, Gallery, Image Grid, Demo]
 category: "Examples"
 draft: false
+translationKey: "image-grid-demo"
 ---
 
 `:::grid` is the blog's image gallery container directive. It arranges ordinary Markdown images in a responsive grid with a consistent aspect ratio and automatically enables lightbox viewing. Use it for article images, screenshots, portfolios, or small albums.

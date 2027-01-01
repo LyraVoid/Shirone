@@ -7,6 +7,7 @@ series: markdown-syntax-guide
 seriesOrder: 1
 category: Examples
 draft: false
+translationKey: "markdown"
 ---
 
 # An h1 header

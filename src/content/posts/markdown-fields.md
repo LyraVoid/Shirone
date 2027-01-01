@@ -4,6 +4,7 @@ description: API and component parameter documentation cards.
 published: 2026-08-30
 category: Guides
 draft: true
+translationKey: "markdown-fields"
 ---
 
 Use `field-group` when several related options belong to the same API or component. Put the field name on the opening line, then add metadata tags before the description.

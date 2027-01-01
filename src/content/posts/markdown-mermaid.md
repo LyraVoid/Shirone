@@ -6,6 +6,7 @@ tags: [Demo, Example, Markdown, Mermaid]
 category: Examples
 lang: en
 draft: false
+translationKey: "markdown-mermaid"
 ---
 
 Mermaid turns text descriptions in Markdown into diagrams. The examples below use Shirone's content workflow to demonstrate diagram types commonly used in technical articles and project notes.

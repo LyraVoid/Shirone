@@ -1,0 +1,301 @@
+---
+title: "MDX 統合と M3E アトミックコンポーネント"
+published: 2026-08-20
+description: "MDX、Svelte 5 の対話型アイランド、Material 3 Expressive のデザイントークンを使って Shirone でリッチで対話的な記事を構成するための包括的なガイドです。"
+image: ""
+tags: [MDX, コンポーネント, Svelte, Markdown, デモ]
+category: "ガイド"
+lang: ja
+draft: false
+translationKey: "mdx-showcase"
+---
+
+import Button from "@components/atoms/action/Button.svelte";
+import Chips from "@components/atoms/action/Chips.svelte";
+import Card from "@components/atoms/display/Card.svelte";
+import AccentBar from "@components/atoms/display/AccentBar.svelte";
+import Badge from "@components/atoms/display/Badge.svelte";
+import Divider from "@components/atoms/display/Divider.svelte";
+import Skeleton from "@components/atoms/display/Skeleton.svelte";
+import LoadingIndicator from "@components/atoms/feedback/LoadingIndicator.svelte";
+import ProgressIndicator from "@components/atoms/feedback/ProgressIndicator.svelte";
+import TextField from "@components/atoms/input/TextField.svelte";
+import Switch from "@components/atoms/selection/Switch.svelte";
+import Checkbox from "@components/atoms/selection/Checkbox.svelte";
+import SegmentedButton from "@components/atoms/selection/SegmentedButton.svelte";
+import Slider from "@components/atoms/selection/Slider.svelte";
+
+export const authorInfo = {
+  framework: "Astro 7",
+  ui: "Svelte 5",
+  tokens: "M3E デザイントークン",
+  architecture: "アイランドアーキテクチャ"
+};
+
+export const showcaseItems = [
+  { name: "アトミックコンポーネントの埋め込み", desc: "記事コンテンツに 60 以上の M3E アトムとモレキュールを直接インポートしてレンダリング" },
+  { name: "Svelte 5 アイランド", desc: "client:visible による選択的なハイドレーションで、不要な JavaScript のオーバーヘッドをゼロに" },
+  { name: "JSX 式", desc: "ネイティブな JavaScript 変数、データマッピング、条件付きレンダリング" },
+  { name: "拡張パイプライン", desc: "Mermaid、KaTeX、Admonitions、Expressive Code のための統一 SSOT コンパイル" }
+];
+
+export const filterChipOptions = [
+  { value: "all", label: "すべてのコンポーネント" },
+  { value: "display", label: "表示アトム" },
+  { value: "feedback", label: "フィードバック" },
+  { value: "action", label: "インタラクティブ" }
+];
+
+export const segmentedOptions = [
+  { value: "linear", label: "リニア" },
+  { value: "circular", label: "サーキュラー" },
+  { value: "morph", label: "モーフィング" }
+];
+
+:::tip
+**MDX（Markdown + JSX）** は静的な執筆とアプリケーションインターフェースの間のギャップを埋めます。Shirone では、著者が投稿コンテンツ内で動的ロジック、リアクティブな Svelte 5 コンポーネント、Material 3 のデザイントークンをシームレスに混在させられます。
+:::
+
+## 1. Markdown と MDX の機能比較マトリックス
+
+| 機能 | 標準 Markdown (`.md`) | Shirone MDX (`.mdx`) | 実行モード |
+| :--- | :--- | :--- | :--- |
+| **タイポグラフィと構造** | 完全対応 | 完全対応 | 静的 SSR |
+| **コードハイライト** | 行番号、フレーム、折りたたみ | 行番号、フレーム、折りたたみ | 静的 SSR（Expressive Code） |
+| **図と数式** | Mermaid、KaTeX | Mermaid、KaTeX | クライアント拡張 |
+| **コールアウト注釈** | メモ、ヒント、重要、警告、注意 | メモ、ヒント、重要、警告、注意 | 静的 SSR |
+| **M3E 表示アトム** | 利用不可 | 直接統合（`<Card>`、`<Skeleton>`） | 純粋な SSR（クライアント JS なし） |
+| **Svelte 5 リアクティブアイランド** | 利用不可 | オンデマンドハイドレーション（`<Button>`、`<Switch>`） | `client:visible` 遅延ハイドレーション |
+| **フィードバックと読み込みアトム** | 利用不可 | アニメーションモーフ（`<LoadingIndicator>`） | `client:visible` リアクティブ |
+| **動的 JSX 式** | 利用不可 | ネイティブ評価（`{authorInfo.ui}`） | コンパイル時 / クライアント |
+
+---
+
+## 2. 動的式とデータマッピング
+
+MDX では、ファイルの先頭で `export const` を使ってスコープ付き定数を宣言でき、これらはインラインで評価したり、テンプレート全体でマッピングしたりできます：
+
+- **コアフレームワーク**：{authorInfo.framework}
+- **UI エンジン**：{authorInfo.ui}
+- **デザイントークン**：{authorInfo.tokens}
+- **アーキテクチャパターン**：{authorInfo.architecture}
+
+配列やコレクションはグリッドレイアウトに動的にレンダリングできます：
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+  {showcaseItems.map((item, idx) => (
+    <div key={item.name} class="p-4 rounded-xl border border-[var(--outline-variant)] bg-[var(--surface-container-low)]">
+      <div class="flex items-center gap-2 mb-1">
+        <span class="w-6 h-6 rounded-full bg-[var(--primary)] text-[var(--on-primary)] text-xs flex items-center justify-center font-bold">
+          {idx + 1}
+        </span>
+        <span class="font-bold text-[var(--on-surface)]">{item.name}</span>
+      </div>
+      <p class="text-sm text-[var(--on-surface-variant)] m-0">{item.desc}</p>
+    </div>
+  ))}
+</div>
+
+---
+
+## 3. M3E 表示とレイアウトのプリミティブ（SSR 専用）
+
+Shirone のコンポーネントアーキテクチャ（`docs/atomic-structure.md`）に従い、ステートレスな表示コンポーネントはクライアント側のランタイムペイロードなしで、クリーンでアクセシブルなセマンティック HTML を出力します。
+
+### 3.1 カードコンテナ（`Card.svelte`）
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
+  <Card variant="filled" class="!p-5">
+    <div class="font-bold text-[var(--primary)] mb-2">塗りつぶしカード</div>
+    <div class="text-sm text-[var(--on-surface-variant)]">標高シャドウのないデフォルトのコンテナ背景。グループ化したコンテンツブロックに最適です。</div>
+  </Card>
+
+  <Card variant="elevated" class="!p-5">
+    <div class="font-bold text-[var(--primary)] mb-2">エレベーテッドカード</div>
+    <div class="text-sm text-[var(--on-surface-variant)]">レベル 1 のコンテナ標高と、視覚的なフォーカスを高めるインタラクティブ状態のレイヤー。</div>
+  </Card>
+
+  <Card variant="outlined" class="!p-5">
+    <div class="font-bold text-[var(--primary)] mb-2">アウトラインカード</div>
+    <div class="text-sm text-[var(--on-surface-variant)]">ニュートラルなサーフェス上で明確な区切りを提供する、くっきりした 1px のアウトライン境界。</div>
+  </Card>
+</div>
+
+### 3.2 アクセントバーとバッジ（`AccentBar` と `Badge`）
+
+<div class="flex items-center gap-4 my-4 p-4 rounded-lg bg-[var(--surface-container-high)]">
+  <AccentBar size="large" />
+  <div class="flex-1">
+    <span class="font-bold text-lg">システムのお知らせ</span>
+    <p class="text-xs text-[var(--on-surface-variant)] m-0">AccentBar と Badge を組み合わせて目を引く視覚的なコールアウトを作成</p>
+  </div>
+  <Badge>M3E v0.192</Badge>
+</div>
+
+### 3.3 スケルトンプレースホルダー（`Skeleton.svelte`）
+
+レイアウトのスケルトンをプレビューしたり、非同期状態をプロトタイピングしたりするために：
+
+<div class="flex flex-col gap-3 my-6 p-5 rounded-xl border border-[var(--outline-variant)] bg-[var(--surface-container-low)]">
+  <div class="flex items-center gap-3">
+    <Skeleton variant="circle" width="2.5rem" height="2.5rem" />
+    <div class="flex flex-col gap-1.5 flex-1">
+      <Skeleton variant="text" width="40%" height="0.875rem" />
+      <Skeleton variant="text" width="25%" height="0.75rem" />
+    </div>
+  </div>
+  <Skeleton variant="rect" width="100%" height="3rem" radius="0.5rem" />
+</div>
+
+---
+
+## 4. フィードバックと読み込みインジケーター
+
+Shirone は完全な忠実度の Material 3 Expressive モーションとフィードバックのアトムを備えています：
+
+### 4.1 モーフィング読み込みインジケーター（`LoadingIndicator.svelte`）
+
+`androidx.graphics.shapes` のポリゴンモーフィングで実装され、滑らかなスプリング補間の 7 形状アニメーションを提供します：
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6 p-6 rounded-2xl bg-[var(--surface-container)] border border-[var(--outline-variant)] text-center">
+  <div class="flex flex-col items-center gap-2">
+    <div class="h-16 flex items-center justify-center">
+      <LoadingIndicator client:visible />
+    </div>
+    <span class="text-xs text-[var(--on-surface-variant)]">不確定シェイプモーフ</span>
+  </div>
+
+  <div class="flex flex-col items-center gap-2">
+    <div class="h-16 flex items-center justify-center">
+      <LoadingIndicator client:visible contained />
+    </div>
+    <span class="text-xs text-[var(--on-surface-variant)]">コンテナ付き円形バリアント</span>
+  </div>
+
+  <div class="flex flex-col items-center gap-2">
+    <div class="h-16 flex items-center justify-center">
+      <LoadingIndicator client:visible progress={0.68} />
+    </div>
+    <span class="text-xs text-[var(--on-surface-variant)]">確定進捗（68%）</span>
+  </div>
+</div>
+
+### 4.2 リニアと不確定プログレス（`ProgressIndicator.svelte`）
+
+<div class="flex flex-col gap-4 my-6 p-6 rounded-2xl bg-[var(--surface-container)] border border-[var(--outline-variant)]">
+  <div class="flex flex-col gap-2">
+    <div class="flex justify-between text-xs text-[var(--on-surface-variant)]">
+      <span>パイプラインコンパイル</span>
+      <span>80%</span>
+    </div>
+    <ProgressIndicator client:visible progress={0.8} />
+  </div>
+
+  <div class="flex flex-col gap-2 mt-2">
+    <div class="text-xs text-[var(--on-surface-variant)]">連続デュアルラインアニメーション</div>
+    <ProgressIndicator client:visible />
+  </div>
+</div>
+
+---
+
+## 5. 対話型 Svelte 5 アイランド
+
+`client:visible` で宣言されたコンポーネントは、ビューポートに入ると `IntersectionObserver` を介して遅延ハイドレーションされます：
+
+### 5.1 ボタンマトリックス（`Button.svelte`）
+
+<div class="flex flex-wrap items-center gap-3 my-6 p-4 rounded-xl border border-[var(--outline-variant)]">
+  <Button client:visible variant="filled">塗りつぶしボタン</Button>
+  <Button client:visible variant="elevated">エレベーテッド</Button>
+  <Button client:visible variant="tonal">トーナルボタン</Button>
+  <Button client:visible variant="outlined">アウトライン</Button>
+  <Button client:visible variant="text">テキストボタン</Button>
+</div>
+
+### 5.2 フィルターチップとセグメントボタン（`Chips` と `SegmentedButton`）
+
+<div class="flex flex-col gap-4 my-6 p-6 rounded-2xl bg-[var(--surface-container)] border border-[var(--outline-variant)]">
+  <div>
+    <div class="text-xs font-bold text-[var(--on-surface-variant)] mb-2">M3E フィルターチップ</div>
+    <Chips client:visible items={filterChipOptions} value="all" />
+  </div>
+
+  <Divider />
+
+  <div>
+    <div class="text-xs font-bold text-[var(--on-surface-variant)] mb-2">セグメントコントロール</div>
+    <SegmentedButton client:visible options={segmentedOptions} value="linear" />
+  </div>
+</div>
+
+### 5.3 スイッチ、チェックボックス、スライダー（`Switch`、`Checkbox`、`Slider`）
+
+<div class="flex flex-col gap-4 my-6 p-6 rounded-2xl bg-[var(--surface-container)] border border-[var(--outline-variant)]">
+  <div class="flex items-center justify-between">
+    <span class="font-bold text-sm">ステータスアイコン付きスイッチ</span>
+    <Switch client:visible checked={true} icons label="プッシュ通知" />
+  </div>
+
+  <Divider />
+
+  <div class="flex items-center justify-between">
+    <span class="font-bold text-sm">選択チェックボックス</span>
+    <div class="flex items-center gap-4">
+      <Checkbox client:visible checked={true} label="選択済み" />
+      <Checkbox client:visible checked={false} label="未選択" />
+      <Checkbox client:visible checked={null} triState label="不確定" />
+    </div>
+  </div>
+
+  <Divider />
+
+  <div class="flex flex-col gap-2">
+    <span class="font-bold text-sm">色相スペクトラムスライダー</span>
+    <Slider client:visible value={60} label="色相の調整" />
+  </div>
+</div>
+
+### 5.4 入力コントロール（`TextField.svelte`）
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+  <TextField client:visible variant="filled" label="塗りつぶしテキストフィールド" placeholder="テキストを入力..." />
+  <TextField client:visible variant="outlined" label="アウトラインテキストフィールド" placeholder="テキストを入力..." />
+</div>
+
+---
+
+## 6. Markdown 拡張の互換性
+
+Shirone の SSOT 統一プラグインパイプラインは、すべての Markdown 拡張との完全な互換性を保ちます：
+
+### 6.1 GitHub リポジトリカード
+
+::github{repo="saicaca/fuwari"}
+
+### 6.2 Mermaid アーキテクチャ図
+
+```mermaid
+flowchart TD
+    MDX[MDX Source Entry] --> Compiler["@astrojs/mdx Compiler"]
+    Compiler --> Plugins["Remark / Rehype SSOT Pipeline"]
+    Plugins --> Islands["Svelte 5 Interactive Islands"]
+    Islands --> Swup["Swup Client Navigation Shell"]
+    Swup --> Screen["M3E Expressive Article View"]
+```
+
+### 6.3 数式（LaTeX / KaTeX）
+
+インライン式：質量とエネルギーの等価性 $E = mc^2$ とガウス積分 $\int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}$。
+
+ブロック式：
+
+$$
+\mathcal{L}_{M3E} = \sum_{i=1}^{N} \left( \text{Token}_i \cdot \text{ContrastRatio} \right) + \lambda \|\text{MotionElegance}\|
+$$
+
+---
+
+## 7. まとめ
+
+MDX のネイティブ統合により、テクニカルライターは Shirone の超高速な静的パフォーマンスを維持しながら、リッチで対話的なドキュメントを構築できます。すべてのコンポーネントは Material 3 Expressive トークンデザインシステムに準拠し、一貫性、アクセシビリティ、視覚的な調和を確保します。

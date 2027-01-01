@@ -6,6 +6,7 @@ tags: [Demo, Markdown, Annotation, Shirone]
 category: Guides
 lang: en
 draft: false
+translationKey: "content-annotations"
 ---
 
 Content annotations keep supporting context close to a sentence without placing it directly in the reading flow. Activate the small note marker to reveal its content.

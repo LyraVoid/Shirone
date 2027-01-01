@@ -7,6 +7,7 @@ series: media-embeds
 seriesOrder: 1
 category: Examples
 draft: false
+translationKey: "video"
 ---
 
 Just copy the embed code from YouTube or other platforms, and paste it in the markdown file.

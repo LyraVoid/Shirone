@@ -6,6 +6,7 @@ tags: [Demo, Markdown, Typography, Shirone]
 category: Guides
 lang: en
 draft: false
+translationKey: "markdown-abbreviations"
 ---
 
 Abbreviations keep technical writing compact while preserving the full term for readers who need it. A defined term renders as a native `abbr` element with its meaning available on hover and to assistive technology.

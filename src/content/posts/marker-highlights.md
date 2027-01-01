@@ -6,6 +6,7 @@ tags: [Demo, Markdown, Typography, Shirone]
 category: Guides
 lang: en
 draft: false
+translationKey: "marker-highlights"
 ---
 
 Marker highlights bring attention to a specific phrase without turning the surrounding paragraph into a separate component. They render as native `<mark>` elements during the build and inherit the active M3E color system.

@@ -6,6 +6,7 @@ tags: [Demo, Markdown, Tabs, Shirone]
 category: Guides
 lang: en
 draft: false
+translationKey: "option-groups"
 ---
 
 Option groups keep equivalent instructions together without repeating the surrounding explanation. Each option accepts full block Markdown, while the selected value can synchronize with another group on the same page.

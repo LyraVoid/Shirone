@@ -6,6 +6,7 @@ tags: [Demo, Markdown, Collapse, Shirone]
 category: Guides
 lang: en
 draft: false
+translationKey: "collapse-panels"
 ---
 
 Collapse panels keep related optional details in one compact group. Titles and bodies retain inline and block Markdown, while native disclosure semantics make every panel usable without client JavaScript.
