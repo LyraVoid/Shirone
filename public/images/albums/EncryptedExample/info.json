@@ -5,7 +5,11 @@
   "description": "A password-protected album backed by the reusable protected-content protocol.",
   "date": "2025-05-22",
   "location": "Private garden",
-  "tags": ["protected", "password", "example"],
+  "tags": [
+    "protected",
+    "password",
+    "example"
+  ],
   "layout": "masonry",
   "columns": 3,
   "password": "123456",
@@ -18,9 +22,21 @@
       "thumbnail": "https://picsum.photos/seed/shirone-protected-1/600/400",
       "alt": "A protected garden landscape",
       "title": "Private landscape",
-      "tags": ["garden"],
+      "tags": [
+        "garden"
+      ],
       "width": 1200,
-      "height": 800
+      "height": 800,
+      "i18n": {
+        "zh_CN": {
+          "alt": "受保护的花园风景",
+          "title": "私人风景"
+        },
+        "ja": {
+          "alt": "保護された庭園の風景",
+          "title": "プライベートな風景"
+        }
+      }
     },
     {
       "id": "protected-2",
@@ -28,9 +44,45 @@
       "thumbnail": "https://picsum.photos/seed/shirone-protected-2/400/600",
       "alt": "A protected vertical photograph",
       "title": "Private memory",
-      "tags": ["memory"],
+      "tags": [
+        "memory"
+      ],
       "width": 800,
-      "height": 1200
+      "height": 1200,
+      "i18n": {
+        "zh_CN": {
+          "alt": "受保护的竖幅照片",
+          "title": "私人的回忆"
+        },
+        "ja": {
+          "alt": "保護された縦向きの写真",
+          "title": "プライベートな記憶"
+        }
+      }
     }
-  ]
+  ],
+  "i18n": {
+    "zh_CN": {
+      "title": "受保护的图集",
+      "description": "基于可复用受保护内容协议的密码保护相册。",
+      "location": "私人花园",
+      "tags": [
+        "受保护",
+        "密码",
+        "示例"
+      ],
+      "passwordHint": "六位数字"
+    },
+    "ja": {
+      "title": "保護された写真セット",
+      "description": "再利用可能な保護コンテンツプロトコルによるパスワード保護アルバム。",
+      "location": "プライベートガーデン",
+      "tags": [
+        "保護",
+        "パスワード",
+        "サンプル"
+      ],
+      "passwordHint": "数字 6 桁"
+    }
+  }
 }

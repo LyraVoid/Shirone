@@ -12,6 +12,13 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:javascript",
 		category: "frontend",
 		level: "advanced",
+		i18n: {
+			zh_CN: { description: "ES2020+ 语法、异步流程与事件驱动的浏览器代码。" },
+			ja: {
+				description:
+					"ES2020+ の構文、非同期処理、イベント駆動のブラウザコード。",
+			},
+		},
 	},
 	{
 		name: "TypeScript",
@@ -19,6 +26,13 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:typescript",
 		category: "frontend",
 		level: "expert",
+		i18n: {
+			zh_CN: { description: "带类型的应用代码与易维护的接口契约。" },
+			ja: {
+				description:
+					"型付きのアプリケーションコードと保守しやすいコントラクト。",
+			},
+		},
 	},
 	{
 		name: "Astro",
@@ -26,6 +40,12 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:astro",
 		category: "frontend",
 		level: "advanced",
+		i18n: {
+			zh_CN: { description: "面向内容、快速服务端渲染输出的站点。" },
+			ja: {
+				description: "コンテンツ中心で高速にサーバーレンダリングできるサイト。",
+			},
+		},
 	},
 	{
 		name: "Svelte",
@@ -33,6 +53,13 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:svelte",
 		category: "frontend",
 		level: "advanced",
+		i18n: {
+			zh_CN: { description: "专注交互的群岛组件与组件系统。" },
+			ja: {
+				description:
+					"インタラクションに特化したアイランドとコンポーネントシステム。",
+			},
+		},
 	},
 	{
 		name: "React",
@@ -40,6 +67,13 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:react",
 		category: "frontend",
 		level: "intermediate",
+		i18n: {
+			zh_CN: { description: "使用 Hooks 与客户端状态的可组合组件树。" },
+			ja: {
+				description:
+					"Hooks とクライアント状態を備えた構成可能なコンポーネントツリー。",
+			},
+		},
 	},
 	{
 		name: "Vue",
@@ -47,6 +81,13 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:vuedotjs",
 		category: "frontend",
 		level: "intermediate",
+		i18n: {
+			zh_CN: { description: "用于快速构建单页应用的渐进式组件开发。" },
+			ja: {
+				description:
+					"高速なシングルページアプリのためのプログレッシブなコンポーネント開発。",
+			},
+		},
 	},
 	{
 		name: "Tailwind CSS",
@@ -54,6 +95,13 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:tailwindcss",
 		category: "frontend",
 		level: "advanced",
+		i18n: {
+			zh_CN: { description: "实用优先的样式方案，快速组合界面。" },
+			ja: {
+				description:
+					"ユーティリティファーストで UI を素早く組み立てるスタイリング。",
+			},
+		},
 	},
 	{
 		name: "Sass",
@@ -61,6 +109,13 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:sass",
 		category: "frontend",
 		level: "intermediate",
+		i18n: {
+			zh_CN: { description: "通过嵌套、变量与混入维护样式表。" },
+			ja: {
+				description:
+					"ネスト、変数、ミックスインで保守しやすいスタイルシートを記述。",
+			},
+		},
 	},
 	{
 		name: "Node.js",
@@ -68,6 +123,10 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:nodedotjs",
 		category: "backend",
 		level: "advanced",
+		i18n: {
+			zh_CN: { description: "构建工具、服务与内容流水线。" },
+			ja: { description: "ビルドツール、サービス、コンテンツパイプライン。" },
+		},
 	},
 	{
 		name: "Python",
@@ -75,6 +134,10 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:python",
 		category: "backend",
 		level: "intermediate",
+		i18n: {
+			zh_CN: { description: "脚本、数据处理与服务自动化。" },
+			ja: { description: "スクリプト、データ処理、サービス自動化。" },
+		},
 	},
 	{
 		name: "Java",
@@ -82,6 +145,13 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:openjdk",
 		category: "backend",
 		level: "intermediate",
+		i18n: {
+			zh_CN: { description: "用于大型服务与工具层的类型化面向对象代码。" },
+			ja: {
+				description:
+					"大規模なサービスやツール層のための型付きオブジェクト指向コード。",
+			},
+		},
 	},
 	{
 		name: "Go",
@@ -89,6 +159,10 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:go",
 		category: "backend",
 		level: "beginner",
+		i18n: {
+			zh_CN: { description: "并发服务与轻量高性能工具。" },
+			ja: { description: "並行サービスと小さく高性能なツール。" },
+		},
 	},
 	{
 		name: "Rust",
@@ -96,6 +170,10 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:rust",
 		category: "backend",
 		level: "beginner",
+		i18n: {
+			zh_CN: { description: "内存安全的系统代码与性能关键路径。" },
+			ja: { description: "メモリ安全なシステムコードと性能重視の処理。" },
+		},
 	},
 	{
 		name: "C++",
@@ -103,6 +181,10 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:cplusplus",
 		category: "backend",
 		level: "beginner",
+		i18n: {
+			zh_CN: { description: "原生模块与性能敏感组件。" },
+			ja: { description: "ネイティブモジュールと性能が重要なコンポーネント。" },
+		},
 	},
 	{
 		name: "C",
@@ -110,6 +192,10 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:c",
 		category: "backend",
 		level: "beginner",
+		i18n: {
+			zh_CN: { description: "贴近运行时底层的系统开发。" },
+			ja: { description: "ランタイムに近い低レベルシステム開発。" },
+		},
 	},
 	{
 		name: "Kotlin",
@@ -117,6 +203,12 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:kotlin",
 		category: "backend",
 		level: "beginner",
+		i18n: {
+			zh_CN: { description: "具备现代空安全性的简洁 JVM/Android 代码。" },
+			ja: {
+				description: "モダンな null 安全を備えた簡潔な JVM/Android コード。",
+			},
+		},
 	},
 	{
 		name: "Swift",
@@ -124,6 +216,13 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:swift",
 		category: "backend",
 		level: "beginner",
+		i18n: {
+			zh_CN: { description: "原生 Apple 平台代码与小工具。" },
+			ja: {
+				description:
+					"ネイティブ Apple プラットフォーム向けコードと小規模 CLI。",
+			},
+		},
 	},
 	{
 		name: "Ruby",
@@ -131,6 +230,10 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:ruby",
 		category: "backend",
 		level: "beginner",
+		i18n: {
+			zh_CN: { description: "易读的脚本与快速自动化。" },
+			ja: { description: "読みやすいスクリプトと素早い自動化。" },
+		},
 	},
 	{
 		name: "PHP",
@@ -138,6 +241,13 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:php",
 		category: "backend",
 		level: "beginner",
+		i18n: {
+			zh_CN: { description: "服务端渲染的 Web 代码与内容平台。" },
+			ja: {
+				description:
+					"サーバーサイドレンダリングの Web コードとコンテンツプラットフォーム。",
+			},
+		},
 	},
 	{
 		name: "PostgreSQL",
@@ -145,6 +255,12 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:postgresql",
 		category: "backend",
 		level: "intermediate",
+		i18n: {
+			zh_CN: { description: "关系数据建模与应用查询。" },
+			ja: {
+				description: "リレーショナルデータモデリングとアプリケーションクエリ。",
+			},
+		},
 	},
 	{
 		name: "Playwright",
@@ -152,6 +268,10 @@ export const skillsData: SkillItem[] = [
 		icon: "simple-icons:playwright",
 		category: "tooling",
 		level: "advanced",
+		i18n: {
+			zh_CN: { description: "面向用户的回归测试与无障碍测试。" },
+			ja: { description: "ユーザー視点の回帰テストとアクセシビリティテスト。" },
+		},
 	},
 ];
 

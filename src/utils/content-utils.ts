@@ -1,6 +1,7 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import {
 	getPostDefaultSlug,
+	isDisabledLocaleDirectoryEntry,
 	resolveEntryLocaleInfo,
 } from "@i18n/content-locale";
 import { getSiteLocalization } from "@i18n/current";
@@ -43,11 +44,52 @@ import type { ProtectedPayload } from "@/types/protectedContent";
  * 放在 content-utils 而不是 series-utils，是为了让 series-utils 保持纯函数、
  * 可在 node --test 下直接导入。
  */
-export async function getSeriesCatalog(): Promise<Map<string, SeriesEntity>> {
+export async function getSeriesCatalog(
+	locale?: string,
+): Promise<Map<string, SeriesEntity>> {
+	const localization = getSiteLocalization();
 	const entries = await getCollection("series");
 	const catalog = new Map<string, SeriesEntity>();
+	if (!localization.enabled) {
+		for (const entry of entries) {
+			if (isDisabledLocaleDirectoryEntry(entry)) continue;
+			catalog.set(entry.id, entry);
+		}
+		return catalog;
+	}
+	const target = resolveLocaleName(
+		locale ?? getCurrentLocaleCode() ?? localization.defaultLocale,
+	);
+	const roots = new Map<string, SeriesEntity>();
+	const localized = new Map<LocaleName, Map<string, SeriesEntity>>();
 	for (const entry of entries) {
-		catalog.set(entry.id, entry);
+		const info = resolveEntryLocaleInfo(
+			{ id: entry.id, filePath: entry.filePath, data: {} },
+			localization,
+		);
+		const slug = info.relativeId.replace(/\.(md|mdx|markdown)$/i, "");
+		if (!info.fromLocaleDir) {
+			roots.set(slug, entry);
+			continue;
+		}
+		let bySlug = localized.get(info.locale);
+		if (!bySlug) {
+			bySlug = new Map();
+			localized.set(info.locale, bySlug);
+		}
+		bySlug.set(slug, entry);
+	}
+	const slugs = new Set<string>([
+		...roots.keys(),
+		...[...localized.values()].flatMap((bySlug) => [...bySlug.keys()]),
+	]);
+	for (const slug of slugs) {
+		const entry =
+			localized.get(target)?.get(slug) ??
+			roots.get(slug) ??
+			localized.get(localization.defaultLocale)?.get(slug) ??
+			[...localized.values()].map((bySlug) => bySlug.get(slug)).find(Boolean);
+		if (entry) catalog.set(slug, entry);
 	}
 	return catalog;
 }
@@ -57,9 +99,13 @@ const warnedUnknownSeries = new Set<string>();
 
 // // Retrieve posts and sort them by publication date
 async function getRawSortedPosts(): Promise<CollectionEntry<"posts">[]> {
-	const allBlogPosts = await getCollection("posts", ({ data }) => {
+	const localization = getSiteLocalization();
+	const rawPosts = await getCollection("posts", ({ data }) => {
 		return import.meta.env.PROD ? data.draft !== true : true;
 	});
+	const allBlogPosts = localization.enabled
+		? rawPosts
+		: rawPosts.filter((entry) => !isDisabledLocaleDirectoryEntry(entry));
 
 	for (const post of allBlogPosts) validatePublicationMetadata(post);
 	const sorted = allBlogPosts.sort(comparePublicationEntries);
@@ -67,15 +113,23 @@ async function getRawSortedPosts(): Promise<CollectionEntry<"posts">[]> {
 	// 系列默认分类（回退链）统一在这里落地：显示与聚合共用同一份「有效 category」。
 	// 这里对集合条目 data 的写入是有意为之且幂等的（写入的即解析结果本身，
 	// 二次解析不变），因此 permalink 的 %category%、PostMeta 与聚合计数保持一致。
-	const seriesCatalog = await getSeriesCatalog();
+	const seriesCatalogs = new Map<string, Map<string, SeriesEntity>>();
+	const seriesCatalog = await getSeriesCatalog(localization.defaultLocale);
+	seriesCatalogs.set(localization.defaultLocale, seriesCatalog);
 	for (const post of sorted) {
 		post.data.tags = [
 			...new Set(post.data.tags.map((tag) => tag.trim()).filter(Boolean)),
 		];
 		const seriesSlug = normaliseSeriesSlug(post.data.series);
-		const seriesData = seriesSlug
-			? seriesCatalog.get(seriesSlug)?.data
-			: undefined;
+		const localeCode = localization.enabled
+			? resolveEntryLocaleInfo(post, localization).locale
+			: localization.defaultLocale;
+		let catalog = seriesCatalogs.get(localeCode);
+		if (!catalog) {
+			catalog = await getSeriesCatalog(localeCode);
+			seriesCatalogs.set(localeCode, catalog);
+		}
+		const seriesData = seriesSlug ? catalog.get(seriesSlug)?.data : undefined;
 		post.data.category = resolveSeriesPostCategory(
 			post.data.category,
 			seriesData,
@@ -225,7 +279,7 @@ async function loadSitePostCatalog(): Promise<SitePostCatalog> {
 		};
 	}
 
-	const seriesCatalog = await getSeriesCatalog();
+	const seriesCatalog = await getSeriesCatalog(localization.defaultLocale);
 	const reservedPaths = collectReservedPaths(
 		localization,
 		seriesCatalog.keys(),
@@ -630,10 +684,28 @@ function withMomentThumbnails(image: MomentImage): MomentImage {
 	};
 }
 
-export async function getSortedMoments(): Promise<MomentItem[]> {
-	const entries = await getCollection("moments", ({ data }) => {
+export async function getSortedMoments(locale?: string): Promise<MomentItem[]> {
+	const localization = getSiteLocalization();
+	const rawEntries = await getCollection("moments", ({ data }) => {
 		return import.meta.env.PROD ? data.draft !== true : true;
 	});
+	let entries = rawEntries;
+	if (!localization.enabled) {
+		entries = rawEntries.filter(
+			(entry) => !isDisabledLocaleDirectoryEntry(entry),
+		);
+	} else {
+		const target = resolveLocaleName(
+			locale ?? getCurrentLocaleCode() ?? localization.defaultLocale,
+		);
+		entries = rawEntries.filter(
+			(entry) =>
+				resolveEntryLocaleInfo(
+					{ id: entry.id, filePath: entry.filePath, data: entry.data },
+					localization,
+				).locale === target,
+		);
+	}
 
 	const sorted = entries.sort(comparePublicationEntries);
 

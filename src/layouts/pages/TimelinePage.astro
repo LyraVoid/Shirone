@@ -1,0 +1,48 @@
+---
+import TimelineSection from "@components/organisms/TimelineSection.svelte";
+import { getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import { localizeItems } from "@i18n/localized-content";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { resolveTimelineData } from "@utils/feature-data";
+import { resolveI18nText } from "@utils/i18n-utils";
+import { buildLocalizedPageMeta } from "@utils/localized-page";
+import { timelineConfig } from "@/config/timelineConfig";
+
+interface Props {
+	locale?: string;
+}
+
+const locale = Astro.props.locale ?? getActiveLocaleCode();
+const pageTitle = resolveI18nText(
+	timelineConfig.title,
+	I18nKey.timeline,
+	locale,
+);
+const pageDescription = resolveI18nText(
+	timelineConfig.description,
+	I18nKey.timelineBanner,
+	locale,
+);
+const meta = buildLocalizedPageMeta({ locale, path: "/timeline/" });
+const items = resolveTimelineData(timelineConfig, undefined, locale);
+const categories = localizeItems(timelineConfig.categories, locale);
+---
+
+<MainGridLayout
+	title={pageTitle}
+	description={pageDescription}
+	page="timeline"
+	canonical={meta.canonical}
+	languageLinks={meta.languageLinks}
+	alternates={meta.alternates}
+	xDefault={meta.xDefault}
+>
+	<TimelineSection
+		{categories}
+		{items}
+		title={pageTitle}
+		subtitle={pageDescription}
+		client:visible
+	/>
+</MainGridLayout>

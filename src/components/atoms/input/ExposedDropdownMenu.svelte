@@ -8,6 +8,9 @@
  *
  * 用法：<ExposedDropdownMenu options={[{value,label}]} bind:value={v} label="主题" />
  */
+
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { onMount } from "svelte";
 
@@ -15,7 +18,7 @@ let {
 	options = [],
 	value = $bindable(""),
 	label = "",
-	placeholder = "请选择",
+	placeholder = i18n(I18nKey.selectPlaceholder),
 	variant = "filled",
 	class: className = "",
 }: {
@@ -82,7 +85,7 @@ onMount(() => {
         </span>
     </button>
     {#if open}
-        <div class="m3-dropdown__menu" role="listbox" aria-label={label || "选项"}>
+        <div class="m3-dropdown__menu" role="listbox" aria-label={label || i18n(I18nKey.optionsLabel)}>
             {#each options as opt (opt.value)}
                 <button
                     type="button"

@@ -5,7 +5,7 @@ import MobileSearch from "@components/molecules/MobileSearch.svelte";
 import SearchBar from "@components/molecules/SearchBar.svelte";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import { url } from "@utils/url-utils.ts";
+import { localizedUrl } from "@utils/url-utils.ts";
 import { onMount } from "svelte";
 import type { SearchResult } from "@/global";
 import type { SearchResultItem, SearchStatus } from "@/types/search";
@@ -44,19 +44,18 @@ $: panelClass = `float-panel absolute md:w-[30rem] top-20 left-4 md:left-[unset]
 
 const fakeResult: SearchResult[] = [
 	{
-		url: url("/"),
+		url: localizedUrl("/"),
 		meta: {
-			title: "This Is a Fake Search Result",
+			title: i18n(I18nKey.searchDevMockTitle),
 		},
-		excerpt:
-			"Because the search cannot work in the <mark>dev</mark> environment.",
+		excerpt: i18n(I18nKey.searchDevMockHint),
 	},
 	{
-		url: url("/"),
+		url: localizedUrl("/"),
 		meta: {
-			title: "If You Want to Test the Search",
+			title: i18n(I18nKey.searchDevMockTestTitle),
 		},
-		excerpt: "Try running <mark>npm build && npm preview</mark> instead.",
+		excerpt: i18n(I18nKey.searchDevMockTestHint),
 	},
 ];
 

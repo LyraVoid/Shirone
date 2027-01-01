@@ -1,0 +1,26 @@
+---
+import { getSiteLocalization } from "@i18n/current";
+import { getPrefixedLocales } from "@i18n/localization";
+import AlbumDetailPage from "@layouts/pages/AlbumDetailPage.astro";
+import { scanAllAlbums } from "@utils/album-scanner";
+import type { AlbumGroup } from "@/types/album";
+
+export async function getStaticPaths() {
+	const localization = getSiteLocalization();
+	if (!localization.enabled) return [];
+	const paths = [];
+	for (const locale of getPrefixedLocales(localization)) {
+		for (const album of scanAllAlbums(locale.code)) {
+			paths.push({
+				params: { locale: locale.segment, id: album.id },
+				props: { album, locale: locale.code },
+			});
+		}
+	}
+	return paths;
+}
+
+const { album, locale } = Astro.props as { album: AlbumGroup; locale: string };
+---
+
+<AlbumDetailPage album={album} locale={locale} />

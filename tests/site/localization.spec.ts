@@ -192,6 +192,119 @@ test.describe("Localized static site", () => {
 		await expect(switcher).toHaveJSProperty("open", true);
 	});
 
+	test("sitewide feature pages are localized with matching navigation", async ({
+		page,
+	}) => {
+		await page.goto("/zh/friends/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+			"href",
+			"https://shirone.mysqil.com/zh/friends/",
+		);
+		await expect(page.locator("body")).toContainText("基于 Fuwari 的博客主题");
+		await expect(
+			page.locator('#navbar a[data-nav-key="friends"]'),
+		).toHaveAttribute("href", "/zh/friends/");
+		await expect(
+			page.locator('.language-switcher a[data-language="en"]'),
+		).toHaveAttribute("href", "/friends/");
+
+		await page.goto("/ja/friends/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+		await expect(page.locator("body")).toContainText(
+			"Fuwari ベースのもう一つのブログテーマ",
+		);
+		await expect(
+			page.locator('head link[rel="alternate"][hreflang="x-default"]'),
+		).toHaveAttribute("href", "https://shirone.mysqil.com/friends/");
+	});
+
+	test("localized moments, series, albums and other feature data", async ({
+		page,
+	}) => {
+		await page.goto("/zh/moments/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await expect(page.locator("body")).toContainText("欢迎来到动态");
+		await expect(
+			page.locator('#swup-container a[href="/zh/about/"]').first(),
+		).toHaveCount(1);
+
+		await page.goto("/zh/series/markdown-syntax-guide/", {
+			waitUntil: "domcontentloaded",
+		});
+		await waitForBoot(page);
+		await expect(page.locator("body")).toContainText("Markdown 语法指南");
+		await expect(
+			page.locator('#swup-container a[href^="/zh/posts/"]').first(),
+		).toBeVisible();
+
+		await page.goto("/zh/albums/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await expect(page.locator("body")).toContainText("一些可爱的图片");
+		await expect(
+			page.locator('#swup-container a[href="/zh/albums/AcgExample/"]'),
+		).toHaveCount(1);
+
+		await page.goto("/zh/albums/EncryptedExample/", {
+			waitUntil: "domcontentloaded",
+		});
+		await waitForBoot(page);
+		await expect(page.locator("body")).toContainText("受保护的图集");
+		await expect(
+			page.locator('#swup-container a[href="/zh/albums/"]').first(),
+		).toBeVisible();
+
+		for (const [path, expected] of [
+			["/zh/anime/", "少女枪战"],
+			["/zh/compass/", "写代码时常驻的站点"],
+			["/zh/skills/", "带类型的应用代码"],
+			["/zh/projects/", "围绕 M3E 组件系统"],
+			["/zh/devices/", "用于开发、设计与重度渲染的主力工作站"],
+			["/zh/games/", "超自然都市开放世界"],
+			["/zh/timeline/", "Shirone 主题 M3E 架构大升级"],
+		] as const) {
+			await page.goto(path, { waitUntil: "domcontentloaded" });
+			await waitForBoot(page);
+			await expect(page.locator("body")).toContainText(expected);
+		}
+	});
+
+	test("localized 404 links stay inside the active locale", async ({
+		page,
+	}) => {
+		await page.goto("/zh/404/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await expect(
+			page.locator('#swup-container a[href="/zh/"]').first(),
+		).toBeVisible();
+		await expect(
+			page.locator('#swup-container a[href="/zh/archive/"]').first(),
+		).toBeVisible();
+	});
+
+	test("same-locale navigation to a feature page stays soft", async ({
+		page,
+	}) => {
+		await page.goto("/zh/", { waitUntil: "domcontentloaded" });
+		await waitForBoot(page);
+		await page.waitForFunction(() => Boolean((window as any).swup?.hooks));
+		await page.evaluate(() => {
+			(window as any).__featureSoftNav = "alive";
+		});
+		await page.locator('#navbar a[data-nav-key="friends"]').click();
+		await page.waitForURL("**/zh/friends/");
+		await expect(page.locator("#swup-container")).toHaveAttribute(
+			"data-current-page",
+			"friends",
+		);
+		expect(await page.evaluate(() => (window as any).__featureSoftNav)).toBe(
+			"alive",
+		);
+		await expect(page.locator("body")).toContainText("基于 Fuwari 的博客主题");
+	});
+
 	test("localized pages pass an axe scan with the switcher open", async ({
 		page,
 	}) => {

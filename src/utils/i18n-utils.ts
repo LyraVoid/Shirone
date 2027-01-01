@@ -12,9 +12,10 @@ export const I18N_REFERENCE_PREFIX = "$t:";
 export function resolveI18nText(
 	text: string | undefined,
 	fallbackKey?: I18nKey,
+	locale?: string,
 ): string {
 	if (!text) {
-		return fallbackKey ? i18n(fallbackKey) : "";
+		return fallbackKey ? i18n(fallbackKey, locale) : "";
 	}
 
 	if (!text.startsWith(I18N_REFERENCE_PREFIX)) {
@@ -28,5 +29,5 @@ export function resolveI18nText(
 				" 若本意是普通文本，去掉开头的 $t: 即可。",
 		);
 	}
-	return i18n(I18nKey[key as keyof typeof I18nKey]);
+	return i18n(I18nKey[key as keyof typeof I18nKey], locale);
 }

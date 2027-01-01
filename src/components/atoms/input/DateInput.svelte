@@ -8,6 +8,9 @@
  *
  * 用法：<DateInput bind:value={date} label="出生日期" />
  */
+
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 
 let {
@@ -57,21 +60,24 @@ function onInput(e: Event) {
 
 function validate(s: string): string {
 	const m = s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
-	if (!m) return "格式应为 YYYY/MM/DD";
+	if (!m) return i18n(I18nKey.dateFormatHint);
 	const y = +m[1];
 	const mo = +m[2];
 	const d = +m[3];
 	const [minY = 1900, maxY = new Date().getFullYear()] = yearRange ?? [];
-	if (y < minY || y > maxY) return `年份需在 ${minY}-${maxY} 之间`;
-	if (mo < 1 || mo > 12) return "月份无效";
-	if (d < 1 || d > 31) return "日期无效";
+	if (y < minY || y > maxY)
+		return i18n(I18nKey.dateYearRange)
+			.replace("{min}", String(minY))
+			.replace("{max}", String(maxY));
+	if (mo < 1 || mo > 12) return i18n(I18nKey.invalidMonth);
+	if (d < 1 || d > 31) return i18n(I18nKey.invalidDay);
 	const dt = new Date(y, mo - 1, d);
 	if (
 		dt.getFullYear() !== y ||
 		dt.getMonth() !== mo - 1 ||
 		dt.getDate() !== d
 	) {
-		return "不是有效日期";
+		return i18n(I18nKey.invalidDate);
 	}
 	return "";
 }

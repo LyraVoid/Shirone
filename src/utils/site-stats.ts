@@ -48,11 +48,11 @@ export async function getSiteStats(locale?: string): Promise<SiteStats> {
 		// 列出版：未列出（hidden）文章不计入篇数、总字数、运行天数与最近更新
 		getListedPosts(localeArg),
 		// 功能关闭时不查集合（SiteStats 也不产出动态行）
-		momentsConfig.enable ? getSortedMoments() : Promise.resolve([]),
+		momentsConfig.enable ? getSortedMoments(localeArg) : Promise.resolve([]),
 		getCategoryList(localeArg),
 		getTagList(localeArg),
 		// 功能关闭时不查集合（SiteStats 也不产出系列行）
-		seriesConfig.enable ? getSeriesCatalog() : Promise.resolve(null),
+		seriesConfig.enable ? getSeriesCatalog(localeArg) : Promise.resolve(null),
 	]);
 
 	// 总字数、最早发布日与最近更新日来自同一批文章，一次遍历

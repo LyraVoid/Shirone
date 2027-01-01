@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import { animeConfig, resolveAnimeOptions } from "../config/animeConfig.ts";
 import { type AnimeItem, animeData } from "../data/anime.ts";
+import { localizeItems } from "../i18n/localized-content.ts";
 import type { ResolvedAnimeOptions } from "../types/animeConfig.ts";
 import {
 	normalizeAnimeItem,
@@ -116,7 +117,7 @@ async function fetchDevLiveSnapshot(
  * 获取番剧渲染列表
  * @param customOptions 可选的覆盖配置（用于测试或指定运行时选项）
  */
-export async function getAnimeList(
+async function getAnimeListInternal(
 	customOptions?: ResolvedAnimeOptions,
 ): Promise<AnimeItem[]> {
 	const options = customOptions ?? resolveAnimeOptions(animeConfig);
@@ -212,6 +213,14 @@ export async function getAnimeList(
 	}
 
 	return animeData;
+}
+
+export async function getAnimeList(
+	customOptions?: ResolvedAnimeOptions,
+	locale?: string,
+): Promise<AnimeItem[]> {
+	const items = await getAnimeListInternal(customOptions);
+	return localizeItems(items, locale);
 }
 
 function handleFallback(

@@ -19,6 +19,7 @@ Shirone 禁止硬编码用户可见组件文案:所有 UI 字符串走 `src/i18n
 
 - 查现有 key:先在 `src/i18n/i18nKey.ts` 搜索语义相近的 key 复用,避免同义新 key 膨胀。
 - 文章级语言用 frontmatter `lang` 覆盖站点默认语言,无需动 locale 模块。
+- 多语言站点配置、按页面 locale 解析、全站 `[locale]` 路由、内容/数据 `i18n` 覆盖与总开关见 `docs/localization.md`;新增站点功能页需同时提供根语言页面与 `[locale]` 本地化入口，并在 `src/utils/nav-utils.ts` 登记可本地化 pageKey。
 
 ## 必读文档
 
@@ -27,6 +28,7 @@ Shirone 禁止硬编码用户可见组件文案:所有 UI 字符串走 `src/i18n
 - `src/i18n/translation.ts` — `i18n()` 消费入口与语言查找映射
 - `src/i18n/languages/` — 十个 locale 模块
 - `src/config/README.md` — 导入规则与循环依赖规避
+- `docs/localization.md` — 全站多语言架构、内容/数据 `i18n` 覆盖与开关
 
 ## 验证命令
 

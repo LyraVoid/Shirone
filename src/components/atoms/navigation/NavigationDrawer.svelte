@@ -1,4 +1,6 @@
 <script lang="ts">
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 /**
  * M3E NavigationDrawer — 模态导航抽屉原子（官方 ModalNavigationDrawer 移植）。
  * 遮罩（scrim）+ 左侧滑出面板（360dp，官方 ModalNavigationDrawerTokens.ContainerWidth，
@@ -18,7 +20,7 @@ let {
 	items = [],
 	open = $bindable(false),
 	value = $bindable(""),
-	label = "导航",
+	label = i18n(I18nKey.navigationLabel),
 	header,
 	footer,
 	class: className = "",

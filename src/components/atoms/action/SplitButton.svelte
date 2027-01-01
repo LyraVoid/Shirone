@@ -13,6 +13,9 @@
  *   </SplitButton>
  *   <Menu bind:open={open} class="absolute top-11 right-0">…</Menu>
  */
+
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 
 let {
@@ -21,7 +24,7 @@ let {
 	menuOpen = $bindable(false),
 	disabled = false,
 	onclick = () => {},
-	trailingLabel = "更多操作",
+	trailingLabel = i18n(I18nKey.moreOptions),
 	class: className = "",
 }: {
 	variant?: "filled" | "tonal" | "outlined" | "elevated";

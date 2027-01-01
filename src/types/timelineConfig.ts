@@ -1,7 +1,9 @@
+import type { LocalizedOverrides } from "./localizedContent.ts";
 import type { PageMeta } from "./pageMeta.ts";
 
 /** 时间线筛选分类。 */
 export interface TimelineCategory {
+	i18n?: LocalizedOverrides;
 	/** 稳定标识，供时间线条目引用与筛选。 */
 	key: string;
 	/** 用户可编辑的分类名称。 */
@@ -12,6 +14,7 @@ export interface TimelineCategory {
 
 /** 时间线条目的外部关联链接。 */
 export interface TimelineLink {
+	i18n?: LocalizedOverrides;
 	/** 链接显示名称。 */
 	label: string;
 	/** 目标 URL。 */
@@ -22,6 +25,7 @@ export interface TimelineLink {
 
 /** 单个时间线事件 / 里程碑节点。 */
 export interface TimelineItem {
+	i18n?: LocalizedOverrides;
 	/** 可选独立开关；关闭后不参与渲染与计数（优先使用 config.disabledTitles）。 */
 	enable?: boolean;
 	/** 节点标题（事件、职位或里程碑名称）。 */

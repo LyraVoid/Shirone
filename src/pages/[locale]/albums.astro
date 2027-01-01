@@ -1,0 +1,20 @@
+---
+import { getSiteLocalization } from "@i18n/current";
+import { getPrefixedLocales } from "@i18n/localization";
+import AlbumsPage from "@layouts/pages/AlbumsPage.astro";
+import { albumsConfig } from "@/config/albumsConfig";
+
+export function getStaticPaths() {
+	if (!albumsConfig.enable) return [];
+	const localization = getSiteLocalization();
+	if (!localization.enabled) return [];
+	return getPrefixedLocales(localization).map((locale) => ({
+		params: { locale: locale.segment },
+		props: { locale: locale.code },
+	}));
+}
+
+const { locale } = Astro.props as { locale: string };
+---
+
+<AlbumsPage locale={locale} />

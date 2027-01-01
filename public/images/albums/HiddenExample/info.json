@@ -3,8 +3,31 @@
   "description": "This album is omitted from the index but remains available by direct URL.",
   "date": "2025-08-28",
   "location": "Private route",
-  "tags": ["hidden", "example"],
+  "tags": [
+    "hidden",
+    "example"
+  ],
   "layout": "grid",
   "columns": 3,
-  "hidden": true
+  "hidden": true,
+  "i18n": {
+    "zh_CN": {
+      "title": "隐藏相册",
+      "description": "此相册不显示在索引中，但可通过直接链接访问。",
+      "location": "私有路径",
+      "tags": [
+        "隐藏",
+        "示例"
+      ]
+    },
+    "ja": {
+      "title": "非表示アルバム",
+      "description": "このアルバムは一覧に表示されませんが、直接 URL からアクセスできます。",
+      "location": "プライベートパス",
+      "tags": [
+        "非表示",
+        "サンプル"
+      ]
+    }
+  }
 }

@@ -5,7 +5,11 @@
   "description": "A remote album using explicit photo metadata and thumbnails.",
   "date": "2025-08-28",
   "location": "Remote source",
-  "tags": ["external", "remote", "example"],
+  "tags": [
+    "external",
+    "remote",
+    "example"
+  ],
   "layout": "masonry",
   "columns": 3,
   "cover": "https://picsum.photos/seed/shirone-cover/800/600",
@@ -16,9 +20,22 @@
       "thumbnail": "https://picsum.photos/seed/shirone-remote-1/600/400",
       "alt": "A remote landscape photograph",
       "title": "Remote landscape",
-      "tags": ["landscape", "remote"],
+      "tags": [
+        "landscape",
+        "remote"
+      ],
       "width": 1200,
-      "height": 800
+      "height": 800,
+      "i18n": {
+        "zh_CN": {
+          "alt": "远程风景照片",
+          "title": "远程风景"
+        },
+        "ja": {
+          "alt": "リモートの風景写真",
+          "title": "リモートの風景"
+        }
+      }
     },
     {
       "id": "external-2",
@@ -26,9 +43,44 @@
       "thumbnail": "https://picsum.photos/seed/shirone-remote-2/400/600",
       "alt": "A remote portrait photograph",
       "title": "Vertical study",
-      "tags": ["portrait", "remote"],
+      "tags": [
+        "portrait",
+        "remote"
+      ],
       "width": 800,
-      "height": 1200
+      "height": 1200,
+      "i18n": {
+        "zh_CN": {
+          "alt": "远程竖幅照片",
+          "title": "竖向习作"
+        },
+        "ja": {
+          "alt": "リモートの縦向き写真",
+          "title": "縦構図の習作"
+        }
+      }
     }
-  ]
+  ],
+  "i18n": {
+    "zh_CN": {
+      "title": "外链图集",
+      "description": "使用显式照片元数据与缩略图的远程相册。",
+      "location": "远程来源",
+      "tags": [
+        "外链",
+        "远程",
+        "示例"
+      ]
+    },
+    "ja": {
+      "title": "外部画像セット",
+      "description": "写真メタデータとサムネイルを明示したリモートアルバム。",
+      "location": "リモートソース",
+      "tags": [
+        "外部",
+        "リモート",
+        "サンプル"
+      ]
+    }
+  }
 }

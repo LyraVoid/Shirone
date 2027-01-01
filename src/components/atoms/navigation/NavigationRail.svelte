@@ -1,4 +1,6 @@
 <script lang="ts">
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 /**
  * M3E NavigationRail — 侧边导航栏原子（官方 NavigationRail.kt 移植）。
  * 80dp 宽容器（官方 NavigationRailCollapsedTokens.NarrowContainerWidth，
@@ -17,7 +19,7 @@ import Icon from "@iconify/svelte";
 let {
 	items = [],
 	value = $bindable(""),
-	label = "导航",
+	label = i18n(I18nKey.navigationLabel),
 	alwaysShowLabel = true,
 	header,
 	class: className = "",

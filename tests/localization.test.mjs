@@ -12,6 +12,7 @@ import {
 	matchLocalePrefix,
 	resolveLocalization,
 } from "../src/i18n/localization.ts";
+import { localizeField, localizeItem } from "../src/i18n/localized-content.ts";
 import { shironeActiveLocale } from "../src/integration/vite/active-locale.ts";
 
 const src = fileURLToPath(new URL("../src", import.meta.url));
@@ -227,5 +228,48 @@ describe("shironeActiveLocale multilingual trimming", () => {
 		assert.match(code, /import \{ zh_CN \} from "\.\/languages\/zh_CN\.ts";/);
 		assert.doesNotMatch(code, /const dictionaries/);
 		assert.match(code, /getTranslationForLocale/);
+	});
+});
+
+describe("localized content overrides", () => {
+	const item = {
+		id: "sample",
+		title: "Base",
+		desc: "Base description",
+		tags: ["one"],
+		i18n: {
+			zh_CN: { title: "示例", desc: "中文说明", tags: ["一"] },
+			ja: { title: "サンプル", desc: "日本語の説明" },
+		},
+	};
+
+	it("merges locale overrides and falls back to base values", () => {
+		assert.deepEqual(localizeItem(item, "zh_CN"), {
+			id: "sample",
+			title: "示例",
+			desc: "中文说明",
+			tags: ["一"],
+		});
+		assert.deepEqual(localizeItem(item, "ja"), {
+			id: "sample",
+			title: "サンプル",
+			desc: "日本語の説明",
+			tags: ["one"],
+		});
+		assert.deepEqual(localizeItem(item, "en"), {
+			id: "sample",
+			title: "Base",
+			desc: "Base description",
+			tags: ["one"],
+		});
+	});
+
+	it("localizes single config fields", () => {
+		const config = {
+			title: "Base",
+			i18n: { zh_CN: { title: "中文标题" }, ja: { title: "日本語タイトル" } },
+		};
+		assert.equal(localizeField(config, "title", config.title, "zh_CN"), "中文标题");
+		assert.equal(localizeField(config, "title", config.title, "en"), "Base");
 	});
 });

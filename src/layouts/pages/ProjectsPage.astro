@@ -1,0 +1,106 @@
+---
+import ProjectSection from "@components/organisms/ProjectSection.svelte";
+import { getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import { localizeItems } from "@i18n/localized-content";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { resolveProjectsData } from "@utils/feature-data";
+import { resolveI18nText } from "@utils/i18n-utils";
+import { buildLocalizedPageMeta } from "@utils/localized-page";
+import { projectsConfig } from "@/config/projectsConfig";
+
+interface Props {
+	locale?: string;
+}
+
+const locale = Astro.props.locale ?? getActiveLocaleCode();
+const pageTitle = resolveI18nText(
+	projectsConfig.title,
+	I18nKey.projects,
+	locale,
+);
+const pageDescription = resolveI18nText(
+	projectsConfig.description,
+	I18nKey.projectsBanner,
+	locale,
+);
+const meta = buildLocalizedPageMeta({ locale, path: "/projects/" });
+const items = resolveProjectsData(projectsConfig, undefined, locale);
+const categories = localizeItems(projectsConfig.categories, locale);
+---
+
+<MainGridLayout
+	title={pageTitle}
+	description={pageDescription}
+	page="projects"
+	canonical={meta.canonical}
+	languageLinks={meta.languageLinks}
+	alternates={meta.alternates}
+	xDefault={meta.xDefault}
+>
+	<ProjectSection
+		{categories}
+		{items}
+		title={pageTitle}
+		subtitle={pageDescription}
+		client:visible
+	/>
+
+	{/* Pre-layout before hydration. At ≥md the grid is a masonry with 8px
+	     rows; ProjectSection packs the cards only after it hydrates
+	     (client:visible), so until then every card spans one 8px row and
+	     they all stack on top of each other. Like PostPage, this inline
+	     script packs them as soon as the HTML is parsed, with the rules of
+	     utils/masonry.ts (8px rows, 16px row gap); setupMasonry takes over
+	     after hydration. Swup re-runs it on client navigation, where it can
+	     run before this page's stylesheet has loaded: the grid is then not
+	     yet `display: grid`, so wait until it is (a ResizeObserver fires
+	     before paint; stylesheet load events are a fallback).
+	     Cards rendered during SSR carry data-ssr-shown, so hydration does
+	     not replay their entrance animation. */}
+	<script is:inline>
+	(function () {
+		var grid = document.querySelector(".projects-section__grid");
+		if (!grid) return;
+		var done = false;
+		function pack() {
+			var style = getComputedStyle(grid);
+			if (style.display !== "grid") return false;
+			done = true;
+			/* Below md the rows are auto and the cards cannot overlap. */
+			if (style.gridAutoRows === "auto" || style.gridAutoRows === "normal") return true;
+			var cols = style.gridTemplateColumns.split(" ").filter(Boolean).length;
+			if (!cols) return true;
+			var heights = new Array(cols).fill(0);
+			var cards = grid.children;
+			for (var i = 0; i < cards.length; i++) {
+				var card = cards[i];
+				var shortest = 0;
+				for (var c = 1; c < cols; c++) if (heights[c] < heights[shortest]) shortest = c;
+				var h = card.offsetHeight + 16; /* ROW_GAP in utils/masonry.ts */
+				card.style.gridColumnStart = String(shortest + 1);
+				card.style.gridRowEnd = "span " + Math.ceil(h / 8); /* ROW_UNIT */
+				heights[shortest] += h;
+			}
+			return true;
+		}
+		/* Card heights change once web fonts finish loading; pack again then
+		   so hydration does not shift the cards by a row. */
+		function repackWhenFontsLoad() {
+			if (document.fonts) document.fonts.ready.then(function () { if (grid.isConnected) pack(); });
+		}
+		if (pack()) return repackWhenFontsLoad();
+		var links = document.querySelectorAll('link[rel="stylesheet"]');
+		var observer = new ResizeObserver(check);
+		function check() {
+			if (done || !pack()) return;
+			observer.disconnect();
+			repackWhenFontsLoad();
+			for (var i = 0; i < links.length; i++) links[i].removeEventListener("load", check);
+		}
+		observer.observe(grid);
+		for (var i = 0; i < links.length; i++) links[i].addEventListener("load", check);
+		setTimeout(function () { observer.disconnect(); }, 10000);
+	})();
+	</script>
+</MainGridLayout>

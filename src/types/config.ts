@@ -1,3 +1,5 @@
+import type { LocalizedOverrides } from "./localizedContent.ts";
+
 export type { PermalinkConfig } from "./permalinkConfig.ts";
 
 import type { AUTO_MODE, DARK_MODE, LIGHT_MODE } from "@constants/constants";
@@ -85,6 +87,7 @@ export type LocalizationConfig = {
 };
 
 export type SiteConfig = {
+	i18n?: LocalizedOverrides;
 	site: string;
 	base?: string;
 	title: string;
@@ -154,6 +157,7 @@ export type Favicon = {
 };
 
 export type ProfileConfig = {
+	i18n?: LocalizedOverrides;
 	avatar?: string;
 	/** 窄屏导航抽屉底部装饰图；省略或留空时隐藏。 */
 	drawerIllustration?: string;

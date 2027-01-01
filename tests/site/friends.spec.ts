@@ -113,7 +113,7 @@ test.describe("友链页 Swup 导航", () => {
 		await page.goto("/", { waitUntil: "networkidle" });
 
 		for (let visit = 0; visit < 3; visit++) {
-			await page.locator('#top-row a[href="/friends/"]').click();
+			await page.locator('#top-row a[data-nav-key="friends"]').click();
 			await expect(page).toHaveURL(/\/friends\/$/);
 			const list = page.locator(".friend-section__list");
 			await expect(page.locator(".friend-card")).toHaveCount(FRIEND_COUNT);

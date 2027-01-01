@@ -1,3 +1,4 @@
+import type { LocalizedOverrides } from "./localizedContent.ts";
 import type { PageMeta } from "./pageMeta.ts";
 
 /** 项目阶段：强调当前交付状态，不映射为百分比进度。 */
@@ -5,6 +6,7 @@ export type ProjectPhase = "shipped" | "building" | "exploring";
 
 /** 项目页筛选分类。 */
 export interface ProjectCategory {
+	i18n?: LocalizedOverrides;
 	/** 稳定标识，供项目引用与筛选。 */
 	key: string;
 	/** 用户可编辑的分类名称。 */
@@ -15,6 +17,7 @@ export interface ProjectCategory {
 
 /** 单个项目条目。 */
 export interface ProjectItem {
+	i18n?: LocalizedOverrides;
 	/** 可选独立开关；关闭后不参与渲染与计数（优先使用 config.disabledKeys）。 */
 	enable?: boolean;
 	/** 稳定标识，用作列表 key 与测试选择器。 */

@@ -1,4 +1,6 @@
 <script lang="ts">
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 /**
  * M3E NavigationBar — 底部导航原子（官方 NavigationBar.kt 移植）。
  * 64dp 高容器（surface-container + elevation-2），项均分。
@@ -12,7 +14,7 @@ import Icon from "@iconify/svelte";
 let {
 	items = [],
 	value = $bindable(""),
-	label = "导航",
+	label = i18n(I18nKey.navigationLabel),
 	class: className = "",
 }: {
 	items: { value: string; label: string; icon?: string }[];

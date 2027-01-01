@@ -16,6 +16,10 @@ export const profileConfig: ProfileConfig = withUserConfig("profile", {
 	 */
 	drawerIllustration: "assets/images/drawer.png",
 	bio: "The rain remembers what the sky forgot to say.",
+	i18n: {
+		zh_CN: { bio: "雨记得天空忘记说的话。" },
+		ja: { bio: "雨は、空が言い忘れたことを覚えている。" },
+	},
 	links: [
 		{
 			name: "X",

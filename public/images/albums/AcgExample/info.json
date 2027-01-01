@@ -3,8 +3,34 @@
   "description": "A local album scanned from this directory.",
   "date": "2025-08-01",
   "location": "Local archive",
-  "tags": ["local", "webp", "example"],
+  "tags": [
+    "local",
+    "webp",
+    "example"
+  ],
   "layout": "masonry",
   "columns": 3,
-  "hidden": false
+  "hidden": false,
+  "i18n": {
+    "zh_CN": {
+      "title": "一些可爱的图片",
+      "description": "从这个目录扫描得到的本地相册。",
+      "location": "本地归档",
+      "tags": [
+        "本地",
+        "webp",
+        "示例"
+      ]
+    },
+    "ja": {
+      "title": "可愛い写真たち",
+      "description": "このディレクトリからスキャンしたローカルアルバム。",
+      "location": "ローカルアーカイブ",
+      "tags": [
+        "ローカル",
+        "webp",
+        "サンプル"
+      ]
+    }
+  }
 }

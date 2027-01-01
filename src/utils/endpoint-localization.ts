@@ -6,6 +6,8 @@ import {
 	type ResolvedLocalization,
 } from "@i18n/localization";
 import { siteConfig } from "@/config/siteConfig";
+import { localizeItem } from "../i18n/localized-content.ts";
+import type { LocalizedOverrides } from "../types/localizedContent.ts";
 import { url } from "./url-utils";
 
 export function redirectResponse(location: string): Response {
@@ -78,6 +80,7 @@ export interface LlmsLinkLike {
 	url: string;
 	title: string;
 	description?: string;
+	i18n?: LocalizedOverrides;
 }
 
 export interface LlmsConfigLike {
@@ -86,6 +89,7 @@ export interface LlmsConfigLike {
 		title: string;
 		description?: string;
 		items?: LlmsLinkLike[];
+		i18n?: LocalizedOverrides;
 	}>;
 	[key: string]: unknown;
 }
@@ -103,13 +107,13 @@ export function localizeLlmsConfig<T extends LlmsConfigLike>(
 	return {
 		...config,
 		corePages: config.corePages?.map((page) => ({
-			...page,
+			...localizeItem(page, locale),
 			url: localizeUrl(page.url),
 		})),
 		customSections: config.customSections?.map((section) => ({
-			...section,
+			...localizeItem(section, locale),
 			items: section.items?.map((item) => ({
-				...item,
+				...localizeItem(item, locale),
 				url: localizeUrl(item.url),
 			})),
 		})),

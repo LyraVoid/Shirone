@@ -6,6 +6,8 @@
  * - 标题 title-large on-surface-variant（官方 headline），内容区 overflow 滚动；
  * - 遮罩淡入 + Esc / 遮罩点击关闭（onclose 或 open $bindable 置 false）。
  */
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import { bindOverlay } from "@utils/overlay";
 
 let {
@@ -78,7 +80,7 @@ function handleScrim() {
 	{#if scrim}
 		<div class="m3-sheet-side__scrim" aria-hidden="true" onclick={handleScrim}></div>
 	{/if}
-	<div bind:this={panelEl} tabindex="-1" class="m3-sheet-side m3-sheet-side--{side}" role="dialog" aria-modal="true" aria-label={title ?? "侧边弹层"}>
+	<div bind:this={panelEl} tabindex="-1" class="m3-sheet-side m3-sheet-side--{side}" role="dialog" aria-modal="true" aria-label={title ?? i18n(I18nKey.sideSheetLabel)}>
 		{#if title}
 			<div class="m3-sheet-side__title">{title}</div>
 		{/if}

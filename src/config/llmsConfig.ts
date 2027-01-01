@@ -98,16 +98,34 @@ export const llmsConfig: LlmsConfig = withUserConfig("llms", {
 			title: "Home",
 			url: "/",
 			description: "Main blog entrance and latest post stream.",
+			i18n: {
+				zh_CN: { title: "首页", description: "博客主入口与最新文章列表。" },
+				ja: { title: "ホーム", description: "ブログの入口と最新記事一覧。" },
+			},
 		},
 		{
 			title: "About",
 			url: "/about/",
 			description: "Author profile, technical stack, and background.",
+			i18n: {
+				zh_CN: { title: "关于", description: "作者简介、技术栈与背景。" },
+				ja: {
+					title: "このサイトについて",
+					description: "作者プロフィール、技術スタック、経歴。",
+				},
+			},
 		},
 		{
 			title: "Archive",
 			url: "/archive/",
 			description: "Chronological index of all published writings.",
+			i18n: {
+				zh_CN: { title: "归档", description: "全部已发布文章的时间索引。" },
+				ja: {
+					title: "アーカイブ",
+					description: "公開されたすべての記事の時系列索引。",
+				},
+			},
 		},
 	],
 

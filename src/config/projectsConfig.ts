@@ -20,6 +20,10 @@ export const projectsConfig: ProjectsConfig = withUserConfig("projects", {
 			key: "theme",
 			label: "Theme",
 			icon: "material-symbols:palette-outline-rounded",
+			i18n: {
+				zh_CN: { label: "主题" },
+				ja: { label: "テーマ" },
+			},
 		},
 		{
 			key: "android",

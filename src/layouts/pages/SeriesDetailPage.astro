@@ -18,7 +18,7 @@ import {
 	orderSeriesMembers,
 	type SeriesMemberInput,
 } from "@utils/series-utils";
-import { url } from "@utils/url-utils";
+import { localizedUrl } from "@utils/url-utils";
 
 interface Props {
 	slug: string;
@@ -27,10 +27,10 @@ interface Props {
 
 const { slug } = Astro.props;
 const locale = Astro.props.locale ?? getActiveLocaleCode();
-const catalog = await getSeriesCatalog();
+const catalog = await getSeriesCatalog(locale);
 const series = catalog.get(slug);
 if (!series) {
-	return Astro.redirect("/404/");
+	return Astro.redirect(localizedUrl("/404/", locale));
 }
 
 const { Content, remarkPluginFrontmatter } = await render(series);
@@ -40,7 +40,7 @@ const markdownStylesheetAssets = await getMarkdownStylesheetAssets(
 
 const posts = await getListedPostsList(locale);
 const members: SeriesMemberInput[] = posts
-	.filter((post) => normaliseSeriesSlug(post.data.series) === series.id)
+	.filter((post) => normaliseSeriesSlug(post.data.series) === slug)
 	.map((post) => ({
 		slug: post.slug,
 		title: post.data.title,
@@ -93,7 +93,7 @@ const meta = buildLocalizedPageMeta({
 				{ordered.map((member, index) => {
 					const postUrl =
 						posts.find((post) => post.slug === member.slug)?.url ??
-						url("/");
+						localizedUrl("/", locale);
 					return (
 						<li>
 							<a class="series-detail__row m3-state-layer" href={postUrl}>

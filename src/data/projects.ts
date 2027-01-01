@@ -19,6 +19,18 @@ export const projectsData: ProjectItem[] = [
 		featured: true,
 		repository: "https://github.com/LyraVoid/Shirone",
 		year: "2026",
+		i18n: {
+			zh_CN: {
+				summary:
+					"围绕 M3E 组件系统、表现力丰富的内容与稳健客户端导航打造的 Astro 博客主题。",
+				coverAlt: "Shirone 主题首页预览",
+			},
+			ja: {
+				summary:
+					"M3E コンポーネントシステム、表現力豊かなコンテンツ、堅牢なクライアントナビゲーションを中心に設計された Astro ブログテーマ。",
+				coverAlt: "Shirone テーマのホームページプレビュー",
+			},
+		},
 	},
 	{
 		key: "folkpatch",
@@ -29,6 +41,13 @@ export const projectsData: ProjectItem[] = [
 		technologies: ["Kotlin", "APatch", "Android"],
 		icon: "material-symbols:terminal-rounded",
 		repository: "https://github.com/LyraVoid/FolkPatch",
+		i18n: {
+			zh_CN: { summary: "基于 APatch 的内核级 Android Root 方案。" },
+			ja: {
+				summary:
+					"APatch をベースにした Android 向けカーネルレベルの Root ソリューション。",
+			},
+		},
 	},
 	{
 		key: "kernelpatch",
@@ -40,6 +59,16 @@ export const projectsData: ProjectItem[] = [
 		technologies: ["C", "Linux Kernel", "Android"],
 		icon: "material-symbols:extension-outline-rounded",
 		repository: "https://github.com/lyravoid/KernelPatch",
+		i18n: {
+			zh_CN: {
+				summary:
+					"通过向运行中的内核加载代码，为 APatch 风格 Root 提供支持的内核补丁框架。",
+			},
+			ja: {
+				summary:
+					"実行中のカーネルにコードをロードして APatch 形式の Root を実現するカーネルパッチフレームワーク。",
+			},
+		},
 	},
 ];
 

@@ -13,6 +13,16 @@ export const LOCALIZED_PAGE_KEYS: ReadonlySet<string> = new Set([
 	"about",
 	"rss",
 	"atom",
+	"friends",
+	"moments",
+	"anime",
+	"compass",
+	"skills",
+	"projects",
+	"devices",
+	"games",
+	"timeline",
+	"albums",
 ]);
 
 export function navHrefForPath(

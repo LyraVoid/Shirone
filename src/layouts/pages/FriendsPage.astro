@@ -1,0 +1,41 @@
+---
+import FriendSection from "@components/organisms/FriendSection.svelte";
+import { getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { resolveI18nText } from "@utils/i18n-utils";
+import { buildLocalizedPageMeta } from "@utils/localized-page";
+import { friendsConfig } from "@/config/friendsConfig";
+import { getFriendsList } from "@/data/friends";
+
+interface Props {
+	locale?: string;
+}
+
+const locale = Astro.props.locale ?? getActiveLocaleCode();
+const pageTitle = resolveI18nText(friendsConfig.title, I18nKey.friends, locale);
+const pageDescription = resolveI18nText(
+	friendsConfig.description,
+	I18nKey.friendsBanner,
+	locale,
+);
+const meta = buildLocalizedPageMeta({ locale, path: "/friends/" });
+---
+
+<MainGridLayout
+	title={pageTitle}
+	description={pageDescription}
+	page="friends"
+	canonical={meta.canonical}
+	languageLinks={meta.languageLinks}
+	alternates={meta.alternates}
+	xDefault={meta.xDefault}
+>
+	<FriendSection
+		friends={getFriendsList(locale)}
+		title={pageTitle}
+		subtitle={pageDescription}
+		pageSize={friendsConfig.pageSize}
+		client:visible
+	/>
+</MainGridLayout>

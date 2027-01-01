@@ -4,6 +4,7 @@
  * 数据放在 src/data/devices.ts，类型放在本文件；页面总开关关闭时 /devices/ 重定向 404 且导航隐藏。
  */
 
+import type { LocalizedOverrides } from "./localizedContent.ts";
 import type { PageMeta } from "./pageMeta.ts";
 
 /** 设备生命周期状态 */
@@ -11,6 +12,7 @@ export type DeviceStatus = "active" | "backup" | "archived" | "wishlist";
 
 /** 场景分类定义（数组顺序即筛选 Chips 渲染顺序） */
 export interface DeviceCategory {
+	i18n?: LocalizedOverrides;
 	/** 稳定标识，供设备引用与筛选。 */
 	key: string;
 	/** 用户可编辑的分类名称。 */
@@ -23,6 +25,7 @@ export interface DeviceCategory {
 
 /** 单个设备详细规格属性（键值对，可选用于展开详情） */
 export interface DeviceSpecItem {
+	i18n?: LocalizedOverrides;
 	key: string;
 	label: string;
 	value: string;
@@ -30,6 +33,7 @@ export interface DeviceSpecItem {
 
 /** 单个设备条目 */
 export interface DeviceItem {
+	i18n?: LocalizedOverrides;
 	/** 可选独立开关；关闭后不参与渲染与计数（优先使用 config.disabledIds）。 */
 	enable?: boolean;
 	/** 稳定标识（URL 片段 / 测试选择器）。 */

@@ -11,6 +11,8 @@
  * 用法：<BottomSheet bind:open={open} title="标题">内容{/bottomSheet}
  *      或 <BottomSheet bind:open={open}>内容</BottomSheet>
  */
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import { onMount } from "svelte";
 
 let {
@@ -43,7 +45,7 @@ onMount(() => {
     class:m3-sheet-root--open={open}
 >
     <div class="m3-sheet__scrim" aria-hidden="true" onclick={() => (open = false)}></div>
-    <div class="m3-sheet" role="dialog" aria-modal="true" aria-label={title ?? "底部弹层"}>
+    <div class="m3-sheet" role="dialog" aria-modal="true" aria-label={title ?? i18n(I18nKey.bottomSheetLabel)}>
         <div class="m3-sheet__handle" aria-hidden="true"></div>
         {#if title}
             <div class="m3-sheet__title">{title}</div>

@@ -1,5 +1,6 @@
 import { getSiteLocalization } from "@i18n/current";
 import { getPrefixedLocales } from "@i18n/localization";
+import { localizeItem } from "@i18n/localized-content";
 import {
 	currentSiteOrigin,
 	localizedAbsoluteHref,
@@ -37,7 +38,8 @@ export async function GET(context: APIContext): Promise<Response> {
 
 	const xml = buildAtomXml({
 		title: siteConfig.title,
-		subtitle: siteConfig.subtitle || "No description",
+		subtitle:
+			localizeItem(siteConfig, localeDef.code).subtitle || "No description",
 		lang: localeDef.htmlLang,
 		author: profileConfig.name,
 		siteUrl,

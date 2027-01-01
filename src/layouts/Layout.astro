@@ -5,6 +5,7 @@ import ConfigCarrier from "@components/system/ConfigCarrier.astro";
 import ImageFallback from "@components/system/ImageFallback.astro";
 import UmamiRuntime from "@components/system/UmamiRuntime.astro";
 import { getActiveHtmlLang, getActiveLocaleCode } from "@i18n/current";
+import { localizeItem } from "@i18n/localized-content";
 import { resolveAsset } from "@utils/asset-utils";
 import { createDefaultSchemeStyle } from "@utils/default-scheme-style";
 import {
@@ -133,11 +134,12 @@ const umamiOptions = resolveUmamiOptions(umamiConfig);
 const hasDesktopBanner = hasBannerImages(siteConfig.banner.src.desktop);
 const hasMobileBanner = hasBannerImages(siteConfig.banner.src.mobile);
 
+const localizedSiteConfig = localizeItem(siteConfig, getActiveLocaleCode());
 let pageTitle: string;
 if (title) {
-	pageTitle = `${title} - ${siteConfig.title}`;
+	pageTitle = `${title} - ${localizedSiteConfig.title}`;
 } else {
-	pageTitle = `${siteConfig.title} - ${siteConfig.subtitle}`;
+	pageTitle = `${localizedSiteConfig.title} - ${localizedSiteConfig.subtitle}`;
 }
 
 const favicons: Favicon[] =

@@ -18,6 +18,13 @@ export const devicesData: DeviceItem[] = [
 		featured: true,
 		year: "2024",
 		link: "https://www.apple.com/macbook-pro/",
+		i18n: {
+			zh_CN: { description: "用于开发、设计与重度渲染的主力工作站。" },
+			ja: {
+				description:
+					"開発、デザイン、高負荷レンダリングのためのメインワークステーション。",
+			},
+		},
 	},
 	{
 		id: "iphone-16-pro",
@@ -31,6 +38,16 @@ export const devicesData: DeviceItem[] = [
 		icon: "material-symbols:phone-iphone",
 		featured: true,
 		year: "2024",
+		i18n: {
+			zh_CN: {
+				description:
+					"日常主力手机，拥有出色相机与流畅的 120Hz ProMotion 屏幕。",
+			},
+			ja: {
+				description:
+					"優れたカメラと滑らかな 120Hz ProMotion ディスプレイを備えたメインスマートフォン。",
+			},
+		},
 	},
 	{
 		id: "sony-wh1000xm5",
@@ -43,6 +60,13 @@ export const devicesData: DeviceItem[] = [
 			"Industry-leading noise-canceling headphones for immersive coding sessions and travels.",
 		icon: "material-symbols:headphones-rounded",
 		year: "2023",
+		i18n: {
+			zh_CN: { description: "行业领先的降噪耳机，适合沉浸式编程与出行。" },
+			ja: {
+				description:
+					"没入感のあるコーディングや移動に最適な業界トップクラスのノイズキャンセリングヘッドホン。",
+			},
+		},
 	},
 	{
 		id: "custom-keyboard-75",
@@ -55,6 +79,13 @@ export const devicesData: DeviceItem[] = [
 			"Custom gasket-mounted keyboard tuned for deep, quiet typing acoustics.",
 		icon: "material-symbols:keyboard-outline-rounded",
 		year: "2025",
+		i18n: {
+			zh_CN: { description: "客制化垫片结构键盘，调校出深沉安静的敲击声学。" },
+			ja: {
+				description:
+					"深く静かな打鍵音に調整されたカスタムガスケットマウントキーボード。",
+			},
+		},
 	},
 	{
 		id: "ipad-pro-11",
@@ -67,6 +98,15 @@ export const devicesData: DeviceItem[] = [
 			"Secondary mobile screen and digital notepad for sketching ideas and reading papers.",
 		icon: "material-symbols:tablet-mac-rounded",
 		year: "2021",
+		i18n: {
+			zh_CN: {
+				description: "辅助移动屏幕与数字记事本，用于速写创意与阅读论文。",
+			},
+			ja: {
+				description:
+					"アイデアのスケッチや論文読書のためのサブモバイル画面兼デジタルノート。",
+			},
+		},
 	},
 ];
 

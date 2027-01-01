@@ -7,6 +7,7 @@
  * 因此 GameItem 的媒体字段是 cover（cover 填充的宽幅 banner）而非方图。
  */
 
+import type { LocalizedOverrides } from "./localizedContent.ts";
 import type { PageMeta } from "./pageMeta.ts";
 
 /** 游玩状态 */
@@ -14,6 +15,7 @@ export type GameStatus = "playing" | "completed" | "backlog" | "wishlist";
 
 /** 游戏分类定义（数组顺序即筛选 Chips 渲染顺序） */
 export interface GameCategory {
+	i18n?: LocalizedOverrides;
 	/** 稳定标识，供游戏引用与筛选。 */
 	key: string;
 	/** 用户可编辑的分类名称。 */
@@ -26,6 +28,7 @@ export interface GameCategory {
 
 /** 单个游戏条目 */
 export interface GameItem {
+	i18n?: LocalizedOverrides;
 	/** 可选独立开关；关闭后不参与渲染与计数（优先使用 config.disabledIds）。 */
 	enable?: boolean;
 	/** 稳定标识（URL 片段 / 测试选择器）。 */

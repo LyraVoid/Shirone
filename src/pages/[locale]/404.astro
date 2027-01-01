@@ -1,0 +1,18 @@
+---
+import { getSiteLocalization } from "@i18n/current";
+import { getPrefixedLocales } from "@i18n/localization";
+import NotFoundPage from "@layouts/pages/NotFoundPage.astro";
+
+export function getStaticPaths() {
+	const localization = getSiteLocalization();
+	if (!localization.enabled) return [];
+	return getPrefixedLocales(localization).map((locale) => ({
+		params: { locale: locale.segment },
+		props: { locale: locale.code },
+	}));
+}
+
+const { locale } = Astro.props as { locale: string };
+---
+
+<NotFoundPage locale={locale} />

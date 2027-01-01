@@ -12,6 +12,7 @@ import { url } from "@utils/url-utils";
 import type { APIContext } from "astro";
 import { llmsConfig, profileConfig, siteConfig } from "@/config";
 import { isSitemapPageAllowed } from "@/config/sitemapFilter";
+import { localizeItem } from "../i18n/localized-content.ts";
 
 function publicPostsFilter<
 	T extends {
@@ -85,9 +86,9 @@ export async function llmsTxtResponse(
 	const localizedLinks = localizedCorePages(localization, localeCode, origin);
 	const siteSummary =
 		llmsConfig.siteSummary ||
-		siteConfig.subtitle ||
-		profileConfig.bio ||
-		siteConfig.title;
+		localizeItem(siteConfig, localeCode).subtitle ||
+		localizeItem(profileConfig, localeCode).bio ||
+		localizeItem(siteConfig, localeCode).title;
 	const content = generateLlmsTxt({
 		posts: publicPosts,
 		baseUrl: siteUrl,

@@ -9,6 +9,7 @@ import { gamesData } from "../data/games.ts";
 import { projectsData } from "../data/projects.ts";
 import { skillsData } from "../data/skills.ts";
 import { timelineData } from "../data/timeline.ts";
+import { localizeItems } from "../i18n/localized-content.ts";
 import type { DeviceItem, DevicesConfig } from "../types/devicesConfig.ts";
 import type { GameItem, GamesConfig } from "../types/gamesConfig.ts";
 import type { ProjectItem, ProjectsConfig } from "../types/projectsConfig.ts";
@@ -70,6 +71,7 @@ export function filterByDisabledKeys<T>(
 export function resolveProjectsData(
 	config: ProjectsConfig,
 	customItems?: readonly ProjectItem[],
+	locale?: string,
 ): ProjectItem[] {
 	const source = customItems ?? config.items ?? projectsData;
 	const enabledItems = source.filter((item) => item.enable !== false);
@@ -78,7 +80,7 @@ export function resolveProjectsData(
 		config.disabledKeys,
 		(item) => item.key,
 	);
-	return filtered.map((item) => ({
+	return localizeItems(filtered, locale).map((item) => ({
 		...item,
 		cover: item.cover
 			? item.cover.startsWith("/")
@@ -94,14 +96,16 @@ export function resolveProjectsData(
 export function resolveSkillsData(
 	config: SkillsConfig,
 	customItems?: readonly SkillItem[],
+	locale?: string,
 ): SkillItem[] {
 	const source = customItems ?? config.items ?? skillsData;
 	const enabledItems = source.filter((item) => item.enable !== false);
-	return filterByDisabledKeys(
+	const filtered = filterByDisabledKeys(
 		enabledItems,
 		config.disabledNames ?? config.disabledKeys,
 		(item) => item.name,
 	);
+	return localizeItems(filtered, locale);
 }
 
 /**
@@ -133,7 +137,8 @@ export function parseTimelineDateKey(dateStr: string): {
 			normalized === "present" ||
 			normalized === "now" ||
 			normalized === "current" ||
-			str.includes("今")
+			str.includes("今") ||
+			str.includes("現在")
 		) {
 			return Number.POSITIVE_INFINITY;
 		}
@@ -162,6 +167,7 @@ export function parseTimelineDateKey(dateStr: string): {
 export function resolveTimelineData(
 	config: TimelineConfig,
 	customItems?: readonly TimelineItem[],
+	locale?: string,
 ): TimelineItem[] {
 	const source = customItems ?? config.items ?? timelineData;
 	const enabledItems = source.filter((item) => item.enable !== false);
@@ -193,7 +199,10 @@ export function resolveTimelineData(
 		return a.index - b.index;
 	});
 
-	return itemsWithIndex.map((x) => x.item);
+	return localizeItems(
+		itemsWithIndex.map((x) => x.item),
+		locale,
+	);
 }
 
 /**
@@ -202,6 +211,7 @@ export function resolveTimelineData(
 export function resolveDevicesData(
 	config: DevicesConfig,
 	customItems?: readonly DeviceItem[],
+	locale?: string,
 ): DeviceItem[] {
 	const source = customItems ?? config.items ?? devicesData;
 	const enabledItems = source.filter((item) => item.enable !== false);
@@ -210,7 +220,7 @@ export function resolveDevicesData(
 		config.disabledIds ?? config.disabledKeys,
 		(item) => item.id,
 	);
-	return filtered.map((item) => ({
+	return localizeItems(filtered, locale).map((item) => ({
 		...item,
 		image: item.image
 			? item.image.startsWith("/")
@@ -226,6 +236,7 @@ export function resolveDevicesData(
 export function resolveGamesData(
 	config: GamesConfig,
 	customItems?: readonly GameItem[],
+	locale?: string,
 ): GameItem[] {
 	const source = customItems ?? config.items ?? gamesData;
 	const enabledItems = source.filter((item) => item.enable !== false);
@@ -234,7 +245,7 @@ export function resolveGamesData(
 		config.disabledIds ?? config.disabledKeys,
 		(item) => item.id,
 	);
-	return filtered.map((item) => ({
+	return localizeItems(filtered, locale).map((item) => ({
 		...item,
 		cover: item.cover
 			? item.cover.startsWith("/")

@@ -47,7 +47,9 @@ async function buildRoutePropsForEntries(
 	navigation: Awaited<ReturnType<typeof getPostCatalog>>["navigation"],
 	locale: LocaleName,
 ): Promise<Map<string, PostRouteProps>> {
-	const seriesCatalog = seriesConfig.enable ? await getSeriesCatalog() : null;
+	const seriesCatalog = seriesConfig.enable
+		? await getSeriesCatalog(locale)
+		: null;
 	const buildContexts = (
 		source: CollectionEntry<"posts">[],
 	): Map<string, SeriesPostContext> =>

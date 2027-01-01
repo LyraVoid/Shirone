@@ -1,6 +1,7 @@
 import rss from "@astrojs/rss";
 import { getSiteLocalization } from "@i18n/current";
 import { getPrefixedLocales } from "@i18n/localization";
+import { localizeItem } from "@i18n/localized-content";
 import {
 	currentSiteOrigin,
 	localizedAbsoluteHref,
@@ -32,7 +33,8 @@ export async function GET(context: APIContext): Promise<Response> {
 
 	return rss({
 		title: siteConfig.title,
-		description: siteConfig.subtitle || "No description",
+		description:
+			localizeItem(siteConfig, localeDef.code).subtitle || "No description",
 		site: siteHome,
 		items: posts.map((post) => ({
 			title: post.title,

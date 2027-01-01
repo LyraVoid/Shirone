@@ -1,0 +1,42 @@
+---
+import AnimeSection from "@components/organisms/AnimeSection.svelte";
+import { getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getAnimeList } from "@utils/anime-data";
+import { resolveI18nText } from "@utils/i18n-utils";
+import { buildLocalizedPageMeta } from "@utils/localized-page";
+import { animeConfig } from "@/config/animeConfig";
+
+interface Props {
+	locale?: string;
+}
+
+const locale = Astro.props.locale ?? getActiveLocaleCode();
+const pageTitle = resolveI18nText(animeConfig.title, I18nKey.anime, locale);
+const pageDescription = resolveI18nText(
+	animeConfig.description,
+	I18nKey.animeBanner,
+	locale,
+);
+const meta = buildLocalizedPageMeta({ locale, path: "/anime/" });
+const animes = await getAnimeList(undefined, locale);
+---
+
+<MainGridLayout
+	title={pageTitle}
+	description={pageDescription}
+	page="anime"
+	canonical={meta.canonical}
+	languageLinks={meta.languageLinks}
+	alternates={meta.alternates}
+	xDefault={meta.xDefault}
+>
+	<AnimeSection
+		animes={animes}
+		title={pageTitle}
+		subtitle={pageDescription}
+		pageSize={animeConfig.pageSize}
+		client:visible
+	/>
+</MainGridLayout>

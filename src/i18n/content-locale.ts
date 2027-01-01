@@ -14,6 +14,7 @@ export interface LocalizedPostSource {
 	data?: {
 		lang?: string;
 		translationKey?: string;
+		[key: string]: unknown;
 	};
 }
 
@@ -169,4 +170,39 @@ export function resolveRequestLocale(pathname: string): {
 	const relative = stripBasePath(pathname, siteConfig.base ?? "/");
 	const match = matchLocalePrefix(localization, relative);
 	return { localization, locale: match.locale.code, rest: match.rest };
+}
+
+function rawConfiguredLocaleDirs(): Set<string> {
+	const dirs = new Set<string>();
+	const configured = siteConfig.localization?.locales;
+	if (!configured) return dirs;
+	for (const [code, prefix] of Object.entries(configured)) {
+		const known = resolveKnownLocaleName(code);
+		if (known) {
+			dirs.add(known.toLowerCase());
+			dirs.add(known.replace("_", "-").toLowerCase());
+			if (known === "zh_CN") dirs.add("zh");
+		}
+		if (typeof prefix === "string") {
+			const segment = prefix.split("/").filter(Boolean)[0];
+			if (segment) dirs.add(segment.toLowerCase());
+		}
+	}
+	return dirs;
+}
+
+/**
+ * Whether an entry belongs to a configured locale directory while
+ * localization is disabled. Disabled builds keep legacy single-language
+ * routes and must not surface translated content directories.
+ */
+export function isDisabledLocaleDirectoryEntry(
+	entry: LocalizedPostSource,
+): boolean {
+	const localization = resolveCachedLocalization(siteConfig);
+	if (localization.enabled) return false;
+	const slash = entry.id.indexOf("/");
+	if (slash === -1) return false;
+	const first = entry.id.slice(0, slash).toLowerCase();
+	return rawConfiguredLocaleDirs().has(first);
 }

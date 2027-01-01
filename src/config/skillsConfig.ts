@@ -20,16 +20,28 @@ export const skillsConfig: SkillsConfig = withUserConfig("skills", {
 			key: "frontend",
 			label: "Frontend",
 			icon: "material-symbols:web-rounded",
+			i18n: {
+				zh_CN: { label: "前端" },
+				ja: { label: "フロントエンド" },
+			},
 		},
 		{
 			key: "backend",
 			label: "Backend",
 			icon: "material-symbols:dns-rounded",
+			i18n: {
+				zh_CN: { label: "后端" },
+				ja: { label: "バックエンド" },
+			},
 		},
 		{
 			key: "tooling",
 			label: "Tooling",
 			icon: "material-symbols:construction-rounded",
+			i18n: {
+				zh_CN: { label: "工具" },
+				ja: { label: "ツール" },
+			},
 		},
 	],
 	// disabledNames: [],

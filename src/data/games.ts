@@ -30,6 +30,18 @@ export const gamesData: GameItem[] = [
 			"A supernatural urban open-world RPG. As an anomaly-user who senses the “waves” of people and anomalies, you join E.T.D Squad Six and investigate the city's paranormal events.",
 		link: "https://yh.wanmei.com/main.html",
 		featured: true,
+		i18n: {
+			zh_CN: {
+				description:
+					"超自然都市开放世界 RPG。作为能感知人类与异常「波动」的异象使用者，你加入 E.T.D 第六小队，调查城市的超自然事件。",
+				tags: ["开放世界", "都市", "超自然"],
+			},
+			ja: {
+				description:
+					"超自然都市オープンワールド RPG。人や異常の「波」を感じ取れる異能者として E.T.D 第六小隊に加わり、街の怪奇事件を調査する。",
+				tags: ["オープンワールド", "都市", "超自然"],
+			},
+		},
 	},
 	{
 		id: "minecraft",
@@ -47,5 +59,17 @@ export const gamesData: GameItem[] = [
 		description:
 			"A blocky sandbox where you mine, craft and build across procedurally generated worlds. Survive the night, or just keep building — alone or with friends.",
 		link: "https://www.minecraft.net/",
+		i18n: {
+			zh_CN: {
+				description:
+					"方块沙盒，在程序生成的世界中挖掘、合成与建造。夜晚生存下去，或者只管继续建造——独自一人或与朋友一起。",
+				tags: ["沙盒", "生存", "建造"],
+			},
+			ja: {
+				description:
+					"ブロックのサンドボックス。手続き生成された世界で採掘し、クラフトし、建築する。夜を生き延びても、ただ建て続けてもいい——一人でも友達とでも。",
+				tags: ["サンドボックス", "サバイバル", "建築"],
+			},
+		},
 	},
 ];

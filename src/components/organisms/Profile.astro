@@ -7,6 +7,7 @@ import Card from "@components/atoms/display/Card.svelte";
 import Icon from "@components/atoms/display/Icon.svelte";
 import UmamiStats from "@components/organisms/UmamiStats.astro";
 import I18nKey from "@i18n/i18nKey";
+import { localizeItem } from "@i18n/localized-content";
 import { i18n } from "@i18n/translation";
 import { resolveImageAsset } from "@utils/asset-utils";
 import { navHrefForPath } from "@utils/nav-utils";
@@ -26,7 +27,7 @@ const style = Astro.props.style;
 const priority = Astro.props.priority ?? false;
 const aboutLocales = Astro.props.aboutLocales;
 
-const config = profileConfig;
+const config = localizeItem(profileConfig);
 const avatarAsset = await resolveImageAsset(config.avatar ?? "");
 let avatarUrl = typeof avatarAsset === "string" ? avatarAsset : avatarAsset.src;
 let avatarSrcset: string | undefined;

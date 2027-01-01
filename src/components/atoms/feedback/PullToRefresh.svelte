@@ -1,4 +1,7 @@
 <script lang="ts">
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+
 /**
  * M3E PullToRefresh — M3 下拉刷新原子（官方 PullToRefresh 移植）：
  * - 包裹可滚动内容；容器置于顶部并下拉超过阈值时触发 onrefresh（async 可等待）；
@@ -9,7 +12,7 @@
 let {
 	refreshing = $bindable(false),
 	onrefresh,
-	label = "可滚动区域",
+	label = i18n(I18nKey.scrollableRegion),
 	threshold = 80,
 	class: className = "",
 	style = "",

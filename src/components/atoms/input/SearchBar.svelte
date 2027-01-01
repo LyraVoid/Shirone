@@ -16,14 +16,17 @@
  *     {#each results as r}<a class="m3-search-result" href={r.url}>{r.title}</a>{/each}
  *   </SearchBar>
  */
+
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { onMount, type Snippet, tick } from "svelte";
 
 let {
 	expanded = $bindable(false),
 	query = $bindable(""),
-	placeholder = "搜索",
-	label = "搜索",
+	placeholder = i18n(I18nKey.search),
+	label = i18n(I18nKey.search),
 	onsearch,
 	class: className = "",
 	children,
@@ -97,7 +100,7 @@ onMount(() => {
             <button
                 type="button"
                 class="m3-search-bar__trailing"
-                aria-label="关闭搜索"
+                aria-label={i18n(I18nKey.closeSearch)}
                 onclick={(e) => {
                     e.stopPropagation();
                     expanded = false;
@@ -110,7 +113,7 @@ onMount(() => {
             <button
                 type="button"
                 class="m3-search-bar__trailing"
-                aria-label="清除"
+                aria-label={i18n(I18nKey.clear)}
                 onclick={(e) => {
                     e.stopPropagation();
                     query = "";

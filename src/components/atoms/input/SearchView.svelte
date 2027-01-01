@@ -1,4 +1,6 @@
 <script lang="ts">
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import type { TransitionConfig } from "svelte/transition";
 import { fade } from "svelte/transition";
@@ -18,8 +20,8 @@ import { fade } from "svelte/transition";
 let {
 	open = $bindable(false),
 	query = $bindable(""),
-	label = "搜索",
-	placeholder = "搜索",
+	label = i18n(I18nKey.search),
+	placeholder = i18n(I18nKey.search),
 	history = [],
 	suggestions = [],
 	fullScreen = true,
@@ -196,7 +198,7 @@ function searchViewOutro(
 		out:searchViewOutro={{ fullScreen }}
 	>
 		<div class="m3-search-view__header" class:m3-search-view__header--divider={hasContent}>
-			<button class="m3-search-view__icon" aria-label="返回" onclick={() => onclose?.()}>
+			<button class="m3-search-view__icon" aria-label={i18n(I18nKey.searchBack)} onclick={() => onclose?.()}>
 				<Icon icon="material-symbols:arrow-back" />
 			</button>
 			<input
@@ -208,7 +210,7 @@ function searchViewOutro(
 				type="text"
 			/>
 			{#if query}
-				<button class="m3-search-view__icon m3-search-view__clear" aria-label="清除" onclick={clear}>
+				<button class="m3-search-view__icon m3-search-view__clear" aria-label={i18n(I18nKey.clear)} onclick={clear}>
 					<Icon icon="material-symbols:close" />
 				</button>
 			{/if}
@@ -225,7 +227,7 @@ function searchViewOutro(
 					in:fade={{ duration: 100, delay: 50, easing: standardAccelerate }}
 					out:fade={{ duration: 100, easing: standardDecelerate }}
 				>
-					<div class="m3-search-view__section-label">最近搜索</div>
+					<div class="m3-search-view__section-label">{i18n(I18nKey.recentSearches)}</div>
 					{#each history as item, i (item)}
 						<button class="m3-search-view__item" class:m3-search-view__item--active={!query && activeIndex === i} onclick={() => pick(item)} onmouseenter={() => (activeIndex = i)}>
 							<Icon icon="material-symbols:history" class="m3-search-view__item-icon" />

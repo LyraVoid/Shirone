@@ -22,30 +22,62 @@ export const gamesConfig: GamesConfig = withUserConfig("games", {
 			label: "Open World",
 			icon: "material-symbols:explore-outline-rounded",
 			description: "Open-world adventures",
+			i18n: {
+				zh_CN: { label: "开放世界", description: "开放世界冒险" },
+				ja: {
+					label: "オープンワールド",
+					description: "オープンワールドアドベンチャー",
+				},
+			},
 		},
 		{
 			key: "sandbox",
 			label: "Sandbox",
 			icon: "material-symbols:widgets-rounded",
 			description: "Building, crafting & creative worlds",
+			i18n: {
+				zh_CN: { label: "沙盒", description: "建造、合成与创造世界" },
+				ja: {
+					label: "サンドボックス",
+					description: "建築、クラフト、創造の世界",
+				},
+			},
 		},
 		{
 			key: "rpg",
 			label: "RPG",
 			icon: "material-symbols:shield-outline-rounded",
 			description: "Role-playing stories & builds",
+			i18n: {
+				zh_CN: { label: "RPG", description: "角色扮演故事与构筑" },
+				ja: { label: "RPG", description: "ロールプレイの物語とビルド" },
+			},
 		},
 		{
 			key: "action",
 			label: "Action",
 			icon: "material-symbols:swords-outline-rounded",
 			description: "Action, fighting & shooters",
+			i18n: {
+				zh_CN: { label: "动作", description: "动作、格斗与射击" },
+				ja: {
+					label: "アクション",
+					description: "アクション、格闘、シューティング",
+				},
+			},
 		},
 		{
 			key: "casual",
 			label: "Casual",
 			icon: "material-symbols:extension-outline-rounded",
 			description: "Cozy, casual & party games",
+			i18n: {
+				zh_CN: { label: "休闲", description: "休闲、轻松与派对游戏" },
+				ja: {
+					label: "カジュアル",
+					description: "のんびり・カジュアル・パーティーゲーム",
+				},
+			},
 		},
 	],
 	// disabledIds: [],

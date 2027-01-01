@@ -9,6 +9,10 @@
  * 用法：<DatePicker bind:value={date} />
  *      <DatePicker bind:value={date} locale="en-US" />
  */
+
+import { getActiveHtmlLang } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import {
 	createGregorianDateFormatter,
 	getLocaleWeekStart,
@@ -16,8 +20,8 @@ import {
 
 let {
 	value = $bindable(""),
-	label = "选择日期",
-	locale = "zh-CN",
+	label = i18n(I18nKey.selectDate),
+	locale,
 	onchange,
 	class: className = "",
 }: {
@@ -31,13 +35,15 @@ let {
 	class?: string;
 } = $props();
 
+const resolvedLocale = locale ?? getActiveHtmlLang();
+
 // 当前显示月份（本地状态，初始为 value 或今天）
 let viewYear = $state(2026);
 let viewMonth = $state(0);
 let today = $state("");
 
 // 周一=1（zh-CN）/ 周日=7（en-US）按 locale 周起始
-const weekStart = $derived(getLocaleWeekStart(locale));
+const weekStart = $derived(getLocaleWeekStart(resolvedLocale));
 
 function init() {
 	const d = value ? new Date(`${value}T00:00:00`) : new Date();
@@ -78,7 +84,9 @@ const weekNames = $derived(
 		for (let i = 0; i < 7; i++) {
 			const d = new Date(2026, 0, 4 + i); // 2026-01-04 周日
 			names.push(
-				new Intl.DateTimeFormat(locale, { weekday: "narrow" }).format(d),
+				new Intl.DateTimeFormat(resolvedLocale, { weekday: "narrow" }).format(
+					d,
+				),
 			);
 		}
 		// 按 weekStart 重排
@@ -88,13 +96,16 @@ const weekNames = $derived(
 );
 
 const monthTitleFormatter = $derived(
-	createGregorianDateFormatter(locale, { year: "numeric", month: "long" }),
+	createGregorianDateFormatter(resolvedLocale, {
+		year: "numeric",
+		month: "long",
+	}),
 );
 const monthTitle = $derived(
 	monthTitleFormatter.format(new Date(viewYear, viewMonth, 1)),
 );
 const dateLabelFormatter = $derived(
-	createGregorianDateFormatter(locale, { dateStyle: "full" }),
+	createGregorianDateFormatter(resolvedLocale, { dateStyle: "full" }),
 );
 
 function formatDateLabel(iso: string): string {
@@ -126,11 +137,11 @@ function select(iso: string) {
 
 <div class="m3-date-picker {className}" role="group" aria-label={label}>
     <div class="m3-date-picker__header">
-        <button type="button" class="m3-date-picker__nav" aria-label="上个月" onclick={prevMonth}>
+        <button type="button" class="m3-date-picker__nav" aria-label={i18n(I18nKey.calendarPrevMonth)} onclick={prevMonth}>
             <span aria-hidden="true">‹</span>
         </button>
         <div class="m3-date-picker__month">{monthTitle}</div>
-        <button type="button" class="m3-date-picker__nav" aria-label="下个月" onclick={nextMonth}>
+        <button type="button" class="m3-date-picker__nav" aria-label={i18n(I18nKey.calendarNextMonth)} onclick={nextMonth}>
             <span aria-hidden="true">›</span>
         </button>
     </div>

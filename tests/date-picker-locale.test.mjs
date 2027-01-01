@@ -16,11 +16,27 @@ const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 const localeUtilsUrl = pathToFileURL(
 	join(projectRoot, "src", "utils", "locale-utils.ts"),
 ).href;
+const i18nKeyUrl = pathToFileURL(
+	join(projectRoot, "src", "i18n", "i18nKey-runtime.mjs"),
+).href;
+const i18nAliasUrls = {
+	"@i18n/i18nKey": i18nKeyUrl,
+	"@i18n/translation": pathToFileURL(
+		join(projectRoot, "src", "i18n", "translation.ts"),
+	).href,
+	"@i18n/current": pathToFileURL(
+		join(projectRoot, "src", "i18n", "current.ts"),
+	).href,
+	"@utils/locale-utils": localeUtilsUrl,
+};
 
 async function loadServerComponent(relativePath, tempDir) {
 	const sourcePath = join(projectRoot, relativePath);
-	const source = readFileSync(sourcePath, "utf8")
-		.replace('from "@utils/locale-utils";', `from "${localeUtilsUrl}";`)
+	let source = readFileSync(sourcePath, "utf8");
+	for (const [specifier, target] of Object.entries(i18nAliasUrls)) {
+		source = source.replaceAll(`from "${specifier}"`, `from "${target}"`);
+	}
+	source = source
 		// Svelte's direct compiler does not preprocess the component's Stylus;
 		// styles do not affect this SSR markup/accessibility contract.
 		.replace(/<style lang="stylus">[\s\S]*?<\/style>/, "");

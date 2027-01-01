@@ -1,4 +1,7 @@
 <script lang="ts">
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+
 /**
  * M3E Carousel — M3 轮播原子（官方 Carousel / HorizontalUncontainedCarousel 移植，scroll-snap 实现）：
  * - 横向滚动 + scroll-snap（mandatory 默认 / proximity / none），滚动后自动吸附；
@@ -13,7 +16,7 @@ let {
 	itemSpacing = "1rem",
 	contentPadding = "1rem",
 	snap = "mandatory",
-	label = "轮播",
+	label = i18n(I18nKey.carouselLabel),
 	onchange,
 	class: className = "",
 	style = "",

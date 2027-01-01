@@ -32,7 +32,7 @@ interface SeriesIndexItem {
 	overview: string;
 }
 
-const catalog = await getSeriesCatalog();
+const catalog = await getSeriesCatalog(locale);
 const posts = await getListedPostsList(locale);
 
 const items: SeriesIndexItem[] = [];
@@ -59,9 +59,9 @@ items.sort((a, b) => (b.latest?.getTime() ?? 0) - (a.latest?.getTime() ?? 0));
 
 const totalPosts = items.reduce((sum, item) => sum + item.count, 0);
 const seriesSummary = `${items.length} ${i18n(items.length === 1 ? I18nKey.seriesCount : I18nKey.seriesCounts)} · ${totalPosts} ${i18n(totalPosts === 1 ? I18nKey.postCount : I18nKey.postsCount)}`;
-const pageTitle = resolveI18nText(seriesConfig.title, I18nKey.series);
+const pageTitle = resolveI18nText(seriesConfig.title, I18nKey.series, locale);
 const pageDescription = seriesConfig.description
-	? resolveI18nText(seriesConfig.description)
+	? resolveI18nText(seriesConfig.description, undefined, locale)
 	: seriesSummary;
 const meta = buildLocalizedPageMeta({ locale, path: "/series/" });
 ---

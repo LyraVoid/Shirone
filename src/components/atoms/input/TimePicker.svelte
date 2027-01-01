@@ -1,4 +1,6 @@
 <script lang="ts">
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 
 /**
@@ -12,7 +14,7 @@ import Icon from "@iconify/svelte";
  */
 let {
 	value = $bindable(""),
-	label = "选择时间",
+	label = i18n(I18nKey.selectTime),
 	format = "h24",
 	onchange,
 	class: className = "",
@@ -215,12 +217,12 @@ function onDialClick(e: MouseEvent) {
 <div class="m3-time-picker {className}" role="group" aria-label={label}>
 	<div class="m3-time-picker__header">
 		{#if mode === "clock"}
-			<div class="m3-time-picker__time" role="group" aria-label="当前时间">
+			<div class="m3-time-picker__time" role="group" aria-label={i18n(I18nKey.currentTime)}>
 				<button
 					type="button"
 					class="m3-time-picker__segment"
 					class:m3-time-picker__segment--active={stage === "hour"}
-					aria-label="选择小时"
+					aria-label={i18n(I18nKey.selectHour)}
 					onclick={() => (stage = "hour")}
 				>{h12 ? String(displayHour()) : String(hour).padStart(2, "0")}</button>
 				<span class="m3-time-picker__colon" aria-hidden="true">:</span>
@@ -228,18 +230,18 @@ function onDialClick(e: MouseEvent) {
 					type="button"
 					class="m3-time-picker__segment"
 					class:m3-time-picker__segment--active={stage === "minute"}
-					aria-label="选择分钟"
+					aria-label={i18n(I18nKey.selectMinute)}
 					onclick={() => (stage = "minute")}
 				>{String(minute).padStart(2, "0")}</button>
 			</div>
 		{:else}
-			<div class="m3-time-picker__inputs" role="group" aria-label="输入时间">
+			<div class="m3-time-picker__inputs" role="group" aria-label={i18n(I18nKey.enterTime)}>
 				<input
 					type="text"
 					class="m3-time-picker__input"
 					class:m3-time-picker__input--error={hourError}
 					class:m3-time-picker__input--focused={false}
-					aria-label="小时"
+					aria-label={i18n(I18nKey.hourLabel)}
 					inputmode="numeric"
 					maxlength="2"
 					bind:value={hourText}
@@ -250,7 +252,7 @@ function onDialClick(e: MouseEvent) {
 					type="text"
 					class="m3-time-picker__input"
 					class:m3-time-picker__input--error={minuteError}
-					aria-label="分钟"
+					aria-label={i18n(I18nKey.minuteLabel)}
 					inputmode="numeric"
 					maxlength="2"
 					bind:value={minuteText}
@@ -261,26 +263,26 @@ function onDialClick(e: MouseEvent) {
 		{/if}
 		<div class="m3-time-picker__header-right">
 			{#if h12}
-				<div class="m3-time-picker__period" role="group" aria-label="上午/下午">
+				<div class="m3-time-picker__period" role="group" aria-label={i18n(I18nKey.amPmLabel)}>
 					<button
 						type="button"
 						class="m3-time-picker__period-btn"
 						class:m3-time-picker__period-btn--selected={hour < 12}
 						onclick={() => setPeriod("am")}
-					>上午</button>
+					>{i18n(I18nKey.periodAm)}</button>
 					<button
 						type="button"
 						class="m3-time-picker__period-btn"
 						class:m3-time-picker__period-btn--selected={hour >= 12}
 						onclick={() => setPeriod("pm")}
-					>下午</button>
+					>{i18n(I18nKey.periodPm)}</button>
 				</div>
 			{/if}
 			<button
 				type="button"
 				class="m3-time-picker__mode-btn"
-				aria-label={mode === "clock" ? "切换为键盘输入" : "切换为表盘"}
-				title={mode === "clock" ? "键盘输入" : "表盘"}
+				aria-label={mode === "clock" ? i18n(I18nKey.switchToKeyboardInput) : i18n(I18nKey.switchToClockFace)}
+				title={mode === "clock" ? i18n(I18nKey.switchToKeyboardInput) : i18n(I18nKey.switchToClockFace)}
 				onclick={toggleMode}
 			>
 				{#if mode === "clock"}
@@ -292,7 +294,7 @@ function onDialClick(e: MouseEvent) {
 		</div>
 	</div>
 	{#if mode === "clock"}
-		<div class="m3-time-picker__dial" role="group" aria-label={stage === "hour" ? "选择小时" : "选择分钟"}>
+		<div class="m3-time-picker__dial" role="group" aria-label={stage === "hour" ? i18n(I18nKey.selectHour) : i18n(I18nKey.selectMinute)}>
 			<span class="m3-time-picker__track" style={`transform: rotate(${trackAngle}deg); --m3e-track-len: ${trackLength}px`} aria-hidden="true"></span>
 			<span class="m3-time-picker__center" aria-hidden="true"></span>
 			<button
@@ -310,7 +312,7 @@ function onDialClick(e: MouseEvent) {
 						class:m3-time-picker__num--inner={item.r === INNER_R}
 						class:m3-time-picker__num--selected={hour === item.v}
 						style={pos(item.r, item.angle)}
-						aria-label={`${item.label} 点`}
+						aria-label={`${item.label} ${i18n(I18nKey.hourLabel)}`}
 						onclick={() => selectHour(item.v)}
 					>{item.label}</button>
 				{/each}
@@ -329,7 +331,7 @@ function onDialClick(e: MouseEvent) {
 						class="m3-time-picker__num m3-time-picker__num--minute"
 						class:m3-time-picker__num--selected={minute === item.m}
 						style={pos(OUTER_R, item.angle)}
-						aria-label={`${item.m} 分`}
+						aria-label={`${item.m} ${i18n(I18nKey.minuteLabel)}`}
 						onclick={() => selectMinute(item.m)}
 					>{item.label}</button>
 				{/each}

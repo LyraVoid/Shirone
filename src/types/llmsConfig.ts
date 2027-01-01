@@ -1,3 +1,4 @@
+import type { LocalizedOverrides } from "./localizedContent.ts";
 /**
  * LLMs.txt 与 AI 友好内容系统类型定义契约。
  * 规范参考：https://llmstxt.org/
@@ -7,6 +8,7 @@
  * 自定义链接条目（用于核心页面或扩展资源清单）
  */
 export interface LlmsCustomLink {
+	i18n?: LocalizedOverrides;
 	/** 页面或资源标题（展示在 Markdown 链接文本中） */
 	title: string;
 	/** 相对站内路径（如 "/about/"）或以 http(s) 开头的完整外链 */
@@ -19,6 +21,7 @@ export interface LlmsCustomLink {
  * 自定义扩展章节（展示在 /llms.txt 中作为独立 ## 章节）
  */
 export interface LlmsCustomSection {
+	i18n?: LocalizedOverrides;
 	/** 章节标题（如 "Documentation", "Open Source Projects"） */
 	title: string;
 	/** 章节总体说明文本（可选，展示在章节标题下方） */

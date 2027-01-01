@@ -31,6 +31,22 @@ localization: {
 - 草稿不参与生产构建；隐藏文章不进入任何公开列表、订阅源、搜索索引或译文等价组；加密文章按现有隐私规则处理（`llms.txt` 排除）。
 - About 等自定义内容只有在对应语言目录存在真实版本时才生成该语言页面并声明等价关系；缺失语言的切换器会明确回退到目标语言首页。
 
+## 全站内容与页面
+
+- 本地化页面：首页/分页、文章、归档、标签、分类、系列、About、RSS/Atom 指南及 `rss.xml`、`atom.xml`、`llms.txt`、`llms-full.txt`（启用时）、日历数据 endpoint，以及 Friends、Moments、Anime、Compass、Skills、Projects、Devices、Games、Timeline、Albums（含相册详情）与 404 页面。
+- 特色页面的数据（`src/data/*.ts`）、分类配置（`src/config/*Config.ts` 的 `categories`）、站点副标题/博主简介、`llmsConfig.corePages` 与相册 `info.json` 均支持可选 `i18n` 覆盖：在条目上添加
+  ```ts
+  i18n: {
+    zh_CN: { title: "…", description: "…" },
+    ja: { title: "…", description: "…" },
+  }
+  ```
+  未提供对应语言覆盖时回退到基础字段；关闭 `localization.enable` 时完全忽略覆盖，保持旧单语输出。
+- Moments 与 Series 集合支持按语言目录（`src/content/moments/zh/`、`src/content/moments/ja/`、`src/content/series/zh/` 等）提供译文，目录内文件按同一相对路径覆盖默认语言版本；关闭多语言时不读取语言目录内容。
+- 相册 `public/images/albums/*/info.json` 的 `title`、`description`、`location`、`tags`、`passwordHint` 及外部照片 `alt`/`title` 支持同样的 `i18n` 覆盖；本地照片沿用文件名与目录元数据。
+- 所有站点功能页共享 `buildLocalizedPageMeta()` 生成 canonical、语言切换器链接与 hreflang；普通功能页在所有已配置语言生成等价页面，隐藏相册不输出 hreflang。
+- 顶栏、导航抽屉、页脚、分类栏、归档、搜索、日历、统计、音乐播放器、评论、加密门控与 M3E 原子组件的可见文案统一通过 `I18nKey` 与当前页面 locale 解析；新增键同步覆盖十个内置语言。
+
 ## 路由与 UI
 
 - 本地化页面：首页/分页、文章、归档、标签、分类、系列、About、RSS/Atom 指南及 `rss.xml`、`atom.xml`、`llms.txt`、`llms-full.txt`（启用时）、日历数据 endpoint。
@@ -45,6 +61,10 @@ localization: {
 - 各语言首页、归档、标签、分类、系列、侧栏统计/日历、RSS/Atom、`llms.txt`/`llms-full.txt`、日历数据与 Pagefind 索引按语言隔离；目标语言尚无 Pagefind 索引时返回空结果，不会回退到其他语言。
 - 所有站内与绝对 URL 统一由 `url()` / `localizedUrl()` 生成，`base` 只拼接一次；RSS/Atom/llms 输出带 `base` 的绝对 URL 与语言元数据。
 
+## 开关
+
+`siteConfig.localization.enable` 是全站总开关：关闭（或未配置、只配置一种语言）时不生成 `[locale]` 路由、不渲染语言切换器、不加载额外词典/脚本，`src/data`、配置与内容中的 `i18n` 覆盖全部忽略，语言目录内容（文章、Moments、Series）不参与构建，站点保持旧单语路径与默认语言内容。
+
 ## 范围外
 
-docs 版本化、评论线程合并、自动翻译与缺译内容混排不在当前范围内。
+docs 版本化、评论线程合并、自动翻译与缺译内容混排不在当前范围内；外部远端数据（Memos API、Anime 快照中的条目文本、音频内嵌元数据）仍使用来源语言。

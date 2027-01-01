@@ -1,0 +1,36 @@
+---
+import AlbumSection from "@components/organisms/AlbumSection.svelte";
+import { getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { scanVisibleAlbums, toAlbumIndexItem } from "@utils/album-scanner";
+import { resolveI18nText } from "@utils/i18n-utils";
+import { buildLocalizedPageMeta } from "@utils/localized-page";
+import { albumsConfig } from "@/config/albumsConfig";
+
+interface Props {
+	locale?: string;
+}
+
+const locale = Astro.props.locale ?? getActiveLocaleCode();
+const pageTitle = resolveI18nText(albumsConfig.title, I18nKey.albums, locale);
+const pageDescription = resolveI18nText(
+	albumsConfig.description,
+	I18nKey.albumsBanner,
+	locale,
+);
+const meta = buildLocalizedPageMeta({ locale, path: "/albums/" });
+const albums = scanVisibleAlbums(locale).map(toAlbumIndexItem);
+---
+
+<MainGridLayout
+	title={pageTitle}
+	description={pageDescription}
+	page="albums"
+	canonical={meta.canonical}
+	languageLinks={meta.languageLinks}
+	alternates={meta.alternates}
+	xDefault={meta.xDefault}
+>
+	<AlbumSection {albums} title={pageTitle} subtitle={pageDescription} client:visible />
+</MainGridLayout>

@@ -40,7 +40,7 @@ const localization = getSiteLocalization();
 const locale = localization.enabled ? getActiveLocaleCode() : undefined;
 
 // 功能关闭时短路：不查集合、不产出 DOM
-const catalog = seriesConfig.enable ? await getSeriesCatalog() : null;
+const catalog = seriesConfig.enable ? await getSeriesCatalog(locale) : null;
 const posts = catalog ? await getListedPostsList(locale) : [];
 
 const seriesItems: SeriesItem[] = !catalog

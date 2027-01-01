@@ -1,3 +1,5 @@
+import { localizeItems } from "../i18n/localized-content.ts";
+import type { LocalizedOverrides } from "../types/localizedContent.ts";
 /**
  * 站点罗盘数据（本地数据源）。
  * 用途：src/pages/compass.astro → organisms/CompassSection → molecules/CompassTile。
@@ -10,6 +12,7 @@
 
 /** 单条站点记录 */
 export interface CompassEntry {
+	i18n?: LocalizedOverrides;
 	/** 站点名（瓷砖标题） */
 	label: string;
 	/** 外链地址 */
@@ -24,6 +27,7 @@ export interface CompassEntry {
 
 /** 分组（Shelf = 罗盘上的收纳格） */
 export interface CompassShelf {
+	i18n?: LocalizedOverrides;
 	/** 锚点 id（字母数字，作分组定位与跳转） */
 	key: string;
 	/** 分组名 */
@@ -47,19 +51,32 @@ export const compassData: CompassShelf[] = [
 				href: "https://github.com",
 				note: "Code hosting & collaboration",
 				icon: "fa7-brands:github",
+				i18n: {
+					zh_CN: { note: "代码托管与协作" },
+					ja: { note: "コードホスティングとコラボレーション" },
+				},
 			},
 			{
 				label: "MDN",
 				href: "https://developer.mozilla.org",
 				note: "Authoritative web docs",
 				icon: "material-symbols:menu-book-rounded",
+				i18n: {
+					zh_CN: { note: "权威 Web 文档" },
+					ja: { note: "信頼できる Web ドキュメント" },
+				},
 			},
 			{
 				label: "Stack Overflow",
 				href: "https://stackoverflow.com",
 				note: "Q&A and debugging",
+				i18n: { zh_CN: { note: "问答与调试" }, ja: { note: "Q&A とデバッグ" } },
 			},
 		],
+		i18n: {
+			zh_CN: { name: "开发", blurb: "写代码时常驻的站点" },
+			ja: { name: "開発", blurb: "コードを書くときによく開くサイト" },
+		},
 	},
 	{
 		key: "design",
@@ -71,19 +88,35 @@ export const compassData: CompassShelf[] = [
 				label: "Iconify",
 				href: "https://icon-sets.iconify.design",
 				note: "Searchable open-source icon sets",
+				i18n: {
+					zh_CN: { note: "可搜索的开源图标集" },
+					ja: { note: "検索可能なオープンソースアイコンセット" },
+				},
 			},
 			{
 				label: "Material Symbols",
 				href: "https://fonts.google.com/icons",
 				note: "Official M3 icon set",
 				icon: "material-symbols:star-rounded",
+				i18n: {
+					zh_CN: { note: "官方 M3 图标集" },
+					ja: { note: "公式 M3 アイコンセット" },
+				},
 			},
 			{
 				label: "Excalidraw",
 				href: "https://excalidraw.com",
 				note: "Hand-drawn whiteboard collaboration",
+				i18n: {
+					zh_CN: { note: "手绘白板协作" },
+					ja: { note: "手書き風ホワイトボード共同編集" },
+				},
 			},
 		],
+		i18n: {
+			zh_CN: { name: "设计", blurb: "颜色、图标与灵感" },
+			ja: { name: "デザイン", blurb: "色、アイコン、インスピレーション" },
+		},
 	},
 	{
 		key: "tools",
@@ -94,13 +127,22 @@ export const compassData: CompassShelf[] = [
 				label: "Squoosh",
 				href: "https://squoosh.app",
 				note: "Image compression & conversion",
+				i18n: {
+					zh_CN: { note: "图片压缩与格式转换" },
+					ja: { note: "画像圧縮と変換" },
+				},
 			},
 			{
 				label: "Regex101",
 				href: "https://regex101.com",
 				note: "Regex testing & debugging",
+				i18n: {
+					zh_CN: { note: "正则测试与调试" },
+					ja: { note: "正規表現テストとデバッグ" },
+				},
 			},
 		],
+		i18n: { zh_CN: { name: "工具" }, ja: { name: "ツール" } },
 	},
 	{
 		key: "reads",
@@ -113,7 +155,19 @@ export const compassData: CompassShelf[] = [
 				label: "Solidot",
 				href: "https://www.solidot.org",
 				note: "Tech and culture news",
+				i18n: {
+					zh_CN: { note: "科技与文化新闻" },
+					ja: { note: "テクノロジーとカルチャーのニュース" },
+				},
 			},
 		],
+		i18n: { zh_CN: { name: "阅读" }, ja: { name: "リーディング" } },
 	},
 ];
+
+export function getCompassShelves(locale?: string): CompassShelf[] {
+	return localizeItems(compassData, locale).map((shelf, index) => ({
+		...shelf,
+		entries: localizeItems(compassData[index].entries, locale),
+	}));
+}

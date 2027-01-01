@@ -1,4 +1,6 @@
 <script lang="ts">
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 
 /**
@@ -154,7 +156,7 @@ function onBlur() {
 			>{label}</span>
 		{/if}
 		{#if value}
-			<button class="m3-autocomplete__clear" aria-label="清除" tabindex="-1"
+			<button class="m3-autocomplete__clear" aria-label={i18n(I18nKey.clear)} tabindex="-1"
 				onclick={() => { value = ""; onchange?.(""); inputEl?.focus(); }}>
 				<Icon icon="material-symbols:close" />
 			</button>

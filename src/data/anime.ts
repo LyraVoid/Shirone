@@ -10,6 +10,7 @@
  */
 
 import type { AnimeIdentity } from "../types/animeConfig.ts";
+import type { LocalizedOverrides } from "../types/localizedContent.ts";
 
 /** 收藏状态（Bangumi 领域通行五态） */
 export type AnimeStatus =
@@ -20,6 +21,7 @@ export type AnimeStatus =
 	| "dropped";
 
 export interface AnimeItem {
+	i18n?: LocalizedOverrides;
 	title: string;
 	/** 封面图地址（相对 /public 或绝对 URL）；省略 = 渐变占位 */
 	cover?: string;
@@ -57,6 +59,13 @@ export const animeData: AnimeItem[] = [
 		studio: "A-1 Pictures",
 		genres: ["Action", "Slice of Life"],
 		period: { start: "2022-07", end: "2022-09" },
+		i18n: {
+			zh_CN: { description: "少女枪战", genres: ["动作", "日常"] },
+			ja: {
+				description: "少女のガンアクション",
+				genres: ["アクション", "日常"],
+			},
+		},
 	},
 	{
 		title: "Yowamushi Pedal",
@@ -70,6 +79,13 @@ export const animeData: AnimeItem[] = [
 		studio: "Nexus",
 		genres: ["Daily life", "Healing"],
 		period: { start: "2015-07", end: "2015-09" },
+		i18n: {
+			zh_CN: { description: "少女日常，甜蜜治愈", genres: ["日常", "治愈"] },
+			ja: {
+				description: "少女の日常、甘くて癒やし",
+				genres: ["日常", "癒やし"],
+			},
+		},
 	},
 	{
 		title: "Asteroid in Love",
@@ -83,6 +99,16 @@ export const animeData: AnimeItem[] = [
 		studio: "Doga Kobo",
 		genres: ["Romance", "Healing"],
 		period: { start: "2020-01", end: "2020-03" },
+		i18n: {
+			zh_CN: {
+				description: "在星空中相遇的少女，纯爱治愈",
+				genres: ["恋爱", "治愈"],
+			},
+			ja: {
+				description: "星の下で出会う少女たち、純愛と癒やし",
+				genres: ["恋愛", "癒やし"],
+			},
+		},
 	},
 	{
 		title: "Is the Order a Rabbit?",
@@ -96,6 +122,13 @@ export const animeData: AnimeItem[] = [
 		studio: "White Fox",
 		genres: ["Daily life", "Healing"],
 		period: { start: "2014-04", end: "2014-06" },
+		i18n: {
+			zh_CN: {
+				description: "一群少女温暖的日常生活",
+				genres: ["日常", "治愈"],
+			},
+			ja: { description: "少女たちの温かな日常", genres: ["日常", "癒やし"] },
+		},
 	},
 	{
 		title: "The Secret of the Magic Girl",
@@ -109,5 +142,9 @@ export const animeData: AnimeItem[] = [
 		studio: "C2C",
 		genres: ["Daily life", "Healing", "Magic"],
 		period: { start: "2025-07", end: "2025-10" },
+		i18n: {
+			zh_CN: { description: "Muli，Muli！", genres: ["日常", "治愈", "魔法"] },
+			ja: { description: "ムリムリ！", genres: ["日常", "癒やし", "魔法"] },
+		},
 	},
 ];

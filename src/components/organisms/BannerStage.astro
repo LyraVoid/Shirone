@@ -1,6 +1,8 @@
 ---
 import { getImage } from "astro:assets";
 import BannerWaves from "@components/molecules/BannerWaves.astro";
+import { getActiveLocaleCode } from "@i18n/current";
+import { localizeField } from "@i18n/localized-content";
 import Icon from "@iconify/svelte";
 import { resolveImageAsset } from "@utils/asset-utils";
 import { url } from "@utils/url-utils";
@@ -15,6 +17,19 @@ interface Props {
 }
 
 const { page, title = "", description = "", date = "" } = Astro.props;
+const activeLocale = getActiveLocaleCode();
+const homeTitle = localizeField(
+	siteConfig,
+	"homeTextTitle",
+	siteConfig.banner.homeText.title,
+	activeLocale,
+);
+const rawSubtitles = localizeField(
+	siteConfig,
+	"homeTextSubtitle",
+	siteConfig.banner.homeText.subtitle,
+	activeLocale,
+);
 const normalizedTitle = title.trim();
 const normalizedDescription = description.trim();
 const initialSupportingText =
@@ -23,9 +38,7 @@ const initialDate = date.trim();
 const initialCopyMode =
 	page === "home" ? "home" : page && normalizedTitle ? "context" : "none";
 const initialLabel =
-	initialCopyMode === "context"
-		? normalizedTitle
-		: siteConfig.banner.homeText.title;
+	initialCopyMode === "context" ? normalizedTitle : homeTitle;
 
 interface ResponsiveBannerImage {
 	fallback: string;
@@ -152,7 +165,6 @@ const mobileImages = {
 };
 
 const dimOpacity = Math.min(Math.max(siteConfig.banner.dim.opacity, 0), 1);
-const rawSubtitles = siteConfig.banner.homeText.subtitle;
 const subtitleArray = Array.isArray(rawSubtitles)
 	? rawSubtitles
 	: [rawSubtitles];
@@ -186,7 +198,7 @@ const initialMobileBanner = page === "home";
 	data-carousel-animation={carouselAnimation}
 	style={`--banner-fade-duration: ${carouselFadeDuration}ms;`}
 	data-position={siteConfig.banner.position ?? "center"}
-	data-home-title={siteConfig.banner.homeText.title}
+	data-home-title={homeTitle}
 	data-home-subtitles={JSON.stringify(subtitleArray)}
 	data-subtitle-typewriter-enabled={String(typewriter.enable)}
 	data-subtitle-typewriter-loop={String(typewriter.loop)}
@@ -233,7 +245,7 @@ const initialMobileBanner = page === "home";
 	)}
 	{siteConfig.banner.homeText.enable && (
 		<div class="banner-stage__copy banner-stage__copy--home" data-banner-home-copy>
-			<h1>{siteConfig.banner.homeText.title}</h1>
+			<h1>{homeTitle}</h1>
 			<p
 				aria-label={defaultInitialSubtitle}
 				data-subtitle-state="complete"

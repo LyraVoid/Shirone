@@ -21,26 +21,46 @@ export const timelineConfig: TimelineConfig = withUserConfig("timeline", {
 			key: "milestone",
 			label: "Milestones",
 			icon: "material-symbols:flag-rounded",
+			i18n: {
+				zh_CN: { label: "里程碑" },
+				ja: { label: "マイルストーン" },
+			},
 		},
 		{
 			key: "project",
 			label: "Projects",
 			icon: "material-symbols:code-rounded",
+			i18n: {
+				zh_CN: { label: "项目" },
+				ja: { label: "プロジェクト" },
+			},
 		},
 		{
 			key: "career",
 			label: "Career",
 			icon: "material-symbols:work-rounded",
+			i18n: {
+				zh_CN: { label: "职业" },
+				ja: { label: "キャリア" },
+			},
 		},
 		{
 			key: "education",
 			label: "Education",
 			icon: "material-symbols:school-rounded",
+			i18n: {
+				zh_CN: { label: "教育" },
+				ja: { label: "学歴" },
+			},
 		},
 		{
 			key: "life",
 			label: "Life",
 			icon: "material-symbols:favorite-rounded",
+			i18n: {
+				zh_CN: { label: "生活" },
+				ja: { label: "ライフ" },
+			},
 		},
 	],
 	order: "desc",

@@ -8,6 +8,8 @@ import type {
 	AlbumLayout,
 	AlbumPhoto,
 } from "@/types/album";
+import { localizeItem } from "../i18n/localized-content.ts";
+import type { LocalizedOverrides } from "../types/localizedContent.ts";
 
 const ALBUM_ROOT = path.resolve(process.cwd(), "public/images/albums");
 const IMAGE_EXTENSIONS = new Set([
@@ -25,8 +27,8 @@ const IMAGE_EXTENSIONS = new Set([
 
 const DEFAULT_DATE = new Intl.DateTimeFormat("en-CA").format(new Date());
 
-type RawPhoto = Record<string, unknown>;
-type RawAlbum = Record<string, unknown>;
+type RawPhoto = Record<string, unknown> & { i18n?: LocalizedOverrides };
+type RawAlbum = Record<string, unknown> & { i18n?: LocalizedOverrides };
 
 function stringValue(value: unknown, fallback = ""): string {
 	return typeof value === "string" ? value.trim() : fallback;
@@ -127,11 +129,15 @@ function localPhotos(albumId: string, albumDir: string): AlbumPhoto[] {
 	});
 }
 
-function externalPhotos(albumId: string, rawPhotos: unknown): AlbumPhoto[] {
+function externalPhotos(
+	albumId: string,
+	rawPhotos: unknown,
+	locale?: string,
+): AlbumPhoto[] {
 	if (!Array.isArray(rawPhotos)) return [];
 	return rawPhotos.flatMap((value, index) => {
 		if (!value || typeof value !== "object") return [];
-		const raw = value as RawPhoto;
+		const raw = localizeItem(value as RawPhoto, locale) as RawPhoto;
 		const src = stringValue(raw.src);
 		if (!src) {
 			console.warn(
@@ -165,11 +171,15 @@ function externalPhotos(albumId: string, rawPhotos: unknown): AlbumPhoto[] {
 	});
 }
 
-function scanAlbumDirectory(entry: fs.Dirent): AlbumGroup | null {
+function scanAlbumDirectory(
+	entry: fs.Dirent,
+	locale?: string,
+): AlbumGroup | null {
 	if (!entry.isDirectory()) return null;
 	const id = entry.name;
 	const albumDir = path.join(ALBUM_ROOT, id);
-	const raw = readJson(path.join(albumDir, "info.json"));
+	const rawFile = readJson(path.join(albumDir, "info.json"));
+	const raw = rawFile ? (localizeItem(rawFile, locale) as RawAlbum) : null;
 	if (!raw) {
 		console.warn(`[albums] Skipping ${id}: info.json is missing or invalid`);
 		return null;
@@ -187,7 +197,7 @@ function scanAlbumDirectory(entry: fs.Dirent): AlbumGroup | null {
 		return null;
 	}
 	const photos = external
-		? externalPhotos(id, raw.photos)
+		? externalPhotos(id, raw.photos, locale)
 		: localPhotos(id, albumDir);
 	return {
 		id,
@@ -206,19 +216,19 @@ function scanAlbumDirectory(entry: fs.Dirent): AlbumGroup | null {
 	};
 }
 
-export function scanAllAlbums(): AlbumGroup[] {
+export function scanAllAlbums(locale?: string): AlbumGroup[] {
 	if (!fs.existsSync(ALBUM_ROOT)) return [];
 	return fs
 		.readdirSync(ALBUM_ROOT, { withFileTypes: true })
-		.map(scanAlbumDirectory)
+		.map((entry) => scanAlbumDirectory(entry, locale))
 		.filter((album): album is AlbumGroup => album !== null)
 		.sort(
 			(a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title),
 		);
 }
 
-export function scanVisibleAlbums(): AlbumGroup[] {
-	return scanAllAlbums().filter((album) => !album.hidden);
+export function scanVisibleAlbums(locale?: string): AlbumGroup[] {
+	return scanAllAlbums(locale).filter((album) => !album.hidden);
 }
 
 export function toAlbumIndexItem(album: AlbumGroup): AlbumIndexItem {
@@ -230,6 +240,6 @@ export function toAlbumIndexItem(album: AlbumGroup): AlbumIndexItem {
 	};
 }
 
-export function findAlbum(id: string): AlbumGroup | undefined {
-	return scanAllAlbums().find((album) => album.id === id);
+export function findAlbum(id: string, locale?: string): AlbumGroup | undefined {
+	return scanAllAlbums(locale).find((album) => album.id === id);
 }

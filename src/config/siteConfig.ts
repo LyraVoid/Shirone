@@ -14,6 +14,10 @@ export const siteConfig: SiteConfig = withUserConfig("site", {
 	base: "/",
 	title: "Shirone",
 	subtitle: "A Material 3 anime blog",
+	i18n: {
+		zh_CN: { subtitle: "富有表现力的 Material 3 动漫风博客" },
+		ja: { subtitle: "表現豊かな Material 3 アニメ風ブログ" },
+	},
 	// 电脑端顶栏标题与导航内容区域："left" 左对齐，"center" 居中。
 	topAppBar: {
 		contentAlign: "center",

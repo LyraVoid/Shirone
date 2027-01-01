@@ -1,0 +1,20 @@
+---
+import { getSiteLocalization } from "@i18n/current";
+import { getPrefixedLocales } from "@i18n/localization";
+import DevicesPage from "@layouts/pages/DevicesPage.astro";
+import { devicesConfig } from "@/config/devicesConfig";
+
+export function getStaticPaths() {
+	if (!devicesConfig.enable) return [];
+	const localization = getSiteLocalization();
+	if (!localization.enabled) return [];
+	return getPrefixedLocales(localization).map((locale) => ({
+		params: { locale: locale.segment },
+		props: { locale: locale.code },
+	}));
+}
+
+const { locale } = Astro.props as { locale: string };
+---
+
+<DevicesPage locale={locale} />

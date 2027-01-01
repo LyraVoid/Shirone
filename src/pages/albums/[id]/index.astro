@@ -1,190 +1,37 @@
 ---
-import Button from "@components/atoms/action/Button.svelte";
-import Card from "@components/atoms/display/Card.svelte";
-import PageHeader from "@components/molecules/PageHeader.svelte";
-import AlbumGallery from "@components/organisms/AlbumGallery.svelte";
-import ProtectedAlbum from "@components/organisms/ProtectedAlbum.svelte";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
-import { findAlbum, scanAllAlbums } from "@utils/album-scanner";
-import { encryptProtectedContent } from "@utils/password-protection";
-import { url } from "@utils/url-utils";
+import { getSiteLocalization } from "@i18n/current";
+import { localizedPathFor } from "@i18n/localization";
+import AlbumDetailPage from "@layouts/pages/AlbumDetailPage.astro";
+import { scanAllAlbums } from "@utils/album-scanner";
 import type { AlbumGroup } from "@/types/album";
-import type { ProtectedPayload } from "@/types/protectedContent";
 
-export function getStaticPaths() {
-	return scanAllAlbums().map((album) => ({
+export async function getStaticPaths() {
+	const localization = getSiteLocalization();
+	if (localization.enabled && localization.prefixDefaultLocale) {
+		return scanAllAlbums().map((album) => ({
+			params: { id: album.id },
+			props: {
+				redirectTo: localizedPathFor(
+					localization,
+					localization.defaultLocale,
+					`/albums/${album.id}/`,
+				),
+			},
+		}));
+	}
+	const locale = localization.defaultLocale;
+	return scanAllAlbums(locale).map((album) => ({
 		params: { id: album.id },
-		props: { album },
+		props: { album, locale },
 	}));
 }
 
-interface Props {
-	album: AlbumGroup;
-}
-
-const { album } = Astro.props as Props;
-const resolvedAlbum = album ?? findAlbum(Astro.params.id ?? "");
-if (!resolvedAlbum) return Astro.redirect(url("/404/"));
-
-const scope = `album:${resolvedAlbum.id}`;
-let payload: ProtectedPayload | null = null;
-if (resolvedAlbum.password) {
-	payload = await encryptProtectedContent(
-		JSON.stringify(resolvedAlbum.photos),
-		resolvedAlbum.password,
-		scope,
-		"application/json",
-	);
-}
+const props = Astro.props as {
+	album?: AlbumGroup;
+	locale?: string;
+	redirectTo?: string;
+};
+if (props.redirectTo) return Astro.redirect(props.redirectTo);
 ---
 
-<MainGridLayout
-	title={resolvedAlbum.title}
-	description={resolvedAlbum.description || resolvedAlbum.title}
-	bannerDate={resolvedAlbum.date}
-	page="albums"
->
-	{resolvedAlbum.hidden && <meta slot="head" name="robots" content="noindex" />}
-	<section class="album-detail">
-		<Card color="var(--card-bg)" radius="l">
-			<header class="album-detail__header">
-				<div class="album-detail__info">
-					<Button
-						variant="tonal"
-						icon="material-symbols:arrow-back-rounded"
-						label={i18n(I18nKey.albumsBack)}
-						href={url("/albums/")}
-					/>
-					<PageHeader
-						title={resolvedAlbum.title}
-						subtitle={resolvedAlbum.description}
-						icon="material-symbols:photo-library-outline-rounded"
-					/>
-					<div class="album-detail__meta">
-						<span>
-							<Icon icon="material-symbols:calendar-today-rounded" aria-hidden="true" />
-							<span>{resolvedAlbum.date}</span>
-						</span>
-						{resolvedAlbum.location && (
-							<span>
-								<Icon icon="material-symbols:location-on-rounded" aria-hidden="true" />
-								<span>{resolvedAlbum.location}</span>
-							</span>
-						)}
-						<span>
-							<Icon icon="material-symbols:photo-library-outline-rounded" aria-hidden="true" />
-							<span>{resolvedAlbum.photos.length} {i18n(I18nKey.albumsPhotos)}</span>
-						</span>
-					</div>
-					{resolvedAlbum.tags.length > 0 && (
-						<div class="album-detail__tags" aria-label={i18n(I18nKey.tags)}>
-							{resolvedAlbum.tags.map((tag) => <span>#{tag}</span>)}
-						</div>
-					)}
-				</div>
-				{resolvedAlbum.cover && (
-					<img class="album-detail__cover" src={url(resolvedAlbum.cover)} alt="" decoding="async" referrerpolicy="no-referrer" />
-				)}
-			</header>
-		</Card>
-
-		<div class:list={["album-detail__gallery", payload && "album-detail__gallery--protected"]}>
-			{payload ? (
-				<ProtectedAlbum
-					payload={payload}
-					scope={scope}
-					hint={resolvedAlbum.passwordHint}
-					layout={resolvedAlbum.layout}
-					columns={resolvedAlbum.columns}
-					client:only="svelte"
-				/>
-			) : (
-				<AlbumGallery
-					photos={resolvedAlbum.photos}
-					layout={resolvedAlbum.layout}
-					columns={resolvedAlbum.columns}
-					client:load
-				/>
-			)}
-		</div>
-	</section>
-</MainGridLayout>
-
-<style lang="stylus">
-.album-detail
-	container-type: inline-size
-
-	&__header
-		display: flex
-		align-items: center
-		gap: var(--m3e-space-6)
-		padding: var(--m3e-space-6) var(--m3e-space-8)
-
-	&__info
-		flex: 1
-		min-width: 0
-		overflow-wrap: anywhere
-		:global(.page-header)
-			margin: var(--m3e-space-4) 0 var(--m3e-space-3)
-
-	&__cover
-		width: min(30%, 14rem)
-		aspect-ratio: 4 / 3
-		object-fit: cover
-		border-radius: var(--shape-corner-l)
-		background: var(--surface-container-high)
-
-	&__meta, &__tags
-		display: flex
-		flex-wrap: wrap
-		align-items: center
-		gap: var(--m3e-space-2) var(--m3e-space-4)
-		color: var(--on-surface-variant)
-		font: var(--m3e-type-body-small)
-
-	&__meta > span
-		display: inline-flex
-		align-items: center
-		gap: var(--m3e-space-1)
-		> :global(svg)
-			flex: none
-			width: 1.125rem
-			height: 1.125rem
-			color: var(--primary)
-
-	&__tags
-		gap: var(--m3e-space-2)
-		margin-top: var(--m3e-space-3)
-		font: var(--m3e-type-label-medium)
-		span
-			padding: var(--m3e-space-1) var(--m3e-space-2)
-			border-radius: var(--shape-corner-s)
-			background: var(--surface-container-high)
-
-	&__gallery
-		margin-top: var(--m3e-space-4)
-		padding: var(--m3e-space-5)
-		border-radius: var(--shape-corner-l)
-		background: var(--card-bg)
-		&--protected:has(:global(.password-gate))
-			padding: 0
-			background: transparent
-
-@container (max-width: 36rem)
-	.album-detail__header
-		position: relative
-		padding: var(--m3e-space-4)
-	.album-detail__cover
-		position: absolute
-		inset-block-start: var(--m3e-space-4)
-		inset-inline-end: var(--m3e-space-4)
-		width: 3rem
-		border-radius: var(--shape-corner-m)
-	.album-detail__info > :global(.m3-button)
-		max-width: calc(100% - 4rem)
-	.album-detail__gallery
-		padding: var(--m3e-space-3)
-</style>
+<AlbumDetailPage album={props.album} locale={props.locale} />
