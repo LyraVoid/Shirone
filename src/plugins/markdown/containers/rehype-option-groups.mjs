@@ -188,7 +188,7 @@ export function OptionGroupsComponent(properties, children = []) {
 	if (!items) return fallback;
 
 	const activeMarker = items.findIndex((item) => item.active);
-	const activeIndex = activeMarker >= 0 ? activeMarker : 0;
+	const activeIndex = Math.max(activeMarker, 0);
 	const groupId = properties?.dataOptionGroupId || "shirone-options";
 	const syncKey = String(properties?.sync || "").trim();
 

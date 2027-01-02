@@ -121,7 +121,7 @@ jobs:
 
       - name: Check TypeScript declarations
         # Astro check already generated the content types in this job.
-        run: node scripts/type-check.mjs
+        run: pnpm exec tsc --noEmit --isolatedDeclarations
 
       - name: Check Svelte diagnostics
         run: pnpm exec svelte-check --tsconfig ./tsconfig.json

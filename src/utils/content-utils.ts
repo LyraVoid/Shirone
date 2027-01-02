@@ -367,7 +367,9 @@ async function loadSitePostCatalog(): Promise<SitePostCatalog> {
 	};
 
 	for (const entry of all) {
-		const info = infoByEntry.get(entry.id)!;
+		const info = infoByEntry.get(entry.id);
+		if (!info)
+			throw new Error(`Missing locale information for post "${entry.id}"`);
 		const defaultSlug = getPostDefaultSlug(entry, localization);
 		claimRoute(
 			slugPathFor(localization, info.locale, `/posts/${defaultSlug}/`),
@@ -429,7 +431,9 @@ async function loadSitePostCatalog(): Promise<SitePostCatalog> {
 		if (publicMembers.size > 0) translationGroups.set(key, publicMembers);
 	}
 
-	const defaultSlice = slices.get(localization.defaultLocale)!;
+	const defaultSlice = slices.get(localization.defaultLocale);
+	if (!defaultSlice)
+		throw new Error(`Missing post catalog for "${localization.defaultLocale}"`);
 	return {
 		localization,
 		all,
@@ -468,11 +472,6 @@ function resolveCatalogLocale(locale?: string): LocaleName | undefined {
  */
 export async function getPostCatalog(locale?: string): Promise<PostCatalog> {
 	const catalog = await getSitePostCatalog();
-	const resolved = resolveCatalogLocale(locale);
-	const slice = resolved
-		? (catalog.slices.get(resolved) ??
-			catalog.slices.get(catalog.localization.defaultLocale)!)
-		: catalog.slices.get(catalog.localization.defaultLocale)!;
 	if (!catalog.localization.enabled) {
 		return {
 			all: catalog.all,
@@ -480,6 +479,11 @@ export async function getPostCatalog(locale?: string): Promise<PostCatalog> {
 			navigation: catalog.navigation,
 		};
 	}
+	const defaultLocale = catalog.localization.defaultLocale;
+	const slice =
+		catalog.slices.get(resolveCatalogLocale(locale) ?? defaultLocale) ??
+		catalog.slices.get(defaultLocale);
+	if (!slice) throw new Error(`Missing post catalog for "${defaultLocale}"`);
 	return {
 		all: slice.all,
 		listed: slice.listed,

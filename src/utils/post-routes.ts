@@ -121,7 +121,8 @@ export async function buildPostSlugPaths(
 	);
 	const paths: Array<{ params: { slug: string }; props: PostRouteProps }> = [];
 	for (const entry of all) {
-		const props = propsById.get(entry.id)!;
+		const props = propsById.get(entry.id);
+		if (!props) throw new Error(`Missing route props for post "${entry.id}"`);
 		const defaultSlug = getPostDefaultSlug(entry);
 		paths.push({ params: { slug: defaultSlug }, props });
 		if (entry.data.alias) {
@@ -158,13 +159,15 @@ export async function buildPermalinkPaths(): Promise<
 		);
 		for (const entry of all) {
 			if (!(hasCustomPermalink(entry) || permalinkConfig.enable)) continue;
+			const props = propsById.get(entry.id);
+			if (!props) throw new Error(`Missing route props for post "${entry.id}"`);
 			const slug = generatePermalinkSlug(entry);
 			const permalink = localeDef.segment
 				? `${localeDef.segment}/${slug}`
 				: slug;
 			paths.push({
 				params: { permalink },
-				props: propsById.get(entry.id)!,
+				props,
 			});
 		}
 	}

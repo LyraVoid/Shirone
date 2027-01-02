@@ -1,8 +1,57 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import type { LicenseOverrideInput } from "./types/config.ts";
 
-const postsCollection = defineCollection({
+type Collection<Data> = ReturnType<typeof defineCollection<z.ZodType<Data>>>;
+
+type PostData = {
+	title: string;
+	published: Date;
+	publishedAt?: Date;
+	updated?: Date;
+	updatedAt?: Date;
+	pinned: boolean;
+	draft: boolean;
+	hidden: boolean;
+	comment: boolean;
+	description: string;
+	image: string;
+	tags: string[];
+	category: string | null;
+	series: string;
+	seriesOrder?: number;
+	lang: string;
+	license?: LicenseOverrideInput;
+	encrypted: boolean;
+	password?: string;
+	passwordHint: string;
+	hideHomeContent: boolean;
+	translationKey: string;
+	alias?: string;
+	permalink?: string;
+};
+
+type SeriesData = {
+	title: string;
+	status: "ongoing" | "completed";
+	defaultCategory: string;
+};
+
+type MomentData = {
+	published: Date;
+	pinned: boolean;
+	location: string;
+	mood: string;
+	tags: string[];
+	images: Array<{ src: string; alt: string }>;
+	encrypted: boolean;
+	password?: string;
+	passwordHint: string;
+	draft: boolean;
+};
+
+const postsCollection: Collection<PostData> = defineCollection({
 	loader: glob({ base: "./src/content/posts", pattern: "**/*.{md,mdx}" }),
 	schema: z.object({
 		title: z.string(),
@@ -75,7 +124,7 @@ const postsCollection = defineCollection({
 	}),
 });
 
-const specCollection = defineCollection({
+const specCollection: Collection<Record<string, never>> = defineCollection({
 	loader: glob({ base: "./src/content/spec", pattern: "**/*.{md,mdx}" }),
 	schema: z.object({}),
 });
@@ -84,7 +133,7 @@ const specCollection = defineCollection({
  * 系列实体集合：每篇 = 一个系列。body 是可选总览，未写则系列页仅列文章。
  * defaultCategory 是回退值（显式 category 优先），解析见 utils/series-utils.ts。
  */
-const seriesCollection = defineCollection({
+const seriesCollection: Collection<SeriesData> = defineCollection({
 	loader: glob({ base: "./src/content/series", pattern: "**/*.md" }),
 	schema: z.object({
 		title: z.string(),
@@ -93,7 +142,7 @@ const seriesCollection = defineCollection({
 	}),
 });
 
-const momentsCollection = defineCollection({
+const momentsCollection: Collection<MomentData> = defineCollection({
 	loader: glob({ base: "./src/content/moments", pattern: "**/*.md" }),
 	schema: z.object({
 		published: z.date(),
@@ -122,9 +171,14 @@ const momentsCollection = defineCollection({
 	}),
 });
 
-export const collections = {
+export const collections: {
+	readonly posts: typeof postsCollection;
+	readonly spec: typeof specCollection;
+	readonly series: typeof seriesCollection;
+	readonly moments: typeof momentsCollection;
+} = {
 	posts: postsCollection,
 	spec: specCollection,
 	series: seriesCollection,
 	moments: momentsCollection,
-} as const;
+};

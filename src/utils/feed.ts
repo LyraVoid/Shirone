@@ -167,10 +167,10 @@ export function buildAtomXml({
 	feedUrl,
 	items,
 }: BuildAtomXmlOptions): string {
-	const latestUpdated = items.reduce(
-		(latest, item) => (item.updated > latest ? item.updated : latest),
-		new Date(0),
-	);
+	let latestUpdated = new Date(0);
+	for (const item of items) {
+		if (item.updated > latestUpdated) latestUpdated = item.updated;
+	}
 
 	const entries = items
 		.map(

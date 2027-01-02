@@ -235,15 +235,14 @@ export function resolveNavBarLinks(
 			}
 		}
 
-		const hasEntryName = entry.name !== undefined;
-		const name = hasEntryName ? resolveName(entry.name!) : base?.name;
+		const entryName = entry.name;
+		const name = entryName !== undefined ? resolveName(entryName) : base?.name;
 		if (name === undefined) {
 			fail("每个条目都需要 name，或用 preset 引用一个内置预设。");
 		}
 		const entryNameKey = (entry as { nameKey?: string }).nameKey;
 		let nameKey = base?.nameKey ?? entryNameKey;
-		if (hasEntryName) {
-			const entryName = entry.name!;
+		if (entryName !== undefined) {
 			if (entryName.startsWith("$t:")) {
 				resolveI18nText(entryName);
 				nameKey = entryName.slice("$t:".length);

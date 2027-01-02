@@ -34,7 +34,7 @@ export async function getAboutVersions(): Promise<
 		}
 		if (entry.id === "about") {
 			const existing = versions.get(localization.defaultLocale);
-			if (!existing || !existing.fromLocaleDir) {
+			if (!existing?.fromLocaleDir) {
 				versions.set(localization.defaultLocale, {
 					entry,
 					fromLocaleDir: false,

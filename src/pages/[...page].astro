@@ -1,6 +1,6 @@
 ---
 import { getActiveLocaleCode, getSiteLocalization } from "@i18n/current";
-import { localizedPathFor } from "@i18n/localization";
+import { localeByCode, localizedPathFor } from "@i18n/localization";
 import HomePage from "@layouts/pages/HomePage.astro";
 import { getListedPosts } from "@utils/content-utils";
 import { normalizePageSize } from "@utils/pagination";
@@ -24,7 +24,7 @@ export const getStaticPaths = (async ({ paginate }) => {
 		props: { locale?: string; redirectTo?: string; page?: unknown };
 	}> = [];
 
-	const defaultLocale = localization.byCode.get(localization.defaultLocale)!;
+	const defaultLocale = localeByCode(localization, localization.defaultLocale);
 	if (!localization.prefixDefaultLocale) {
 		const posts = await getListedPosts(defaultLocale.code);
 		for (const entry of buildPaginatedPaths(

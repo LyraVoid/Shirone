@@ -79,11 +79,10 @@ export function shironeActiveLocale(
 		join(paths.packageSrc, "i18n", "active-locale.ts"),
 	);
 	const locale = resolveLocaleName(lang);
-	const multilingual = (enabledLocales?.length ?? 0) > 1;
+	const multilingual =
+		enabledLocales !== undefined && enabledLocales.length > 1;
 	const locales = multilingual
-		? ([
-				...new Set(enabledLocales!.map((code) => resolveLocaleName(code))),
-			] as LocaleName[])
+		? [...new Set(enabledLocales.map((code) => resolveLocaleName(code)))]
 		: [locale];
 	const fallback = missingFallback(locales);
 

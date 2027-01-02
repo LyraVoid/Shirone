@@ -155,7 +155,7 @@ export function resolveLocalization(
 ): ResolvedLocalization {
 	const raw: LocalizationConfig | undefined = config.localization;
 	const defaultLocale = resolveLocaleName(config.lang);
-	if (!raw || raw.enable !== true) {
+	if (raw?.enable !== true) {
 		return disabledLocalization(defaultLocale, raw);
 	}
 	const entries = Object.entries(raw.locales ?? {});

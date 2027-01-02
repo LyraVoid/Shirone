@@ -6,8 +6,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import FooterBar from "@components/atoms/blog/FooterBar.astro";
-import I18nKey from "@i18n/i18nKey";
 import { getActiveLocaleCode } from "@i18n/current";
+import I18nKey from "@i18n/i18nKey";
 import { localizeItem } from "@i18n/localized-content";
 import { i18n } from "@i18n/translation";
 import { localizedUrl, url } from "@utils/url-utils";
@@ -19,7 +19,11 @@ const locale = getActiveLocaleCode();
 const links = [
 	{ label: "RSS", href: localizedUrl("rss/", locale) },
 	{ label: "Atom", href: localizedUrl("atom/", locale) },
-	{ label: i18n(I18nKey.sitemap), href: url("sitemap-index.xml"), external: true },
+	{
+		label: i18n(I18nKey.sitemap),
+		href: url("sitemap-index.xml"),
+		external: true,
+	},
 ];
 const isShironePackage =
 	packageMetadata.repository?.url?.includes("Shirone-NPM") ?? false;

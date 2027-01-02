@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
-import { parseFile, selectCover } from "music-metadata";
+import { getCover, parseFile } from "music-metadata";
 import sharp from "sharp";
 import type { TrackDescriptor } from "../../types/musicConfig.ts";
 
@@ -53,7 +53,7 @@ async function extract(
 					})
 					.join("\n") || tags.find((tag) => tag.text?.trim())?.text;
 		}
-		const picture = selectCover(common.picture);
+		const picture = getCover({ common, tracks: [] });
 		if (picture) {
 			try {
 				const bytes = await sharp(picture.data, {
