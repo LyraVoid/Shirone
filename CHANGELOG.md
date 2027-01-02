@@ -3,6 +3,24 @@
 Shirone release history, in Chinese and English. Version numbers follow `package.json`.
 Shirone 各版本的主要改动，中英双语。版本号以 `package.json` 为准。
 
+## 2.3.0 — 2027-01-02
+
+### 中文
+- 新增：可选的全站静态多语言支持，可为不同语言分配 URL 前缀，并提供各语言独立的搜索索引、订阅源和 404 页面。
+- 新增：示例文章补齐简体中文和日语译文，文章、动态、系列和站点配置支持独立管理本地化内容。
+- 改进：站内切换语言无需整页刷新，保留滚动位置并同步顶栏、移动导航抽屉、侧栏和横幅文案。
+- 改进：关闭多语言后仍可读取默认语言目录，不必搬动已有内容；构建检查确认不会输出多语言切换运行时代码。
+- 修复：页面刷新时入场动画只播放一次，Swup 站内切页后新内容正常显示。
+- 修复：中文标点旁的 Markdown 强调和删除线解析；允许搜索引擎抓取 `/_astro/` 资源，并精简站点地图。
+
+### English
+- Added: optional site-wide static localization with per-language URL prefixes, search indexes, feeds, and 404 pages.
+- Added: Simplified Chinese and Japanese translations of the sample posts, plus localization support for posts, moments, series, and site configuration.
+- Improved: switching languages without a full reload preserves scroll position and updates the top bar, mobile drawer, sidebar, and banner copy.
+- Improved: disabling localization still reads content from default-language directories, and build checks verify that the language-switching runtime is excluded.
+- Fixed: entry animations play once per reload, and new content remains visible after Swup navigation.
+- Fixed: Markdown emphasis and strikethrough parsing next to CJK punctuation; made `/_astro/` assets crawlable and trimmed the sitemap.
+
 ## 2.2.2 — 2026-12-28
 
 ### 中文
