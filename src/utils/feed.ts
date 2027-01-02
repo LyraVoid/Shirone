@@ -12,6 +12,7 @@ import { siteMarkdownProcessor } from "./markdown-processor.mjs";
 let renderer:
 	| ReturnType<typeof siteMarkdownProcessor.createRenderer>
 	| undefined;
+const feedPostsCache = new Map<string, Promise<FeedPostItem[]>>();
 
 export interface FeedPostItem {
 	id: string;
@@ -63,7 +64,25 @@ export function stripInvalidXmlChars(str: string): string {
 	);
 }
 
-export async function getFeedPosts(
+export function getFeedPosts(
+	site: URL,
+	locale?: string,
+): Promise<FeedPostItem[]> {
+	if (!import.meta.env.PROD) return renderFeedPosts(site, locale);
+
+	const key = `${site.href}\0${locale ?? ""}`;
+	let posts = feedPostsCache.get(key);
+	if (!posts) {
+		posts = renderFeedPosts(site, locale).catch((error) => {
+			feedPostsCache.delete(key);
+			throw error;
+		});
+		feedPostsCache.set(key, posts);
+	}
+	return posts;
+}
+
+async function renderFeedPosts(
 	site: URL,
 	locale?: string,
 ): Promise<FeedPostItem[]> {
@@ -88,7 +107,10 @@ export async function getFeedPosts(
 					? sanitizeMdxForFeed(rawContent) || post.data.description || ""
 					: rawContent;
 				const cleanedContent = stripInvalidXmlChars(contentToRender);
-				renderer ??= siteMarkdownProcessor.createRenderer({});
+				renderer ??= siteMarkdownProcessor.createRenderer({}).catch((error) => {
+					renderer = undefined;
+					throw error;
+				});
 				const { code } = await (await renderer).render(cleanedContent, {
 					fileURL: post.filePath
 						? pathToFileURL(resolve(post.filePath))
