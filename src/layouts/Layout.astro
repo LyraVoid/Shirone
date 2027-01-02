@@ -249,6 +249,10 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 		))}
 
 		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, configHue, lightTheme, darkTheme, defaultWallpaperMode, defaultTexturePreset, defaultTextureOpacity, defaultTextureScale, textureEnabled, schemeRestore}}>
+			if (document.readyState === 'loading') {
+				document.documentElement.classList.add('page-entry-pending');
+				window.addEventListener('load', () => document.documentElement.classList.remove('page-entry-pending'), { once: true });
+			}
 			const readPreference = (key) => {
 				try { return localStorage.getItem(key); } catch { return null; }
 			};
@@ -444,6 +448,7 @@ function init() {
 	loadHue();
 	loadTheme();
 	initPageScrollbars();
+	document.documentElement.classList.remove('page-entry-pending');
 }
 init();
 initLastUpdatedNotices();

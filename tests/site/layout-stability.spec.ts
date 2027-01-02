@@ -169,6 +169,48 @@ async function openSolidPage(page: Page, path: string) {
 }
 
 test.describe("Layout width stability", () => {
+	test("plays the entry after scrollbar setup and reveals the next Swup page", async ({
+		page,
+	}) => {
+		await page.goto(LONG_PAGE);
+		let releaseLayoutScript!: () => void;
+		const layoutScriptReady = new Promise<void>((resolve) => {
+			releaseLayoutScript = resolve;
+		});
+		await page.route(
+			(url) =>
+				url.pathname === "/src/layouts/Layout.astro" &&
+				url.searchParams.get("type") === "script" &&
+				url.searchParams.get("index") === "0",
+			async (route) => {
+				await layoutScriptReady;
+				await route.continue();
+			},
+		);
+
+		await page.reload({ waitUntil: "commit" });
+		const navbar = page.locator("#navbar");
+		try {
+			await expect(navbar).toHaveCSS("animation-duration", "0.3s");
+			await expect(navbar).toHaveCSS("animation-name", "none");
+		} finally {
+			releaseLayoutScript();
+		}
+		await expect(navbar).toHaveCSS("animation-name", "fade-in-up");
+		await expect(navbar).toHaveCSS("opacity", "1");
+		await page.waitForFunction(() => Boolean(window.swup?.navigate));
+		await navbar.evaluate((element) =>
+			element.setAttribute("data-test-shell", ""),
+		);
+		await navigateTo(page, SHORT_PAGE);
+		await expect(page.locator("#navbar[data-test-shell]")).toHaveCount(1);
+		await expect(page.locator("#swup-container")).toHaveAttribute(
+			"data-current-page",
+			"categories",
+		);
+		await expect(page.locator("#content-wrapper")).toHaveCSS("opacity", "1");
+	});
+
 	test("keeps one layout width whether or not the page scrolls", async ({
 		page,
 	}) => {

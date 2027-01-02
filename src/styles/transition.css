@@ -27,6 +27,10 @@ html.is-animating .transition-swup-fade {
     animation: 300ms fade-in-up;
     animation-fill-mode: forwards;
 }
+/* Scrollbar setup reattaches body content, which would restart an active entry animation. */
+html.page-entry-pending .onload-animation {
+    animation-name: none;
+}
 #navbar {
     animation-delay: 0ms
 }
