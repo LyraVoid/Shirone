@@ -3,7 +3,6 @@ import Icon from "../../../src/components/atoms/display/Icon.svelte";
 import AnimeCard from "../../../src/components/molecules/AnimeCard.svelte";
 import CalendarView from "../../../src/components/molecules/CalendarView.svelte";
 import ListPagination from "../../../src/components/molecules/ListPagination.svelte";
-import { siteConfig } from "../../../src/config/siteConfig.ts";
 import type { AnimeItem } from "../../../src/data/anime.ts";
 
 export function mountIconProbe(target: HTMLElement, dataIcon?: string) {
@@ -42,9 +41,9 @@ export function mountCalendarProbe(target: HTMLElement, locale: string) {
 }
 
 export async function mountPaginationProbe(target: HTMLElement) {
-	const previousLang = siteConfig.lang;
+	const previousLang = document.documentElement.lang;
 	try {
-		siteConfig.lang = "zh_CN";
+		document.documentElement.lang = "zh-CN";
 		const component = mount(ListPagination, {
 			target,
 			props: { currentPage: 2, totalPages: 8, onpagechange: () => {} },
@@ -53,6 +52,6 @@ export async function mountPaginationProbe(target: HTMLElement) {
 		await tick();
 		return component;
 	} finally {
-		siteConfig.lang = previousLang;
+		document.documentElement.lang = previousLang;
 	}
 }

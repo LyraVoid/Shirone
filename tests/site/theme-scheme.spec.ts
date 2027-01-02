@@ -474,11 +474,17 @@ test("display settings reset confirmation cancels safely and stays above the pan
 test("display settings tab labels render and fit in a non-default locale", async ({
 	page,
 }) => {
-	await page.route("**/src/config/siteConfig.ts*", async (route) => {
-		const response = await route.fetch();
-		const body = (await response.text()).replace(/lang:\s*"en"/, 'lang: "id"');
-		await route.fulfill({ response, body });
-	});
+	await page.route(
+		(url) => url.pathname === "/",
+		async (route) => {
+			const response = await route.fetch();
+			const body = (await response.text()).replace(
+				'<html lang="en"',
+				'<html lang="id"',
+			);
+			await route.fulfill({ response, body });
+		},
+	);
 	await page.goto("/", { waitUntil: "domcontentloaded" });
 	await page.locator("#display-settings-switch").click();
 	await expect(page.getByRole("tab", { name: "Warna" })).toBeVisible();

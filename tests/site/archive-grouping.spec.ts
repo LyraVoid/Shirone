@@ -78,6 +78,7 @@ test.describe("archive grouping switch", () => {
 		await selectGroup(page, "By Category");
 		await expect(page.locator(".m3-blog-archive__group-title")).toHaveText([
 			"Examples",
+			"Guide",
 			"Guides",
 		]);
 		// Compare the rendered number against the rendered entries instead of
@@ -110,7 +111,7 @@ test.describe("archive grouping switch", () => {
 		const tagTitles = await page
 			.locator(".m3-blog-archive__group-title")
 			.allTextContents();
-		expect(tagTitles.length).toBe(27);
+		expect(tagTitles.length).toBe(29);
 		expect(tagTitles[0]).toBe("#Accessibility");
 		expect(tagTitles).toContain("#Blogging");
 		expect(tagTitles).toContain("#Guide");

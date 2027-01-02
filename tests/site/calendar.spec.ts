@@ -251,17 +251,18 @@ test.describe("sidebar calendar widget", () => {
 	}) => {
 		await openHome(page);
 
-		// 当前月（2026-09）无文：一次 prev 直达最近有文月（2026-08）
+		// 当前月无文：一次 prev 直达最近有文月（2026-12）
 		await prevBtn(page).click();
 		await page.waitForTimeout(300);
-		expect((await title(page).textContent())?.trim()).toBe("August 2026");
-		// 2026-08 之后无有文月：next 禁用
+		expect((await title(page).textContent())?.trim()).toBe("December 2026");
+		// 2026-12 之后无有文月：next 禁用
 		await expect(
 			calendar(page).locator('[aria-label="Next month"]'),
 		).toBeDisabled();
 
-		// 继续 prev：2026-07 → 2024-05 → 2024-04 → 2023-10 → 2023-08 → 2022-07
+		// 继续 prev：2026-08 → 2026-07 → 2024-05 → 2024-04 → 2023-10 → 2023-08 → 2022-07
 		for (const expected of [
+			"August 2026",
 			"July 2026",
 			"May 2024",
 			"April 2024",

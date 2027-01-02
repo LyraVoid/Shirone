@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
  */
 
 test("分类栏精确匹配名称，切换后仅当前分类高亮", async ({ page }) => {
-	await page.goto("/archive/?category=Guide");
+	await page.goto("/archive/?category=NoSuchCategory");
 	const bar = page.locator("#category-bar");
 	await expect(bar.locator(".m3-chip--selected")).toHaveCount(0);
 	for (const name of ["Guides", "Examples"]) {
@@ -16,11 +16,18 @@ test("分类栏精确匹配名称，切换后仅当前分类高亮", async ({ pa
 			bar.locator('.m3-chip--selected[aria-current="page"]'),
 		).toHaveAccessibleName(name);
 		await expect(bar.locator("[aria-current]")).toHaveCount(1);
-		const adjacent = bar.locator("a:not([aria-current])");
+		const unselected = bar.locator("a:not([aria-current])");
+		const adjacent = name === "Guides" ? unselected.last() : unselected.first();
 		const inner = name === "Guides" ? "right" : "left";
-		const outer = name === "Guides" ? "left" : "right";
 		await expect(adjacent).toHaveCSS(`border-top-${inner}-radius`, "8px");
-		await expect(adjacent).toHaveCSS(`border-top-${outer}-radius`, "20px");
+		await expect(bar.locator("a.m3-chip").first()).toHaveCSS(
+			"border-top-left-radius",
+			"20px",
+		);
+		await expect(bar.locator("a.m3-chip").last()).toHaveCSS(
+			"border-top-right-radius",
+			"20px",
+		);
 	}
 });
 
@@ -43,7 +50,7 @@ test("分类栏缩窄时露出选中项，滚到边界后放行滚轮", async ({
 			deltaY,
 		);
 	expect(await wheel(120)).toBe(true);
-	expect(await wheel(-120)).toBe(false);
+	expect(await wheel(-10000)).toBe(false);
 	expect(await wheel(-120)).toBe(true);
 });
 
@@ -62,7 +69,7 @@ test.describe("分类索引页 /categories/", () => {
 			page.locator(".page-header__icon svg path").first(),
 		).toBeVisible();
 		const rows = page.locator(".category-index__row");
-		await expect(rows).toHaveCount(2);
+		await expect(rows).toHaveCount(3);
 		const first = rows.first();
 		await expect(first.locator(".category-index__name")).toHaveText("Examples");
 		// Cross-checked against the archive view rather than pinned: the category
@@ -126,7 +133,7 @@ test.describe("标签索引页 /tags/", () => {
 			page.locator(".page-header__icon svg path").first(),
 		).toBeVisible();
 		const chips = page.locator(".tag-index__chip");
-		await expect(chips).toHaveCount(27);
+		await expect(chips).toHaveCount(29);
 		const bloggingChip = chips.filter({ hasText: "Blogging" });
 		await expect(bloggingChip).toBeVisible();
 		await expect(bloggingChip.locator(".tag-index__count")).toHaveText("4");

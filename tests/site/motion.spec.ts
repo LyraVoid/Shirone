@@ -87,6 +87,7 @@ test.describe("Site motion", () => {
 			.click();
 		await expect(page.locator(".m3-blog-archive__group-title")).toHaveText([
 			"Examples",
+			"Guide",
 			"Guides",
 		]);
 		expect(

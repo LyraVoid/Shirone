@@ -173,6 +173,9 @@ test.describe("desktop search panel", () => {
 		await expect(result).toBeVisible();
 		await result.click();
 		await page.waitForURL("**/archive/");
+		await page.waitForFunction(
+			() => !document.documentElement.hasAttribute("aria-busy"),
+		);
 		await expect(panel).toHaveClass(/float-panel-closed/);
 		await expect(panel).toHaveAttribute("inert", "");
 		await expect(input).toHaveValue("");
