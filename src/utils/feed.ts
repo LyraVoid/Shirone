@@ -64,6 +64,131 @@ export function stripInvalidXmlChars(str: string): string {
 	);
 }
 
+type PreRenderedFeedPost = {
+	id?: string;
+	filePath?: string;
+	rendered?: {
+		html?: string;
+	};
+};
+
+const ASTRO_IMAGE_PLACEHOLDER = /__ASTRO_IMAGE_="([^"]+)"/g;
+
+type ResolvedFeedImage = {
+	src: string;
+	srcSet: {
+		values: unknown[];
+		attribute: string;
+	};
+	attributes: Record<string, unknown>;
+};
+
+function decodeAstroImagePlaceholder(value: string): Record<string, unknown> {
+	return JSON.parse(
+		value
+			.replace(/&(?:#x22|quot);/g, '"')
+			.replace(/&(?:#x27|apos);/g, "'")
+			.replace(/&(?:amp|#x26|#38);/g, "&"),
+	);
+}
+
+function escapeHtmlAttribute(value: unknown): string {
+	return String(value)
+		.replaceAll("&", "&amp;")
+		.replaceAll('"', "&quot;")
+		.replaceAll("<", "&lt;")
+		.replaceAll(">", "&gt;");
+}
+
+function imageImportId(src: string, filePath?: string): string {
+	const importer = filePath?.replaceAll("\\", "/");
+	return `${src}?astroContentImageFlag=&importer=${encodeURIComponent(importer ?? "")}`;
+}
+
+async function resolveAstroImagePlaceholders(
+	html: string,
+	filePath?: string,
+): Promise<string> {
+	const matches = [...html.matchAll(ASTRO_IMAGE_PLACEHOLDER)];
+	if (matches.length === 0) return html;
+
+	// These are the same build-time virtual modules Astro uses when it turns
+	// content-layer image placeholders into final <img> attributes.
+	// @ts-expect-error Astro provides this virtual module during the build.
+	const { default: imageAssetMap } = await import("astro:asset-imports");
+	// @ts-expect-error Astro provides this virtual module during the build.
+	const { getImage } = await import("virtual:astro:get-image");
+	const resolveImage = getImage as (
+		options: Record<string, unknown>,
+	) => Promise<ResolvedFeedImage>;
+	const attributesByPlaceholder = new Map<string, string>();
+
+	for (const match of matches) {
+		const placeholder = match[0];
+		if (attributesByPlaceholder.has(placeholder)) continue;
+
+		const imageOptions = decodeAstroImagePlaceholder(match[1]);
+		const src = typeof imageOptions.src === "string" ? imageOptions.src : "";
+		let image: ResolvedFeedImage;
+		if (URL.canParse(src)) {
+			image = await resolveImage(imageOptions);
+		} else {
+			const imported = imageAssetMap.get(imageImportId(src, filePath));
+			if (!imported) continue;
+			image = await resolveImage({ ...imageOptions, src: imported });
+		}
+
+		const { index: _index, ...attributes } = image.attributes;
+		const resolvedAttributes = {
+			...attributes,
+			src: image.src,
+			...(image.srcSet.values.length > 0
+				? { srcset: image.srcSet.attribute }
+				: {}),
+		};
+		attributesByPlaceholder.set(
+			placeholder,
+			Object.entries(resolvedAttributes)
+				.filter(([, value]) => value != null)
+				.map(([key, value]) => `${key}="${escapeHtmlAttribute(value)}"`)
+				.join(" "),
+		);
+	}
+
+	return html.replaceAll(ASTRO_IMAGE_PLACEHOLDER, (placeholder) => {
+		return attributesByPlaceholder.get(placeholder) ?? placeholder;
+	});
+}
+
+/**
+ * Astro's glob loader pre-renders Markdown entries, but MDX entries stay
+ * deferred. Local and optimised images are also represented by an
+ * `__ASTRO_IMAGE_` placeholder until Astro's content runtime resolves them.
+ * Feed generation resolves those placeholders explicitly before sanitizing the
+ * HTML, so the feed never publishes an internal Astro marker.
+ */
+export function getReusableRenderedHtml(
+	post: PreRenderedFeedPost,
+): string | undefined {
+	const sourcePath = post.filePath ?? post.id ?? "";
+	if (!/\.md$/i.test(sourcePath) || /\.mdx$/i.test(sourcePath))
+		return undefined;
+
+	const html = post.rendered?.html;
+	if (!html || html.includes("__ASTRO_IMAGE_")) return undefined;
+	return html;
+}
+
+export function sanitizeFeedHtml(html: string): string {
+	return sanitizeHtml(html, {
+		allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
+		allowedAttributes: {
+			...sanitizeHtml.defaults.allowedAttributes,
+			img: ["src", "alt", "title", "width", "height"],
+		},
+	});
+}
+
 export function getFeedPosts(
 	site: URL,
 	locale?: string,
@@ -99,30 +224,40 @@ async function renderFeedPosts(
 				const notice = translate(I18nKey.postRssEncryptedNotice);
 				contentHtml = `<p><em>🔒 ${notice}</em></p>`;
 			} else {
-				const isMdx =
-					post.filePath?.endsWith(".mdx") || post.id.endsWith(".mdx");
-				const rawContent =
-					typeof post.body === "string" ? post.body : String(post.body || "");
-				const contentToRender = isMdx
-					? sanitizeMdxForFeed(rawContent) || post.data.description || ""
-					: rawContent;
-				const cleanedContent = stripInvalidXmlChars(contentToRender);
-				renderer ??= siteMarkdownProcessor.createRenderer({}).catch((error) => {
-					renderer = undefined;
-					throw error;
-				});
-				const { code } = await (await renderer).render(cleanedContent, {
-					fileURL: post.filePath
-						? pathToFileURL(resolve(post.filePath))
-						: undefined,
-				});
-				contentHtml = sanitizeHtml(code, {
-					allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
-					allowedAttributes: {
-						...sanitizeHtml.defaults.allowedAttributes,
-						img: ["src", "alt", "title", "width", "height"],
-					},
-				});
+				const preRenderedHtml = getReusableRenderedHtml(post);
+				if (preRenderedHtml) {
+					contentHtml = sanitizeFeedHtml(
+						stripInvalidXmlChars(
+							await resolveAstroImagePlaceholders(
+								preRenderedHtml,
+								post.filePath,
+							),
+						),
+					);
+				} else {
+					const isMdx =
+						post.filePath?.endsWith(".mdx") || post.id.endsWith(".mdx");
+					const rawContent =
+						typeof post.body === "string" ? post.body : String(post.body || "");
+					const contentToRender = isMdx
+						? sanitizeMdxForFeed(rawContent) || post.data.description || ""
+						: rawContent;
+					const cleanedContent = stripInvalidXmlChars(contentToRender);
+					renderer ??= siteMarkdownProcessor
+						.createRenderer({})
+						.catch((error) => {
+							renderer = undefined;
+							throw error;
+						});
+					const { code } = await (await renderer).render(cleanedContent, {
+						fileURL: post.filePath
+							? pathToFileURL(resolve(post.filePath))
+							: undefined,
+					});
+					contentHtml = sanitizeFeedHtml(
+						await resolveAstroImagePlaceholders(code, post.filePath),
+					);
+				}
 			}
 
 			const postUrl = new URL(getPostUrl(post), site).href;

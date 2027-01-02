@@ -6,7 +6,19 @@ test.describe("Feed and Subscription System", () => {
 			const response = await request.get(route);
 			expect(response.ok()).toBeTruthy();
 			const xml = await response.text();
-			expect(/(?:>|&gt;) greet(?:<|&lt;)\/span/.test(xml)).toBe(true);
+			expect(/(?:>|&gt;)\s*greet(?:<|&lt;)\/span/.test(xml)).toBe(true);
+		}
+	});
+
+	test("keeps local Markdown images usable in both feeds", async ({
+		request,
+	}) => {
+		for (const route of ["/rss.xml", "/atom.xml"]) {
+			const response = await request.get(route);
+			expect(response.ok()).toBeTruthy();
+			const xml = await response.text();
+			expect(/(?:<img|&lt;img)[^>]*\ssrc=/.test(xml)).toBe(true);
+			expect(xml).not.toContain("__ASTRO_IMAGE_");
 		}
 	});
 	test("serves valid RSS 2.0 XML feed", async ({ request }) => {
