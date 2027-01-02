@@ -483,5 +483,7 @@ export const tr: Translation = {
 		"Bunun yerine <mark>npm build && npm preview</mark> çalıştırmayı deneyin.",
 	[Key.switchToKeyboardInput]: "Klavye girişine geç",
 	[Key.switchToClockFace]: "Saat kadranına geç",
+	[Key.allRightsReserved]: "Tüm hakları saklıdır.",
+	[Key.sitemap]: "Site haritası",
 	[Key.poweredBy]: "Altyapı:",
 };

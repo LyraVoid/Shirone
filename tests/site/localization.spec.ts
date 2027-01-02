@@ -538,9 +538,18 @@ test.describe("Localized static site", () => {
 		await page.locator("#nav-drawer-switch").click();
 		const drawer = page.locator(".site-drawer");
 		await expect(drawer).toBeVisible();
+		await expect(drawer).toContainText("ホーム");
+		await expect(drawer).toContainText("アーカイブ");
 		await expect(drawer).toContainText("フレンド");
 		await expect(drawer).toContainText("プロジェクト");
+		await expect(drawer).toContainText("概要");
 		await expect(drawer).not.toContainText("友链");
+		const footer = page.locator("#mobile-footer");
+		await expect(footer).toContainText("無断転載を禁じます。");
+		await expect(footer).toContainText("サイトマップ");
+		await expect(page.locator("#content-wrapper footer")).toContainText(
+			"無断転載を禁じます。",
+		);
 	});
 
 	test("cross-language navigation refreshes context menu labels", async ({

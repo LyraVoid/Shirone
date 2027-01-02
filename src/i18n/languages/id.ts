@@ -485,5 +485,7 @@ export const id: Translation = {
 		"Coba jalankan <mark>npm build && npm preview</mark> sebagai gantinya.",
 	[Key.switchToKeyboardInput]: "Beralih ke input keyboard",
 	[Key.switchToClockFace]: "Beralih ke tampilan jam",
+	[Key.allRightsReserved]: "Hak cipta dilindungi undang-undang.",
+	[Key.sitemap]: "Peta situs",
 	[Key.poweredBy]: "Didukung oleh",
 };

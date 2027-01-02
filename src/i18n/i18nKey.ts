@@ -467,6 +467,8 @@ enum I18nKey {
 	switchToKeyboardInput = "switchToKeyboardInput",
 	switchToClockFace = "switchToClockFace",
 	poweredBy = "poweredBy",
+	allRightsReserved = "allRightsReserved",
+	sitemap = "sitemap",
 }
 
 export default I18nKey;

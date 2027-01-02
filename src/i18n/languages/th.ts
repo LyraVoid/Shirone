@@ -465,5 +465,7 @@ export const th: Translation = {
 		"ลองรัน <mark>npm build && npm preview</mark> แทน",
 	[Key.switchToKeyboardInput]: "สลับเป็นป้อนด้วยแป้นพิมพ์",
 	[Key.switchToClockFace]: "สลับเป็นหน้าปัดนาฬิกา",
+	[Key.allRightsReserved]: "สงวนลิขสิทธิ์",
+	[Key.sitemap]: "แผนผังเว็บไซต์",
 	[Key.poweredBy]: "ขับเคลื่อนโดย",
 };

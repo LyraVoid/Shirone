@@ -482,5 +482,7 @@ export const vi: Translation = {
 		"Hãy chạy <mark>npm build && npm preview</mark> thay thế.",
 	[Key.switchToKeyboardInput]: "Chuyển sang nhập bàn phím",
 	[Key.switchToClockFace]: "Chuyển sang mặt đồng hồ",
+	[Key.allRightsReserved]: "Bảo lưu mọi quyền.",
+	[Key.sitemap]: "Sơ đồ trang web",
 	[Key.poweredBy]: "Vận hành bởi",
 };

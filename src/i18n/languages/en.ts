@@ -480,5 +480,7 @@ export const en: Translation = {
 		"Try running <mark>npm build && npm preview</mark> instead.",
 	[Key.switchToKeyboardInput]: "Switch to keyboard input",
 	[Key.switchToClockFace]: "Switch to clock face",
+	[Key.allRightsReserved]: "All Rights Reserved.",
+	[Key.sitemap]: "Sitemap",
 	[Key.poweredBy]: "Powered by",
 };

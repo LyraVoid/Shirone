@@ -483,5 +483,7 @@ export const es: Translation = {
 		"Prueba a ejecutar <mark>npm build && npm preview</mark>.",
 	[Key.switchToKeyboardInput]: "Cambiar a entrada de teclado",
 	[Key.switchToClockFace]: "Cambiar a esfera del reloj",
+	[Key.allRightsReserved]: "Todos los derechos reservados.",
+	[Key.sitemap]: "Mapa del sitio",
 	[Key.poweredBy]: "Desarrollado con",
 };

@@ -465,5 +465,7 @@ export const zh_CN: Translation = {
 	[Key.searchDevMockTestHint]: "请运行 <mark>npm build && npm preview</mark>。",
 	[Key.switchToKeyboardInput]: "切换为键盘输入",
 	[Key.switchToClockFace]: "切换为表盘",
+	[Key.allRightsReserved]: "保留所有权利。",
+	[Key.sitemap]: "站点地图",
 	[Key.poweredBy]: "基于",
 };

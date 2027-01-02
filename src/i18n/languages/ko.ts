@@ -477,5 +477,7 @@ export const ko: Translation = {
 		"대신 <mark>npm build && npm preview</mark>를 실행하세요.",
 	[Key.switchToKeyboardInput]: "키보드 입력으로 전환",
 	[Key.switchToClockFace]: "시계판으로 전환",
+	[Key.allRightsReserved]: "모든 권리 보유.",
+	[Key.sitemap]: "사이트맵",
 	[Key.poweredBy]: "제공:",
 };
